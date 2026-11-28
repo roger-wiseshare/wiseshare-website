@@ -30,7 +30,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ex{background:var(--tag);border-radius:8px;padding:6px 9px;font-size:14.5px;line-height:1.55}
 .ex b{display:block;font-size:15px}.ex p{margin:2px 0 0}.ex.new{border:2px solid #e8b93a}
 .tn{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#2f7de1;color:#fff;font-size:12px;font-weight:700;margin-right:5px}
-.al{border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.5;color:#111}.al.r{background:#ffc9c4;border:2px solid #d93025}.al.o{background:#ffe2b8;border:2px solid #e08a00}.al.g{background:#c9f0c8;border:2px solid #2a9d3a}.al.b{background:#cfe3ff;border:2px solid #2f7de1}
+.al{border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.5;color:#111}.al.r{background:#ffc9c4;border:2px solid #d93025}.al.o{background:#ffc9c4;border:2px solid #d93025}.al.g{background:#cfe3ff;border:2px solid #2f7de1}.al.b{background:#cfe3ff;border:2px solid #2f7de1}
 .sit{background:#0001;border-radius:6px;padding:3px 6px}.tt{display:inline!important;font-size:inherit!important;margin-right:4px}.nx{opacity:.8;font-size:12.5px}
 .exh{opacity:.8;font-size:14.5px;line-height:1.6}
 #art.learn #artimg,#art.learn .cap{display:none}
@@ -549,13 +549,13 @@ function draw(){
   if(last){g.fillStyle='#e03030';g.beginPath();g.arc(m*(last.c+1),m*(last.r+1),m*.11,0,7);g.fill();}
   if(G.level==='learn'&&!G.over){
     const hh=G.human,aa=opp(hh);
-    const ring=(r,c,col,dash,lab)=>{const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,m*.09);g.setLineDash(dash?[m*.14,m*.09]:[]);g.beginPath();g.arc(x,y,R*(dash?.95:1.08),0,7);g.stroke();
+    const ring=(r,c,col,dash,lab)=>{const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,m*.09);g.setLineDash([m*.14,m*.09]);g.beginPath();g.arc(x,y,R*(dash?.95:1.1),0,7);g.stroke();
       if(lab){g.setLineDash([]);g.fillStyle=col;g.font='bold '+Math.round(m*.34)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,x,y+1);}g.restore();};
     const T=(who,fc,tc,fl,tl)=>{const t=threats(G.board,who);
       t.threes.forEach(x=>{x.stones.forEach(([r,c])=>ring(r,c,tc,false));x.cells.forEach(([r,c])=>ring(r,c,tc,true,tl));});
       t.fours.forEach(x=>{x.stones.forEach(([r,c])=>ring(r,c,fc,false));x.cells.forEach(([r,c])=>ring(r,c,fc,true,fl));});};
-    T(hh,'#1f9d36','#2f7de1','勝','三');
-    T(aa,'#d93025','#e08a00','擋','擋');
+    T(hh,'#2f7de1','#2f7de1','勝','三');
+    T(aa,'#d93025','#d93025','擋','擋');
   }
   if(G.level==='learn'&&last&&last.tips&&!G.over&&G.turn===G.human&&!G.thinking){
     last.tips.forEach((t,i)=>{
