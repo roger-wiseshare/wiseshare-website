@@ -30,10 +30,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ex{background:var(--tag);border-radius:8px;padding:6px 9px;font-size:14.5px;line-height:1.55}
 .ex b{display:block;font-size:15px}.ex p{margin:2px 0 0}.ex.new{border:2px solid #e8b93a}
 .tn{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#2f7de1;color:#fff;font-size:12px;font-weight:700;margin-right:5px}
+.al{border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.5;color:#111}.al.r{background:#ffc9c4;border:2px solid #d93025}.al.o{background:#ffe2b8;border:2px solid #e08a00}.al.g{background:#c9f0c8;border:2px solid #2a9d3a}.al.b{background:#cfe3ff;border:2px solid #2f7de1}
+.sit{background:#0001;border-radius:6px;padding:3px 6px}.tt{display:inline!important;font-size:inherit!important;margin-right:4px}.nx{opacity:.8;font-size:12.5px}
 .exh{opacity:.8;font-size:14.5px;line-height:1.6}
 #art.learn #artimg,#art.learn .cap{display:none}
 #art.learn #explain{display:flex}
-body:has(#art.learn) .rule{display:none}
+body:has(#art.learn) .rule,body:has(#art.learn) #p0,body:has(#art.learn) #p1,body:has(#art.learn) #stat{display:none}
 #explain .ex{font-size:15px;line-height:1.5}#explain .ex b{font-size:15.5px}
 #artimg{flex:1;min-height:0;border-radius:10px;overflow:hidden}
 #artimg svg{display:block;width:100%;height:100%}
@@ -200,6 +202,49 @@ function explainMove(b,r,c,p){
   return ['在棋子附近補點','在雙方棋子附近落子，維持布局彈性。'];
 }
 
+/* ---------- 威脅偵測：四連（只差一子成五）、活三（可成活四）---------- */
+const DNAME=['橫線','直線','＼斜線','／斜線'];
+function threats(b,p){
+  const fours=[],threes=[],seen=new Set();
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(b[r*N+c]!==0)continue;
+    DIRS.forEach(([dr,dc],di)=>{
+      const a=pat(lineStr(b,r,c,dr,dc,p,true)),z=pat(lineStr(b,r,c,dr,dc,p,false));
+      if(a[0]-z[0]<=0)return;
+      if(a[1]!=='5'&&a[1]!=='4o')return;
+      const st=[];
+      for(let k=-4;k<=4;k++){if(!k)continue;const rr=r+dr*k,cc=c+dc*k;if(rr>=0&&cc>=0&&rr<N&&cc<N&&b[rr*N+cc]===p)st.push([rr,cc]);}
+      const key=(a[1]==='5'?'F':'T')+di+st.map(x=>x[0]*N+x[1]).sort((x,y)=>x-y).join(',');
+      let t=seen.has(key)?(a[1]==='5'?fours:threes).find(x=>x.key===key):null;
+      if(!t){t={key,di,stones:st,cells:[]};seen.add(key);(a[1]==='5'?fours:threes).push(t);}
+      t.cells.push([r,c]);
+    });
+  }
+  return {fours,threes};
+}
+const cl=cs=>cs.map(x=>coord(x[0],x[1])).join('、');
+function nearestOwn(b,r,c,p,di){
+  const [dr,dc]=DIRS[di];let best=null;
+  for(let k=-4;k<=4;k++){if(!k)continue;const rr=r+dr*k,cc=c+dc*k;if(rr>=0&&cc>=0&&rr<N&&cc<N&&b[rr*N+cc]===p&&(!best||Math.abs(k)<best[0]))best=[Math.abs(k),rr,cc];}
+  return best;
+}
+/* 局勢評估（做局觀）：回傳一段文字 */
+function situation(b,p){
+  const q=opp(p),my=threats(b,p),op=threats(b,q);
+  let ms=0,os=0,mc=0,oc=0;
+  for(let i=0;i<b.length;i++)if(b[i]){const r=(i/N)|0,c=i%N,v=b[i];const sc=cellScore(b,r,c,v===p?p:q).score;if(v===p){ms+=sc;mc++;}else{os+=sc;oc++;}}
+  const cx=(w)=>{let sx=0,sy=0,n=0;for(let i=0;i<b.length;i++)if(b[i]===w){sx+=i%N;sy+=(i/N)|0;n++;}return n?[sx/n,sy/n]:[7,7];};
+  const [mx,my_]=cx(p),[ox,oy]=cx(q);
+  const side=(x,y)=>(y<6?'上':y>8?'下':'')+(x<6?'左':x>8?'右':'')||'中央';
+  if(op.fours.length)return '局勢危急：對手已有四連，必須立刻擋住，其他計畫都先放下。';
+  if(my.fours.length)return '局勢大好：你已有四連，直接下在空缺處即可獲勝。';
+  if(my.threes.length&&!op.threes.length)return '你掌握主動：場上有你的活三，對手必須防守，可以繼續用連續威脅逼迫他。';
+  if(op.threes.length&&!my.threes.length)return '對手正在進攻：他有活三，你要先防守，再找機會反擊。';
+  if(my.threes.length&&op.threes.length)return '雙方都有活三，輪到你：能先做出四連就能搶得先機。';
+  if(mc+oc<=4)return '開局階段：先掌握中央，並讓自己的棋子往多個方向發展。';
+  const sm=side(mx,my_),so=side(ox,oy);
+  return `中盤佈局：你的棋形偏${sm}、對手偏${so}。${ms>=os?'你的連線潛力略占上風，可以擴大優勢，往空曠方向延伸。':'對手的連線潛力較大，先壓縮他的空間，再慢慢發展自己的棋形。'}`;
+}
 /* 我方（玩家）可下的棋步建議：回傳最多 3 個 [r,c,標題,說明] */
 function suggestFor(b,p){
   const q=opp(p),list=[];
@@ -211,31 +256,68 @@ function suggestFor(b,p){
   const dbl=x=>x.o4>0||x.c4>=2||(x.c4>=1&&x.o3>=1)||x.o3>=2;
   const out=[];
   for(const it of list.slice(0,3)){
-    const me=analyze(b,it.r,it.c,p),op=analyze(b,it.r,it.c,q);let t,e;
-    if(me.five){t='連成五子，取勝';e='下這裡你就能連成五子。';}
-    else if(op.five){t='必須先擋';e='對手已四連，不擋就輸。';}
-    else if(me.o4){t='製造活四';e='兩端都能成五，擋不住。';}
-    else if(me.c4>=2||(me.c4&&me.o3)||me.o3>=2){t='形成雙重威脅';e='四三或雙活三，難以防守。';}
-    else if(dbl(op)){t='搶佔關鍵點';e='對手下這裡會形成雙重威脅。';}
-    else if(me.c4){t='形成衝四';e='只差一子就五連，逼對手回應。';}
-    else if(me.o3){t='形成活三';e='兩端開放，下一步可變活四。';}
-    else if(op.c4||op.o3){t='封堵對手連線';e='先擋住對手的連線。';}
-    else if(me.o2){t='發展活二';e='連接己方棋子，打好基礎。';}
-    else{t='穩健布局';e='靠近中央，保持彈性。';}
-    out.push([it.r,it.c,t,e]);
+    const {r,c}=it;
+    const me=analyze(b,r,c,p),op=analyze(b,r,c,q);
+    // 找出主要方向
+    let bd=-1,bs=-1;DIRS.forEach(([dr,dc],di)=>{const a=pat(lineStr(b,r,c,dr,dc,p,true)),z=pat(lineStr(b,r,c,dr,dc,p,false));const g=a[0]-z[0];if(g>bs){bs=g;bd=di;}});
+    const own=bd>=0&&bs>0?nearestOwn(b,r,c,p,bd):null;
+    const dir=bd>=0&&bs>0?DNAME[bd]:'';
+    let od=-1,os=-1;DIRS.forEach(([dr,dc],di)=>{const a=pat(lineStr(b,r,c,dr,dc,q,true)),z=pat(lineStr(b,r,c,dr,dc,q,false));const g=a[0]-z[0];if(g>os){os=g;od=di;}});
+    const blk=od>=0&&os>0?DNAME[od]:'';
+    let t,e;
+    if(me.five){t='連成五子，取勝';e='下這裡就能連成五子，直接獲勝。';}
+    else if(op.five){t='必須先擋';e=`對手在${blk||'某條線'}已有四連，不擋就會輸。`;}
+    else if(me.o4){t='製造活四';e=`在${dir}形成兩端皆空的四連，對手只能擋一端。`;}
+    else if(me.c4>=2||(me.c4&&me.o3)||me.o3>=2){t='形成雙重威脅';e=`同時在多個方向進攻（四三或雙活三），對手難以一次防住。`;}
+    else if(dbl(op)){t='搶佔關鍵點';e=`這是對手的要點，他下這裡會形成雙重威脅，先佔住。`;}
+    else if(me.c4){t='形成衝四';e=`在${dir}只差一子成五，逼對手立刻擋住，你取得主動。`;}
+    else if(me.o3){t='形成活三';e=`在${dir}${own?'與 '+coord(own[1],own[2])+' 連成':'形成'}兩端開放的三連，下一步可變活四。`;}
+    else if(op.c4||op.o3){t='封堵對手連線';e=`擋住對手在${blk}的連線${me.o2?'，同時也連接自己的棋子':''}，避免被牽著走。`;}
+    else if(me.o2){t='發展活二';e=`在${dir}${own?'連接 '+coord(own[1],own[2]):'延伸自己的棋形'}，為之後的活三打基礎。`;}
+    else if(op.o2){t='牽制對手';e=`貼近對手在${blk}的連線，限制他發展。`;}
+    else{const near=Math.abs(r-7)+Math.abs(c-7)<=4;t=near?'靠近中央佈局':'補強外圍';e=near?'中央方向多、彈性大，先佔據有利位置。':'在雙方棋子附近補點，維持佈局彈性。';}
+    // 預告：下完後我方下一手、對手可能回應
+    let nx='';
+    try{
+      const b2=b.slice();b2[r*N+c]=p;
+      const rep=aiMove(b2,q,'hard');b2[rep[0]*N+rep[1]]=q;
+      const nxt=suggestNext(b2,p);
+      nx=`預期對手會下 ${coord(rep[0],rep[1])}${nxt?`；之後你可考慮 ${coord(nxt[0],nxt[1])}（${nxt[2]}）`:''}。`;
+    }catch(_){}
+    out.push([r,c,t,e,nx]);
   }
   return out;
 }
+function suggestNext(b,p){
+  let best=null;const q=opp(p);
+  for(const [r,c] of candidates(b)){
+    const a=cellScore(b,r,c,p),d=cellScore(b,r,c,q);
+    const s=a.score+d.score*0.8;
+    if(!best||s>best.s)best={r,c,s};
+  }
+  if(!best)return null;
+  const me=analyze(b,best.r,best.c,p),op=analyze(b,best.r,best.c,q);
+  const lab=me.five?'連成五子':(me.o4?'活四':(me.c4>=2||(me.c4&&me.o3)||me.o3>=2)?'雙重威脅':me.c4?'衝四':me.o3?'活三':(op.five||op.c4||op.o3)?'防守':me.o2?'活二':'布局');
+  return [best.r,best.c,lab];
+}
 const coord=(r,c)=>String.fromCharCode(65+c)+(15-r);
+function alertHTML(){
+  const h=G.human,ai=opp(h),my=threats(G.board,h),op=threats(G.board,ai),o=[];
+  op.fours.forEach(t=>o.push(`<div class="al r">🚨 <b>對手四連子</b>（${DNAME[t.di]}）：只差一子就五連，必須擋在 ${cl(t.cells)}！</div>`));
+  my.fours.forEach(t=>o.push(`<div class="al g">🏆 <b>你的四連子</b>（${DNAME[t.di]}）：下在 ${cl(t.cells)} 就能連成五子獲勝！</div>`));
+  op.threes.forEach(t=>o.push(`<div class="al o">⚠️ <b>對手活三</b>（${DNAME[t.di]}）：兩端開放，建議在 ${cl(t.cells)} 擋住，否則會變成活四。</div>`));
+  my.threes.forEach(t=>o.push(`<div class="al b">✅ <b>你的活三</b>（${DNAME[t.di]}）：可在 ${cl(t.cells)} 下成活四，逼對手防守。</div>`));
+  return o.join('');
+}
 function renderExplain(){
   const box=$('explain');if(!box||G.level!=='learn')return;
   let m=null;for(let i=G.moves.length-1;i>=0;i--)if(G.moves[i].why){m=G.moves[i];break;}
-  let body;
-  if(!m)body='<div class="exh">對手每下一步，這裡就會說明它這一手的意圖，並提示你下一步可以怎麼下。</div>';
+  let body=alertHTML();
+  if(!m)body+='<div class="exh">對手每下一步，這裡就會說明它這一手的意圖，並提示你下一步可以怎麼下。</div>';
   else{
     const idx=G.moves.indexOf(m)+1,live=m===G.moves[G.moves.length-1]&&!G.over&&m.tips&&m.tips.length;
-    body=`<div class="ex new"><b>第 ${idx} 手・${m.p==='B'?'黑':'白'} ${coord(m.r,m.c)}｜${m.why[0]}</b><p>${m.why[1]}</p>`+
-      (live?`<b style="margin-top:8px">🎯 你可以這樣下（棋盤上藍圈標示）</b>`+m.tips.map((t,i)=>`<p><span class="tn">${i+1}</span>${coord(t[0],t[1])}｜${t[2]}：${t[3]}</p>`).join(''):'')+'</div>';
+    body+=`<div class="ex new"><b>第 ${idx} 手・${m.p==='B'?'黑':'白'} ${coord(m.r,m.c)}｜${m.why[0]}</b><p>${m.why[1]}</p>`+
+      (live?`<p class="sit">🧭 ${m.sit||''}</p><b style="margin-top:6px">🎯 你可以這樣下（棋盤藍圈標示）</b>`+m.tips.map((t,i)=>`<p><span class="tn">${i+1}</span><b class="tt">${coord(t[0],t[1])}｜${t[2]}</b>${t[3]}${t[4]?`<br><small class="nx">↳ ${t[4]}</small>`:''}</p>`).join(''):'')+'</div>';
   }
   box.innerHTML='<h3>💡 對手思路解說</h3><div id="exlist">'+body+'</div>';
 }
@@ -393,7 +475,7 @@ function aiTurn(){
     if(id!==GID)return;
     const [r,c]=aiMove(G.board,G.turn,G.level==='learn'?'normal':G.level);
     const why=explainMove(G.board,r,c,G.turn);
-    place(r,c);const lm=G.moves[G.moves.length-1];lm.why=why;if(G.level==='learn'&&!G.over)lm.tips=suggestFor(G.board,G.human);G.thinking=false;render();
+    place(r,c);const lm=G.moves[G.moves.length-1];lm.why=why;if(G.level==='learn'&&!G.over){lm.tips=suggestFor(G.board,G.human);lm.sit=situation(G.board,G.human);}G.thinking=false;render();
   },380);
 }
 function undo(){
@@ -465,6 +547,16 @@ function draw(){
   if(G.hover&&!G.over&&G.turn===G.human&&!G.thinking&&G.board[G.hover[0]*N+G.hover[1]]===0)stone(G.hover[0],G.hover[1],G.human,.45);
   const last=G.moves[G.moves.length-1];
   if(last){g.fillStyle='#e03030';g.beginPath();g.arc(m*(last.c+1),m*(last.r+1),m*.11,0,7);g.fill();}
+  if(G.level==='learn'&&!G.over){
+    const hh=G.human,aa=opp(hh);
+    const ring=(r,c,col,dash,lab)=>{const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,m*.09);g.setLineDash(dash?[m*.14,m*.09]:[]);g.beginPath();g.arc(x,y,R*(dash?.95:1.08),0,7);g.stroke();
+      if(lab){g.setLineDash([]);g.fillStyle=col;g.font='bold '+Math.round(m*.34)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,x,y+1);}g.restore();};
+    const T=(who,fc,tc,fl,tl)=>{const t=threats(G.board,who);
+      t.threes.forEach(x=>{x.stones.forEach(([r,c])=>ring(r,c,tc,false));x.cells.forEach(([r,c])=>ring(r,c,tc,true,tl));});
+      t.fours.forEach(x=>{x.stones.forEach(([r,c])=>ring(r,c,fc,false));x.cells.forEach(([r,c])=>ring(r,c,fc,true,fl));});};
+    T(hh,'#1f9d36','#2f7de1','勝','三');
+    T(aa,'#d93025','#e08a00','擋','擋');
+  }
   if(G.level==='learn'&&last&&last.tips&&!G.over&&G.turn===G.human&&!G.thinking){
     last.tips.forEach((t,i)=>{
       const x=m*(t[1]+1),y=m*(t[0]+1);
