@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每日學習卡</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0e0f12;color:#e8e8e6;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.app{height:100vh;height:100dvh;max-width:calc(100vh*9/16);max-width:calc(100dvh*9/16);margin:0 auto;display:flex;flex-direction:column;gap:.55em;padding:max(.7em,env(safe-area-inset-top)) .7em max(.7em,env(safe-area-inset-bottom));font-size:clamp(13px,3.6vw,16px);background:#14161a;position:relative;overflow:hidden}
+button{font:inherit;color:inherit;background:transparent;border:1px solid #4a4d55;border-radius:.6em;cursor:pointer}
+button:active{transform:scale(.98)}
+.row{display:flex;align-items:center;gap:.5em}
+.sec{font-size:.85em;color:#9a9a96;line-height:1.4}
+.chips{display:flex;gap:.35em}
+.chip{flex:1;height:2.2em;padding:0;font-size:1em;position:relative;transition:background .25s,border-color .25s}
+.chip.done::after{content:"";position:absolute;top:.3em;right:.3em;width:.4em;height:.4em;border-radius:50%;background:#5DCAA5}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.card{touch-action:pan-y;flex:1;min-height:0;border-radius:.9em;padding:.7em .85em;display:flex;flex-direction:column;justify-content:space-between;gap:.3em;border:1px solid;animation:in .35s ease}
+@keyframes slL{from{opacity:.2;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.2;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kv{display:flex;justify-content:space-between;gap:.5em;padding:.22em 0;border-top:1px solid rgba(255,255,255,.14);font-size:1.15em;line-height:1.3}
+.kv b{font-weight:500;text-align:right}
+.act{display:flex;gap:.45em;align-items:flex-start;font-size:1.15em;line-height:1.35;padding:.12em 0;width:100%;text-align:left;border:0;border-radius:0}
+.act i{font-style:normal;font-size:1em;line-height:1.3}
+.lk{font-size:1.15em;display:block;padding:.08em 0;text-decoration:none;line-height:1.45}
+.nav{display:flex;gap:.4em}
+.nav button{flex:1;height:2.5em;font-size:1em}
+.nav button.on{background:#2a2d33;border-color:#85B7EB}
+.opt{text-align:left;width:100%;margin-bottom:.4em;padding:.5em .7em;font-size:1.15em;line-height:1.35}
+.pop{position:absolute;right:1em;top:3.2em;font-size:1.2em;font-weight:500;color:#5DCAA5;animation:up 1s ease forwards;pointer-events:none}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.scroll{overflow-y:auto;display:flex;flex-direction:column;gap:.5em;flex:1;min-height:0}
+.box{background:#1c1f25;border:1px solid #33363d;border-radius:.9em;padding:.6em .8em}
+.main{width:100%;height:2.4em;font-size:1.1em}
+textarea{width:100%;height:7em;background:#1c1f25;color:#e8e8e6;border:1px solid #4a4d55;border-radius:.6em;font-size:.9em;padding:.5em}
+.warn{font-size:.8em;color:#EF9F27}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="sec" style="padding:2em 1em">載入中…</div></div>
+<script>
+var COL=[{bg:'#042C53',ln:'#185FA5',ac:'#85B7EB',tx:'#E6F1FB'},{bg:'#04342C',ln:'#0F6E56',ac:'#5DCAA5',tx:'#E1F5EE'},{bg:'#26215C',ln:'#534AB7',ac:'#AFA9EC',tx:'#EEEDFE'},{bg:'#412402',ln:'#854F0B',ac:'#EF9F27',tx:'#FAEEDA'},{bg:'#4A1B0C',ln:'#993C1D',ac:'#F0997B',tx:'#FAECE7'},{bg:'#173404',ln:'#3B6D11',ac:'#97C459',tx:'#EAF3DE'},{bg:'#501313',ln:'#A32D2D',ac:'#F09595',tx:'#FCEBEB'},{bg:'#2C2C2A',ln:'#5F5E5A',ac:'#B4B2A9',tx:'#F1EFE8'}];
+var TM={'財經':0,'投資':1,'科技':2,'管理':3,'銷售':4,'總體經濟':5,'創業':6,'AI 應用':7};
+function colorFor(n){return COL[0]}
+var QZ=COL[0];
+var LV=[[0,'見習學員'],[150,'市場觀察員'],[300,'策略分析師'],[500,'投資達人']];
+var CT=null,D='',ST={days:{},carry:null,reviewFor:null},ref=null,mode='local',noteMsg='';
+var S={view:'learn',i:0,qi:0,pick:null,r:0,wrongNew:[],practice:false,items:[],open:{},exp:'',revOk:false};
+function e(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeUrl(u){return /^https:\/\//.test(u)?u:'#'}
+function prevDay(d){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)}
+function fmt(d){var p=d.split('-');return p[1]+'／'+p[2]}
+function newDay(){return {topics:CT.cards.map(function(c){return c.t}),heads:CT.cards.map(function(c){return c.h}),read:[0,0,0,0,0],act:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],right:0,qn:0,qdone:0,revOk:0}}
+function day(){if(!ST.days[D])ST.days[D]=newDay();return ST.days[D]}
+function sum(a){var n=0;a.forEach(function(v){n+=v});return n}
+function dayX(d){var r=sum(d.read);return r*10+(d.right||0)*20+(d.qdone&&d.right==d.qn&&d.qn>0?30:0)+(r==5?20:0)}
+function actN(d){var n=0;d.act.forEach(function(a){n+=sum(a)});return n}
+function total(){var t=0;Object.keys(ST.days).forEach(function(k){if(k!==D)t+=dayX(ST.days[k])});var d=day();return t+dayX(d)+(d.qdone?0:S.r*20)}
+function streak(){var n=0,k=D,has=function(k){var d=ST.days[k];return d&&(sum(d.read)>0||d.qdone)};if(!has(k))k=prevDay(k);while(has(k)){n++;k=prevDay(k)}return n}
+function lvl(p){var n=LV[0];LV.forEach(function(l){if(p>=l[0])n=l});return n[1]}
+function dn(){var d=day();return sum(d.read)+(d.qdone?1:0)}
+var saving=false,dirty=false,tm=null;
+function save(){try{localStorage.setItem('dlc-v1',JSON.stringify(ST))}catch(x){}if(mode!=='db')return;dirty=true;clearTimeout(tm);tm=setTimeout(flush,400)}
+async function flush(){if(saving||!dirty||!ref)return;saving=true;dirty=false;try{await ref.set(JSON.parse(JSON.stringify(ST)))}catch(x){noteMsg='雲端存檔失敗，已暫存在本機'}saving=false;if(dirty)flush()}
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
+async function initStore(){
+  try{var local=JSON.parse(localStorage.getItem('dlc-v1')||'null');if(local&&local.days)ST=local}catch(x){}
+  try{
+    if(!window.claude||!claude.use)return;
+    var u=await withTimeout(claude.use('user'),6000);var id=u?await withTimeout(u.id(),6000):null;
+    var db=await withTimeout(claude.use('db'),6000);
+    if(db&&id){ref=db.collection('data/users/'+id).doc('progress');var s=await withTimeout(ref.get(),8000);
+      if(s&&s.exists){var c=s.data();if(c&&c.days){ST={days:c.days,carry:c.carry||null,reviewFor:c.reviewFor||null}}}
+      mode='db'}
+  }catch(x){mode='local'}
+}
+function prepReview(){
+  if(ST.carry&&ST.carry.date<D){ST.reviewFor={date:D,items:ST.carry.items};ST.carry=null}
+  var rv=(ST.reviewFor&&ST.reviewFor.date===D)?ST.reviewFor.items:[];
+  S.items=rv.map(function(q){var c=JSON.parse(JSON.stringify(q));c.rv=1;return c}).concat(CT.quiz);
+}
+function pop(s){var x=document.createElement('div');x.className='pop';x.textContent=s;document.getElementById('app').appendChild(x);setTimeout(function(){x.remove()},1000)}
+function hdr(){var p=total(),nx=LV.find(function(l){return l[0]>p}),off=100.5*(1-dn()/6);
+ return '<div class="row" style="justify-content:space-between"><div class="row"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="今日完成 '+dn()+' 之 6"><circle cx="20" cy="20" r="16" fill="none" stroke="#2a2d33" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#5DCAA5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'" transform="rotate(-90 20 20)" style="transition:stroke-dashoffset .6s ease"/><text x="20" y="24" text-anchor="middle" font-size="11" fill="#e8e8e6">'+dn()+'/6</text></svg><div><div class="sec">'+lvl(p)+(nx?'　再 '+(nx[0]-p)+' 分升級':'')+'</div><div style="font-size:1.25em;font-weight:500;line-height:1.2">'+p+' 分</div></div></div><div style="text-align:right;line-height:1.35"><div class="sec">'+fmt(D)+'</div><div style="font-size:.9em;color:#EF9F27">連續 '+streak()+' 天</div></div></div>'+(noteMsg?'<div class="warn">'+e(noteMsg)+'</div>':'');
+}
+function chips(){var d=day(),h='<div class="chips">';for(var k=0;k<6;k++){var dd=k<5?d.read[k]:d.qdone,th=k<5?colorFor(CT.cards[k].t):QZ,on=S.i==k;h+='<button class="chip'+(dd?' done':'')+'" onclick="go('+k+')" style="'+(on?'background:'+th.bg+';border-color:'+th.ac+';color:'+th.tx:'')+'">'+(k<5?e(CT.cards[k].t):'練習')+'</button>'}return h+'</div>'}
+function topic(k){var c=CT.cards[k],th=colorFor(c.t),d=day(),h='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">'+e(c.t)+'</span><span style="margin-left:auto;color:'+th.ac+';font-size:1em">'+(k+1)+'／6</span></div><div style="font-size:1.5em;font-weight:500;line-height:1.3">'+e(c.h)+'</div><div>';
+ c.rows.forEach(function(r){h+='<div class="kv"><span style="color:'+th.ac+'">'+e(r[0])+'</span><b>'+e(r[1])+'</b></div>'});
+ h+='</div><div style="font-size:1.15em;line-height:1.4"><span style="color:'+th.ac+'">重點｜</span>'+e(c.why)+'</div><div><div style="font-size:1.15em;color:'+th.ac+';margin-bottom:.1em">今天就能做的三件事（點選打勾）</div>';
+ c.A.forEach(function(a,j){var on=d.act[k][j];h+='<button class="act" onclick="ta('+k+','+j+')"><i style="color:'+(on?'#5DCAA5':th.ac)+'">'+(on?'☑':'☐')+'</i><span style="'+(on?'opacity:.6;text-decoration:line-through':'')+'">'+e(a)+'</span></button>'});
+ h+='</div><div>';c.L.forEach(function(l){h+='<a class="lk" style="color:'+th.ac+'" href="'+safeUrl(l[1])+'" target="_blank" rel="noopener noreferrer">↗ '+e(l[0])+'</a>'});
+ return h+'</div><button class="main" onclick="rd('+k+')" style="border-color:'+th.ac+';color:'+th.tx+'">'+(d.read[k]?'已讀完　+10 分':'我讀完了　+10 分')+'</button></div>';}
+function quiz(){var th=QZ,d=day(),n=S.items.length,h='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">練習題</span><span style="margin-left:auto;color:'+th.ac+';font-size:1em">答對 '+(d.qdone&&!S.practice?d.right:S.r)+'／'+n+'</span></div>';
+ if(d.qdone&&!S.practice){var all=d.right==d.qn;return h+'<div><div style="font-size:1.5em;font-weight:500;margin-bottom:.4em">今日練習完成</div><div style="font-size:1.15em;line-height:1.6">答對 '+d.right+' 題，獲得 '+(d.right*20+(all?30:0))+' 分'+(all?'（含全對加碼 30 分）':'')+'。<br>'+(ST.carry&&ST.carry.date===D?'答錯的 '+ST.carry.items.length+' 題已排入明天複習。':'今天沒有錯題。')+'</div></div><button class="main" onclick="rq()" style="border-color:'+th.ac+';color:'+th.tx+'">再練一次（不計分）</button></div>'}
+ var q=S.items[S.qi];h+='<div><div style="font-size:.95em;color:'+th.ac+';margin-bottom:.3em">'+(q.rv?'昨日錯題複習　':'')+(S.practice?'練習模式　':'')+'第 '+(S.qi+1)+' 題，答對 +20 分</div><div style="font-size:1.3em;font-weight:500;line-height:1.4">'+e(q.q)+'</div></div><div>';
+ q.o.forEach(function(o,j){var st='border-color:'+th.ln;if(S.pick!==null){if(j==q.a)st='background:#04342C;border-color:#5DCAA5;color:#E1F5EE';else if(j==S.pick)st='background:#501313;border-color:#F09595;color:#FCEBEB'}h+='<button class="opt" style="'+st+'" onclick="pk('+j+')">'+'ABCD'[j]+'．'+e(o)+'</button>'});
+ h+='</div><div style="min-height:6em">';if(S.pick!==null)h+='<div style="font-size:1.1em;line-height:1.45;margin-bottom:.4em">'+(S.pick==q.a?'答對了。':'再想想。')+e(q.e)+'</div><button class="main" onclick="nx()" style="border-color:'+th.ac+';color:'+th.tx+'">'+(S.qi==n-1?'看成績':'下一題')+'</button>';return h+'</div></div>'}
+function csv(){var t='﻿日期,積分,練習成績,已讀主題,完成行動\n';Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k];t+=k+','+dayX(d)+','+(d.qdone?d.right+'/'+d.qn:'未練習')+','+d.topics.filter(function(_,i){return d.read[i]}).join('／')+','+actN(d)+'/15\n'});return t}
+function logv(){var h='<div style="font-size:1.5em;font-weight:500">學習紀錄</div><div class="sec">每天自動存檔'+(mode==='db'?'（雲端，換裝置也在）':'（本機）')+'，點日期看當天標題。</div>';
+ Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k],op=S.open[k];h+='<button class="box" onclick="tg(\''+k+'\')" style="text-align:left;width:100%"><div class="row" style="justify-content:space-between"><span style="font-weight:500;font-size:1.15em">'+(k===D?'今天 ':'')+fmt(k)+'</span><span style="color:#5DCAA5">+'+dayX(d)+' 分</span></div><div class="sec">練習：'+(d.qdone?d.right+'／'+d.qn:'未練習')+'　行動完成：'+actN(d)+'／15</div><div class="sec">主題：'+(e(d.topics.filter(function(_,i){return d.read[i]}).join('、'))||'尚未開始')+'</div>'+(op?d.heads.map(function(x,i){return '<div class="sec" style="margin-top:.3em;color:'+colorFor(d.topics[i]).ac+'">'+e(d.topics[i])+'：'+e(x)+'</div>'}).join(''):'')+'</button>'});
+ h+='<button class="main" onclick="ex()">匯出紀錄（CSV）</button>';if(S.exp)h+='<div class="sec">'+e(S.exp.msg)+'</div><textarea readonly>'+e(S.exp.text)+'</textarea>';return '<div class="scroll">'+h+'</div>'}
+function bdg(){var d=day(),r=sum(d.read),B=[['五卡通關','讀完五張主題卡',r==5],['滿分達人','練習題全對',!!d.qdone&&d.right==d.qn],['連續 3 天','累計連續學習',streak()>=3],['全勤日','六張卡全部完成',dn()==6],['行動派','今天完成 10 項以上行動',actN(d)>=10],['溫故知新','答對昨日錯題',!!d.revOk||S.revOk]];
+ var h='<div style="font-size:1.5em;font-weight:500">成就與等級</div><div class="sec">等級：見習學員 0、市場觀察員 150、策略分析師 300、投資達人 500 分。</div>';
+ B.forEach(function(b){h+='<div class="box" style="border-color:'+(b[2]?'#5DCAA5':'#33363d')+';'+(b[2]?'':'opacity:.55')+'"><div style="font-weight:500;font-size:1.15em">'+(b[2]?'● ':'○ ')+b[0]+'</div><div class="sec">'+b[1]+(b[2]?'，已解鎖':'，未解鎖')+'</div></div>'});return '<div class="scroll">'+h+'</div>'}
+function R(){if(!CT)return;var h=hdr();if(S.view=='learn')h+=chips()+'<div class="body">'+(S.i<5?topic(S.i):quiz())+'</div>';else h+='<div class="body">'+(S.view=='log'?logv():bdg())+'</div>';
+ h+='<div class="nav">';[['learn','今日'],['log','紀錄'],['bdg','成就']].forEach(function(n){h+='<button class="'+(S.view==n[0]?'on':'')+'" onclick="vw(\''+n[0]+'\')">'+n[1]+'</button>'});
+ document.getElementById('app').innerHTML=h+'</div>';if(DIR){var cd=document.querySelector('.card');if(cd)cd.style.animation=(DIR>0?'slL':'slR')+' .28s ease'}}
+var DIR=0;
+function go(k){if(k<0||k>5)return;DIR=k>S.i?1:k<S.i?-1:0;S.i=k;R();DIR=0}
+(function(){var x0,y0,t0,on=false;
+ document.addEventListener('touchstart',function(ev){if(S.view!='learn'||ev.touches.length!=1){on=false;return}on=true;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;t0=Date.now()},{passive:true});
+ document.addEventListener('touchend',function(ev){if(!on)return;on=false;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)go(S.i+(dx<0?1:-1))},{passive:true});
+ var m=false,mx=0,my=0;
+ document.addEventListener('mousedown',function(ev){m=true;mx=ev.clientX;my=ev.clientY});
+ document.addEventListener('mouseup',function(ev){if(!m)return;m=false;if(S.view!='learn')return;var dx=ev.clientX-mx,dy=ev.clientY-my;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*2)go(S.i+(dx<0?1:-1))});
+})();
+function vw(v){S.view=v;R()}
+function tg(k){S.open[k]=!S.open[k];R()}
+function ta(k,j){var d=day();d.act[k][j]=d.act[k][j]?0:1;save();R()}
+function rd(k){var d=day();if(!d.read[k]){d.read[k]=1;pop('+10');save()}S.i=k<4?k+1:5;R()}
+function pk(j){if(S.pick!==null)return;var q=S.items[S.qi];S.pick=j;if(j==q.a){S.r++;if(q.rv)S.revOk=true;if(!S.practice)pop('+20')}else{var c=JSON.parse(JSON.stringify(q));delete c.rv;S.wrongNew.push(c)}R()}
+function nx(){if(S.pick===null)return;if(S.qi==S.items.length-1){if(!S.practice){var d=day();d.right=S.r;d.qn=S.items.length;d.qdone=1;if(S.revOk)d.revOk=1;ST.carry=S.wrongNew.length?{date:D,items:S.wrongNew}:null;save()}S.practice=false;S.qi=0;S.pick=null;S.r=0;S.wrongNew=[]}else{S.qi++;S.pick=null}R()}
+function rq(){S.practice=true;S.qi=0;S.pick=null;S.r=0;S.wrongNew=[];R()}
+async function ex(){var text=csv();try{var dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:'學習紀錄_'+D.replace(/-/g,'')+'.csv',data:text});S.exp={msg:'已送出下載。若沒有收到檔案，可複製下方文字自行存成 CSV：',text:text};R();return}}catch(x){}try{if(!window.claude){var bl=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download='學習紀錄_'+D.replace(/-/g,'')+'.csv';document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);S.exp={msg:'已送出下載。若沒有收到檔案，可複製下方文字自行存成 CSV：',text:text};R();return}}catch(x){}S.exp={msg:'此環境無法直接下載，請全選下方文字複製保存：',text:text};R()}
+(async function(){
+  try{var r=await fetch('content.json?t='+Date.now(),{cache:'no-store'});CT=await r.json()}catch(x){document.getElementById('app').innerHTML='<div class="sec" style="padding:2em 1em">今日內容載入失敗，請稍後重新整理。</div>';return}
+  D=CT.date;await initStore();day();prepReview();var today=new Date(Date.now()+8*3600*1000).toISOString().slice(0,10);if(today>D)noteMsg='今日內容尚未更新，先複習 '+fmt(D)+' 的內容';
+  var d=day();var f=d.read.indexOf(0);S.i=f<0?5:f;R();save();
+})();
+</script>
+</body>
+</html>
