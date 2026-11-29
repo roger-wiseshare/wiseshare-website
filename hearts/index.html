@@ -144,7 +144,7 @@ const SYM={C:'♣',D:'♦',S:'♠',H:'♥'};
 const RK={11:'J',12:'Q',13:'K',14:'A'};
 const rk=r=>RK[r]||String(r);
 const pts=c=>c.s==='H'?1:(c.s==='S'&&c.r===12?13:0);
-const DEF=['你','阿明','小美','老王'];
+const DEF=['羅傑','珍妮佛','潔西卡','安海瑟薇']; // 南、西、北、東
 let NAMES=DEF.slice();
 try{const s=JSON.parse(localStorage.getItem('hearts_names')||'null');if(Array.isArray(s)&&s.length===4)NAMES=s.map((x,i)=>String(x||'').trim().slice(0,6)||DEF[i]);}catch(e){}
 const dirTxt=d=>({left:'左手邊的'+NAMES[1],right:'右手邊的'+NAMES[3],across:'對面的'+NAMES[2],none:'不傳牌'})[d];
