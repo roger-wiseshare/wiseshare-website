@@ -15,8 +15,13 @@ button:active{transform:scale(.98)}
 .chips{display:flex;gap:.35em}
 .chip{flex:1;height:2.2em;padding:0;font-size:1em;position:relative;transition:background .25s,border-color .25s}
 .chip.done::after{content:"";position:absolute;top:.3em;right:.3em;width:.4em;height:.4em;border-radius:50%;background:#5DCAA5}
-.body{flex:1;min-height:0;display:flex;flex-direction:column}
-.card{touch-action:pan-y;flex:1;min-height:0;border-radius:.9em;padding:.7em .85em;display:flex;flex-direction:column;justify-content:space-between;gap:.3em;border:1px solid;animation:in .35s ease}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.card{touch-action:pan-y;flex:1;min-height:0;border-radius:.9em;padding:.7em .85em;display:flex;flex-direction:column;justify-content:space-between;gap:.3em;border:1px solid;animation:in .35s ease;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.card>*{flex-shrink:0}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:.7em;font-size:.85em;padding:.25em .8em;border-radius:1em;background:rgba(14,15,18,.82);color:#85B7EB;pointer-events:none;animation:in .3s ease}
+.lh{font-size:1.2em;font-weight:500;line-height:1.35;margin-top:.5em}
+.bl{display:flex;gap:.45em;font-size:1.15em;line-height:1.45;padding:.1em 0}
+.tb{border:1px solid rgba(255,255,255,.18);border-radius:.6em;padding:.45em .6em;margin:.3em 0;font-size:1.15em;line-height:1.45}
 @keyframes slL{from{opacity:.2;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:.2;transform:translateX(-36px)}to{opacity:1;transform:none}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .kv{display:flex;justify-content:space-between;gap:.5em;padding:.22em 0;border-top:1px solid rgba(255,255,255,.14);font-size:1.15em;line-height:1.3}
@@ -35,6 +40,7 @@ button:active{transform:scale(.98)}
 .main{width:100%;height:2.4em;font-size:1.1em}
 textarea{width:100%;height:7em;background:#1c1f25;color:#e8e8e6;border:1px solid #4a4d55;border-radius:.6em;font-size:.9em;padding:.5em}
 .warn{font-size:.8em;color:#EF9F27}
+input{width:100%;height:2.4em;background:#1c1f25;color:#e8e8e6;border:1px solid #4a4d55;border-radius:.6em;font-size:1.05em;padding:0 .7em;font-family:inherit}
 </style>
 </head>
 <body>
@@ -46,15 +52,15 @@ function colorFor(n){return COL[0]}
 var QZ=COL[0];
 var LV=[[0,'見習學員'],[150,'市場觀察員'],[300,'策略分析師'],[500,'投資達人']];
 var CT=null,D='',ST={days:{},carry:null,reviewFor:null},ref=null,mode='local',noteMsg='';
-var S={view:'learn',i:0,qi:0,pick:null,r:0,wrongNew:[],practice:false,items:[],open:{},exp:'',revOk:false};
+var S={lib:{idx:null,busy:0,open:'',q:'',cache:{}},rv:null,view:'learn',i:0,qi:0,pick:null,r:0,wrongNew:[],practice:false,items:[],open:{},exp:'',revOk:false};
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function safeUrl(u){return /^https:\/\//.test(u)?u:'#'}
 function prevDay(d){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)}
 function fmt(d){var p=d.split('-');return p[1]+'／'+p[2]}
-function newDay(){return {topics:CT.cards.map(function(c){return c.t}),heads:CT.cards.map(function(c){return c.h}),read:[0,0,0,0,0],act:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],right:0,qn:0,qdone:0,revOk:0}}
-function day(){if(!ST.days[D])ST.days[D]=newDay();return ST.days[D]}
+function newDay(){return {topics:CT.cards.map(function(c){return c.t}),heads:CT.cards.map(function(c){return c.h}),read:CT.cards.map(function(){return 0}),act:CT.cards.map(function(){return [0,0,0]}),right:0,qn:0,qdone:0,revOk:0}}
+function day(){var r=ST.days[D],ts=CT.cards.map(function(c){return c.t}).join('|');if(!r||r.topics.join('|')!==ts)r=ST.days[D]=newDay();return r}
 function sum(a){var n=0;a.forEach(function(v){n+=v});return n}
-function dayX(d){var r=sum(d.read);return r*10+(d.right||0)*20+(d.qdone&&d.right==d.qn&&d.qn>0?30:0)+(r==5?20:0)}
+function dayX(d){var r=sum(d.read);return r*10+(d.right||0)*20+(d.qdone&&d.right==d.qn&&d.qn>0?30:0)+(r==d.read.length?20:0)}
 function actN(d){var n=0;d.act.forEach(function(a){n+=sum(a)});return n}
 function total(){var t=0;Object.keys(ST.days).forEach(function(k){if(k!==D)t+=dayX(ST.days[k])});var d=day();return t+dayX(d)+(d.qdone?0:S.r*20)}
 function streak(){var n=0,k=D,has=function(k){var d=ST.days[k];return d&&(sum(d.read)>0||d.qdone)};if(!has(k))k=prevDay(k);while(has(k)){n++;k=prevDay(k)}return n}
@@ -81,11 +87,21 @@ function prepReview(){
   S.items=rv.map(function(q){var c=JSON.parse(JSON.stringify(q));c.rv=1;return c}).concat(CT.quiz);
 }
 function pop(s){var x=document.createElement('div');x.className='pop';x.textContent=s;document.getElementById('app').appendChild(x);setTimeout(function(){x.remove()},1000)}
-function hdr(){var p=total(),nx=LV.find(function(l){return l[0]>p}),off=100.5*(1-dn()/6);
- return '<div class="row" style="justify-content:space-between"><div class="row"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="今日完成 '+dn()+' 之 6"><circle cx="20" cy="20" r="16" fill="none" stroke="#2a2d33" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#5DCAA5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'" transform="rotate(-90 20 20)" style="transition:stroke-dashoffset .6s ease"/><text x="20" y="24" text-anchor="middle" font-size="11" fill="#e8e8e6">'+dn()+'/6</text></svg><div><div class="sec">'+lvl(p)+(nx?'　再 '+(nx[0]-p)+' 分升級':'')+'</div><div style="font-size:1.25em;font-weight:500;line-height:1.2">'+p+' 分</div></div></div><div style="text-align:right;line-height:1.35"><div class="sec">'+fmt(D)+'</div><div style="font-size:.9em;color:#EF9F27">連續 '+streak()+' 天</div></div></div>'+(noteMsg?'<div class="warn">'+e(noteMsg)+'</div>':'');
+function hdr(){var p=total(),nx=LV.find(function(l){return l[0]>p}),T=CT.cards.length+1,off=100.5*(1-dn()/T);
+ return '<div class="row" style="justify-content:space-between"><div class="row"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="今日完成 '+dn()+' 之 '+T+'"><circle cx="20" cy="20" r="16" fill="none" stroke="#2a2d33" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#5DCAA5" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'" transform="rotate(-90 20 20)" style="transition:stroke-dashoffset .6s ease"/><text x="20" y="24" text-anchor="middle" font-size="11" fill="#e8e8e6">'+dn()+'/'+T+'</text></svg><div><div class="sec">'+lvl(p)+(nx?'　再 '+(nx[0]-p)+' 分升級':'')+'</div><div style="font-size:1.25em;font-weight:500;line-height:1.2">'+p+' 分</div></div></div><div style="text-align:right;line-height:1.35"><div class="sec">'+fmt(D)+'</div><div style="font-size:.9em;color:#EF9F27">連續 '+streak()+' 天</div></div></div>'+(noteMsg?'<div class="warn">'+e(noteMsg)+'</div>':'');
 }
-function chips(){var d=day(),h='<div class="chips">';for(var k=0;k<6;k++){var dd=k<5?d.read[k]:d.qdone,th=k<5?colorFor(CT.cards[k].t):QZ,on=S.i==k;h+='<button class="chip'+(dd?' done':'')+'" onclick="go('+k+')" style="'+(on?'background:'+th.bg+';border-color:'+th.ac+';color:'+th.tx:'')+'">'+(k<5?e(CT.cards[k].t):'練習')+'</button>'}return h+'</div>'}
-function topic(k){var c=CT.cards[k],th=colorFor(c.t),d=day(),h='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">'+e(c.t)+'</span><span style="margin-left:auto;color:'+th.ac+';font-size:1em">'+(k+1)+'／6</span></div><div style="font-size:1.5em;font-weight:500;line-height:1.3">'+e(c.h)+'</div><div>';
+function chips(){var d=day(),h='<div class="chips">';var N=CT.cards.length;for(var k=0;k<=N;k++){var dd=k<N?d.read[k]:d.qdone,th=k<N?colorFor(CT.cards[k].t):QZ,on=S.i==k;h+='<button class="chip'+(dd?' done':'')+'" onclick="go('+k+')" style="'+(on?'background:'+th.bg+';border-color:'+th.ac+';color:'+th.tx:'')+'">'+(k<N?e(CT.cards[k].short||CT.cards[k].t):'練習')+'</button>'}return h+'</div>'}
+function lesson(k){var c=CT.cards[k],th=colorFor(c.t),h='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">'+e(c.t)+'</span><span style="margin-left:auto;color:'+th.ac+';font-size:1em">'+(k+1)+'／'+(CT.cards.length+1)+'</span></div><div style="font-size:1.5em;font-weight:500;line-height:1.3">'+e(c.h)+'</div>';
+ h+=lbody(c,th);
+ return h+tail(k,th)}
+function lbody(c,th,wl){
+ var h='';c.blocks.forEach(function(b){h+='<div class="lh" style="color:'+th.ac+'">'+e(b.h)+'</div>';if(b.p)h+='<div style="font-size:1.15em;line-height:1.5">'+e(b.p)+'</div>';(b.bullets||[]).forEach(function(x){h+='<div class="bl"><span style="color:'+th.ac+'">•</span><span>'+e(x)+'</span></div>'});if(b.table)b.table.rows.forEach(function(r){h+='<div class="tb"><div style="font-weight:500;color:'+th.ac+'">'+e(r[0])+'</div>';for(var i=1;i<r.length;i++)h+='<div><span style="color:'+th.ac+'">'+e(b.table.head[i])+'｜</span>'+e(r[i])+'</div>';h+='</div>'});if(b.note)h+='<div class="sec">'+e(b.note)+'</div>'});
+ if(wl)(c.L||[]).forEach(function(l){h+='<a class="lk" style="color:'+th.ac+'" href="'+safeUrl(l[1])+'" target="_blank" rel="noopener noreferrer">↗ '+e(l[0])+'</a>'});return h}
+function tail(k,th){var c=CT.cards[k],d=day(),h='<div style="margin-top:.6em"><div style="font-size:1.15em;color:'+th.ac+';margin-bottom:.1em">今天就能做的三件事（點選打勾）</div>';
+ c.A.forEach(function(a,j){var on=d.act[k][j];h+='<button class="act" onclick="ta('+k+','+j+')"><i style="color:'+(on?'#5DCAA5':th.ac)+'">'+(on?'☑':'☐')+'</i><span style="'+(on?'opacity:.6;text-decoration:line-through':'')+'">'+e(a)+'</span></button>'});
+ h+='</div><div>';c.L.forEach(function(l){h+='<a class="lk" style="color:'+th.ac+'" href="'+safeUrl(l[1])+'" target="_blank" rel="noopener noreferrer">↗ '+e(l[0])+'</a>'});
+ return h+'</div><button class="main" onclick="rd('+k+')" style="border-color:'+th.ac+';color:'+th.tx+'">'+(d.read[k]?'已讀完　+10 分':'我讀完了　+10 分')+'</button></div>'}
+function topic(k){if(CT.cards[k].blocks)return lesson(k);var c=CT.cards[k],th=colorFor(c.t),d=day(),h='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">'+e(c.t)+'</span><span style="margin-left:auto;color:'+th.ac+';font-size:1em">'+(k+1)+'／'+(CT.cards.length+1)+'</span></div><div style="font-size:1.5em;font-weight:500;line-height:1.3">'+e(c.h)+'</div><div>';
  c.rows.forEach(function(r){h+='<div class="kv"><span style="color:'+th.ac+'">'+e(r[0])+'</span><b>'+e(r[1])+'</b></div>'});
  h+='</div><div style="font-size:1.15em;line-height:1.4"><span style="color:'+th.ac+'">重點｜</span>'+e(c.why)+'</div><div><div style="font-size:1.15em;color:'+th.ac+';margin-bottom:.1em">今天就能做的三件事（點選打勾）</div>';
  c.A.forEach(function(a,j){var on=d.act[k][j];h+='<button class="act" onclick="ta('+k+','+j+')"><i style="color:'+(on?'#5DCAA5':th.ac)+'">'+(on?'☑':'☐')+'</i><span style="'+(on?'opacity:.6;text-decoration:line-through':'')+'">'+e(a)+'</span></button>'});
@@ -96,18 +112,53 @@ function quiz(){var th=QZ,d=day(),n=S.items.length,h='<div class="card" style="b
  var q=S.items[S.qi];h+='<div><div style="font-size:.95em;color:'+th.ac+';margin-bottom:.3em">'+(q.rv?'昨日錯題複習　':'')+(S.practice?'練習模式　':'')+'第 '+(S.qi+1)+' 題，答對 +20 分</div><div style="font-size:1.3em;font-weight:500;line-height:1.4">'+e(q.q)+'</div></div><div>';
  q.o.forEach(function(o,j){var st='border-color:'+th.ln;if(S.pick!==null){if(j==q.a)st='background:#04342C;border-color:#5DCAA5;color:#E1F5EE';else if(j==S.pick)st='background:#501313;border-color:#F09595;color:#FCEBEB'}h+='<button class="opt" style="'+st+'" onclick="pk('+j+')">'+'ABCD'[j]+'．'+e(o)+'</button>'});
  h+='</div><div style="min-height:6em">';if(S.pick!==null)h+='<div style="font-size:1.1em;line-height:1.45;margin-bottom:.4em">'+(S.pick==q.a?'答對了。':'再想想。')+e(q.e)+'</div><button class="main" onclick="nx()" style="border-color:'+th.ac+';color:'+th.tx+'">'+(S.qi==n-1?'看成績':'下一題')+'</button>';return h+'</div></div>'}
-function csv(){var t='﻿日期,積分,練習成績,已讀主題,完成行動\n';Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k];t+=k+','+dayX(d)+','+(d.qdone?d.right+'/'+d.qn:'未練習')+','+d.topics.filter(function(_,i){return d.read[i]}).join('／')+','+actN(d)+'/15\n'});return t}
+function csv(){var t='﻿日期,積分,練習成績,已讀主題,完成行動\n';Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k];t+=k+','+dayX(d)+','+(d.qdone?d.right+'/'+d.qn:'未練習')+','+d.topics.filter(function(_,i){return d.read[i]}).join('／')+','+actN(d)+'/'+d.act.length*3+'\n'});return t}
 function logv(){var h='<div style="font-size:1.5em;font-weight:500">學習紀錄</div><div class="sec">每天自動存檔'+(mode==='db'?'（雲端，換裝置也在）':'（本機）')+'，點日期看當天標題。</div>';
- Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k],op=S.open[k];h+='<button class="box" onclick="tg(\''+k+'\')" style="text-align:left;width:100%"><div class="row" style="justify-content:space-between"><span style="font-weight:500;font-size:1.15em">'+(k===D?'今天 ':'')+fmt(k)+'</span><span style="color:#5DCAA5">+'+dayX(d)+' 分</span></div><div class="sec">練習：'+(d.qdone?d.right+'／'+d.qn:'未練習')+'　行動完成：'+actN(d)+'／15</div><div class="sec">主題：'+(e(d.topics.filter(function(_,i){return d.read[i]}).join('、'))||'尚未開始')+'</div>'+(op?d.heads.map(function(x,i){return '<div class="sec" style="margin-top:.3em;color:'+colorFor(d.topics[i]).ac+'">'+e(d.topics[i])+'：'+e(x)+'</div>'}).join(''):'')+'</button>'});
+ Object.keys(ST.days).sort().reverse().forEach(function(k){var d=ST.days[k],op=S.open[k];h+='<button class="box" onclick="tg(\''+k+'\')" style="text-align:left;width:100%"><div class="row" style="justify-content:space-between"><span style="font-weight:500;font-size:1.15em">'+(k===D?'今天 ':'')+fmt(k)+'</span><span style="color:#5DCAA5">+'+dayX(d)+' 分</span></div><div class="sec">練習：'+(d.qdone?d.right+'／'+d.qn:'未練習')+'　行動完成：'+actN(d)+'／'+d.act.length*3+'</div><div class="sec">主題：'+(e(d.topics.filter(function(_,i){return d.read[i]}).join('、'))||'尚未開始')+'</div>'+(op?d.heads.map(function(x,i){return '<div class="sec" style="margin-top:.3em;color:'+colorFor(d.topics[i]).ac+'">'+e(d.topics[i])+'：'+e(x)+'</div>'}).join(''):'')+'</button>'});
  h+='<button class="main" onclick="ex()">匯出紀錄（CSV）</button>';if(S.exp)h+='<div class="sec">'+e(S.exp.msg)+'</div><textarea readonly>'+e(S.exp.text)+'</textarea>';return '<div class="scroll">'+h+'</div>'}
-function bdg(){var d=day(),r=sum(d.read),B=[['五卡通關','讀完五張主題卡',r==5],['滿分達人','練習題全對',!!d.qdone&&d.right==d.qn],['連續 3 天','累計連續學習',streak()>=3],['全勤日','六張卡全部完成',dn()==6],['行動派','今天完成 10 項以上行動',actN(d)>=10],['溫故知新','答對昨日錯題',!!d.revOk||S.revOk]];
+function bdg(){var d=day(),r=sum(d.read),B=[['全部通關','讀完所有主題卡',r==d.read.length],['滿分達人','練習題全對',!!d.qdone&&d.right==d.qn],['連續 3 天','累計連續學習',streak()>=3],['全勤日','主題卡與練習題全部完成',dn()==CT.cards.length+1],['行動派','今天完成 10 項以上行動',actN(d)>=10],['溫故知新','答對昨日錯題',!!d.revOk||S.revOk]];
  var h='<div style="font-size:1.5em;font-weight:500">成就與等級</div><div class="sec">等級：見習學員 0、市場觀察員 150、策略分析師 300、投資達人 500 分。</div>';
  B.forEach(function(b){h+='<div class="box" style="border-color:'+(b[2]?'#5DCAA5':'#33363d')+';'+(b[2]?'':'opacity:.55')+'"><div style="font-weight:500;font-size:1.15em">'+(b[2]?'● ':'○ ')+b[0]+'</div><div class="sec">'+b[1]+(b[2]?'，已解鎖':'，未解鎖')+'</div></div>'});return '<div class="scroll">'+h+'</div>'}
-function R(){if(!CT)return;var h=hdr();if(S.view=='learn')h+=chips()+'<div class="body">'+(S.i<5?topic(S.i):quiz())+'</div>';else h+='<div class="body">'+(S.view=='log'?logv():bdg())+'</div>';
- h+='<div class="nav">';[['learn','今日'],['log','紀錄'],['bdg','成就']].forEach(function(n){h+='<button class="'+(S.view==n[0]?'on':'')+'" onclick="vw(\''+n[0]+'\')">'+n[1]+'</button>'});
- document.getElementById('app').innerHTML=h+'</div>';if(DIR){var cd=document.querySelector('.card');if(cd)cd.style.animation=(DIR>0?'slL':'slR')+' .28s ease'}}
+
+function loadDay(k){return fetch('archive/'+k+'.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){S.lib.cache[k]=j}).catch(function(){S.lib.cache[k]={err:1}})}
+function libList(){var q=(S.lib.q||'').trim().toLowerCase(),L=S.lib.idx||[];var a=L.filter(function(x){return !q||(x.date+x.title+(x.heads||[]).join('')).toLowerCase().indexOf(q)>=0});if(!a.length)return '<div class="sec">'+(L.length?'找不到符合的新知。':'新知庫還沒有資料，之後每天的「每日新知」都會存在這裡。')+'</div>';return a.map(function(x){return '<button class="box" onclick="lo(\''+x.date+'\')" style="text-align:left;width:100%"><div class="sec">'+x.date.replace(/-/g,'／')+'</div><div style="font-weight:500;font-size:1.15em;line-height:1.35">'+e(x.title)+'</div></button>'}).join('')}
+function libd(){var k=S.lib.open,x=S.lib.cache[k],th=COL[0],h='<button class="main" onclick="lc()">← 回新知庫</button>';
+ if(!x)return '<div class="scroll">'+h+'<div class="sec">載入中…</div></div>';
+ if(x.err)return '<div class="scroll">'+h+'<div class="sec">這一天的內容讀取失敗，請稍後再試。</div></div>';
+ h+='<div class="box" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'"><div class="sec">'+e(k.replace(/-/g,'／'))+'</div><div style="font-size:1.5em;font-weight:500;line-height:1.3">'+e(x.card.h)+'</div>'+lbody(x.card,th,1)+'</div>';
+ if(x.quiz&&x.quiz.length)h+='<button class="main" onclick="rvStart(\''+k+'\')">重考這一天（'+x.quiz.length+' 題）</button>';
+ return '<div class="scroll">'+h+'</div>'}
+function libv(){if(S.lib.open)return libd();
+ if(!S.lib.idx&&!S.lib.busy){S.lib.busy=1;fetch('archive/index.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(j){S.lib.idx=(Array.isArray(j)?j:[]).sort(function(a,b){return a.date<b.date?1:-1});S.lib.busy=0;if(S.view=='lib')R()})}
+ var h='<div style="font-size:1.5em;font-weight:500">新知庫</div><div class="sec">每天的「每日新知」都會存在這裡，可搜尋、重讀、重考。</div>';
+ if(!S.lib.idx)return '<div class="scroll">'+h+'<div class="sec">載入中…</div></div>';
+ h+='<button class="main" onclick="rvStart(\'\')">複習測驗（隨機 5 題）</button><input id="lq" placeholder="搜尋日期或關鍵字" value="'+e(S.lib.q||'')+'" oninput="S.lib.q=this.value;document.getElementById(\'libl\').innerHTML=libList()"><div id="libl" style="display:flex;flex-direction:column;gap:.5em">'+libList()+'</div>';
+ return '<div class="scroll">'+h+'</div>'}
+function lo(k){S.lib.open=k;if(!S.lib.cache[k])loadDay(k).then(function(){if(S.view=='lib'&&S.lib.open==k)R()});R()}
+function lc(){S.lib.open='';R()}
+async function rvStart(k){S.view='rev';S.rv={loading:1};R();var dates=k?[k]:(S.lib.idx||[]).map(function(x){return x.date});
+ await Promise.all(dates.map(function(d){return S.lib.cache[d]?0:loadDay(d)}));var items=[];
+ dates.forEach(function(d){var x=S.lib.cache[d];if(x&&x.quiz)x.quiz.forEach(function(q){var c=JSON.parse(JSON.stringify(q));c.date=d;items.push(c)})});
+ if(!k){for(var i=items.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=items[i];items[i]=items[j];items[j]=t}items=items.slice(0,5)}
+ S.rv={items:items,qi:0,pick:null,r:0,wrong:[],src:k||''};R()}
+function revv(){var v=S.rv,th=COL[0],c='<div class="card" style="background:'+th.bg+';border-color:'+th.ln+';color:'+th.tx+'">';
+ if(!v||v.loading)return c+'<div class="sec">載入中…</div></div>';
+ var n=v.items.length,hd='<div class="row"><span style="color:'+th.ac+';font-size:1.3em;font-weight:500">複習測驗</span><span style="margin-left:auto;color:'+th.ac+'">'+(v.qi<n?'第 '+(v.qi+1)+'／'+n+' 題':'')+'</span></div>';
+ if(!n)return c+hd+'<div style="font-size:1.15em">新知庫還沒有可複習的題目。</div><button class="main" onclick="rx()">回新知庫</button></div>';
+ if(v.qi>=n){var w='';v.wrong.forEach(function(q){w+='<div class="tb"><div style="color:'+th.ac+'">'+q.date.replace(/-/g,'／')+'</div><div>'+e(q.q)+'</div><div>正解｜'+e(q.o[q.a])+'</div><div class="sec">'+e(q.e)+'</div></div>'});
+  return c+hd+'<div style="font-size:1.5em;font-weight:500">答對 '+v.r+'／'+n+'</div><div class="sec">複習測驗不計分，只用來加深記憶。</div>'+(w?'<div style="font-size:1.15em;color:'+th.ac+'">需要再看一次：</div>'+w:'<div style="font-size:1.15em">全部答對。</div>')+'<button class="main" onclick="rvStart(\''+v.src+'\')">再測一次</button><button class="main" onclick="rx()">回新知庫</button></div>'}
+ var q=v.items[v.qi];c+=hd+'<div><div style="font-size:.95em;color:'+th.ac+';margin-bottom:.3em">來自 '+q.date.replace(/-/g,'／')+' 的新知</div><div style="font-size:1.3em;font-weight:500;line-height:1.4">'+e(q.q)+'</div></div><div>';
+ q.o.forEach(function(o,j){var st='border-color:'+th.ln;if(v.pick!==null){if(j==q.a)st='background:#04342C;border-color:#5DCAA5;color:#E1F5EE';else if(j==v.pick)st='background:#501313;border-color:#F09595;color:#FCEBEB'}c+='<button class="opt" style="'+st+'" onclick="rvPk('+j+')">'+'ABCD'[j]+'．'+e(o)+'</button>'});
+ c+='</div><div style="min-height:6em">';if(v.pick!==null)c+='<div style="font-size:1.1em;line-height:1.45;margin-bottom:.4em">'+(v.pick==q.a?'答對了。':'再想想。')+e(q.e)+'</div><button class="main" onclick="rvNx()" style="border-color:'+th.ac+';color:'+th.tx+'">'+(v.qi==n-1?'看成績':'下一題')+'</button>';
+ return c+'</div></div>'}
+function rvPk(j){var v=S.rv;if(!v||v.pick!==null)return;var q=v.items[v.qi];v.pick=j;if(j==q.a)v.r++;else v.wrong.push(q);R()}
+function rvNx(){var v=S.rv;if(!v||v.pick===null)return;v.qi++;v.pick=null;R()}
+function rx(){S.view='lib';S.rv=null;R()}
+function R(){if(!CT)return;var h=hdr();if(S.view=='learn')h+=chips()+'<div class="body">'+(S.i<CT.cards.length?topic(S.i):quiz())+'</div>';else h+='<div class="body">'+(S.view=='lib'?libv():S.view=='rev'?revv():S.view=='log'?logv():bdg())+'</div>';
+ h+='<div class="nav">';[['learn','今日'],['lib','新知庫'],['log','紀錄'],['bdg','成就']].forEach(function(n){h+='<button class="'+((S.view==n[0]||(n[0]=='lib'&&S.view=='rev'))?'on':'')+'" onclick="vw(\''+n[0]+'\')">'+n[1]+'</button>'});
+ document.getElementById('app').innerHTML=h+'</div>';var cd=document.querySelector('.card');if(cd){if(DIR)cd.style.animation=(DIR>0?'slL':'slR')+' .28s ease';if(cd.scrollHeight>cd.clientHeight+6){cd.parentNode.insertAdjacentHTML('beforeend','<div class="hint" id="hint">↓ 向下捲動</div>');cd.addEventListener('scroll',function(){var x=document.getElementById('hint');if(x)x.remove()},{once:true})}}}
 var DIR=0;
-function go(k){if(k<0||k>5)return;DIR=k>S.i?1:k<S.i?-1:0;S.i=k;R();DIR=0}
+function go(k){if(k<0||k>CT.cards.length)return;DIR=k>S.i?1:k<S.i?-1:0;S.i=k;R();DIR=0}
 (function(){var x0,y0,t0,on=false;
  document.addEventListener('touchstart',function(ev){if(S.view!='learn'||ev.touches.length!=1){on=false;return}on=true;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;t0=Date.now()},{passive:true});
  document.addEventListener('touchend',function(ev){if(!on)return;on=false;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
@@ -119,7 +170,7 @@ function go(k){if(k<0||k>5)return;DIR=k>S.i?1:k<S.i?-1:0;S.i=k;R();DIR=0}
 function vw(v){S.view=v;R()}
 function tg(k){S.open[k]=!S.open[k];R()}
 function ta(k,j){var d=day();d.act[k][j]=d.act[k][j]?0:1;save();R()}
-function rd(k){var d=day();if(!d.read[k]){d.read[k]=1;pop('+10');save()}S.i=k<4?k+1:5;R()}
+function rd(k){var d=day();if(!d.read[k]){d.read[k]=1;pop('+10');save()}S.i=k<CT.cards.length-1?k+1:CT.cards.length;R()}
 function pk(j){if(S.pick!==null)return;var q=S.items[S.qi];S.pick=j;if(j==q.a){S.r++;if(q.rv)S.revOk=true;if(!S.practice)pop('+20')}else{var c=JSON.parse(JSON.stringify(q));delete c.rv;S.wrongNew.push(c)}R()}
 function nx(){if(S.pick===null)return;if(S.qi==S.items.length-1){if(!S.practice){var d=day();d.right=S.r;d.qn=S.items.length;d.qdone=1;if(S.revOk)d.revOk=1;ST.carry=S.wrongNew.length?{date:D,items:S.wrongNew}:null;save()}S.practice=false;S.qi=0;S.pick=null;S.r=0;S.wrongNew=[]}else{S.qi++;S.pick=null}R()}
 function rq(){S.practice=true;S.qi=0;S.pick=null;S.r=0;S.wrongNew=[];R()}
@@ -127,7 +178,7 @@ async function ex(){var text=csv();try{var dl=window.claude&&await claude.use('d
 (async function(){
   try{var r=await fetch('content.json?t='+Date.now(),{cache:'no-store'});CT=await r.json()}catch(x){document.getElementById('app').innerHTML='<div class="sec" style="padding:2em 1em">今日內容載入失敗，請稍後重新整理。</div>';return}
   D=CT.date;await initStore();day();prepReview();var today=new Date(Date.now()+8*3600*1000).toISOString().slice(0,10);if(today>D)noteMsg='今日內容尚未更新，先複習 '+fmt(D)+' 的內容';
-  var d=day();var f=d.read.indexOf(0);S.i=f<0?5:f;R();save();
+  var d=day();var f=d.read.indexOf(0);S.i=f<0?CT.cards.length:f;R();save();
 })();
 </script>
 </body>
