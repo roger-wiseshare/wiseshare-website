@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ex b{display:block;font-size:15px}.ex p{margin:2px 0 0}.ex.new{border:2px solid #e8b93a}
 .tn{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#2f7de1;color:#fff;font-size:12px;font-weight:700;margin-right:5px}
 .al{border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.5;color:#111}.al.r{background:#ffc9c4;border:2px solid #d93025}.al.o{background:#ffc9c4;border:2px solid #d93025}.al.g{background:#cfe3ff;border:2px solid #2f7de1}.al.b{background:#cfe3ff;border:2px solid #2f7de1}
-.sit{background:#0001;border-radius:6px;padding:3px 6px}.tt{display:inline!important;font-size:inherit!important;margin-right:4px}.nx{opacity:.8;font-size:12.5px}
+.sit{background:#0001;border-radius:6px;padding:3px 6px}.tt{display:inline!important;font-size:inherit!important;margin-right:4px}.nx{opacity:.8;font-size:12.5px}.wn{color:#b3261e;font-weight:700;font-size:13px}
 .exh{opacity:.8;font-size:14.5px;line-height:1.6}
 #art.learn #artimg,#art.learn .cap{display:none}
 #art.learn #explain{display:flex}
@@ -228,6 +228,26 @@ function nearestOwn(b,r,c,p,di){
   for(let k=-4;k<=4;k++){if(!k)continue;const rr=r+dr*k,cc=c+dc*k;if(rr>=0&&cc>=0&&rr<N&&cc<N&&b[rr*N+cc]===p&&(!best||Math.abs(k)<best[0]))best=[Math.abs(k),rr,cc];}
   return best;
 }
+/* 對手殺著：回傳 {win:[立即連五], strong:[形成活四／四三／雙活三等必勝威脅]} */
+function dangerCells(b,q){
+  const win=[],strong=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(b[r*N+c]!==0)continue;
+    const a=cellScore(b,r,c,q);
+    if(a.five){win.push([r,c]);continue;}
+    const x=analyze(b,r,c,q);
+    if(x.o4>0||x.c4>=2||(x.c4>=1&&x.o3>=1)||x.o3>=2)strong.push([r,c]);
+  }
+  return {win,strong};
+}
+const clN=(cs,n=4)=>cl(cs.slice(0,n))+(cs.length>n?` 等 ${cs.length} 處`:'');
+function dangerHTML(){
+  if(G.over||G.turn!==G.human||G.thinking)return '';
+  const d=dangerCells(G.board,opp(G.human)),o=[];
+  if(d.win.length)o.push(`<div class="al r">⛔ <b>殺著預警</b>：對手下在 ${clN(d.win)} 就會連成五子，你若不處理就輸了！</div>`);
+  if(d.strong.length)o.push(`<div class="al r">⛔ <b>殺著預警</b>：你若沒顧到，對手下在 ${clN(d.strong)} 會形成活四或雙重威脅，幾乎必輸。</div>`);
+  return o.join('');
+}
 /* 局勢評估（做局觀）：回傳一段文字 */
 function situation(b,p){
   const q=opp(p),my=threats(b,p),op=threats(b,q);
@@ -284,7 +304,13 @@ function suggestFor(b,p){
       const nxt=suggestNext(b2,p);
       nx=`預期對手會下 ${coord(rep[0],rep[1])}${nxt?`；之後你可考慮 ${coord(nxt[0],nxt[1])}（${nxt[2]}）`:''}。`;
     }catch(_){}
-    out.push([r,c,t,e,nx]);
+    let warn='';
+    if(!me.five){
+      const b3=b.slice();b3[r*N+c]=p;const dd=dangerCells(b3,q);
+      if(dd.win.length)warn=`下完後對手可直接下 ${clN(dd.win,3)} 連成五子！`;
+      else if(dd.strong.length)warn=`下完後對手可下 ${clN(dd.strong,3)}，形成活四或雙重威脅（可能輸棋）。`;
+    }
+    out.push([r,c,t,e,nx,warn]);
   }
   return out;
 }
@@ -312,12 +338,12 @@ function alertHTML(){
 function renderExplain(){
   const box=$('explain');if(!box||G.level!=='learn')return;
   let m=null;for(let i=G.moves.length-1;i>=0;i--)if(G.moves[i].why){m=G.moves[i];break;}
-  let body='';
+  let body=dangerHTML();
   if(!m)body+='<div class="exh">對手每下一步，這裡就會說明它這一手的意圖，並提示你下一步可以怎麼下。</div>';
   else{
     const idx=G.moves.indexOf(m)+1,live=m===G.moves[G.moves.length-1]&&!G.over&&m.tips&&m.tips.length;
     body+=`<div class="ex new"><b>第 ${idx} 手・${m.p==='B'?'黑':'白'} ${coord(m.r,m.c)}｜${m.why[0]}</b><p>${m.why[1]}</p>`+
-      (live?`<p class="sit">🧭 ${m.sit||''}</p><b style="margin-top:6px">🎯 你可以這樣下（棋盤藍圈標示）</b>`+m.tips.map((t,i)=>`<p><span class="tn">${i+1}</span><b class="tt">${coord(t[0],t[1])}｜${t[2]}</b>${t[3]}${t[4]?`<br><small class="nx">↳ ${t[4]}</small>`:''}</p>`).join(''):'')+'</div>';
+      (live?`<p class="sit">🧭 ${m.sit||''}</p><b style="margin-top:6px">🎯 你可以這樣下（棋盤藍圈標示）</b>`+m.tips.map((t,i)=>`<p><span class="tn">${i+1}</span><b class="tt">${coord(t[0],t[1])}｜${t[2]}</b>${t[3]}${t[4]?`<br><small class="nx">↳ ${t[4]}</small>`:''}${t[5]?`<br><small class="wn">⚠️ ${t[5]}</small>`:''}</p>`).join(''):'')+'</div>';
   }
   box.innerHTML='<h3>💡 對手思路解說</h3><div id="exlist">'+body+'</div>';
 }
@@ -547,6 +573,13 @@ function draw(){
   if(G.hover&&!G.over&&G.turn===G.human&&!G.thinking&&G.board[G.hover[0]*N+G.hover[1]]===0)stone(G.hover[0],G.hover[1],G.human,.45);
   const last=G.moves[G.moves.length-1];
   if(last){g.fillStyle='#e03030';g.beginPath();g.arc(m*(last.c+1),m*(last.r+1),m*.11,0,7);g.fill();}
+  if(G.level==='learn'&&!G.over&&G.turn===G.human&&!G.thinking){
+    const d=dangerCells(G.board,opp(G.human));
+    [...d.win.map(x=>[x,'連五']),...d.strong.map(x=>[x,'險'])].forEach(([[r,c],lab])=>{
+      const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle='#b3261e';g.fillStyle='#b3261e';g.lineWidth=Math.max(2,m*.1);
+      g.globalAlpha=.16;g.beginPath();g.arc(x,y,R*.95,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,R*.95,0,7);g.stroke();
+      g.font='bold '+Math.round(m*.34)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#b3261e';g.lineWidth=3;g.strokeText(lab,x,y-R*1.35);g.fillText(lab,x,y-R*1.35);g.fillStyle='#b3261e';g.restore();});
+  }
   if(G.level!=='learn'&&!G.over){
     const hh=G.human,aa=opp(hh);
     const ring=(r,c,col,dash,lab)=>{const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,m*.09);g.setLineDash([m*.14,m*.09]);g.beginPath();g.arc(x,y,R*(dash?.95:1.1),0,7);g.stroke();
