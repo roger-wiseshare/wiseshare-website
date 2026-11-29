@@ -101,14 +101,10 @@ tr.tot td{font-weight:700;background:var(--tag)}
 .seat .nm{box-shadow:0 2px 0 #0006,0 4px 8px #0007}
 @media(prefers-reduced-motion:reduce){.fresh{animation:none!important}#board{transform:none}}
 
-.pig{position:absolute;z-index:9;pointer-events:none;opacity:0;transition:opacity .25s}
-.pig svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(2px 6px 4px #0009)}
-.pig .bob{animation:pigbob .28s ease-in-out infinite alternate}
-.pig .lg1,.pig .lg3{animation:legA .28s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}
-.pig .lg2,.pig .lg4{animation:legB .28s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}
-@keyframes pigbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
-@keyframes legA{from{transform:rotate(25deg)}to{transform:rotate(-25deg)}}
-@keyframes legB{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+
+.stamp{position:absolute;z-index:30;pointer-events:none;opacity:0;transform:rotate(-10deg);animation:stampDown .55s cubic-bezier(.3,1.4,.5,1) forwards;transition:opacity .4s;filter:drop-shadow(0 0 1px #d1242f)}
+.stamp svg{width:100%;height:100%;display:block;mix-blend-mode:multiply}
+@keyframes stampDown{0%{opacity:0;transform:translateY(-60px) scale(2.6) rotate(-22deg)}45%{opacity:.95;transform:translateY(0) scale(1.08) rotate(-12deg)}62%{transform:scale(.9) rotate(-10deg)}80%{transform:scale(1.04) rotate(-10deg)}100%{opacity:.92;transform:scale(1) rotate(-10deg)}}
 </style>
 </head>
 <body>
@@ -418,38 +414,45 @@ function playCard(p,c){
   else{render();next();}
 }
 
-const PIG_SVG=`<svg viewBox="0 0 140 90"><defs><linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc4cf"/><stop offset=".55" stop-color="#f4a0b3"/><stop offset="1" stop-color="#d9788f"/></linearGradient><linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eb94a8"/><stop offset="1" stop-color="#c8647c"/></linearGradient><radialGradient id="pg3" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffd3db"/><stop offset="1" stop-color="#e9899f"/></radialGradient></defs>
-<ellipse cx="66" cy="84" rx="48" ry="4" fill="#0004"/>
-<g class="bob">
-<path class="tail" d="M20 38c-10-8-18 2-9 6 7 3 0 9-6 6" fill="none" stroke="#d9788f" stroke-width="3.5" stroke-linecap="round"/>
-<g class="lg2"><path d="M34 58h11l-1 22h-10z" fill="url(#pg2)"/><path d="M33 78h12v6h-12z" fill="#4a2a30" rx="2"/></g>
-<g class="lg4"><path d="M84 58h11l-1 22h-10z" fill="url(#pg2)"/><path d="M83 78h12v6h-12z" fill="#4a2a30"/></g>
-<path d="M14 50C10 30 28 18 58 18c22 0 38 6 48 16l8 6c4 8 2 18-6 24-6 6-22 8-50 8S18 68 14 50z" fill="url(#pg1)"/>
-<path d="M22 62c14 8 54 10 80 0-4 12-24 14-42 14S26 74 22 62z" fill="#ffd9e0" opacity=".55"/>
-<g class="lg1"><path d="M46 58h12l-1 22H45z" fill="url(#pg1)"/><path d="M44 78h14v6H44z" fill="#4a2a30"/></g>
-<g class="lg3"><path d="M96 58h12l-1 22H95z" fill="url(#pg1)"/><path d="M94 78h14v6H94z" fill="#4a2a30"/></g>
-<path d="M100 26c10-8 24-6 30 4 4 8 2 18-4 24-6 6-16 8-26 4-6-4-10-14-4-24z" fill="url(#pg3)"/>
-<path d="M96 22l-4-14 18 8z" fill="#e0788f"/><path d="M98 20l-2-9 11 5z" fill="#f7a9ba"/>
-<rect x="120" y="36" width="17" height="19" rx="7" fill="#f08ea5"/>
-<ellipse cx="130" cy="41" rx="2.2" ry="3.2" fill="#8a3550"/><ellipse cx="130" cy="50" rx="2.2" ry="3.2" fill="#8a3550"/>
-<circle cx="112" cy="32" r="3.6" fill="#2a1418"/><circle cx="113" cy="30.8" r="1.2" fill="#fff"/>
-<ellipse cx="106" cy="45" rx="5" ry="3.4" fill="#ff7f9e" opacity=".5"/>
-<path d="M108 54q8 5 16 0" fill="none" stroke="#b8556d" stroke-width="1.6" stroke-linecap="round"/>
-</g></svg>`;
-function runPig(from,to,ms){
-  const tk=$('trick'),tr=tk.getBoundingClientRect(),fr=from.getBoundingClientRect(),tt=to.getBoundingClientRect();
-  const w=fr.width*1.5,sc=tr.width?1:1;
-  const el=document.createElement('div');el.className='pig';el.innerHTML=PIG_SVG;
-  const fx=fr.left+fr.width/2-tr.left-w/2,fy=fr.top+fr.height/2-tr.top-w*.35;
-  el.style.cssText=`width:${w}px;left:${fx}px;top:${fy}px`;
-  const dx=(tt.left+tt.width/2)-(fr.left+fr.width/2),dy=(tt.top+tt.height/2)-(fr.top+fr.height/2);
-  const sv=el.querySelector('svg');
-  // 預設豬頭朝右、腳朝下；依移動方向轉向（朝上：豬腳朝左；朝下：豬腳朝右）
-  if(Math.abs(dx)>=Math.abs(dy))sv.style.transform=dx<0?'scaleX(-1)':'';
-  else sv.style.transform=dy<0?'rotate(90deg) scaleX(-1)':'rotate(-90deg) scaleX(-1)';
-  tk.appendChild(el);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1';el.style.transition=`opacity .25s,translate ${ms}ms ease-in-out`;el.style.translate=`${dx}px ${dy}px`;}));
-  setTimeout(()=>{el.style.opacity='0';},ms-150);
+
+/* ===== 可愛豬印章 ===== */
+const STAMP_SVG=`<svg viewBox="0 0 120 120"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4"/></filter></defs>
+<g filter="url(#ink)" fill="none" stroke="#d1242f" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="60" r="55" stroke-width="5"/><circle cx="60" cy="60" r="47" stroke-width="1.8"/>
+<g transform="translate(60 42) scale(.8) translate(-60 -52)">
+<path d="M33 33l-7-12 16 5z" fill="#d1242f" stroke-width="2"/><path d="M87 33l7-12-16 5z" fill="#d1242f" stroke-width="2"/>
+<ellipse cx="60" cy="54" rx="30" ry="26" stroke-width="4.5"/>
+<ellipse cx="60" cy="64" rx="13" ry="9.5" stroke-width="4"/><circle cx="55.5" cy="64" r="2.2" fill="#d1242f" stroke="none"/><circle cx="64.5" cy="64" r="2.2" fill="#d1242f" stroke="none"/>
+<circle cx="46" cy="48" r="3.6" fill="#d1242f" stroke="none"/><circle cx="74" cy="48" r="3.6" fill="#d1242f" stroke="none"/>
+<path d="M36 58q-4 2-2 6M84 58q4 2 2 6" stroke-width="2.5"/>
+<path d="M50 74q10 5 20 0" stroke-width="2.5"/>
+</g></g>
+<text x="60" y="98" text-anchor="middle" font-size="16" font-weight="900" fill="#d1242f" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" letter-spacing="1">可愛豬</text></svg>`;
+function sndOink(){
+  const a=actx();if(!a)return;const t=a.currentTime,m=a.createGain();m.gain.value=.55;m.connect(a.destination);
+  const o=a.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(210,t);o.frequency.linearRampToValueAtTime(330,t+.11);
+  o.frequency.setValueAtTime(240,t+.16);o.frequency.exponentialRampToValueAtTime(120,t+.5);
+  const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=3.5;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1250,t+.11);f.frequency.linearRampToValueAtTime(800,t+.5);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.03);g.gain.linearRampToValueAtTime(.55,t+.13);
+  g.gain.linearRampToValueAtTime(.95,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+.55);
+  const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=34;lg.gain.value=.35;lfo.connect(lg).connect(g.gain);
+  o.connect(f).connect(g).connect(m);o.start(t);lfo.start(t);o.stop(t+.6);lfo.stop(t+.6);
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.4);const nf=a.createBiquadFilter();nf.type='bandpass';nf.frequency.value=1500;nf.Q.value=1.2;
+  const ng=a.createGain();ng.gain.setValueAtTime(.25,t+.14);ng.gain.exponentialRampToValueAtTime(.001,t+.5);n.connect(nf).connect(ng).connect(m);n.start(t);
+}
+function stampPig(p){
+  const bd=$('board'),seat=$('seat'+p);if(!bd||!seat)return;
+  const br=bd.getBoundingClientRect(),sr=seat.getBoundingClientRect();
+  const sz=Math.max(70,br.width*.13);
+  let cx=sr.left+sr.width/2,cy=sr.top+sr.height/2;
+  const bx=br.left+br.width/2,by=br.top+br.height/2;cx+=(bx-cx)*.28;cy+=(by-cy)*.28;
+  const el=document.createElement('div');el.className='stamp';el.innerHTML=STAMP_SVG;
+  el.style.cssText=`width:${sz}px;height:${sz}px;left:${cx-br.left-sz/2}px;top:${cy-br.top-sz/2}px`;
+  bd.appendChild(el);
+  setTimeout(sndOink,520);
+  setTimeout(()=>{el.style.opacity='0';},1550);
+  setTimeout(()=>el.remove(),1950);
 }
 function resolveTrick(){
   const ls=G.trick[0].card.s;let w=G.trick[0];
@@ -460,23 +463,24 @@ function resolveTrick(){
     const tgt=sl.find(e=>e.classList.contains('p'+w.p));
     if(tgt){
       const tr=tgt.getBoundingClientRect(),tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;
-      const hasQ=G.trick.some(t=>isQ(t.card)),D=hasQ?1700:600;
-      if(hasQ){const qs=sl.find(e=>e.classList.contains('p'+G.trick.find(t=>isQ(t.card)).p));runPig(qs,tgt,D+150);}
+      const D=600,hasQ=false;
       sl.forEach(e=>{const r=e.getBoundingClientRect();
         e.style.transition=`translate ${D}ms cubic-bezier(.5,0,.8,.4) ${hasQ?250:0}ms,scale ${D}ms ease-in ${hasQ?250:0}ms,opacity ${D}ms ease-in ${hasQ?350:100}ms`;
         e.style.translate=`${tx-(r.left+r.width/2)}px ${ty-(r.top+r.height/2)}px`;
         e.style.scale='.55';e.style.opacity='0';});
       G.msg=`${NAMES[w.p]}收牌…`;
-      later(()=>{G.swept='done';resolveTrick();},D+300+(hasQ?250:0)-(hasQ?0:180));return;
+      later(()=>{G.swept='done';resolveTrick();},D+120);return;
     }
   }
   G.swept=false;
+  const gotQ=G.trick.some(t=>isQ(t.card));
   const pt=G.trick.reduce((a,t)=>a+pts(t.card),0);
   G.taken[w.p].push(...G.trick.map(t=>t.card));G.firstTrick=false;G.trick=[];G.turn=w.p;
   G.note=`${NAMES[w.p]}吃下上一墩${pt?`（${pt} 分）`:'（0 分）'}。`;
   G.msg=G.note;
-  if(G.hands[0].length===0){endRound();return;}
-  render();next();
+  const go=()=>{if(G.hands[0].length===0){endRound();return;}render();next();};
+  if(gotQ){render();stampPig(w.p);later(go,1900);return;}
+  go();
 }
 
 function endRound(){
