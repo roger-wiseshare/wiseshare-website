@@ -312,7 +312,7 @@ function alertHTML(){
 function renderExplain(){
   const box=$('explain');if(!box||G.level!=='learn')return;
   let m=null;for(let i=G.moves.length-1;i>=0;i--)if(G.moves[i].why){m=G.moves[i];break;}
-  let body=alertHTML();
+  let body='';
   if(!m)body+='<div class="exh">對手每下一步，這裡就會說明它這一手的意圖，並提示你下一步可以怎麼下。</div>';
   else{
     const idx=G.moves.indexOf(m)+1,live=m===G.moves[G.moves.length-1]&&!G.over&&m.tips&&m.tips.length;
@@ -547,7 +547,7 @@ function draw(){
   if(G.hover&&!G.over&&G.turn===G.human&&!G.thinking&&G.board[G.hover[0]*N+G.hover[1]]===0)stone(G.hover[0],G.hover[1],G.human,.45);
   const last=G.moves[G.moves.length-1];
   if(last){g.fillStyle='#e03030';g.beginPath();g.arc(m*(last.c+1),m*(last.r+1),m*.11,0,7);g.fill();}
-  if(G.level==='learn'&&!G.over){
+  if(G.level!=='learn'&&!G.over){
     const hh=G.human,aa=opp(hh);
     const ring=(r,c,col,dash,lab)=>{const x=m*(c+1),y=m*(r+1);g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,m*.09);g.setLineDash([m*.14,m*.09]);g.beginPath();g.arc(x,y,R*(dash?.95:1.1),0,7);g.stroke();
       if(lab){g.setLineDash([]);g.fillStyle=col;g.font='bold '+Math.round(m*.34)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,x,y+1);}g.restore();};
