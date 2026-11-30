@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="color-scheme" content="light dark">
 <title>三國象棋 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#eaf3ec;--fg:#12281c;--panel:#ffffff;--line:#c4d8ca;--tag:#d5e8db;--altbg:#cfe3d6;--altfg:#12281c;--hud:#ffffffd9}
 @media(prefers-color-scheme:dark){:root{--bg:#0d2419;--fg:#f1f5ef;--panel:#17382a;--line:#2c5d45;--tag:#1d4733;--altbg:#2c5d45;--altfg:#f1f5ef;--hud:#0d1a14d9}}
@@ -676,11 +677,12 @@ function flatTexture(side,type){
     g.fillStyle='#f6e7c1';g.beginPath();g.arc(128,128,126,0,7);g.fill();
     g.strokeStyle=col;g.lineWidth=7;g.beginPath();g.arc(128,128,108,0,7);g.stroke();
     g.lineWidth=2.5;g.beginPath();g.arc(128,128,97,0,7);g.stroke();
-    g.fillStyle=col;g.font='900 124px "Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillText(TYPE_NAME[side][type],128,138);
+    g.fillStyle=col;g.font=side==='r'?'900 118px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif':'900 124px "Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(TYPE_NAME[side][type],128,side==='r'?134:138);
   });
   t.encoding=THREE.sRGBEncoding;t.anisotropy=8;FLAT_TEX[k]=t;return t;
 }
+if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Noto Sans TC"','帥仕相馬車炮兵').then(()=>{for(const k in FLAT_TEX){FLAT_TEX[k].dispose();delete FLAT_TEX[k];}if(typeof S!=='undefined'&&S.mode==='flat'&&typeof rebuildFigures==='function'&&V&&V.figs&&Object.keys(V.figs).length)rebuildFigures();}).catch(()=>{});
 function buildFlatFigure(side,type){
   const spec={name:TYPE_NAME[side][type],shouts:['來！','走你！'],bulk:1,scale:1};
   const F={spec,side,type,mats:[],off:new THREE.Vector3(),pos:new THREE.Vector3(),root:new THREE.Group(),face:new THREE.Group(),r:0,c:0,alive:true,idleSeed:Math.random()*6,flat:true};
