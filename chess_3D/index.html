@@ -839,8 +839,16 @@ function pickCell(clientX,clientY){
   V.ray.setFromCamera({x:nx,y:ny},V.camera);
   const list=[];for(const id in V.figs){const F=V.figs[id];if(F.alive&&F.root.visible)list.push(F.pick);}
   const hit=V.ray.intersectObjects(list,false);
-  if(hit.length){const F=hit[0].object.userData.fig;return {r:F.r,c:F.c,fig:F};}
   const p=new THREE.Vector3();
+  if(hit.length){
+    const F=hit[0].object.userData.fig;
+    /* 高大棋子的點選範圍會蓋住後方的落點圓點：若射線落在棋盤上的空落點，優先走該落點 */
+    if(S&&S.sel&&S.targets&&V.ray.ray.intersectPlane(V.boardPlane,p)){
+      const c=Math.round(p.x/CELL+4),r=Math.round(p.z/CELL+4.5);
+      if(r>=0&&r<10&&c>=0&&c<9&&!S.board[r][c]&&S.targets.some(t=>t.r===r&&t.c===c)&&Math.hypot(p.x-cxOf(c),p.z-czOf(r))<.62)return {r,c,fig:null};
+    }
+    return {r:F.r,c:F.c,fig:F};
+  }
   if(V.ray.ray.intersectPlane(V.boardPlane,p)){
     const c=Math.round(p.x/CELL+4),r=Math.round(p.z/CELL+4.5);
     if(r>=0&&r<10&&c>=0&&c<9&&Math.hypot(p.x-cxOf(c),p.z-czOf(r))<.62)return {r,c,fig:null};
