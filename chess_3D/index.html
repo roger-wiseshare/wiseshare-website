@@ -660,11 +660,43 @@ function buildCuteFigure(side,type,idx){
   if(!hasProp){F.weapon=F.weapon||new THREE.Group();}
   F.weaponKind=weaponKind;F.weapRest=wRest;F.restR=restR;F.restL=restL;
   F.weapon.rotation.x=wRest;armR.rotation.set(...restR);armL.rotation.set(...restL);
-  F.face.scale.setScalar(1.18);
-  F.marker=markerSprite(TYPE_NAME[side][type],side);F.marker.position.set(0,1.6,0);F.root.add(F.marker);
+  F.face.scale.setScalar(.92);
   const pick=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,1.5,8),new THREE.MeshBasicMaterial({visible:false}));
   pick.position.y=.75;pick.userData.fig=F;F.root.add(pick);F.pick=pick;
   F.face.rotation.y=red?Math.PI:0;F.restYaw=F.face.rotation.y;
+  return F;
+}
+
+/* ================= 2D 版：單純的平面棋盤與傳統棋子 ================= */
+const FLAT_TEX={};
+function flatTexture(side,type){
+  const k=side+type;if(FLAT_TEX[k])return FLAT_TEX[k];
+  const col=side==='r'?'#b3261e':'#1a1a1a';
+  const t=canvasTex(256,256,(g,w,h)=>{
+    g.fillStyle='#f6e7c1';g.beginPath();g.arc(128,128,126,0,7);g.fill();
+    g.strokeStyle=col;g.lineWidth=7;g.beginPath();g.arc(128,128,108,0,7);g.stroke();
+    g.lineWidth=2.5;g.beginPath();g.arc(128,128,97,0,7);g.stroke();
+    g.fillStyle=col;g.font='900 124px "Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(TYPE_NAME[side][type],128,138);
+  });
+  t.encoding=THREE.sRGBEncoding;t.anisotropy=8;FLAT_TEX[k]=t;return t;
+}
+function buildFlatFigure(side,type){
+  const spec={name:TYPE_NAME[side][type],shouts:['來！','走你！'],bulk:1,scale:1};
+  const F={spec,side,type,mats:[],off:new THREE.Vector3(),pos:new THREE.Vector3(),root:new THREE.Group(),face:new THREE.Group(),r:0,c:0,alive:true,idleSeed:Math.random()*6,flat:true};
+  const mt=(color,o)=>{const m=M(color,o);F.mats.push(m);return m;};
+  F.root.add(F.face);
+  const body=new THREE.Group();F.body=body;F.face.add(body);
+  F.head=new THREE.Group();body.add(F.head);
+  const armR=new THREE.Group(),armL=new THREE.Group();body.add(armR,armL);F.armR=armR;F.armL=armL;
+  const disc=mesh(new THREE.CylinderGeometry(.43,.45,.16,40),mt(0xdcb878,{roughness:.55}),0,.08,0,body);
+  const tm=new THREE.MeshStandardMaterial({map:flatTexture(side,type),roughness:.5});F.mats.push(tm);
+  const top=new THREE.Mesh(new THREE.CircleGeometry(.4,40),tm);top.rotation.x=-Math.PI/2;top.position.y=.162;body.add(top);F.top=top;
+  F.weapon=new THREE.Group();body.add(F.weapon);
+  F.weaponKind='none';F.weapRest=0;F.restR=[0,0,0];F.restL=[0,0,0];
+  const pick=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.4,12),new THREE.MeshBasicMaterial({visible:false}));
+  pick.position.y=.15;pick.userData.fig=F;F.root.add(pick);F.pick=pick;
+  F.face.rotation.y=0;F.restYaw=0;
   return F;
 }
 function figApply(F){F.root.position.set(F.pos.x+F.off.x,F.pos.y+F.off.y,F.pos.z+F.off.z);}
@@ -725,7 +757,7 @@ function drawBoardTexture(){
 /* ---- 場景初始化 ---- */
 function initView(container){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1,1.5),2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   const scene=new THREE.Scene();
@@ -772,7 +804,7 @@ function updateView(dt,time){
   const C=V.cam;
   C.target.lerp(C.want,Math.min(1,dt*4));
   C.zoom=lerp(C.zoom,C.wantZoom,Math.min(1,dt*4));
-  const baseR=15*Math.max(1,1.15/V.aspect)*(V.aspect<.8?1.05:1)*(S.mode==='2d'?1.22:1);
+  const baseR=15*Math.max(1,1.15/V.aspect)*(V.aspect<.8?1.05:1)*(S.mode==='flat'?1.22:S.mode==='mini'?1.12:1);
   const R=baseR*C.userR*C.zoom;
   const sx=(Math.random()-.5)*V.shake,sy=(Math.random()-.5)*V.shake;
   V.shake*=.88;if(V.shake<.002)V.shake=0;
@@ -839,8 +871,10 @@ function setView(name){
   if(name==='red'){C.theta=0;C.phi=1.0;}
   else if(name==='black'){C.theta=Math.PI;C.phi=1.0;}
   else if(name==='top'){C.theta=0;C.phi=.35;}
-  if(typeof S!=='undefined'&&S.mode==='2d'){C.theta=S.human==='b'?Math.PI:0;C.phi=.13;}
+  if(typeof S!=='undefined'&&S.mode==='mini'){C.theta=S.human==='b'?Math.PI:0;C.phi=.62;}
+  if(typeof S!=='undefined'&&S.mode==='flat'){C.theta=S.human==='b'?Math.PI:0;C.phi=.02;}
   C.want.set(0,0,0);C.wantZoom=1;
+  if(typeof S!=='undefined'&&S.mode==='flat')for(const id in V.figs){const F=V.figs[id];if(F.top)F.top.rotation.z=S.human==='b'?Math.PI:0;}
 }
 
 /* ---- 棋子管理與標記 ---- */
@@ -851,7 +885,7 @@ function buildAllFigures(board){
     const p=board[r][c];if(!p)continue;
     const key=p.s+p.t;counts[key]=(counts[key]||0);
     const spec=castFor(p.s,p.t,counts[key]++);
-    const F=S.mode==='2d'?buildCuteFigure(p.s,p.t,counts[key]-1):buildFigure(spec,p.s,p.t);F.id=p.id;
+    const F=S.mode==='mini'?buildCuteFigure(p.s,p.t,counts[key]-1):S.mode==='flat'?buildFlatFigure(p.s,p.t):buildFigure(spec,p.s,p.t);F.id=p.id;
     F.root.traverse(o=>{if(o.isMesh&&o!==F.pick)o.castShadow=true;});
     V.scene.add(F.root);V.figs[p.id]=F;
     figSet(F,r,c);
@@ -1102,7 +1136,7 @@ window.SFX=SFX;
 
 /* ---- 設定 ---- */
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme','mode'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme','mode'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});if(S.mode==='2d')S.mode='mini';}}catch(e){}
   try{const st=JSON.parse(localStorage.getItem('xq3d_stats')||'null');if(st)S.stats=st;}catch(e){}
 }
 function saveSettings(){try{localStorage.setItem('xq3d_settings',JSON.stringify({human:S.human,level:S.level,speedMode:S.speedMode,sound:S.sound,theme:S.theme,mode:S.mode}));}catch(e){}}
@@ -1276,7 +1310,7 @@ function openSettings(){
   <label>電腦難度<select id="sLevel">${opt([['easy','簡單'],['normal','普通'],['hard','困難']],S.level)}</select></label>
   <label>戰鬥動畫<select id="sSpeed">${opt([['full','完整'],['fast','快速'],['off','關閉（直接吃子）']],S.speedMode)}</select></label>
   <label>音效<select id="sSound">${opt([['on','開'],['off','關']],S.sound?'on':'off')}</select></label>
-  <label>棋盤<select id="sMode">${opt([['3d','3D（三國人物，可旋轉視角）'],['2d','2D（俯視，微 3D 可愛棋子）']],S.mode)}</select></label>
+  <label>棋盤<select id="sMode">${opt([['3d','3D（三國人物，可旋轉視角）'],['mini','微 3D（可愛棋子，固定視角）'],['flat','2D（單純平面棋盤與棋子）']],S.mode)}</select></label>
   <label>外觀<select id="sTheme">${opt([['auto','自動（跟隨系統）'],['light','淺色'],['dark','深色']],S.theme)}</select></label>
   <div class="row" style="margin-top:12px"><button id="sOk">完成</button></div>
   <p style="font-size:12px;opacity:.7;margin:8px 0 0">更改「執子」會重新開始新的一局。</p>`;
@@ -1299,7 +1333,7 @@ function rebuildFigures(){
   try{showMarkers({selected:null,targets:[],last:S.last,checkKing:S.checkKing});}catch(e){}
 }
 function applyMode(){
-  $('viewBtn').style.display=S.mode==='2d'?'none':'';
+  $('viewBtn').style.display=S.mode==='3d'?'':'none';
   rebuildFigures();
   setView(S.human==='r'?'red':'black');
   if(S.mode==='3d'){S.viewIdx=S.human==='r'?0:1;$('viewBtn').textContent='視角：'+['紅方','黑方','俯視'][S.viewIdx];}
@@ -1313,9 +1347,9 @@ function init(){
   loadSettings();
   initView($('view'));
   S.board=initialBoard();buildAllFigures(S.board);
-  setupControls(V.renderer.domElement,onClick,onHover,()=>S.mode==='2d');
+  setupControls(V.renderer.domElement,onClick,onHover,()=>S.mode!=='3d');
   applyTheme();applySpeed();
-  $('viewBtn').style.display=S.mode==='2d'?'none':'';
+  $('viewBtn').style.display=S.mode==='3d'?'':'none';
   matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
   $('undoBtn').onclick=undo;
   $('viewBtn').onclick=cycleView;
