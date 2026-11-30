@@ -49,7 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </header>
 <div id="view">
   <div class="hud" id="hudTop"><div><span class="chip red" id="chipH"></span><span class="chip blk" id="chipA"></span></div><div id="status"></div><div id="stat"></div></div>
-  <div class="hud" id="hover">拖曳旋轉視角，滾輪或雙指縮放</div>
+  <div class="hud" id="hover">點選棋子走棋；3D 模式可拖曳旋轉視角</div>
   <div class="hud" id="log"></div>
 </div>
 <div id="overBox"><div class="box"><div id="overMsg"></div><div class="row"><button id="againBtn">再來一局</button><button class="alt" id="closeOver">看棋盤</button></div></div></div>
@@ -547,6 +547,126 @@ function buildFigure(spec,side,typeKey){
   F.restYaw=F.face.rotation.y;
   return F;
 }
+
+/* ================= 2D 棋盤用：微 3D 可愛版棋子（象＝大象、車＝小汽車…）================= */
+const CUTE={
+  K:{name:'小國王',shouts:['朕來也！','本王親征！']},
+  A:{name:'小謀士',shouts:['我有妙計！','嘿嘿～']},
+  E:{name:'小象',shouts:['嘟～衝啊！','噗嚕嚕！']},
+  H:{name:'小馬駒',shouts:['駕～！','嘶～！']},
+  R:{name:'小汽車',shouts:['嘟嘟！讓開！','噗噗～衝！']},
+  C:{name:'小大砲',shouts:['砰！','轟隆～發射！']},
+  P:{name:'小兵兵',shouts:['衝啊！','出發！']}
+};
+function buildCuteFigure(side,type,idx){
+  const spec=Object.assign({bulk:1,scale:1},CUTE[type]);
+  const F={spec,side,type,mats:[],off:new THREE.Vector3(),pos:new THREE.Vector3(),root:new THREE.Group(),face:new THREE.Group(),r:0,c:0,alive:true,idleSeed:Math.random()*6,cute:true};
+  const mt=(color,o)=>{const m=M(color,o);F.mats.push(m);return m;};
+  const red=side==='r',SC=red?0xd9382f:0x2b2b38,SC2=red?0xff9a8a:0x6e6e88;
+  const sph=(r,m,x,y,z,p,sx,sy,sz)=>{const o=mesh(new THREE.SphereGeometry(r,18,14),m,x,y,z,p);if(sx)o.scale.set(sx,sy,sz);return o;};
+  const cyl=(a,b,h,m,x,y,z,p,seg)=>mesh(new THREE.CylinderGeometry(a,b,h,seg||16),m,x,y,z,p);
+  const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+  const black=mt(0x111111),white=mt(0xffffff),skin=mt(0xf6cfa6,{roughness:.8}),pink=mt(0xff9aa8,{roughness:.9});
+  F.root.add(F.face);
+  // 底座
+  cyl(.42,.46,.14,mt(SC),0,.07,0,F.face,32);
+  mesh(new THREE.TorusGeometry(.43,.03,8,32),mt(0xe8c14a,{metalness:.5}),0,.14,0,F.face).rotation.x=Math.PI/2;
+  cyl(.36,.36,.03,mt(0xf6e7c1),0,.15,0,F.face,32);
+  const body=new THREE.Group();body.position.y=.16;F.body=body;F.face.add(body);
+  const head=new THREE.Group();F.head=head;body.add(head);
+  const armR=new THREE.Group(),armL=new THREE.Group();body.add(armR,armL);F.armR=armR;F.armL=armL;
+  const eyes=(parent,y,z,dx,r)=>{for(const sx of [-1,1]){sph(r*1.45,white,sx*dx,y,z,parent);sph(r,black,sx*dx,y,z+r*.9,parent);sph(r*.35,white,sx*dx+r*.3,y+r*.4,z+r*1.7,parent);}};
+  const blush=(parent,y,z,dx)=>{for(const sx of [-1,1])sph(.055,pink,sx*dx,y,z,parent,1,.6,.3);};
+  const arms=(y,col)=>{
+    for(const [A,sx] of [[armR,1],[armL,-1]]){A.position.set(sx*.27,y,0);
+      cyl(.055,.05,.26,mt(col),0,-.13,0,A,10);
+      const hand=new THREE.Group();hand.position.y=-.28;A.add(hand);A.hand=hand;sph(.07,skin,0,0,0,hand);}
+  };
+  let weaponKind='none',wRest=0,restR=[0,0,0],restL=[0,0,0],hasProp=false;
+  const robe=red?(type==='K'?0xc9302c:0x3b6fb6):(type==='K'?0x34344a:0x5b4b8a);
+  const person=(ht,hatFn)=>{
+    cyl(.2,.3,.42,mt(red?0xc9302c:0x34344a),0,.23,0,body,20);
+    cyl(.22,.21,.14,mt(0xe8c14a,{metalness:.4}),0,.34,0,body,20);
+    head.position.y=.74;sph(.27,skin,0,0,0,head,1,.95,.96);
+    eyes(head,.03,.2,.1,.045);blush(head,-.06,.24,.17);
+    mesh(new THREE.BoxGeometry(.09,.02,.02),mt(0x8a2a2a),0,-.1,.255,head);
+    for(const sx of [-1,1])sph(.07,skin,sx*.27,0,0,head,.5,1,.8);
+    hatFn(head);arms(.5,robe);
+  };
+  switch(type){
+    case 'K':{
+      person(0,(h)=>{const g=mt(0xf2c53d,{metalness:.5,roughness:.35});cyl(.24,.26,.08,g,0,.24,0,h);
+        for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(new THREE.ConeGeometry(.055,.16,8),g,Math.sin(a)*.2,.36,Math.cos(a)*.2,h);sph(.03,mt(0xd9382f),Math.sin(a)*.2,.46,Math.cos(a)*.2,h);}});
+      box(.5,.5,.04,mt(SC),0,.38,-.25,body);
+      const w=new THREE.Group();cyl(.02,.02,.62,mt(0xe8c14a,{metalness:.6}),0,.3,0,w,8);sph(.07,mt(0xd9382f),0,.64,0,w);armR.hand.add(w);F.weapon=w;weaponKind='sword';hasProp=true;wRest=.5;restR=[-.4,0,-.1];restL=[.1,0,.1];break;}
+    case 'A':{
+      person(0,(h)=>{const hm=mt(red?0x3b6fb6:0x4a3f7a);cyl(.3,.3,.04,hm,0,.2,0,h);box(.3,.2,.3,hm,0,.32,0,h);for(const sx of [-1,1])box(.2,.03,.05,hm,sx*.28,.36,-.1,h);});
+      const w=new THREE.Group();const fm=mt(0xf8f4e6);cyl(.2,.2,.02,fm,0,.2,0,w,16).rotation.x=Math.PI/2;cyl(.02,.02,.2,mt(0x8a5a2a),0,0,0,w,6);armR.hand.add(w);F.weapon=w;weaponKind='fan';hasProp=true;wRest=.3;restR=[-.9,0,-.15];restL=[.1,0,.12];break;}
+    case 'P':{
+      cyl(.16,.25,.38,mt(SC),0,.21,0,body,18);cyl(.19,.18,.07,mt(0xe8c14a),0,.32,0,body,18);
+      head.position.y=.66;sph(.25,skin,0,0,0,head);eyes(head,.02,.18,.09,.04);blush(head,-.06,.22,.15);
+      const hm=mt(red?0xb02a24:0x3a3a4a,{metalness:.35});const hs=new THREE.Mesh(new THREE.SphereGeometry(.29,20,12,0,Math.PI*2,0,Math.PI/2),hm);hs.position.y=.04;hs.castShadow=true;head.add(hs);
+      cyl(.3,.3,.04,hm,0,.05,0,head,20);mesh(new THREE.ConeGeometry(.04,.14,8),mt(0xe8c14a),0,.36,0,head);
+      arms(.45,red?0xb02a24:0x3a3a4a);
+      const w=new THREE.Group();cyl(.025,.025,.95,mt(0x7a5230),0,.3,0,w,8);mesh(new THREE.ConeGeometry(.055,.22,8),mt(0xcfd6e0,{metalness:.7}),0,.88,0,w);armR.hand.add(w);F.weapon=w;weaponKind='spear';hasProp=true;wRest=.75;restR=[-.4,0,-.12];restL=[.15,0,.12];break;}
+    case 'E':{
+      const gray=mt(red?0xb4bfcb:0x78808c,{roughness:.8}),ear=mt(0xe3b6bf,{roughness:.9});
+      for(const [x,z] of [[-.17,-.14],[.17,-.14],[-.17,.16],[.17,.16]])cyl(.1,.09,.28,gray,x,.16,z,body,12);
+      sph(.36,gray,0,.45,0,body,1,.82,1.1);
+      head.position.set(0,.6,.3);sph(.27,gray,0,0,0,head);
+      for(const sx of [-1,1]){const e=sph(.24,gray,sx*.3,.03,-.04,head,.3,1,.95);sph(.2,ear,sx*.325,.03,-.02,head,.22,.85,.8);e.rotation.y=sx*.25;}
+      eyes(head,.07,.2,.1,.045);blush(head,-.02,.23,.18);
+      for(const sx of [-1,1]){const t=mesh(new THREE.ConeGeometry(.04,.2,8),mt(0xfaf3dc),sx*.12,-.08,.27,head);t.rotation.x=Math.PI/2-.4;}
+      armR.position.set(0,.55,.52);const sg=cyl(.1,.085,.26,gray,0,-.13,0,armR,12);
+      const s2=new THREE.Group();s2.position.y=-.26;s2.rotation.x=.55;armR.add(s2);cyl(.085,.065,.22,gray,0,-.11,0,s2,12);sph(.07,gray,0,-.23,0,s2);
+      armL.position.set(0,.6,-.45);sph(.04,gray,0,-.05,-.04,armL);
+      const bl=mt(SC);box(.5,.05,.46,bl,0,.78,0,body);box(.52,.1,.06,mt(0xe8c14a),0,.74,.23,body);box(.52,.1,.06,mt(0xe8c14a),0,.74,-.23,body);
+      sph(.07,mt(0xe8c14a,{metalness:.5}),0,.84,0,body);
+      F.weapon=new THREE.Group();body.add(F.weapon);break;}
+    case 'H':{
+      const coat=mt(red?0xc27c3a:0x5a5262,{roughness:.85}),mane=mt(red?0x4a2a12:0x1a1620),hoof=mt(0x2a1d12);
+      sph(.3,coat,0,.46,-.04,body,.85,.8,1.2);
+      for(const [x,z] of [[-.13,-.22],[.13,-.22],[-.13,.17]]){cyl(.06,.05,.3,coat,x,.17,z,body,10);cyl(.065,.065,.06,hoof,x,.03,z,body,10);}
+      armR.position.set(.13,.3,.17);cyl(.06,.05,.3,coat,0,-.15,0,armR,10);cyl(.065,.065,.06,hoof,0,-.3,0,armR,10);
+      const neck=cyl(.12,.17,.42,coat,0,.72,.26,body,12);neck.rotation.x=-.5;
+      head.position.set(0,.93,.4);sph(.2,coat,0,0,0,head,.9,.95,1.1);const snout=sph(.13,mt(red?0xe3b27a:0x8a8296),0,-.1,.17,head,.95,.9,1.1);
+      sph(.02,black,-.04,-.12,.29,head);sph(.02,black,.04,-.12,.29,head);
+      eyes(head,.05,.13,.115,.04);
+      for(const sx of [-1,1]){const e=mesh(new THREE.ConeGeometry(.055,.16,8),coat,sx*.09,.22,-.04,head);e.rotation.z=-sx*.15;}
+      box(.07,.34,.14,mane,0,.8,.1,body).rotation.x=-.5;
+      sph(.1,mane,0,.5,-.4,body,.6,1.2,.6);
+      box(.46,.05,.4,mt(SC),0,.62,-.05,body);box(.48,.1,.06,mt(0xe8c14a),0,.58,.15,body);
+      armL.position.set(0,.5,-.3);F.weapon=new THREE.Group();body.add(F.weapon);break;}
+    case 'R':{
+      const bm=mt(SC,{roughness:.5,metalness:0}),glass=mt(0xbfe6ff,{roughness:.2,metalness:.3}),tire=mt(0x1b1b1f);
+      box(.62,.2,.9,bm,0,.3,0,body);box(.5,.2,.44,bm,0,.5,-.04,body);
+      box(.46,.14,.38,glass,0,.52,-.04,body);box(.52,.03,.5,mt(SC2),0,.62,-.04,body);
+      box(.12,.04,.9,mt(0xffffff),0,.405,0,body);
+      for(const [x,z] of [[-.34,-.28],[.34,-.28],[-.34,.28],[.34,.28]]){const w=cyl(.15,.15,.12,tire,x,.17,z,body,16);w.rotation.z=Math.PI/2;const h=cyl(.07,.07,.13,mt(0xdddddd,{metalness:.6}),x,.17,z,body,10);h.rotation.z=Math.PI/2;}
+      for(const sx of [-1,1]){sph(.07,mt(0xfff3a0,{emissive:0x332200}),sx*.2,.32,.46,body,1,1,.6);sph(.05,mt(0xff4040),sx*.22,.32,-.46,body,1,1,.6);}
+      box(.5,.06,.06,mt(0xcccccc,{metalness:.6}),0,.2,.48,body);
+      head.position.set(0,.5,0);F.weapon=new THREE.Group();body.add(F.weapon);break;}
+    case 'C':{
+      const metal=mt(0x3b3f46,{metalness:.6,roughness:.4}),band=mt(SC),wood=mt(0x7a5230);
+      box(.5,.14,.7,wood,0,.26,0,body);
+      for(const sx of [-1,1]){const w=cyl(.2,.2,.08,wood,sx*.3,.22,-.02,body,18);w.rotation.z=Math.PI/2;const h=cyl(.08,.08,.1,mt(0xe8c14a,{metalness:.5}),sx*.3,.22,-.02,body,10);h.rotation.z=Math.PI/2;}
+      const barrel=new THREE.Group();barrel.position.set(0,.4,-.2);barrel.rotation.x=1.05;body.add(barrel);
+      cyl(.15,.19,.7,metal,0,.3,0,barrel,18);cyl(.2,.2,.06,band,0,.05,0,barrel,18);cyl(.17,.17,.05,band,0,.48,0,barrel,18);cyl(.19,.16,.1,metal,0,.68,0,barrel,18);
+      sph(.1,black,0,.73,0,barrel,1,.4,1);
+      sph(.11,mt(0x222222,{metalness:.5}),-.2,.16,.36,body);sph(.11,mt(0x222222,{metalness:.5}),.0,.16,.4,body);sph(.11,mt(0x222222,{metalness:.5}),.2,.16,.36,body);
+      head.position.set(0,.6,0);for(const sx of [-1,1])sph(.055,white,sx*.1,.5,.15,body);
+      F.weapon=new THREE.Group();body.add(F.weapon);break;}
+  }
+  if(!hasProp){F.weapon=F.weapon||new THREE.Group();}
+  F.weaponKind=weaponKind;F.weapRest=wRest;F.restR=restR;F.restL=restL;
+  F.weapon.rotation.x=wRest;armR.rotation.set(...restR);armL.rotation.set(...restL);
+  F.face.scale.setScalar(1.18);
+  F.marker=markerSprite(TYPE_NAME[side][type],side);F.marker.position.set(0,1.6,0);F.root.add(F.marker);
+  const pick=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,1.5,8),new THREE.MeshBasicMaterial({visible:false}));
+  pick.position.y=.75;pick.userData.fig=F;F.root.add(pick);F.pick=pick;
+  F.face.rotation.y=red?Math.PI:0;F.restYaw=F.face.rotation.y;
+  return F;
+}
 function figApply(F){F.root.position.set(F.pos.x+F.off.x,F.pos.y+F.off.y,F.pos.z+F.off.z);}
 function figReset(F){
   F.off.set(0,0,0);F.root.rotation.set(0,0,0);F.root.scale.set(1,1,1);F.face.rotation.set(0,F.restYaw,0);F.face.position.set(0,0,0);F.body.rotation.set(0,0,0);F.body.scale.set(F.spec.bulk||1,1,F.spec.bulk||1);
@@ -652,7 +772,7 @@ function updateView(dt,time){
   const C=V.cam;
   C.target.lerp(C.want,Math.min(1,dt*4));
   C.zoom=lerp(C.zoom,C.wantZoom,Math.min(1,dt*4));
-  const baseR=15*Math.max(1,1.15/V.aspect)*(V.aspect<.8?1.05:1);
+  const baseR=15*Math.max(1,1.15/V.aspect)*(V.aspect<.8?1.05:1)*(S.mode==='2d'?1.22:1);
   const R=baseR*C.userR*C.zoom;
   const sx=(Math.random()-.5)*V.shake,sy=(Math.random()-.5)*V.shake;
   V.shake*=.88;if(V.shake<.002)V.shake=0;
@@ -719,6 +839,7 @@ function setView(name){
   if(name==='red'){C.theta=0;C.phi=1.0;}
   else if(name==='black'){C.theta=Math.PI;C.phi=1.0;}
   else if(name==='top'){C.theta=0;C.phi=.35;}
+  if(typeof S!=='undefined'&&S.mode==='2d'){C.theta=S.human==='b'?Math.PI:0;C.phi=.13;}
   C.want.set(0,0,0);C.wantZoom=1;
 }
 
@@ -730,7 +851,7 @@ function buildAllFigures(board){
     const p=board[r][c];if(!p)continue;
     const key=p.s+p.t;counts[key]=(counts[key]||0);
     const spec=castFor(p.s,p.t,counts[key]++);
-    const F=buildFigure(spec,p.s,p.t);F.id=p.id;
+    const F=S.mode==='2d'?buildCuteFigure(p.s,p.t,counts[key]-1):buildFigure(spec,p.s,p.t);F.id=p.id;
     F.root.traverse(o=>{if(o.isMesh&&o!==F.pick)o.castShadow=true;});
     V.scene.add(F.root);V.figs[p.id]=F;
     figSet(F,r,c);
@@ -942,7 +1063,7 @@ function confetti(){
 <script>
 /* ================= 遊戲流程與介面 ================= */
 const $=id=>document.getElementById(id);
-const S={board:null,turn:'r',human:'r',level:'normal',history:[],busy:false,over:false,sel:null,targets:[],last:null,speedMode:'full',sound:true,theme:'auto',log:[],stats:{w:0,l:0,d:0},counted:null,thinking:false,gid:0,viewIdx:0,checkKing:null};
+const S={mode:'3d',board:null,turn:'r',human:'r',level:'normal',history:[],busy:false,over:false,sel:null,targets:[],last:null,speedMode:'full',sound:true,theme:'auto',log:[],stats:{w:0,l:0,d:0},counted:null,thinking:false,gid:0,viewIdx:0,checkKing:null};
 
 /* ---- 音效 ---- */
 const SFX=(()=>{
@@ -981,10 +1102,10 @@ window.SFX=SFX;
 
 /* ---- 設定 ---- */
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme','mode'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});}}catch(e){}
   try{const st=JSON.parse(localStorage.getItem('xq3d_stats')||'null');if(st)S.stats=st;}catch(e){}
 }
-function saveSettings(){try{localStorage.setItem('xq3d_settings',JSON.stringify({human:S.human,level:S.level,speedMode:S.speedMode,sound:S.sound,theme:S.theme}));}catch(e){}}
+function saveSettings(){try{localStorage.setItem('xq3d_settings',JSON.stringify({human:S.human,level:S.level,speedMode:S.speedMode,sound:S.sound,theme:S.theme,mode:S.mode}));}catch(e){}}
 function saveStats(){try{localStorage.setItem('xq3d_stats',JSON.stringify(S.stats));}catch(e){}}
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',S.theme);
@@ -1155,6 +1276,7 @@ function openSettings(){
   <label>電腦難度<select id="sLevel">${opt([['easy','簡單'],['normal','普通'],['hard','困難']],S.level)}</select></label>
   <label>戰鬥動畫<select id="sSpeed">${opt([['full','完整'],['fast','快速'],['off','關閉（直接吃子）']],S.speedMode)}</select></label>
   <label>音效<select id="sSound">${opt([['on','開'],['off','關']],S.sound?'on':'off')}</select></label>
+  <label>棋盤<select id="sMode">${opt([['3d','3D（三國人物，可旋轉視角）'],['2d','2D（俯視，微 3D 可愛棋子）']],S.mode)}</select></label>
   <label>外觀<select id="sTheme">${opt([['auto','自動（跟隨系統）'],['light','淺色'],['dark','深色']],S.theme)}</select></label>
   <div class="row" style="margin-top:12px"><button id="sOk">完成</button></div>
   <p style="font-size:12px;opacity:.7;margin:8px 0 0">更改「執子」會重新開始新的一局。</p>`;
@@ -1162,10 +1284,25 @@ function openSettings(){
   $('sOk').onclick=()=>{
     const nh=$('sHuman').value;
     S.level=$('sLevel').value;S.speedMode=$('sSpeed').value;S.sound=$('sSound').value==='on';S.theme=$('sTheme').value;
+    const nm=$('sMode').value;
     applyTheme();applySpeed();saveSettings();
     $('modal').className='';
+    if(nm!==S.mode){if(S.busy){alert('動畫進行中，請稍後再切換棋盤。');}else{S.mode=nm;saveSettings();applyMode();}}
     if(nh!==S.human){S.human=nh;saveSettings();$('overBox').className='';newGame();}
   };
+}
+
+function rebuildFigures(){
+  for(const id in V.figs)V.scene.remove(V.figs[id].root);
+  V.figs={};buildAllFigures(initialBoard());syncFigures(S.board);
+  S.sel=null;S.targets=[];clearMarkers();
+  try{showMarkers({selected:null,targets:[],last:S.last,checkKing:S.checkKing});}catch(e){}
+}
+function applyMode(){
+  $('viewBtn').style.display=S.mode==='2d'?'none':'';
+  rebuildFigures();
+  setView(S.human==='r'?'red':'black');
+  if(S.mode==='3d'){S.viewIdx=S.human==='r'?0:1;$('viewBtn').textContent='視角：'+['紅方','黑方','俯視'][S.viewIdx];}
 }
 function cycleView(){
   const names=['red','black','top'];S.viewIdx=(S.viewIdx+1)%3;setView(names[S.viewIdx]);
@@ -1176,8 +1313,9 @@ function init(){
   loadSettings();
   initView($('view'));
   S.board=initialBoard();buildAllFigures(S.board);
-  setupControls(V.renderer.domElement,onClick,onHover,()=>false);
+  setupControls(V.renderer.domElement,onClick,onHover,()=>S.mode==='2d');
   applyTheme();applySpeed();
+  $('viewBtn').style.display=S.mode==='2d'?'none':'';
   matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
   $('undoBtn').onclick=undo;
   $('viewBtn').onclick=cycleView;
