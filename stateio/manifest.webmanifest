@@ -1,7 +1,7 @@
 {
-  "name": "領地爭奪 State Conquest",
-  "short_name": "領地爭奪",
-  "description": "領地佔領策略遊戲",
+  "name": "選戰風雲：台灣",
+  "short_name": "選戰風雲",
+  "description": "台灣縣市選戰策略遊戲（微3D）",
   "id": "/stateio/",
   "start_url": "/stateio/?source=pwa",
   "scope": "/stateio/",

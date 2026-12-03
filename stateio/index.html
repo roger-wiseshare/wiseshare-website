@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>領地爭奪 State Conquest 3D</title>
+<title>選戰風雲：台灣</title>
 <style>
 :root{--bg:#0b2330;--panel:#14384a;--fg:#eaf6f3;--acc:#f5b942}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -35,31 +35,33 @@ button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 <meta name="theme-color" content="#0b2330">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="領地爭奪">
+<meta name="apple-mobile-web-app-title" content="選戰風雲">
 </head>
 <body>
-<div id="ld">載入 3D 地圖中…</div>
+<div id="ld">載入台灣地圖中…</div>
 <div id="top"><b id="stg">第 1 關</b><span class="sp"></span>
-<button id="bView">視角</button><button id="bSpd">×1</button><button id="bRe">重來</button><button id="bSet">設定</button></div>
+<button id="bSpd">×1</button><button id="bRe">重來</button><button id="bSet">設定</button></div>
 <canvas id="cv"></canvas>
 <div id="bar"></div>
-<div id="msg">從自己的領地拖曳到目標領地即可出兵；點一下自己的領地可升級</div>
+<div id="msg">從自己的縣市拖曳到目標縣市，派將軍與大軍出擊；點一下自己的縣市可升級</div>
 
 <div class="ov on" id="ovStart"><div class="card">
-<h1>領地爭奪 3D</h1><div style="opacity:.7;margin-bottom:6px">State Conquest</div>
-<p>① 從<b style="color:#6aa8ff">藍色</b>領地按住拖曳到目標，派出全部兵力（可一路拖過多個自己的領地，一起出兵）。</p>
-<p>② 士兵跑到目標後會與守軍廝殺，兵力較多的一方佔領。</p>
-<p>③ 點一下自己的領地可花兵力升級，生產更快。占領全部領地就過關！</p>
-<div class="lab">選擇地圖</div>
-<div class="row mapRow"><button data-m="eu">🏰 歐洲</button><button data-m="as">⛩️ 亞洲</button><button data-m="am">🗽 美洲</button></div>
-<div class="row"><button class="pri" id="bGo">開始遊戲</button></div>
-<div class="sm">作者：Roger Wang</div></div></div>
+<h1>選戰風雲：台灣</h1><div style="opacity:.7;margin-bottom:6px">微 3D・縣市攻防</div>
+<p>大選倒數！<b style="color:#5b93ff">藍營</b>、<b style="color:#3ddc7a">綠營</b>與<b style="color:#3fd9ec">湖藍營</b>三大陣營在台灣 19 個縣市展開選戰，其餘是尚未表態的「其他」票倉。</p>
+<p>起始實力：綠營 42%、藍營 38%、湖藍營 8%，其他 12%。</p>
+<p>① 從自己的縣市按住拖曳到目標縣市，派出<b>將軍與競選大軍</b>（可一路拖過多個縣市一起出兵）。</p>
+<p>② 抵達後將軍指揮小兵與守軍交鋒，兵力多的一方拿下該縣市。點一下自己的縣市可升級，增加票源。</p>
+<p>③ 擊敗所有對手陣營就當選！</p>
+<div class="lab">選擇你的陣營</div>
+<div class="row partyRow"><button data-p="1">藍營</button><button data-p="2">綠營</button><button data-p="3">湖藍營</button></div>
+<div class="row"><button class="pri" id="bGo">開始選戰</button></div>
+<div class="sm">本遊戲為虛構的策略遊戲，不代表任何政治立場。作者：Roger Wang</div></div></div>
 
 <div class="ov" id="ovSet"><div class="card"><h2>設定</h2>
-<div class="lab">地圖（切換會重新開始該地圖）</div><div class="row mapRow"><button data-m="eu">歐洲</button><button data-m="as">亞洲</button><button data-m="am">美洲</button></div>
+<div class="lab">陣營（切換會重新開始）</div><div class="row partyRow"><button data-p="1">藍營</button><button data-p="2">綠營</button><button data-p="3">湖藍營</button></div>
 <div class="lab">難度</div><div class="row" id="rowD"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
 <div class="lab">音效</div><div class="row" id="rowS"><button data-s="1">開</button><button data-s="0">關</button></div>
-<div class="row"><button class="pri" id="bSetOk">完成</button><button id="bSetNew">此地圖從第 1 關重玩</button></div></div></div>
+<div class="row"><button class="pri" id="bSetOk">完成</button><button id="bSetNew">從第 1 輪重玩</button></div></div></div>
 
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT"></h2><p id="eP" style="text-align:center"></p>
 <div class="row"><button class="pri" id="bNext">下一關</button><button id="bRetry">再試一次</button></div></div></div>
@@ -68,12 +70,15 @@ button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const COLN={0:0x8a949c,1:0x3b82f6,2:0xef4444,3:0x22c55e,4:0xeab308};
-const COLS={0:'#8a949c',1:'#3b82f6',2:'#ef4444',3:'#22c55e',4:'#eab308'};
-let cfg={diff:1,sound:1,map:'eu',stages:{eu:1,as:1,am:1},view:0};
-try{const o=JSON.parse(localStorage.getItem('sc3_cfg')||'{}');Object.assign(cfg,o);cfg.stages=Object.assign({eu:1,as:1,am:1},o.stages||{});}catch(e){}
-const save=()=>{try{localStorage.setItem('sc3_cfg',JSON.stringify(cfg));}catch(e){}};
-const stageNow=()=>cfg.stages[cfg.map];
+const COLN={0:0x8d969d,1:0x2f64e8,2:0x2fb35a,3:0x35d0e6};
+const COLS={0:'#8d969d',1:'#2f64e8',2:'#2fb35a',3:'#35d0e6'};
+const NAMEP={0:'其他',1:'藍營',2:'綠營',3:'湖藍營'};
+const STR={1:38,2:42,3:8};
+let cfg={diff:1,sound:1,party:1,stage:1};
+try{const o=JSON.parse(localStorage.getItem('sc4_cfg')||'{}');Object.assign(cfg,o);}catch(e){}
+const save=()=>{try{localStorage.setItem('sc4_cfg',JSON.stringify(cfg));}catch(e){}};
+const stageNow=()=>cfg.stage;
+const PLf=()=>cfg.party;
 
 /* ---------- 音效 ---------- */
 let AC=null;
@@ -81,32 +86,10 @@ function beep(f,d,type,v){if(!cfg.sound)return;try{AC=AC||new (window.AudioConte
 function clash(){if(!cfg.sound)return;beep(900+Math.random()*500,.05,'square',.03);}
 
 /* ---------- 地圖資料（經緯度概略輪廓與國家） ---------- */
-const MAPS={
-eu:{name:'歐洲',lat0:54,lon0:14,kx:.6,
- outline:[
- [[-5.6,36],[-2,36.7],[0,38.7],[-0.3,39.6],[3.2,41.9],[3.5,43.2],[6,43.1],[8,43.9],[9.5,44.3],[10.5,43],[12.5,41.5],[15.8,40],[16,38],[16.8,39],[17,39.7],[16.5,40.5],[18.5,40.2],[16,41.8],[14,42.5],[12.5,44],[12.3,45.4],[13.7,45.6],[14,44.5],[16,43.2],[18.5,42.2],[19.5,41.8],[19.5,40],[21,38.6],[22.5,36.5],[23.2,38],[24,38],[22.8,40.4],[26,40.8],[26.5,41.5],[28.2,41.9],[28.5,43.7],[29.5,45.2],[30.5,46.5],[32,46.5],[33.5,46],[33.7,44.5],[36.5,45.3],[38,47],[42,47.5],[42,67.5],[33,69.5],[30,70.1],[26,71],[21,70],[18,69.7],[15,68.2],[13,66],[10.5,64.5],[8,63],[5.5,62],[5,60],[5.8,58.8],[8,58],[9.5,59],[11,59],[11.5,58.2],[12.5,56.7],[12.8,55.6],[14.3,55.5],[16,56],[16.6,57.5],[18.8,59.8],[17.5,60.8],[17,62.5],[19,63.7],[21.5,65.5],[25.3,65.2],[24,64.5],[21.4,63],[21.5,61.5],[22.5,60.3],[25,60.2],[29,60.5],[28.2,59.4],[26,59.5],[23.5,59.2],[23.6,58.2],[24.4,57.3],[21.2,57],[21.1,56],[21,55.2],[20,54.8],[19.5,54.4],[18.5,54.8],[16.5,54.2],[14.2,53.9],[12,54.2],[10.8,54.1],[10.2,54.7],[9.9,55.5],[10.3,56.5],[10.6,57.6],[8.3,57],[8.1,56],[8.7,55],[8.9,54],[8.6,53.6],[7,53.4],[5,53.2],[4.4,52],[3.5,51.4],[2.5,51],[1.6,50.9],[1.6,50.1],[-1.5,49.7],[-1.8,48.7],[-4.7,48.4],[-4.5,47.8],[-2.5,47.2],[-1.2,46],[-1.4,44.5],[-1.8,43.4],[-4,43.4],[-8,43.7],[-9.3,43],[-8.8,41.5],[-9.5,38.8],[-8.9,37],[-7.4,37.2],[-6.2,36.5]],
- [[-5.5,50],[1.5,51.2],[1.7,52.8],[-1.5,55.5],[-2,57.5],[-3,58.6],[-5.5,58],[-5,55],[-3,54],[-4.5,53],[-5,51.8]],
- [[-10,52],[-6,52.2],[-6,55],[-8,55],[-10,54]]],
- seeds:[['西班牙',-3.5,40.2],['葡萄牙',-8,39.5],['法國',2.5,47],['英國',-2,53],['愛爾蘭',-8,53.2],['德國',10.5,51],['荷比盧',5,51.5],['義大利',12.5,42.8],['奧地利',14.5,47.5],['波蘭',19,52],['匈牙利',19.5,47],['烏克蘭',31,49.5],['白俄羅斯',28,53.5],['俄羅斯',37,57],['羅馬尼亞',25,45.8],['巴爾幹',20,43.5],['希臘',22.3,39.5],['挪威',9,61.5],['瑞典',15.5,61],['芬蘭',26,63.5],['丹麥',9.5,56],['波羅的海',24,57.2],['北極圈',32,67.5],['高加索',39,45]]},
-as:{name:'亞洲',lat0:28,lon0:85,kx:.85,
- outline:[
- [[26,41],[29,41.1],[33,42],[36,41.6],[41,41],[45,42],[48,46],[52,52],[70,55],[100,55.5],[125,56],[140,54.5],[141,52],[140,48],[135,43.5],[133,42.5],[130,42.5],[128,39.5],[129.5,37],[129,35.1],[126.5,34.5],[126.5,37.5],[125,39.5],[122,40],[121,40.8],[118,39],[119,37.2],[122.3,37.4],[120,36],[119.5,34.5],[121.8,31.8],[122,30],[120.5,27],[117,23.5],[113.5,22.3],[110.5,21],[109.5,21.7],[108,21.5],[106,19],[108,16],[109.2,13],[107,10.5],[105,8.7],[104.8,10],[102.5,12.2],[100.5,13.2],[99.5,10],[100.5,7],[102,5.5],[103.5,1.5],[101,2.8],[100.3,5.8],[98.5,8],[98.3,12],[97.7,16.5],[94.5,16.5],[94,19.5],[92,21],[90.5,22],[89,21.8],[87,21.3],[84.5,19],[80.2,15.5],[80.3,13],[79.8,10.3],[77.5,8.2],[76,10.5],[73.5,16.5],[72.7,21],[70,21],[68.5,23.2],[66.5,25.3],[61.5,25.2],[57,25.8],[56.5,27],[54,26.5],[51,28],[49,30],[48,29.8],[48.5,28],[50.2,26.5],[51.2,24.6],[52.5,24.2],[56,25],[56.5,26.2],[56.4,24.7],[58.5,23.5],[59.8,22.4],[58.5,20.4],[55.5,17.3],[52,16],[48,14],[44.5,12.7],[43,13.5],[42.7,16],[41,19],[39,21.5],[37,25.5],[35,28],[34.7,29.5],[34.2,31.3],[34.9,32.5],[35.7,34.5],[36,36],[32,36.2],[29,36.5],[27.3,37],[26.3,38.5],[26.5,40]],
- [[130.8,33.8],[132,35.5],[136,36.5],[139,38],[140,41.5],[141.5,41],[141,38],[140.8,35.5],[137,34.7],[135,33.5],[133,33.8]],
- [[140,42],[141,45.5],[145,43.5],[143,42]],
- [[130,33.2],[131.8,33.8],[131.5,31.2],[130.2,31]],
- [[120.1,23],[121.5,25.2],[122,24.8],[121,22]],
- [[120,14],[121,18.5],[122.3,18],[122,14],[124,13]],
- [[122,7],[126,9.5],[126,6.5],[124,6]],
- [[95.3,5.5],[98,4],[104,-1],[106,-5.8],[102,-4],[98,0]],
- [[109,1.5],[111,2.5],[117,7],[119,5],[118,1],[116,-3.5],[111,-3]],
- [[105.3,-6.5],[114.5,-7.8],[114,-8.7],[106,-7.7]]],
- seeds:[['土耳其',33,39],['伊朗',54,32.5],['沙烏地阿拉伯',45,24.5],['哈薩克',66,48],['巴基斯坦',69,29],['中亞',65,39],['西伯利亞',88,53],['遠東',125,54],['蒙古',103,46.5],['新疆西藏',88,35.5],['華北',113,38.5],['華南',112,27],['東北',126,45],['四川雲貴',103,28],['印度北',79,27],['印度南',77.5,14],['孟加拉',90,24],['緬甸',96,21],['泰國',101,15],['越南',106,17],['馬來半島',102,4],['台灣',121,23.7],['韓國',127.8,36.5],['日本',137.5,36],['北海道',142.5,43.5],['呂宋',121,16],['民答那峨',125,7.5],['蘇門答臘',101,-0.5],['婆羅洲',114,0.5],['爪哇',110,-7.4]]},
-am:{name:'美洲',lat0:2,lon0:-80,kx:.8,
- outline:[
- [[-125,60],[-125,49],[-124.5,46],[-124,40.5],[-122.5,37.5],[-120.5,34.5],[-117,32.6],[-114.7,31.7],[-112.8,29.5],[-110,27],[-109,25.5],[-106,23],[-105.5,20.5],[-103,18.5],[-99,16.7],[-95,16],[-92,14.5],[-90,13.8],[-87.5,13],[-86,11],[-85.7,10],[-83.8,8.5],[-81.5,7.6],[-79.5,8.8],[-78,7.5],[-78.5,2.5],[-80,0.5],[-80,-1.5],[-81.2,-4.5],[-79,-7.5],[-77,-12],[-75.5,-15.5],[-71.5,-17.5],[-70.3,-18.5],[-70.5,-25],[-71.5,-30],[-71.7,-37],[-73.5,-43],[-75,-47],[-74,-52],[-71,-54.5],[-67.5,-55],[-65,-54.5],[-68,-52.5],[-67.5,-46],[-65.5,-42],[-62.5,-39],[-58.5,-38.5],[-57,-36],[-57.5,-34.5],[-53.5,-34],[-48.5,-28],[-48.5,-25.5],[-44,-23],[-41,-22],[-39,-17],[-39,-13],[-35,-8],[-35,-5.5],[-38.5,-3.7],[-44,-2.5],[-48,-1],[-50,1.5],[-51,4],[-55,5.8],[-58,6.8],[-61,8.5],[-64,10.5],[-67,10.7],[-71.5,12],[-74.5,11],[-75.5,10.5],[-77.4,8.6],[-79.5,9.5],[-82,9],[-83.5,10.9],[-83.3,15],[-85,15.9],[-88,15.8],[-88,18],[-87,21.5],[-90.3,21],[-90.5,19.5],[-92,18.5],[-94.5,18.2],[-96.5,19],[-97.5,22],[-97.4,26],[-97.2,27.8],[-94,29.5],[-90,29.1],[-89,30.2],[-85.5,29.8],[-83,29.5],[-82.7,27.5],[-81.5,25.2],[-80.1,25.7],[-80.5,28.5],[-81,31.5],[-78,34],[-75.5,35.3],[-76,37],[-74,39.5],[-73.8,40.6],[-70,41.7],[-70.5,43.5],[-67,44.8],[-65,44],[-61,45.5],[-64,48.5],[-66,49],[-64,50.2],[-60,50.5],[-56,52],[-56,53.5],[-60,55.5],[-62,58],[-62,60]],
- [[-85,21.5],[-80,23],[-74,20],[-78,20]]],
- seeds:[['加拿大西部',-115,55],['加拿大東部',-80,53],['美國西岸',-120,40],['美國中部',-100,40],['美國東部',-80,37],['美國南部',-96,31],['墨西哥',-102,24],['中美洲',-87,14.5],['古巴',-80,21.8],['哥倫比亞',-74,4],['委內瑞拉',-66,7.5],['厄瓜多',-78.5,-1.5],['秘魯',-74,-9],['玻利維亞',-64,-17],['巴西北部',-55,-5],['巴西東部',-43,-12],['巴西南部',-52,-24],['巴拉圭',-58,-24],['智利',-71,-32],['阿根廷',-65,-35],['巴塔哥尼亞',-69,-47]]}
-};
+const MAPS={tw:{name:'台灣',lat0:23.6,lon0:121,kx:.92,
+ outline:[[[121.5,25.3],[121.75,25.28],[122.0,25.05],[121.9,24.8],[121.85,24.6],[121.75,24.35],[121.6,24.1],[121.55,23.8],[121.45,23.45],[121.35,23.15],[121.2,22.8],[121.0,22.5],[120.9,22.2],[120.85,21.92],[120.75,22.0],[120.7,22.3],[120.6,22.45],[120.5,22.55],[120.35,22.57],[120.27,22.6],[120.2,22.9],[120.1,23.0],[120.07,23.3],[120.15,23.5],[120.17,23.75],[120.3,24.0],[120.4,24.2],[120.52,24.3],[120.62,24.45],[120.72,24.65],[120.85,24.8],[120.95,24.9],[121.0,25.0],[121.1,25.05],[121.3,25.12],[121.4,25.18]]],
+ seeds:[['基隆',121.74,25.13],['台北',121.54,25.06],['新北',121.62,24.9],['桃園',121.2,24.95],['新竹市',120.95,24.8],['新竹縣',121.15,24.68],['苗栗',120.85,24.5],['台中',120.9,24.2],['彰化',120.45,24.0],['南投',120.95,23.85],['雲林',120.35,23.7],['嘉義市',120.45,23.48],['嘉義縣',120.6,23.45],['台南',120.3,23.1],['高雄',120.6,22.9],['屏東',120.62,22.4],['宜蘭',121.65,24.65],['花蓮',121.4,23.75],['台東',121.1,22.9]]}};
+const ASSIGN={'台北':1,'基隆':1,'桃園':1,'新竹縣':1,'苗栗':1,'南投':1,'花蓮':1,'台南':2,'高雄':2,'屏東':2,'嘉義縣':2,'雲林':2,'宜蘭':2,'彰化':2,'嘉義市':2,'新竹市':3,'台中':3,'新北':0,'台東':0};
 
 /* ---------- 幾何 ---------- */
 function clip(poly,a,b,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const dp=a*p[0]+b*p[1]-c,dq=a*q[0]+b*q[1]-c;if(dp<=0)out.push(p);if((dp<0&&dq>0)||(dp>0&&dq<0)){const t=dp/(dp-dq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}}return out;}
@@ -145,6 +128,8 @@ function label(text,big,col){const s=new THREE.Sprite(labelMat(text,big,col));s.
 
 /* 小兵 */
 const gBody=new THREE.BoxGeometry(.2,.26,.13),gLeg=new THREE.BoxGeometry(.075,.2,.09),gHead=new THREE.SphereGeometry(.09,10,8),gHelm=new THREE.SphereGeometry(.105,10,6,0,Math.PI*2,0,Math.PI/2),gArm=new THREE.BoxGeometry(.06,.2,.06),gSword=new THREE.BoxGeometry(.03,.03,.34),gShield=new THREE.CylinderGeometry(.11,.11,.03,10);
+const gPole=new THREE.CylinderGeometry(.012,.012,.42,5),gFlag=new THREE.PlaneGeometry(.15,.1);
+const FM={};const flagMat=o=>FM[o]||(FM[o]=new THREE.MeshBasicMaterial({color:COLN[o],side:THREE.DoubleSide}));
 const mSkin=new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:.7}),mSteel=new THREE.MeshStandardMaterial({color:0xdfe6ea,metalness:.6,roughness:.3}),mDark=new THREE.MeshStandardMaterial({color:0x2a2f36,roughness:.8});
 const UM={};const uMat=o=>UM[o]||(UM[o]=new THREE.MeshStandardMaterial({color:COLN[o],roughness:.55}));
 function soldier(owner){
@@ -159,9 +144,42 @@ function soldier(owner){
   const sw=new THREE.Mesh(gSword,mSteel);sw.position.set(0,-.19,.14);armR.add(sw);
   const sh=new THREE.Mesh(gShield,m);sh.rotation.z=Math.PI/2;sh.position.set(-.05,-.1,.02);armL.add(sh);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  const pole=new THREE.Mesh(gPole,mDark);pole.position.set(0,.62,-.1);g.add(pole);
+  const fl=new THREE.Mesh(gFlag,flagMat(owner));fl.position.set(.07,.74,-.1);g.add(fl);
   g.scale.setScalar(2.7);
-  return {g,body,legL,legR,armL,armR,ph:Math.random()*6};
+  return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc:2.7};
 }
+function general(owner){
+  const female=owner===1,g=new THREE.Group(),m=uMat(owner);
+  const dark=new THREE.MeshStandardMaterial({color:new THREE.Color(COLN[owner]).multiplyScalar(.55),roughness:.6});
+  const gold=new THREE.MeshStandardMaterial({color:0xffd24a,metalness:.5,roughness:.35});
+  const hairM=new THREE.MeshStandardMaterial({color:female?0x3a2418:0x22252b,roughness:.8});
+  const body=new THREE.Mesh(female?new THREE.CylinderGeometry(.11,.2,.5,12):new THREE.BoxGeometry(.28,.5,.17),m);body.position.y=female?.38:.46;g.add(body);
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.19),gold);belt.position.y=female?.42:.4;g.add(belt);
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.045),gold);star.position.set(.07,female?.58:.58,.1);g.add(star);
+  const head=new THREE.Mesh(gHead,mSkin);head.scale.setScalar(1.15);head.position.y=.76;g.add(head);
+  if(female){
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI*.46),hairM);hair.position.set(0,.8,-.025);g.add(hair);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(.19,.34,.06),hairM);back.position.set(0,.64,-.1);g.add(back);
+    const tiara=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,5,14,Math.PI),gold);tiara.position.set(0,.84,.02);tiara.rotation.set(0,0,0);g.add(tiara);
+  }else{
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.115,.13,.1,12),dark);cap.position.y=.87;g.add(cap);
+    const brim=new THREE.Mesh(new THREE.BoxGeometry(.2,.02,.12),dark);brim.position.set(0,.83,.1);g.add(brim);
+    const badge=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),gold);badge.position.set(0,.88,.13);g.add(badge);
+    const mus=new THREE.Mesh(new THREE.BoxGeometry(.11,.025,.02),hairM);mus.position.set(0,.72,.125);g.add(mus);
+  }
+  const cape=new THREE.Mesh(new THREE.BoxGeometry(.3,.5,.025),dark);cape.position.set(0,.45,-.11);cape.rotation.x=.12;g.add(cape);
+  const mk=(x)=>{const p=new THREE.Group();p.position.set(x,.2,0);const l=new THREE.Mesh(gLeg,mDark);l.position.y=-.1;l.scale.set(1.2,1.1,1.2);p.add(l);g.add(p);return p;};
+  const legL=mk(-.06),legR=mk(.06);
+  const mkArm=(x)=>{const p=new THREE.Group();p.position.set(x,.62,0);const a=new THREE.Mesh(gArm,m);a.position.y=-.09;p.add(a);g.add(p);return p;};
+  const armL=mkArm(-.17),armR=mkArm(.17);
+  const staff=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.8,6),gold);staff.position.set(0,-.12,.08);staff.rotation.x=Math.PI/2*0+0;armR.add(staff);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),flagMat(owner));flag.position.set(.16,.2,.08);armR.add(flag);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  g.scale.setScalar(3.5);
+  return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc:3.5,gen:true};
+}
+function say(x,y,z,txt,col){const sp=label(txt,false,col);sp.scale.set(1.5,.4,1);sp.material=sp.material.clone();sp.position.set(x,y,z);world.add(sp);fx.push({k:'text',o:sp,t:0,life:1.2});}
 function pose(f,mode,t){
   const p=t*(mode==='run'?13:9)+f.ph;
   if(mode==='run'){f.legL.rotation.x=Math.sin(p)*.9;f.legR.rotation.x=-Math.sin(p)*.9;f.armL.rotation.x=-Math.sin(p)*.7;f.armR.rotation.x=-1.3+Math.sin(p)*.25;f.g.position.y=Math.abs(Math.sin(p))*.07;f.body.rotation.x=.18;}
@@ -172,12 +190,12 @@ function pose(f,mode,t){
 let R=[],squads=[],battles=[],fx=[];
 let G={over:true,paused:false,speed:1,t:0,ai:{},sel:[],drag:null,hover:null};
 let pickMeshes=[],ribbons=[],bbox={w:20,h:14},SPEED=3.4;
-let M=null;
+let M=MAPS.tw;
 
 function buildWorld(){
   world.traverse(o=>{if(o.geometry)o.geometry.dispose();});scene.remove(world);world=new THREE.Group();scene.add(world);
   squads=[];battles=[];fx=[];pickMeshes=[];ribbons=[];
-  M=MAPS[cfg.map];const st=stageNow();
+  M=MAPS.tw;const st=stageNow();
   const P=(lon,lat)=>[(lon-M.lon0)*M.kx,-(lat-M.lat0)];
   const outline=M.outline.map(poly=>poly.map(p=>P(p[0],p[1])));
   let minx=1e9,maxx=-1e9,minz=1e9,maxz=-1e9;outline.forEach(poly=>poly.forEach(p=>{minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);minz=Math.min(minz,p[1]);maxz=Math.max(maxz,p[1]);}));
@@ -186,8 +204,7 @@ function buildWorld(){
   const out2=outline.map(poly=>poly.map(T));
   bbox={w:(maxx-minx)*S,h:(maxz-minz)*S};
   // 選取領地
-  const total=M.seeds.length,n=Math.min(total,9+st*2);
-  const idx=M.seeds.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,n);
+  const idx=M.seeds.map((_,i)=>i);
   const seeds=idx.map(i=>{const s=M.seeds[i];return {name:s[0],p:T(P(s[1],s[2]))};});
   const sp=seeds.map(s=>s.p);
   R=[];
@@ -198,7 +215,7 @@ function buildWorld(){
     let big=parts[0];parts.forEach(p=>{if(area(p)>area(big))big=p;});
     let pos=s.p;if(!parts.some(p=>inPoly(p,pos[0],pos[1])))pos=centroid(big);
     const ar=parts.reduce((a,p)=>a+area(p),0);
-    R.push({id:R.length,name:s.name,x:pos[0],z:pos[1],parts,area:ar,owner:0,n:Math.round(rnd(6,14)+st*1.5),lvl:1,acc:0,flash:0,disp:-1});
+    R.push({id:R.length,name:s.name,x:pos[0],z:pos[1],parts,area:ar,owner:ASSIGN[s.name]||0,n:0,lvl:1,acc:0,flash:0,disp:-1});
   });
   const avg=R.reduce((a,r)=>a+r.area,0)/R.length;R.forEach(r=>r.k=Math.max(.6,Math.min(1.6,r.area/avg)));
   // 建立 3D
@@ -221,17 +238,18 @@ function buildWorld(){
     for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.72,8),wall);t.position.set(i%2?.26:-.26,.7,i<2?.26:-.26);r.keep.add(t);const cap=new THREE.Mesh(new THREE.ConeGeometry(.15,.22,8),r.cm);cap.position.set(t.position.x,1.17,t.position.z);r.keep.add(cap);}
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.55,5),mDark);pole.position.set(0,1.1,0);r.keep.add(pole);
     const flag=new THREE.Mesh(new THREE.PlaneGeometry(.34,.2),new THREE.MeshBasicMaterial({color:COLN[0],side:THREE.DoubleSide}));flag.position.set(.18,1.28,0);r.keep.add(flag);r.flag=flag;
-    cg.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+    cg.traverse(o=>{if(o.isMesh)o.castShadow=true;});r.cs=Math.max(.55,Math.min(1,Math.sqrt(r.area/(R.reduce((a,q)=>a+q.area,0)/R.length))*.95));cg.scale.setScalar(r.cs);
     r.pips=[];for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0x664400}));p.position.set((i-1)*.2,.04,.72);cg.add(p);r.pips.push(p);}
-    r.numS=label('0',true);r.numS.position.set(r.x,2.55,r.z);world.add(r.numS);
-    r.nameS=label(r.name,false);r.nameS.scale.set(2.3,.58,1);r.nameS.position.set(r.x,.95,r.z+1.15);world.add(r.nameS);
+    r.numS=label('0',true);r.numS.position.set(r.x,1.2+1.35*r.cs+.2,r.z);world.add(r.numS);
+    r.nameS=label(r.name,false);r.nameS.scale.set(2.7*Math.max(.75,r.cs),.68*Math.max(.75,r.cs),1);r.nameS.position.set(r.x,.95,r.z+.95*r.cs+.25);world.add(r.nameS);
   });
-  // 起始
-  let pi=0,best=1e9;const cl=[-bbox.w/2,bbox.h/2];R.forEach((r,i)=>{const d=Math.hypot(r.x-cl[0],r.z-cl[1]);if(d<best){best=d;pi=i;}});
-  const used=[pi],ne=Math.min(1+Math.floor((st-1)/2),3,R.length-2);
-  for(let e=0;e<ne;e++){let bi=-1,bd=-1;R.forEach((r,i)=>{if(used.includes(i))return;const d=Math.min(...used.map(u=>Math.hypot(R[u].x-r.x,R[u].z-r.z)));if(d>bd){bd=d;bi=i;}});used.push(bi);}
-  used.forEach((ri,k)=>{R[ri].owner=k+1;R[ri].n=24;R[ri].k=Math.max(R[ri].k,1);});
-  G.ai={};for(let e=2;e<=ne+1;e++)G.ai[e]=rnd(1,2.5);
+  // 起始兵力依各黨實力分配（其他＝中立票倉）
+  const cnt={1:0,2:0,3:0};R.forEach(r=>{if(r.owner)cnt[r.owner]++;});
+  R.forEach(r=>{
+    if(r.owner){r.n=Math.max(8,Math.round(STR[r.owner]*5/cnt[r.owner]*(.85+.3*r.k)));r.k=Math.max(r.k,1);}
+    else r.n=Math.round(rnd(8,14)+st*2);
+  });
+  G.ai={};[1,2,3].forEach(p=>{if(p!==PLf())G.ai[p]=rnd(1,2.5);});
   // 指示線
   for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=9;world.add(m);ribbons.push(m);}
   sea.scale.set(1,1,1);
@@ -245,11 +263,11 @@ function syncVisual(force){
   }
 }
 
-const PITCH=[56,38,76];
+const PITCH=[62];
 function fitCamera(){
   const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight));
   camera.aspect=asp;
-  const pitch=PITCH[cfg.view%3]*Math.PI/180,w=bbox.w/2+1.6,h=bbox.h/2+1.6;
+  const pitch=PITCH[0]*Math.PI/180,w=bbox.w/2+1.6,h=bbox.h/2+1.6;
   const corners=[[-w,-h],[w,-h],[w,h],[-w,h]];
   let d=8;const v=new THREE.Vector3();
   for(;d<160;d+=.5){
@@ -263,12 +281,13 @@ function resize(){const w=window.innerWidth,h=window.innerHeight-48;renderer.set
 window.addEventListener('resize',resize);
 
 /* ---------- 規則 ---------- */
-const prodRate=r=>(0.55+0.45*r.k)*[1,1.7,2.4][r.lvl-1];
+const pf=o=>o?0.5+0.5*STR[o]/42:1;
+const prodRate=r=>(0.55+0.45*r.k)*[1,1.7,2.4][r.lvl-1]*pf(r.owner);
 const upCost=r=>r.lvl*14+6;
 function newGame(){
   G.over=false;G.paused=false;G.t=0;G.sel=[];G.drag=null;
   buildWorld();
-  $('stg').textContent=M.name+'・第 '+stageNow()+' 關・'+['簡單','普通','困難'][cfg.diff];
+  $('stg').textContent='第 '+stageNow()+' 輪・'+NAMEP[PLf()]+'・'+['簡單','普通','困難'][cfg.diff];
   $('ovEnd').classList.remove('on');
 }
 function send(srcs,target){
@@ -276,12 +295,13 @@ function send(srcs,target){
   for(const s of srcs){
     if(s===target||s.n<2)continue;const cnt=Math.floor(s.n);if(cnt<2)continue;s.n-=cnt;
     const q={owner:s.owner,n:cnt,x:s.x,z:s.z,tx:target.x,tz:target.z,to:target.id,figs:[],ph:Math.random()*5};
-    const k=Math.min(12,Math.ceil(cnt/4));
+    const k=Math.min(10,Math.ceil(cnt/4));
+    {const f=general(q.owner);world.add(f.g);q.figs.push(f);}
     for(let i=0;i<k;i++){const f=soldier(q.owner);world.add(f.g);q.figs.push(f);}
     q.lab=label(String(cnt),true);world.add(q.lab);q.labn=cnt;
     squads.push(q);any=true;
   }
-  if(any&&srcs[0].owner===1)beep(520,.12,'triangle');
+  if(any&&srcs[0].owner===PLf())beep(520,.12,'triangle');
   return any;
 }
 function removeSquad(q){q.figs.forEach(f=>world.remove(f.g));world.remove(q.lab);}
@@ -290,8 +310,8 @@ function applyArrive(q){
   if(r.owner===q.owner){r.n+=q.n;return;}
   r.n-=q.n;r.flash=.4;
   if(r.n<0){const old=r.owner;r.owner=q.owner;r.n=-r.n;r.lvl=Math.max(1,r.lvl-(old?1:0));
-    popText(r,'佔領！',COLS[q.owner]);
-    if(q.owner===1)beep(780,.18,'square',.04);else if(old===1)beep(180,.25,'sawtooth',.05);}
+    popText(r,'拿下選區！',COLS[q.owner]);
+    if(q.owner===PLf())beep(780,.18,'square',.04);else if(old===PLf())beep(180,.25,'sawtooth',.05);}
 }
 function popText(r,txt,col){const s=label(txt,false,col);s.scale.set(1.8,.45,1);s.material=s.material.clone();s.material.transparent=true;s.position.set(r.x,3.2,r.z);world.add(s);fx.push({k:'text',o:s,t:0,life:1.1});}
 function spark(x,y,z,col){for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),new THREE.MeshBasicMaterial({color:col||0xffe9a0}));m.position.set(x,y,z);world.add(m);fx.push({k:'spark',o:m,t:0,life:.45,v:[rnd(-1.6,1.6),rnd(1,2.6),rnd(-1.6,1.6)]});}}
@@ -306,7 +326,9 @@ function startBattle(q){
     f.bx=ax+perp[0]*o-Math.sin(dir)*row;f.bz=az+perp[1]*o-Math.cos(dir)*row;f.g.position.set(f.bx,.55,f.bz);f.g.rotation.y=dir;world.add(f.g);att.push(f);}
   for(let i=0;i<nd;i++){const f=soldier(r.owner);const o=(i-(nd-1)/2)*.32,row=(i%2)*.25;
     f.bx=dx+perp[0]*o+Math.sin(dir)*row;f.bz=dz+perp[1]*o+Math.cos(dir)*row;f.g.position.set(f.bx,.55,f.bz);f.g.rotation.y=dir+Math.PI;world.add(f.g);def.push(f);}
-  battles.push({q,att,def,t:0,dur:1.25,dir,sx:(ax+dx)/2,sz:(az+dz)/2,sp:0});
+  {const g1=general(q.owner);g1.bx=r.x-Math.sin(dir)*2.1;g1.bz=r.z-Math.cos(dir)*2.1;g1.g.position.set(g1.bx,.55,g1.bz);g1.g.rotation.y=dir;world.add(g1.g);att.push(g1);say(g1.bx,4.0,g1.bz,'衝鋒！',COLS[q.owner]);}
+  if(r.owner){const g2=general(r.owner);g2.bx=r.x+perp[0]*1.15+Math.sin(dir)*.3;g2.bz=r.z+perp[1]*1.15+Math.cos(dir)*.3;g2.g.position.set(g2.bx,.55,g2.bz);g2.g.rotation.y=dir+Math.PI;world.add(g2.g);def.push(g2);say(g2.bx,4.0,g2.bz,'守住！',COLS[r.owner]);}
+  battles.push({q,att,def,t:0,dur:1.4,dir,sx:(ax+dx)/2,sz:(az+dz)/2,sp:0});
 }
 function upgrade(r){
   if(r.lvl>=3){flash('已是最高等級');return;}
@@ -320,7 +342,7 @@ function aiThink(f){
     for(const t of R){if(t.owner===f)continue;
       const d=Math.hypot(t.x-s.x,t.z-s.z),tt=d/SPEED,need=t.n+(t.owner?prodRate(t)*tt:0)+2;
       if(s.n<need*(cfg.diff===2?1.0:1.2))continue;
-      const sc=(t.k*20+(t.owner===1?12:0)+(t.owner===0?8:0))/(d/4+1)-need*.2;if(sc>bs){bs=sc;bt=t;}}
+      const sc=(t.k*20+(t.owner===PLf()?12:0)+(t.owner===0?8:0))/(d/4+1)-need*.2;if(sc>bs){bs=sc;bt=t;}}
     if(bt){send([s],bt);return;}
   }
   const s=mine[0];if(s.lvl<3&&s.n>upCost(s)+14)upgrade(s);
@@ -330,7 +352,7 @@ function update(dt){
   if(G.over||G.paused)return;
   dt*=G.speed;G.t+=dt;
   for(const r of R){
-    if(r.owner){const mult=r.owner===1?1:[.8,1,1.25][cfg.diff];r.acc+=prodRate(r)*mult*dt;while(r.acc>=1){r.n+=1;r.acc-=1;}}
+    if(r.owner){const mult=r.owner===PLf()?1:[.8,1,1.25][cfg.diff];r.acc+=prodRate(r)*mult*dt;while(r.acc>=1){r.n+=1;r.acc-=1;}}
     if(r.flash>0)r.flash-=dt;
   }
   for(let i=squads.length-1;i>=0;i--){
@@ -352,14 +374,14 @@ function update(dt){
     if(b.sp>.16){b.sp=0;spark(b.sx+rnd(-.3,.3),1.1,b.sz+rnd(-.3,.3));clash();}
     if(b.t>=b.dur){applyArrive(b.q);b.att.concat(b.def).forEach(f=>world.remove(f.g));battles.splice(i,1);}}
   const alive=new Set();R.forEach(r=>r.owner&&alive.add(r.owner));squads.forEach(q=>alive.add(q.owner));battles.forEach(b=>alive.add(b.q.owner));
-  if(!alive.has(1))end(false);else if([...alive].every(o=>o===1))end(true);
+  if(!alive.has(PLf()))end(false);else if([...alive].every(o=>o===PLf()))end(true);
 }
 function end(win){
   G.over=true;
-  if(win){cfg.stages[cfg.map]=stageNow()+1;save();beep(880,.4,'triangle');}else beep(140,.5,'sawtooth');
-  $('eT').textContent=win?'🎉 過關！':'💥 領地全失';
-  $('eP').textContent=win?M.name+'第 '+(stageNow()-1)+' 關完成，用時 '+Math.round(G.t)+' 秒。':'再整頓兵力，捲土重來。';
-  $('bNext').style.display=win?'':'none';
+  if(win){cfg.stage=stageNow()+1;save();beep(880,.4,'triangle');}else beep(140,.5,'sawtooth');
+  $('eT').textContent=win?'🎉 '+NAMEP[PLf()]+'當選！':'💥 落選';
+  $('eP').textContent=win?'第 '+(stageNow()-1)+' 輪選戰獲勝，用時 '+Math.round(G.t)+' 秒。':'所有縣市盡失，重整旗鼓再戰。';
+  $('bNext').style.display=win?'':'none';$('bNext').textContent='下一輪選戰';
   setTimeout(()=>$('ovEnd').classList.add('on'),900);
 }
 let mt=0;function flash(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,2200);}
@@ -377,8 +399,8 @@ function animate(time,dtReal){
   syncVisual(false);
   for(const q of squads){
     const dx=q.tx-q.x,dz=q.tz-q.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,yaw=Math.atan2(ux,uz);
-    q.figs.forEach((f,i)=>{const row=Math.floor(i/3),col=(i%3)-1;
-      const lx=col*.55+(row%2)*.2,lz=-row*.55;
+    q.figs.forEach((f,i)=>{const j=i-1,row=Math.floor(j/3),col=(j%3)-1;
+      const lx=f.gen?0:col*.55+(row%2)*.2,lz=f.gen?.8:-row*.55;
       f.g.position.x=q.x+Math.cos(yaw)*lx+Math.sin(yaw)*lz;f.g.position.z=q.z-Math.sin(yaw)*lx+Math.cos(yaw)*lz;f.g.position.y=.55;
       f.g.rotation.y=yaw;pose(f,'run',t);f.g.position.y+=.55;});
     if(q.labn!==q.n){q.labn=q.n;q.lab.material=labelMat(String(q.n),true,'#fff');}
@@ -389,7 +411,7 @@ function animate(time,dtReal){
     b.att.forEach((f,i)=>{pose(f,'fight',t+i*.37);const lunge=Math.sin(t*9+i)*.12;f.g.position.set(f.bx+Math.sin(b.dir)*lunge,.55+f.g.position.y*0,f.bz+Math.cos(b.dir)*lunge);if(k>.75&&b.q.n>0)f.g.position.y=.55;});
     b.def.forEach((f,i)=>{pose(f,'fight',t+i*.29+1);const lunge=Math.sin(t*9+i+2)*.12;f.g.position.set(f.bx-Math.sin(b.dir)*lunge,.55,f.bz-Math.cos(b.dir)*lunge);});
     // 末段：輸的一方倒下（縮小沉入地面）
-    if(k>.72){const r=R[b.q.to];const win=(r.n-b.q.n)<0;const losers=win?b.def:b.att;const s=Math.max(.01,1-(k-.72)/.28);losers.forEach(f=>{f.g.scale.setScalar(2.7*s);});}
+    if(k>.72){const r=R[b.q.to];const win=(r.n-b.q.n)<0;const losers=win?b.def:b.att;const s=Math.max(.01,1-(k-.72)/.28);losers.forEach(f=>{f.g.scale.setScalar(f.sc*s);});}
   }
   for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t+=dtReal;const k=e.t/e.life;
     if(e.k==='text'){e.o.position.y+=dtReal*.9;e.o.material.opacity=k<.6?1:Math.max(0,1-(k-.6)/.4);}
@@ -415,14 +437,14 @@ function groundPt(e){ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3(
 cv.addEventListener('pointerdown',e=>{
   if(G.over||G.paused)return;cv.setPointerCapture(e.pointerId);
   const r=regionAt(e);
-  if(r&&r.owner===1){G.sel=[r];const p=groundPt(e);G.drag={moved:false,start:r,sx:e.clientX,sy:e.clientY,pt:p};}
+  if(r&&r.owner===PLf()){G.sel=[r];const p=groundPt(e);G.drag={moved:false,start:r,sx:e.clientX,sy:e.clientY,pt:p};}
 });
 cv.addEventListener('pointermove',e=>{
   if(!G.drag)return;
   if(Math.hypot(e.clientX-G.drag.sx,e.clientY-G.drag.sy)>8)G.drag.moved=true;
   const p=groundPt(e);if(p)G.drag.pt=p;
   const r=regionAt(e);G.hover=r;
-  if(r&&r.owner===1&&!G.sel.includes(r)&&G.drag.moved)G.sel.push(r);
+  if(r&&r.owner===PLf()&&!G.sel.includes(r)&&G.drag.moved)G.sel.push(r);
 });
 function release(e){
   if(!G.drag)return;const r=regionAt(e),d=G.drag,sel=G.sel;G.drag=null;G.sel=[];G.hover=null;
@@ -437,10 +459,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)G.paused=tr
 function refreshSet(){
   document.querySelectorAll('#rowD button').forEach(b=>b.classList.toggle('sel',+b.dataset.d===cfg.diff));
   document.querySelectorAll('#rowS button').forEach(b=>b.classList.toggle('sel',+b.dataset.s===cfg.sound));
-  document.querySelectorAll('.mapRow button').forEach(b=>b.classList.toggle('sel',b.dataset.m===cfg.map));
+  document.querySelectorAll('.partyRow button').forEach(b=>b.classList.toggle('sel',+b.dataset.p===cfg.party));
 }
-document.querySelectorAll('.mapRow button').forEach(b=>b.onclick=()=>{
-  const changed=cfg.map!==b.dataset.m;cfg.map=b.dataset.m;save();refreshSet();
+document.querySelectorAll('.partyRow button').forEach(b=>b.onclick=()=>{
+  const changed=cfg.party!==+b.dataset.p;cfg.party=+b.dataset.p;save();refreshSet();
   if(changed&&!$('ovStart').classList.contains('on')){$('ovSet').classList.remove('on');newGame();}
   else if(changed){buildWorld0();}
 });
@@ -448,15 +470,14 @@ function buildWorld0(){G.over=true;buildWorld();}
 $('bGo').onclick=()=>{$('ovStart').classList.remove('on');newGame();beep(1,.01);};
 $('bSet').onclick=()=>{G.paused=true;refreshSet();$('ovSet').classList.add('on');};
 $('bSetOk').onclick=()=>{$('ovSet').classList.remove('on');G.paused=false;save();};
-$('bSetNew').onclick=()=>{cfg.stages[cfg.map]=1;save();$('ovSet').classList.remove('on');newGame();};
+$('bSetNew').onclick=()=>{cfg.stage=1;save();$('ovSet').classList.remove('on');newGame();};
 document.querySelectorAll('#rowD button').forEach(b=>b.onclick=()=>{cfg.diff=+b.dataset.d;refreshSet();save();});
 document.querySelectorAll('#rowS button').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;refreshSet();save();});
 $('bRe').onclick=()=>newGame();
-$('bView').onclick=()=>{cfg.view=(cfg.view+1)%3;save();fitCamera();};
 $('bSpd').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('bSpd').textContent='×'+G.speed;};
 $('bNext').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
 $('bRetry').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
-window.__sc={get R(){return R},get G(){return G},get squads(){return squads},get battles(){return battles},cfg,newGame,send,aiThink,update,upgrade,camera,fitCamera,buildWorld0};
+window.__sc={general,soldier,get world(){return world},get R(){return R},get G(){return G},get squads(){return squads},get battles(){return battles},cfg,newGame,send,aiThink,update,upgrade,camera,fitCamera,buildWorld0};
 
 resize();refreshSet();buildWorld0();$('ld').style.display='none';
 requestAnimationFrame(loop);
