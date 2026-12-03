@@ -1,0 +1,33 @@
+{
+  "name": "領地爭奪 State Conquest",
+  "short_name": "領地爭奪",
+  "description": "領地佔領策略遊戲",
+  "id": "/stateio/",
+  "start_url": "/stateio/?source=pwa",
+  "scope": "/stateio/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#0f2b2e",
+  "theme_color": "#0f2b2e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
