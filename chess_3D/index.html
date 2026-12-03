@@ -42,6 +42,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #overMsg{font-size:24px;font-weight:900;margin:4px 0 12px}
 @media(max-width:640px){h1 small{display:none}#hover{display:none}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#9a2b20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3D象棋">
 </head>
 <body>
 <header>
@@ -1374,5 +1380,6 @@ function init(){
 if(!window.__TEST__)window.addEventListener('DOMContentLoaded',init);
 
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>

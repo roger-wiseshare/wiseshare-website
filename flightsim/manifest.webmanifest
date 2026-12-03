@@ -1,0 +1,33 @@
+{
+  "name": "灣流 G500 飛行模擬",
+  "short_name": "飛行模擬",
+  "description": "灣流 G500 台灣四大機場飛行模擬",
+  "id": "/flightsim/",
+  "start_url": "/flightsim/?source=pwa",
+  "scope": "/flightsim/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#0b2a4a",
+  "theme_color": "#0b2a4a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

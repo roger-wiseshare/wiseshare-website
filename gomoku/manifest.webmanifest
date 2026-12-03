@@ -1,0 +1,33 @@
+{
+  "name": "五子棋 Gomoku",
+  "short_name": "五子棋",
+  "description": "五子棋對電腦，含學習模式",
+  "id": "/gomoku/",
+  "start_url": "/gomoku/?source=pwa",
+  "scope": "/gomoku/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#e8c27a",
+  "theme_color": "#e8c27a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

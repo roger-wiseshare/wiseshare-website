@@ -47,6 +47,12 @@ select,input[type=text],input[type=password]{width:100%;padding:9px 10px;border-
 #touch .bt button{padding:9px 0;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(20,40,60,.7);color:#fff;font-size:13px}
 #pausebtn{position:absolute;right:10px;top:10px;z-index:7;padding:6px 12px;border-radius:8px;border:1px solid #38566f;background:rgba(10,25,40,.7);color:#cfe;font-size:13px;cursor:pointer}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="飛行模擬">
 </head>
 <body>
 <div id="cv"></div>
@@ -1276,5 +1282,6 @@ window.__fs = { get S() { return S; }, get mission() { return mission; }, ENV, i
 })();
 
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>
