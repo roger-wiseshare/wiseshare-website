@@ -305,6 +305,11 @@ html[data-theme=dark] .name-msg.good{color:#58d68d}html[data-theme=dark] .name-m
 .topbar .title #gTitle{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fff4e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div id="app">
@@ -1780,5 +1785,6 @@ window.MEOW_BANK={"5":[{"r":"0022203211332213442434444","s":"14203"},{"r":"02222
 })();
 
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>
