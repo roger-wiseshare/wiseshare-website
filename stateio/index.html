@@ -199,7 +199,7 @@ function person(owner,gen){
     const fl=new THREE.Mesh(gFlag,flagMat(owner));fl.position.set(.07,.5,-.09);body.add(fl);
   }
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-  const sc=gen?3.0:2.45;g.scale.setScalar(sc);
+  const sc=gen?3.0:1.85;g.scale.setScalar(sc);
   return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc,gen:!!gen};
 }
 function soldier(owner){return person(owner,false);}
@@ -296,8 +296,8 @@ function fitCamera(){
   const corners=[[-w,-h],[w,-h],[w,h],[-w,h]];
   let d=8;const v=new THREE.Vector3();
   for(;d<160;d+=.5){
-    const yaw=asp>1.05?Math.PI/2:0;
-    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d+.4*Math.cos(yaw));camera.lookAt(0,0,.4*Math.cos(yaw));camera.updateMatrixWorld();camera.updateProjectionMatrix();
+    const base=asp>1.05?Math.PI/2:0,yaw=base+Math.PI,off=.4*Math.cos(base);
+    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d+off);camera.lookAt(0,0,off);camera.updateMatrixWorld();camera.updateProjectionMatrix();
     let ok=true;for(const c of corners){v.set(c[0],.6,c[1]).project(camera);if(Math.abs(v.x)>.96||v.y>.96||v.y<-.9){ok=false;break;}}
     if(ok)break;
   }
