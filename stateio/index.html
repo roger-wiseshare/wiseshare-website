@@ -15,6 +15,11 @@ button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid #2c
 #top button{padding:6px 9px;font-size:14px}
 button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 #cv{position:fixed;left:0;top:48px;width:100vw;height:calc(100% - 48px);display:block}
+#hud{position:fixed;left:0;right:0;top:calc(48px + env(safe-area-inset-top));display:flex;gap:6px;padding:5px 8px;z-index:4;pointer-events:none}
+.chip{flex:1;min-width:0;background:rgba(8,24,34,.78);border:2px solid;border-radius:10px;padding:3px 7px;font-size:12px;line-height:1.35;white-space:nowrap}
+.chip b{font-size:13px}.chip.me{background:rgba(40,52,30,.85);box-shadow:0 0 0 1px #f5b942}
+#scr{font-weight:800;color:var(--acc);font-size:14px;white-space:nowrap}
+#top .ic{padding:5px 8px;font-size:16px;line-height:1}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;height:10px;z-index:4}
 #bar div{transition:width .3s}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(8,24,34,.82);padding:8px 14px;border-radius:20px;font-size:14px;z-index:4;max-width:92vw;text-align:center;pointer-events:none;transition:opacity .4s}
@@ -39,8 +44,10 @@ button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 </head>
 <body>
 <div id="ld">載入台灣地圖中…</div>
-<div id="top"><b id="stg">第 1 關</b><span class="sp"></span>
+<div id="top"><b id="stg">第 1 輪</b><span class="sp"></span><span id="scr">積分 0</span>
+<button class="ic" id="bRL" title="向左轉">↺</button><button class="ic" id="bRR" title="向右轉">↻</button>
 <button id="bSpd">×1</button><button id="bRe">重來</button><button id="bSet">設定</button></div>
+<div id="hud"></div>
 <canvas id="cv"></canvas>
 <div id="bar"></div>
 <div id="msg">從自己的縣市拖曳到目標縣市，派將軍與大軍出擊；點一下自己的縣市可升級</div>
@@ -61,9 +68,11 @@ button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 <div class="ov" id="ovSet"><div class="card"><h2>設定</h2>
 <div class="lab">陣營（切換會重新開始）</div><div class="row partyRow"><button data-p="1">藍營</button><button data-p="2">綠營</button><button data-p="3">湖藍營</button></div>
 <div class="lab">難度</div><div class="row" id="rowD"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
+<div class="lab">視角</div><div class="row"><button id="bView">重設視角</button></div><div class="sm">在地圖空白處或對手縣市上按住拖曳，可 360 度旋轉台灣</div>
 <div class="lab">音效</div><div class="row" id="rowS"><button data-s="1">開</button><button data-s="0">關</button></div>
 <div class="row"><button class="inst" style="display:none">📲 安裝成 App</button></div>
 <div class="sm iosHint" style="display:none">iPhone／iPad：用 Safari 點「分享」→「加入主畫面」即可安裝。</div>
+<div class="sm" id="scInfo"></div>
 <div class="row"><button class="pri" id="bSetOk">完成</button><button id="bSetNew">從第 1 輪重玩</button></div></div></div>
 
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT"></h2><p id="eP" style="text-align:center"></p>
@@ -77,7 +86,7 @@ const COLN={0:0x8d969d,1:0x2f64e8,2:0x2fb35a,3:0x35d0e6};
 const COLS={0:'#8d969d',1:'#2f64e8',2:'#2fb35a',3:'#35d0e6'};
 const NAMEP={0:'其他',1:'藍營',2:'綠營',3:'湖藍營'};
 const STR={1:38,2:42,3:8};
-let cfg={diff:1,sound:1,party:1,stage:1};
+let cfg={diff:1,sound:1,party:1,stage:1,total:0,best:0};
 try{const o=JSON.parse(localStorage.getItem('sc4_cfg')||'{}');Object.assign(cfg,o);}catch(e){}
 const save=()=>{try{localStorage.setItem('sc4_cfg',JSON.stringify(cfg));}catch(e){}};
 const stageNow=()=>cfg.stage;
@@ -199,7 +208,7 @@ function person(owner,gen){
     const fl=new THREE.Mesh(gFlag,flagMat(owner));fl.position.set(.07,.5,-.09);body.add(fl);
   }
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-  const sc=gen?3.0:1.85;g.scale.setScalar(sc);
+  const sc=gen?2.2:1.4;g.scale.setScalar(sc);
   return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc,gen:!!gen};
 }
 function soldier(owner){return person(owner,false);}
@@ -213,7 +222,7 @@ function pose(f,mode,t){
 
 /* ---------- 遊戲狀態 ---------- */
 let R=[],squads=[],battles=[],fx=[];
-let G={over:true,paused:false,speed:1,t:0,ai:{},sel:[],drag:null,hover:null};
+let G={sc:{0:0,1:0,2:0,3:0},over:true,paused:false,speed:1,t:0,ai:{},sel:[],drag:null,hover:null};
 let pickMeshes=[],ribbons=[],bbox={w:20,h:14},SPEED=1.6;
 let M=MAPS.tw;
 
@@ -289,18 +298,31 @@ function syncVisual(force){
 }
 
 const PITCH=[62];
+const V={yaw:0,D:30};
+function setCam(){
+  const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight)),pitch=PITCH[0]*Math.PI/180;
+  const yaw=(asp>1.05?Math.PI/2:0)+Math.PI+V.yaw;
+  let u=((yaw%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(Math.PI/12),i=Math.floor(u)%24,f=u-Math.floor(u);
+  const D=V.Dk?V.Dk[i]*(1-f)+V.Dk[(i+1)%24]*f:30;
+  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*D,Math.sin(pitch)*D,Math.cos(yaw)*Math.cos(pitch)*D);
+  camera.lookAt(0,0,0);camera.updateMatrixWorld();
+}
 function fitCamera(){
   const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight));
-  camera.aspect=asp;
+  camera.aspect=asp;camera.updateProjectionMatrix();
   const pitch=PITCH[0]*Math.PI/180,w=bbox.w/2+1.6,h=bbox.h/2+1.6;
   const corners=[[-w,-h],[w,-h],[w,h],[-w,h]];
-  let d=8;const v=new THREE.Vector3();
-  for(;d<160;d+=.5){
-    const base=asp>1.05?Math.PI/2:0,yaw=base+Math.PI,off=.4*Math.cos(base);
-    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d+off);camera.lookAt(0,0,off);camera.updateMatrixWorld();camera.updateProjectionMatrix();
-    let ok=true;for(const c of corners){v.set(c[0],.6,c[1]).project(camera);if(Math.abs(v.x)>.96||v.y>.96||v.y<-.9){ok=false;break;}}
-    if(ok)break;
+  const v=new THREE.Vector3();V.Dk=[];
+  for(let k=0;k<24;k++){
+    const yaw=k*Math.PI/12;let d=8;
+    for(;d<160;d+=.5){
+      camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+      let ok=true;for(const c of corners){v.set(c[0],.6,c[1]).project(camera);if(Math.abs(v.x)>.96||v.y>.8||v.y<-.9){ok=false;break;}}
+      if(ok)break;
+    }
+    V.Dk.push(d);
   }
+  setCam();
   sun.target.position.set(0,0,0);
 }
 function resize(){const w=window.innerWidth,h=window.innerHeight-48;renderer.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';if(M)fitCamera();else camera.aspect=w/h;}
@@ -311,9 +333,9 @@ const pf=o=>o?0.5+0.5*STR[o]/42:1;
 const prodRate=r=>0.55*(0.55+0.45*r.k)*[1,1.7,2.4][r.lvl-1]*pf(r.owner);
 const upCost=r=>r.lvl*14+6;
 function newGame(){
-  G.over=false;G.paused=false;G.t=0;G.sel=[];G.drag=null;
+  G.over=false;G.paused=false;G.t=0;G.sc={0:0,1:0,2:0,3:0};G.sel=[];G.drag=null;
   buildWorld();
-  $('stg').textContent='第 '+stageNow()+' 輪・'+NAMEP[PLf()]+'・'+['簡單','普通','困難'][cfg.diff];
+  $('stg').textContent='第 '+stageNow()+' 輪';
   $('ovEnd').classList.remove('on');
 }
 function send(srcs,target){
@@ -330,12 +352,14 @@ function send(srcs,target){
   if(any&&srcs[0].owner===PLf())beep(520,.12,'triangle');
   return any;
 }
+const addSc=(o,v)=>{if(o)G.sc[o]+=Math.round(v);};
 function removeSquad(q){q.figs.forEach(f=>world.remove(f.g));world.remove(q.lab);}
 function applyArrive(q){
   const r=R[q.to];
   if(r.owner===q.owner){r.n+=q.n;return;}
+  addSc(q.owner,Math.min(q.n,Math.max(0,r.n)));
   r.n-=q.n;r.flash=.4;
-  if(r.n<0){const old=r.owner;r.owner=q.owner;r.n=-r.n;r.lvl=Math.max(1,r.lvl-(old?1:0));
+  if(r.n<0){const old=r.owner;addSc(q.owner,old?25:10);r.owner=q.owner;r.n=-r.n;r.lvl=Math.max(1,r.lvl-(old?1:0));
     popText(r,'拿下選區！',COLS[q.owner]);
     if(q.owner===PLf())beep(780,.18,'square',.04);else if(old===PLf())beep(180,.25,'sawtooth',.05);}
 }
@@ -359,7 +383,7 @@ function startBattle(q){
 function upgrade(r){
   if(r.lvl>=3){flash('已是最高等級');return;}
   const c=upCost(r);if(r.n<c){flash('兵力不足，升級需要 '+c+' 兵');return;}
-  r.n-=c;r.lvl++;r.flash=.35;beep(660,.15,'sine');popText(r,'升級！','#ffd24a');
+  r.n-=c;r.lvl++;addSc(r.owner,5);r.flash=.35;beep(660,.15,'sine');popText(r,'升級！','#ffd24a');
 }
 function aiThink(f){
   const mine=R.filter(r=>r.owner===f).sort((a,b)=>b.n-a.n);if(!mine.length)return;
@@ -391,7 +415,7 @@ function update(dt){
   }
   for(let i=0;i<squads.length;i++)for(let j=i+1;j<squads.length;j++){
     const a=squads[i],b=squads[j];if(a.owner===b.owner||a.n<=0||b.n<=0)continue;
-    if(Math.hypot(a.x-b.x,a.z-b.z)<.9){const m=Math.min(a.n,b.n);a.n-=m;b.n-=m;spark((a.x+b.x)/2,1,(a.z+b.z)/2);clash();}
+    if(Math.hypot(a.x-b.x,a.z-b.z)<.9){const m=Math.min(a.n,b.n);a.n-=m;b.n-=m;addSc(a.owner,m);addSc(b.owner,m);spark((a.x+b.x)/2,1,(a.z+b.z)/2);clash();}
   }
   for(let i=squads.length-1;i>=0;i--)if(squads[i].n<=0){removeSquad(squads[i]);squads.splice(i,1);}
   for(const f in G.ai){G.ai[f]-=dt;if(G.ai[f]<=0){aiThink(+f);G.ai[f]=[5.5,3.8,2.6][cfg.diff]*rnd(.8,1.3);}}
@@ -404,9 +428,12 @@ function update(dt){
 }
 function end(win){
   G.over=true;
-  if(win){cfg.stage=stageNow()+1;save();beep(880,.4,'triangle');}else beep(140,.5,'sawtooth');
+  const stg0=stageNow();let bonus=0;
+  if(win){bonus=Math.round((200+stg0*50+Math.max(0,300-G.t)*2)*[1,1.5,2][cfg.diff]);G.sc[PLf()]+=bonus;}
+  const my=G.sc[PLf()];cfg.total=(cfg.total||0)+my;const nb=my>(cfg.best||0);if(nb)cfg.best=my;
+  if(win){cfg.stage=stg0+1;save();beep(880,.4,'triangle');}else{save();beep(140,.5,'sawtooth');}
   $('eT').textContent=win?'🎉 '+NAMEP[PLf()]+'當選！':'💥 落選';
-  $('eP').textContent=win?'第 '+(stageNow()-1)+' 輪選戰獲勝，用時 '+Math.round(G.t)+' 秒。':'所有縣市盡失，重整旗鼓再戰。';
+  $('eP').innerHTML=(win?'第 '+stg0+' 輪選戰獲勝，用時 '+Math.round(G.t)+' 秒。<br>勝選獎勵 +'+bonus+' 分':'所有縣市盡失，重整旗鼓再戰。')+'<br><b style="color:#f5b942">本輪積分 '+my+'</b>'+(nb?' 🏆新紀錄！':'')+'<br>累計積分 '+cfg.total+'　最高單輪 '+cfg.best;
   $('bNext').style.display=win?'':'none';$('bNext').textContent='下一輪選戰';
   setTimeout(()=>$('ovEnd').classList.add('on'),900);
 }
@@ -447,6 +474,10 @@ function animate(time,dtReal){
   ribbons.forEach(m=>m.visible=false);
   if(G.drag&&G.drag.moved&&G.drag.pt){G.sel.forEach((s,i)=>{const m=ribbons[i];if(!m)return;const dx=G.drag.pt.x-s.x,dz=G.drag.pt.z-s.z,d=Math.hypot(dx,dz);if(d<.1)return;
     m.visible=true;m.scale.x=d;m.position.set((s.x+G.drag.pt.x)/2,1.25,(s.z+G.drag.pt.z)/2);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-Math.atan2(dz,dx),0);});}
+  // 即時人數與積分
+  {const tr={1:0,2:0,3:0},tc={1:0,2:0,3:0};R.forEach(r=>{if(r.owner){tr[r.owner]+=Math.floor(r.n);tc[r.owner]++;}});squads.forEach(q=>{if(q.owner)tr[q.owner]+=Math.floor(q.n);});
+   const hk=[1,2,3].map(o=>tr[o]+'/'+tc[o]+'/'+G.sc[o]).join('|')+PLf();
+   if(hk!==animate.h){animate.h=hk;$('hud').innerHTML=[1,2,3].map(o=>`<div class="chip${o===PLf()?' me':''}" style="border-color:${COLS[o]}"><b style="color:${COLS[o]}">${NAMEP[o]}${o===PLf()?'・你':''}</b> ${tc[o]?'':'✖'}<br>兵 ${tr[o]}・縣 ${tc[o]}・分 ${G.sc[o]}</div>`).join('');$('scr').textContent='積分 '+G.sc[PLf()];}}
   // 勢力條
   const tot={};R.forEach(r=>tot[r.owner]=(tot[r.owner]||0)+r.area);const sum=Object.values(tot).reduce((a,b)=>a+b,0)||1;
   const key=Object.keys(tot).sort().map(o=>o+':'+Math.round(tot[o]/sum*100)).join(',');
@@ -461,11 +492,14 @@ function regionAt(e){ray.setFromCamera(ndc(e),camera);const h=ray.intersectObjec
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(gplane,p)){let b=null,bd=1.6;for(const r of R){const d=Math.hypot(r.x-p.x,r.z-p.z);if(d<bd){bd=d;b=r;}}return b;}return null;}
 function groundPt(e){ray.setFromCamera(ndc(e),camera);const p=new THREE.Vector3();return ray.ray.intersectPlane(gplane,p)?p:null;}
 cv.addEventListener('pointerdown',e=>{
-  if(G.over||G.paused)return;cv.setPointerCapture(e.pointerId);
+  if(G.paused)return;cv.setPointerCapture(e.pointerId);
+  if(G.over){G.rot={x:e.clientX,yaw:V.yaw};return;}
   const r=regionAt(e);
   if(r&&r.owner===PLf()){G.sel=[r];const p=groundPt(e);G.drag={moved:false,start:r,sx:e.clientX,sy:e.clientY,pt:p};}
+  else G.rot={x:e.clientX,yaw:V.yaw};
 });
 cv.addEventListener('pointermove',e=>{
+  if(G.rot){V.yaw=G.rot.yaw-(e.clientX-G.rot.x)*.009;setCam();return;}
   if(!G.drag)return;
   if(Math.hypot(e.clientX-G.drag.sx,e.clientY-G.drag.sy)>8)G.drag.moved=true;
   const p=groundPt(e);if(p)G.drag.pt=p;
@@ -473,16 +507,18 @@ cv.addEventListener('pointermove',e=>{
   if(r&&r.owner===PLf()&&!G.sel.includes(r)&&G.drag.moved)G.sel.push(r);
 });
 function release(e){
+  G.rot=null;
   if(!G.drag)return;const r=regionAt(e),d=G.drag,sel=G.sel;G.drag=null;G.sel=[];G.hover=null;
   if(!d.moved){upgrade(d.start);return;}
   if(!r)return;const srcs=sel.filter(s=>s!==r);if(srcs.length)send(srcs,r);
 }
 cv.addEventListener('pointerup',release);
-cv.addEventListener('pointercancel',()=>{G.drag=null;G.sel=[];G.hover=null;});
+cv.addEventListener('pointercancel',()=>{G.rot=null;G.drag=null;G.sel=[];G.hover=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)G.paused=true;else if(!$('ovSet').classList.contains('on'))G.paused=false;});
 
 /* ---------- 介面 ---------- */
 function refreshSet(){
+  $('scInfo').textContent='累計積分 '+(cfg.total||0)+'　最高單輪 '+(cfg.best||0);
   document.querySelectorAll('#rowD button').forEach(b=>b.classList.toggle('sel',+b.dataset.d===cfg.diff));
   document.querySelectorAll('#rowS button').forEach(b=>b.classList.toggle('sel',+b.dataset.s===cfg.sound));
   document.querySelectorAll('.partyRow button').forEach(b=>b.classList.toggle('sel',+b.dataset.p===cfg.party));
@@ -500,6 +536,8 @@ $('bSetNew').onclick=()=>{cfg.stage=1;save();$('ovSet').classList.remove('on');n
 document.querySelectorAll('#rowD button').forEach(b=>b.onclick=()=>{cfg.diff=+b.dataset.d;refreshSet();save();});
 document.querySelectorAll('#rowS button').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;refreshSet();save();});
 $('bRe').onclick=()=>newGame();
+$('bRL').onclick=()=>{V.yaw-=Math.PI/4;setCam();};$('bRR').onclick=()=>{V.yaw+=Math.PI/4;setCam();};
+$('bView').onclick=()=>{V.yaw=0;setCam();};
 $('bSpd').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpd').textContent='×'+G.speed;};
 $('bNext').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
 $('bRetry').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
