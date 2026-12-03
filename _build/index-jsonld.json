@@ -1,0 +1,50 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://www.wiseshare.com.tw/#organization",
+      "name": "智享數位資通",
+      "url": "https://www.wiseshare.com.tw/",
+      "logo": "https://www.wiseshare.com.tw/images/logo-square.png",
+      "image": "https://www.wiseshare.com.tw/images/logo-square.png",
+      "description": "中小企業與傳統產業實戰轉型顧問，提供企業經營制度化、B2B 銷售培訓、數位與 AI 轉型，以及二代接班傳承輔導。",
+      "email": "rogerwang@wiseshare.com.tw",
+      "foundingDate": "2020",
+      "areaServed": { "@type": "Country", "name": "TW" },
+      "address": { "@type": "PostalAddress", "addressCountry": "TW" },
+      "founder": { "@type": "Person", "name": "王景裕", "alternateName": "Roger Wang", "jobTitle": "首席顧問　創辦人" },
+      "knowsAbout": ["企業經營轉型", "B2B 銷售轉型", "顧問式銷售培訓", "企業數位轉型", "AI 導入", "接班傳承"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.wiseshare.com.tw/#website",
+      "url": "https://www.wiseshare.com.tw/",
+      "name": "智享數位資通",
+      "inLanguage": "zh-Hant-TW",
+      "publisher": { "@id": "https://www.wiseshare.com.tw/#organization" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.wiseshare.com.tw/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "智享數位資通與一般企管顧問公司有何不同？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "我們不做空泛的簡報與理論報告。顧問年資超過 25 年的顧問會親自進公司，擔任轉型的「陪跑教練」，陪您建立制度、培訓團隊，直到新流程真正落地。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "中小企業或傳統產業如何評估是否需要轉型輔導？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "當公司出現老員工叫不動、業績過度依賴單一王牌業務、系統導入後沒人用，或二代接班出現管理摩擦時，可以先做智享的 12 題免費線上企業健檢，初步找出最該優先處理的問題。"
+          }
+        }
+      ]
+    }
+  ]
+}
