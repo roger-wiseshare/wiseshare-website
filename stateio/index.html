@@ -54,13 +54,16 @@ button.pri{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
 <p>③ 擊敗所有對手陣營就當選！</p>
 <div class="lab">選擇你的陣營</div>
 <div class="row partyRow"><button data-p="1">藍營</button><button data-p="2">綠營</button><button data-p="3">湖藍營</button></div>
-<div class="row"><button class="pri" id="bGo">開始選戰</button></div>
+<div class="row"><button class="pri" id="bGo">開始選戰</button><button class="inst" style="display:none">📲 安裝成 App</button></div>
+<div class="sm iosHint" style="display:none">iPhone／iPad：用 Safari 點「分享」→「加入主畫面」即可安裝。</div>
 <div class="sm">本遊戲為虛構的策略遊戲，不代表任何政治立場。作者：Roger Wang</div></div></div>
 
 <div class="ov" id="ovSet"><div class="card"><h2>設定</h2>
 <div class="lab">陣營（切換會重新開始）</div><div class="row partyRow"><button data-p="1">藍營</button><button data-p="2">綠營</button><button data-p="3">湖藍營</button></div>
 <div class="lab">難度</div><div class="row" id="rowD"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
 <div class="lab">音效</div><div class="row" id="rowS"><button data-s="1">開</button><button data-s="0">關</button></div>
+<div class="row"><button class="inst" style="display:none">📲 安裝成 App</button></div>
+<div class="sm iosHint" style="display:none">iPhone／iPad：用 Safari 點「分享」→「加入主畫面」即可安裝。</div>
 <div class="row"><button class="pri" id="bSetOk">完成</button><button id="bSetNew">從第 1 輪重玩</button></div></div></div>
 
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT"></h2><p id="eP" style="text-align:center"></p>
@@ -132,64 +135,86 @@ const gPole=new THREE.CylinderGeometry(.012,.012,.42,5),gFlag=new THREE.PlaneGeo
 const FM={};const flagMat=o=>FM[o]||(FM[o]=new THREE.MeshBasicMaterial({color:COLN[o],side:THREE.DoubleSide}));
 const mSkin=new THREE.MeshStandardMaterial({color:0xf2c9a0,roughness:.7}),mSteel=new THREE.MeshStandardMaterial({color:0xdfe6ea,metalness:.6,roughness:.3}),mDark=new THREE.MeshStandardMaterial({color:0x2a2f36,roughness:.8});
 const UM={};const uMat=o=>UM[o]||(UM[o]=new THREE.MeshStandardMaterial({color:COLN[o],roughness:.55}));
-function soldier(owner){
-  const g=new THREE.Group(),m=uMat(owner);
-  const body=new THREE.Mesh(gBody,m);body.position.y=.33;g.add(body);
-  const head=new THREE.Mesh(gHead,mSkin);head.position.y=.53;g.add(head);
-  const helm=new THREE.Mesh(gHelm,mSteel);helm.position.y=.55;g.add(helm);
-  const mk=(x)=>{const p=new THREE.Group();p.position.set(x,.2,0);const l=new THREE.Mesh(gLeg,mDark);l.position.y=-.1;p.add(l);g.add(p);return p;};
-  const legL=mk(-.055),legR=mk(.055);
-  const mkArm=(x)=>{const p=new THREE.Group();p.position.set(x,.43,0);const a=new THREE.Mesh(gArm,m);a.position.y=-.09;p.add(a);g.add(p);return p;};
-  const armL=mkArm(-.14),armR=mkArm(.14);
-  const sw=new THREE.Mesh(gSword,mSteel);sw.position.set(0,-.19,.14);armR.add(sw);
-  const sh=new THREE.Mesh(gShield,m);sh.rotation.z=Math.PI/2;sh.position.set(-.05,-.1,.02);armL.add(sh);
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-  const pole=new THREE.Mesh(gPole,mDark);pole.position.set(0,.62,-.1);g.add(pole);
-  const fl=new THREE.Mesh(gFlag,flagMat(owner));fl.position.set(.07,.74,-.1);g.add(fl);
-  g.scale.setScalar(2.7);
-  return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc:2.7};
-}
-function general(owner){
-  const female=owner===1,g=new THREE.Group(),m=uMat(owner);
-  const dark=new THREE.MeshStandardMaterial({color:new THREE.Color(COLN[owner]).multiplyScalar(.55),roughness:.6});
-  const gold=new THREE.MeshStandardMaterial({color:0xffd24a,metalness:.5,roughness:.35});
-  const hairM=new THREE.MeshStandardMaterial({color:female?0x3a2418:0x22252b,roughness:.8});
-  const body=new THREE.Mesh(female?new THREE.CylinderGeometry(.11,.2,.5,12):new THREE.BoxGeometry(.28,.5,.17),m);body.position.y=female?.38:.46;g.add(body);
-  const belt=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.19),gold);belt.position.y=female?.42:.4;g.add(belt);
-  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.045),gold);star.position.set(.07,female?.58:.58,.1);g.add(star);
-  const head=new THREE.Mesh(gHead,mSkin);head.scale.setScalar(1.15);head.position.y=.76;g.add(head);
-  if(female){
-    const hair=new THREE.Mesh(new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI*.46),hairM);hair.position.set(0,.8,-.025);g.add(hair);
-    const back=new THREE.Mesh(new THREE.BoxGeometry(.19,.34,.06),hairM);back.position.set(0,.64,-.1);g.add(back);
-    const tiara=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,5,14,Math.PI),gold);tiara.position.set(0,.84,.02);tiara.rotation.set(0,0,0);g.add(tiara);
+/* ---- 較寫實的人物：膠囊肢體、五官、頭盔／軍帽、軍靴 ---- */
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,4,12);
+const G2={torso:cap(.075,.14),thigh:cap(.042,.17),arm:cap(.03,.12),head:new THREE.SphereGeometry(.068,18,14),eye:new THREE.SphereGeometry(.0105,8,6),
+ boot:new THREE.BoxGeometry(.078,.055,.12),hand:new THREE.SphereGeometry(.03,10,8),helm:new THREE.SphereGeometry(.077,18,10,0,Math.PI*2,0,Math.PI*.55),
+ brim:new THREE.TorusGeometry(.075,.008,6,18),belt:new THREE.TorusGeometry(.083,.012,6,16),blade:new THREE.BoxGeometry(.022,.012,.36),guard:new THREE.BoxGeometry(.075,.016,.02),
+ shield:new THREE.CylinderGeometry(.115,.115,.025,16),boss:new THREE.SphereGeometry(.035,8,6),neck:new THREE.CylinderGeometry(.03,.034,.05,8),
+ coat:new THREE.CylinderGeometry(.088,.135,.2,16),skirt:new THREE.CylinderGeometry(.085,.2,.34,18),epa:new THREE.BoxGeometry(.065,.014,.045),medal:new THREE.SphereGeometry(.014,6,5),
+ hairBack:cap(.05,.17),hairTop:new THREE.SphereGeometry(.073,18,10,0,Math.PI*2,0,Math.PI*.5),cap:new THREE.CylinderGeometry(.074,.082,.07,18),visor:new THREE.BoxGeometry(.13,.012,.07),
+ lip:new THREE.BoxGeometry(.03,.007,.006),mus:new THREE.BoxGeometry(.05,.011,.012),staff:new THREE.CylinderGeometry(.012,.012,.8,8),cape:new THREE.BoxGeometry(.24,.42,.016)};
+const mBoot=new THREE.MeshStandardMaterial({color:0x14171b,roughness:.55}),mPants=new THREE.MeshStandardMaterial({color:0x2d343c,roughness:.8}),mEye=new THREE.MeshBasicMaterial({color:0x151515}),
+ mBelt=new THREE.MeshStandardMaterial({color:0x4a3320,roughness:.6}),mGold=new THREE.MeshStandardMaterial({color:0xf2c14a,metalness:.55,roughness:.3}),mLip=new THREE.MeshBasicMaterial({color:0xb3363e});
+const mHairF=new THREE.MeshStandardMaterial({color:0x2e1c12,roughness:.55}),mHairM=new THREE.MeshStandardMaterial({color:0x1d2025,roughness:.7});
+const dkMat=o=>{const k='d'+o;return UM[k]||(UM[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(COLN[o]).multiplyScalar(.5),roughness:.6}));};
+function person(owner,gen){
+  const female=gen&&owner===1,g=new THREE.Group(),m=uMat(owner),dk=dkMat(owner);
+  const body=new THREE.Group();body.position.y=.3;g.add(body);
+  const torso=new THREE.Mesh(G2.torso,m);torso.scale.set(1.18,1,.82);torso.position.y=.17;body.add(torso);
+  const belt=new THREE.Mesh(G2.belt,mBelt);belt.rotation.x=Math.PI/2;belt.position.y=.06;belt.scale.set(1,.8,1);body.add(belt);
+  const neck=new THREE.Mesh(G2.neck,mSkin);neck.position.y=.335;body.add(neck);
+  const head=new THREE.Mesh(G2.head,mSkin);head.position.y=.385;head.scale.set(.95,1.06,1);body.add(head);
+  [-1,1].forEach(sx=>{const e=new THREE.Mesh(G2.eye,mEye);e.position.set(sx*.026,.395,.06);e.scale.set(1,1.15,.6);body.add(e);});
+  // 頭部裝飾
+  if(!gen){
+    const h=new THREE.Mesh(G2.helm,mSteel);h.position.y=.395;body.add(h);
+    const rim=new THREE.Mesh(G2.brim,mSteel);rim.rotation.x=Math.PI/2;rim.position.y=.402;body.add(rim);
+    const pl=new THREE.Mesh(new THREE.ConeGeometry(.018,.07,8),m);pl.position.set(0,.485,0);body.add(pl);
+  }else if(female){
+    const ht=new THREE.Mesh(G2.hairTop,mHairF);ht.position.set(0,.397,-.004);body.add(ht);
+    const hb=new THREE.Mesh(G2.hairBack,mHairF);hb.position.set(0,.31,-.055);body.add(hb);
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.03),mHairF);fr.position.set(.012,.432,.05);fr.rotation.z=-.15;body.add(fr);
+    const lp=new THREE.Mesh(G2.lip,mLip);lp.position.set(0,.358,.066);body.add(lp);
+    const ti=new THREE.Mesh(new THREE.TorusGeometry(.07,.008,6,16,Math.PI),mGold);ti.position.set(0,.43,.0);ti.rotation.set(0,Math.PI/2,0);body.add(ti);
   }else{
-    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.115,.13,.1,12),dark);cap.position.y=.87;g.add(cap);
-    const brim=new THREE.Mesh(new THREE.BoxGeometry(.2,.02,.12),dark);brim.position.set(0,.83,.1);g.add(brim);
-    const badge=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),gold);badge.position.set(0,.88,.13);g.add(badge);
-    const mus=new THREE.Mesh(new THREE.BoxGeometry(.11,.025,.02),hairM);mus.position.set(0,.72,.125);g.add(mus);
+    const c=new THREE.Mesh(G2.cap,dk);c.position.y=.45;body.add(c);
+    const v=new THREE.Mesh(G2.visor,mBoot);v.position.set(0,.425,.075);v.rotation.x=.15;body.add(v);
+    const bd=new THREE.Mesh(new THREE.TorusGeometry(.079,.007,6,18),mGold);bd.rotation.x=Math.PI/2;bd.position.y=.438;body.add(bd);
+    const bg=new THREE.Mesh(G2.boss,mGold);bg.scale.setScalar(.45);bg.position.set(0,.45,.082);body.add(bg);
+    const mu=new THREE.Mesh(G2.mus,mHairM);mu.position.set(0,.366,.064);body.add(mu);
   }
-  const cape=new THREE.Mesh(new THREE.BoxGeometry(.3,.5,.025),dark);cape.position.set(0,.45,-.11);cape.rotation.x=.12;g.add(cape);
-  const mk=(x)=>{const p=new THREE.Group();p.position.set(x,.2,0);const l=new THREE.Mesh(gLeg,mDark);l.position.y=-.1;l.scale.set(1.2,1.1,1.2);p.add(l);g.add(p);return p;};
-  const legL=mk(-.06),legR=mk(.06);
-  const mkArm=(x)=>{const p=new THREE.Group();p.position.set(x,.62,0);const a=new THREE.Mesh(gArm,m);a.position.y=-.09;p.add(a);g.add(p);return p;};
-  const armL=mkArm(-.17),armR=mkArm(.17);
-  const staff=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.8,6),gold);staff.position.set(0,-.12,.08);staff.rotation.x=Math.PI/2*0+0;armR.add(staff);
-  const flag=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),flagMat(owner));flag.position.set(.16,.2,.08);armR.add(flag);
+  // 上衣細節（將軍：外套下襬、肩章、勳章、披風）
+  if(gen){
+    const coat=new THREE.Mesh(female?G2.skirt:G2.coat,m);coat.position.y=female?-.06:.0;body.add(coat);
+    [-1,1].forEach(sx=>{const ep=new THREE.Mesh(G2.epa,mGold);ep.position.set(sx*.1,.3,0);ep.rotation.z=sx*-.25;body.add(ep);});
+    for(let i=0;i<3;i++){const md=new THREE.Mesh(G2.medal,mGold);md.position.set(.045+i*.02,.24-i*.012,.07);body.add(md);}
+    const cp=new THREE.Mesh(G2.cape,dk);cp.position.set(0,.2,-.1);cp.rotation.x=.1;body.add(cp);
+  }
+  // 手臂
+  const mkArm=sx=>{const p=new THREE.Group();p.position.set(sx*.11,.29,0);const a=new THREE.Mesh(G2.arm,m);a.position.y=-.095;p.add(a);const h=new THREE.Mesh(G2.hand,gen?new THREE.MeshStandardMaterial({color:0xf4f4f4}):mSkin);h.scale.setScalar(.9);h.position.y=-.2;p.add(h);body.add(p);return p;};
+  const armL=mkArm(-1),armR=mkArm(1);
+  // 腿
+  const mkLeg=sx=>{const p=new THREE.Group();p.position.set(sx*.045,.3,0);const l=new THREE.Mesh(G2.thigh,gen&&female?mSkin:mPants);l.position.y=-.13;p.add(l);const b=new THREE.Mesh(G2.boot,mBoot);b.position.set(0,-.275,.015);p.add(b);g.add(p);return p;};
+  const legL=mkLeg(-1),legR=mkLeg(1);
+  if(gen){
+    const staff=new THREE.Mesh(G2.staff,mGold);staff.position.set(0,-.12,.06);armR.add(staff);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),flagMat(owner));flag.position.set(.16,.2,.06);armR.add(flag);
+    const sw=new THREE.Mesh(G2.blade,mSteel);sw.visible=false;armL.add(sw);
+  }else{
+    const sw=new THREE.Group();sw.position.set(0,-.2,0);const bl=new THREE.Mesh(G2.blade,mSteel);bl.position.z=.2;sw.add(bl);const gd=new THREE.Mesh(G2.guard,mGold);gd.position.z=.03;sw.add(gd);armR.add(sw);
+    const sh=new THREE.Mesh(G2.shield,m);sh.rotation.z=Math.PI/2;sh.position.set(-.05,-.1,.03);armL.add(sh);
+    const bs=new THREE.Mesh(G2.boss,mSteel);bs.position.set(-.07,-.1,.03);armL.add(bs);
+    const pole=new THREE.Mesh(gPole,mDark);pole.position.set(0,.37,-.09);body.add(pole);
+    const fl=new THREE.Mesh(gFlag,flagMat(owner));fl.position.set(.07,.5,-.09);body.add(fl);
+  }
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-  g.scale.setScalar(3.5);
-  return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc:3.5,gen:true};
+  const sc=gen?3.0:2.45;g.scale.setScalar(sc);
+  return {g,body,legL,legR,armL,armR,ph:Math.random()*6,sc,gen:!!gen};
 }
+function soldier(owner){return person(owner,false);}
+function general(owner){return person(owner,true);}
 function say(x,y,z,txt,col){const sp=label(txt,false,col);sp.scale.set(1.5,.4,1);sp.material=sp.material.clone();sp.position.set(x,y,z);world.add(sp);fx.push({k:'text',o:sp,t:0,life:1.2});}
 function pose(f,mode,t){
   const p=t*(mode==='run'?13:9)+f.ph;
-  if(mode==='run'){f.legL.rotation.x=Math.sin(p)*.9;f.legR.rotation.x=-Math.sin(p)*.9;f.armL.rotation.x=-Math.sin(p)*.7;f.armR.rotation.x=-1.3+Math.sin(p)*.25;f.g.position.y=Math.abs(Math.sin(p))*.07;f.body.rotation.x=.18;}
+  if(mode==='run'){f.legL.rotation.x=Math.sin(p)*.9;f.legR.rotation.x=-Math.sin(p)*.9;f.armL.rotation.x=-Math.sin(p)*.7;f.armR.rotation.x=-1.3+Math.sin(p)*.25;f.g.position.y=Math.abs(Math.sin(p))*.05;f.body.rotation.x=.16;}
   else{f.legL.rotation.x=.3;f.legR.rotation.x=-.3;f.armL.rotation.x=-.8+Math.sin(p*.7)*.3;f.armR.rotation.x=-2.4+Math.abs(Math.sin(p))*2.2;f.g.position.y=Math.abs(Math.sin(p*.5))*.04;f.body.rotation.x=.1;}
 }
 
 /* ---------- 遊戲狀態 ---------- */
 let R=[],squads=[],battles=[],fx=[];
 let G={over:true,paused:false,speed:1,t:0,ai:{},sel:[],drag:null,hover:null};
-let pickMeshes=[],ribbons=[],bbox={w:20,h:14},SPEED=3.4;
+let pickMeshes=[],ribbons=[],bbox={w:20,h:14},SPEED=1.6;
 let M=MAPS.tw;
 
 function buildWorld(){
@@ -249,7 +274,7 @@ function buildWorld(){
     if(r.owner){r.n=Math.max(8,Math.round(STR[r.owner]*5/cnt[r.owner]*(.85+.3*r.k)));r.k=Math.max(r.k,1);}
     else r.n=Math.round(rnd(8,14)+st*2);
   });
-  G.ai={};[1,2,3].forEach(p=>{if(p!==PLf())G.ai[p]=rnd(1,2.5);});
+  G.ai={};[1,2,3].forEach(p=>{if(p!==PLf())G.ai[p]=rnd(4,8);});
   // 指示線
   for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=9;world.add(m);ribbons.push(m);}
   sea.scale.set(1,1,1);
@@ -271,7 +296,8 @@ function fitCamera(){
   const corners=[[-w,-h],[w,-h],[w,h],[-w,h]];
   let d=8;const v=new THREE.Vector3();
   for(;d<160;d+=.5){
-    camera.position.set(0,Math.sin(pitch)*d,Math.cos(pitch)*d+.4);camera.lookAt(0,0,.4);camera.updateMatrixWorld();camera.updateProjectionMatrix();
+    const yaw=asp>1.05?Math.PI/2:0;
+    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d+.4*Math.cos(yaw));camera.lookAt(0,0,.4*Math.cos(yaw));camera.updateMatrixWorld();camera.updateProjectionMatrix();
     let ok=true;for(const c of corners){v.set(c[0],.6,c[1]).project(camera);if(Math.abs(v.x)>.96||v.y>.96||v.y<-.9){ok=false;break;}}
     if(ok)break;
   }
@@ -282,7 +308,7 @@ window.addEventListener('resize',resize);
 
 /* ---------- 規則 ---------- */
 const pf=o=>o?0.5+0.5*STR[o]/42:1;
-const prodRate=r=>(0.55+0.45*r.k)*[1,1.7,2.4][r.lvl-1]*pf(r.owner);
+const prodRate=r=>0.55*(0.55+0.45*r.k)*[1,1.7,2.4][r.lvl-1]*pf(r.owner);
 const upCost=r=>r.lvl*14+6;
 function newGame(){
   G.over=false;G.paused=false;G.t=0;G.sel=[];G.drag=null;
@@ -328,7 +354,7 @@ function startBattle(q){
     f.bx=dx+perp[0]*o+Math.sin(dir)*row;f.bz=dz+perp[1]*o+Math.cos(dir)*row;f.g.position.set(f.bx,.55,f.bz);f.g.rotation.y=dir+Math.PI;world.add(f.g);def.push(f);}
   {const g1=general(q.owner);g1.bx=r.x-Math.sin(dir)*2.1;g1.bz=r.z-Math.cos(dir)*2.1;g1.g.position.set(g1.bx,.55,g1.bz);g1.g.rotation.y=dir;world.add(g1.g);att.push(g1);say(g1.bx,4.0,g1.bz,'衝鋒！',COLS[q.owner]);}
   if(r.owner){const g2=general(r.owner);g2.bx=r.x+perp[0]*1.15+Math.sin(dir)*.3;g2.bz=r.z+perp[1]*1.15+Math.cos(dir)*.3;g2.g.position.set(g2.bx,.55,g2.bz);g2.g.rotation.y=dir+Math.PI;world.add(g2.g);def.push(g2);say(g2.bx,4.0,g2.bz,'守住！',COLS[r.owner]);}
-  battles.push({q,att,def,t:0,dur:1.4,dir,sx:(ax+dx)/2,sz:(az+dz)/2,sp:0});
+  battles.push({q,att,def,t:0,dur:2.2,dir,sx:(ax+dx)/2,sz:(az+dz)/2,sp:0});
 }
 function upgrade(r){
   if(r.lvl>=3){flash('已是最高等級');return;}
@@ -368,10 +394,10 @@ function update(dt){
     if(Math.hypot(a.x-b.x,a.z-b.z)<.9){const m=Math.min(a.n,b.n);a.n-=m;b.n-=m;spark((a.x+b.x)/2,1,(a.z+b.z)/2);clash();}
   }
   for(let i=squads.length-1;i>=0;i--)if(squads[i].n<=0){removeSquad(squads[i]);squads.splice(i,1);}
-  for(const f in G.ai){G.ai[f]-=dt;if(G.ai[f]<=0){aiThink(+f);G.ai[f]=[2.6,1.7,1.0][cfg.diff]*rnd(.8,1.2);}}
+  for(const f in G.ai){G.ai[f]-=dt;if(G.ai[f]<=0){aiThink(+f);G.ai[f]=[5.5,3.8,2.6][cfg.diff]*rnd(.8,1.3);}}
   // 戰鬥計時
   for(let i=battles.length-1;i>=0;i--){const b=battles[i];b.t+=dt;b.sp+=dt;
-    if(b.sp>.16){b.sp=0;spark(b.sx+rnd(-.3,.3),1.1,b.sz+rnd(-.3,.3));clash();}
+    if(b.sp>.26){b.sp=0;spark(b.sx+rnd(-.3,.3),1.1,b.sz+rnd(-.3,.3));clash();}
     if(b.t>=b.dur){applyArrive(b.q);b.att.concat(b.def).forEach(f=>world.remove(f.g));battles.splice(i,1);}}
   const alive=new Set();R.forEach(r=>r.owner&&alive.add(r.owner));squads.forEach(q=>alive.add(q.owner));battles.forEach(b=>alive.add(b.q.owner));
   if(!alive.has(PLf()))end(false);else if([...alive].every(o=>o===PLf()))end(true);
@@ -474,11 +500,19 @@ $('bSetNew').onclick=()=>{cfg.stage=1;save();$('ovSet').classList.remove('on');n
 document.querySelectorAll('#rowD button').forEach(b=>b.onclick=()=>{cfg.diff=+b.dataset.d;refreshSet();save();});
 document.querySelectorAll('#rowS button').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;refreshSet();save();});
 $('bRe').onclick=()=>newGame();
-$('bSpd').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('bSpd').textContent='×'+G.speed;};
+$('bSpd').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?.5:1;$('bSpd').textContent='×'+G.speed;};
 $('bNext').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
 $('bRetry').onclick=()=>{$('ovEnd').classList.remove('on');newGame();};
 window.__sc={general,soldier,get world(){return world},get R(){return R},get G(){return G},get squads(){return squads},get battles(){return battles},cfg,newGame,send,aiThink,update,upgrade,camera,fitCamera,buildWorld0};
 
+/* PWA 安裝 */
+let dfp=null;const standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instUI(){document.querySelectorAll('.inst').forEach(b=>b.style.display=(dfp&&!standalone)?'':'none');document.querySelectorAll('.iosHint').forEach(b=>b.style.display=(isIOS&&!standalone)?'':'none');}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dfp=e;instUI();});
+window.addEventListener('appinstalled',()=>{dfp=null;instUI();flash('已安裝！可從主畫面開啟');});
+document.querySelectorAll('.inst').forEach(b=>b.onclick=async()=>{if(!dfp)return;dfp.prompt();try{await dfp.userChoice;}catch(e){}dfp=null;instUI();});
+instUI();
 resize();refreshSet();buildWorld0();$('ld').style.display='none';
 requestAnimationFrame(loop);
 setTimeout(()=>{$('msg').style.opacity=0},6000);
