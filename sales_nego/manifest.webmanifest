@@ -1,0 +1,18 @@
+{
+  "name": "AI 雙人議價模擬器",
+  "short_name": "議價模擬",
+  "description": "B2B 業務心法與 6-4-2 ROI 價值論述的 AI 對 AI 議價練習",
+  "id": "/sales_nego/",
+  "start_url": "/sales_nego/?source=pwa",
+  "scope": "/sales_nego/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1d2330",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
