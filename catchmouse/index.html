@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>圍捕小老鼠 Catch the Mouse</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c2a1f;--panel:#2a3f2e;--fg:#f4f1e6;--acc:#ffc94a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;touch-action:none}
+#top{position:fixed;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:6px;padding:0 10px;padding-top:env(safe-area-inset-top);background:rgba(10,20,12,.9);z-index:5}
+#top b{font-size:16px;white-space:nowrap}
+.sp{flex:1}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid #5b8a62;border-radius:10px;padding:7px 11px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4}
+#top button{padding:6px 9px;font-size:14px}
+button.pri{background:var(--acc);color:#3a2a00;border-color:var(--acc)}
+button.sel{background:var(--acc);color:#3a2a00;border-color:var(--acc)}
+#hud{position:fixed;left:0;right:0;top:calc(48px + env(safe-area-inset-top));display:flex;gap:6px;padding:6px 8px;z-index:4;pointer-events:none}
+.chip{flex:1;min-width:0;background:rgba(10,20,12,.7);border:2px solid #5b8a62;border-radius:12px;padding:3px 8px;text-align:center;line-height:1.15}
+.chip small{display:block;font-size:12px;opacity:.8}
+.chip b{font-size:24px;font-weight:900}
+.chip.hi{border-color:var(--acc)}.chip.hi b{color:var(--acc)}
+#cv{position:fixed;left:0;width:100vw;display:block}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(10,20,12,.82);padding:8px 14px;border-radius:20px;font-size:15px;z-index:4;max-width:92vw;text-align:center;pointer-events:none;transition:opacity .4s}
+.ov{position:fixed;inset:0;background:rgba(6,14,8,.86);display:none;align-items:center;justify-content:center;z-index:10;padding:16px;overflow:auto}
+.ov.on{display:flex}
+.card{background:var(--panel);border:1px solid #5b8a62;border-radius:18px;padding:22px 22px 18px;max-width:440px;width:100%;text-align:center}
+.card h1{margin:0 0 6px;font-size:26px}.card h2{margin:0 0 8px;font-size:24px}
+.card p{margin:6px 0;line-height:1.6;font-size:14.5px;opacity:.93;text-align:left}
+.card .lab{margin-top:10px;font-size:14px;opacity:.85}
+.card .row{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}
+.sm{font-size:12px;opacity:.65;margin-top:10px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1c2a1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="圍捕小老鼠">
+</head>
+<body>
+<div id="top"><b id="stg">🐭 第 1 關</b><span class="sp"></span><button id="bUndo">↩ 悔棋</button><button id="bRe">重來</button><button id="bSet">設定</button></div>
+<div id="hud">
+ <div class="chip"><small>步數</small><b id="hMoves">0</b></div>
+ <div class="chip hi"><small>本關可得</small><b id="hScore">0</b></div>
+ <div class="chip"><small>累計積分</small><b id="hTotal">0</b></div>
+ <div class="chip"><small>最高單關</small><b id="hBest">0</b></div>
+</div>
+<canvas id="cv"></canvas>
+<div id="msg">點空格放置障礙，別讓小老鼠跑到邊緣！</div>
+
+<div class="ov on" id="ovStart"><div class="card">
+<h1>🐭 圍捕小老鼠</h1><div style="opacity:.7;margin-bottom:6px">Catch the Mouse・六角格圍捕</div>
+<p>① 小老鼠站在中央，只要走到最外圍的格子就逃走了。</p>
+<p>② 每回合你點一個<b>空格</b>放上障礙，小老鼠接著會朝最近的出口移動一步。</p>
+<p>③ 把小老鼠<b>四面圍死、無路可走</b>就過關！步數越少，得分越高。</p>
+<div class="lab">難度</div>
+<div class="row rowD"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
+<div class="row"><button class="pri" id="bGo">開始遊戲</button><button class="inst" style="display:none">📲 安裝成 App</button></div>
+<div class="sm iosHint" style="display:none">iPhone／iPad：用 Safari 點「分享」→「加入主畫面」即可安裝。</div>
+<div class="sm">作者：Roger Wang</div></div></div>
+
+<div class="ov" id="ovSet"><div class="card"><h2>設定</h2>
+<div class="lab">難度（切換會重新開始本關）</div><div class="row rowD"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
+<div class="lab">音效</div><div class="row" id="rowS"><button data-s="1">開</button><button data-s="0">關</button></div>
+<div class="row"><button class="inst" style="display:none">📲 安裝成 App</button></div>
+<div class="sm iosHint" style="display:none">iPhone／iPad：用 Safari 點「分享」→「加入主畫面」即可安裝。</div>
+<div class="row"><button class="pri" id="bSetOk">完成</button><button id="bSetNew">從第 1 關重玩</button></div>
+<div class="sm" id="scInfo"></div></div></div>
+
+<div class="ov" id="ovEnd"><div class="card"><h2 id="eT"></h2><p id="eP" style="text-align:center"></p>
+<div class="row"><button class="pri" id="bNext">下一關</button><button id="bRetry">再試一次</button></div></div></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const COLS=11,ROWS=11;
+let cfg={diff:1,sound:1,stage:1,total:0,best:0};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('cm_cfg')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('cm_cfg',JSON.stringify(cfg));}catch(e){}};
+let ac=null;
+function beep(f,d,t,v){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const id=(c,r)=>r*COLS+c;
+const NB=[[[-1,0],[1,0],[-1,-1],[0,-1],[-1,1],[0,1]],[[-1,0],[1,0],[0,-1],[1,-1],[0,1],[1,1]]];
+function nbrs(c,r){const o=[];for(const d of NB[r&1]){const x=c+d[0],y=r+d[1];if(x>=0&&x<COLS&&y>=0&&y<ROWS)o.push([x,y]);}return o;}
+const isEdge=(c,r)=>c===0||r===0||c===COLS-1||r===ROWS-1;
+let S=null; // 狀態
+let hist=[];
+function newGame(){
+  const blk=new Uint8Array(COLS*ROWS);const mc=5,mr=5;
+  const base=[19,16,13][cfg.diff],lo=[11,9,7][cfg.diff];
+  let n=Math.max(lo,base-Math.floor((cfg.stage-1)/2));
+  let g=0;while(g<n){const c=Math.floor(rnd(0,COLS)),r=Math.floor(rnd(0,ROWS));if(blk[id(c,r)]||(c===mc&&r===mr))continue;
+    // 不要直接貼住老鼠
+    if(Math.abs(c-mc)<=1&&Math.abs(r-mr)<=1)continue;blk[id(c,r)]=1;g++;}
+  S={blk,mc,mr,vx:mc,vy:mr,moves:0,undos:0,over:false,busy:false,anim:[],t0:0,escape:null,pop:{},lastOver:null};
+  hist=[];$('ovEnd').classList.remove('on');
+  $('stg').textContent='🐭 第 '+cfg.stage+' 關';
+  hudUpdate();$('bUndo').disabled=true;
+  flash('點空格放置障礙，別讓小老鼠跑到邊緣！');
+}
+function hudUpdate(){
+  $('hMoves').textContent=S.moves;$('hScore').textContent=curScore();
+  $('hTotal').textContent=cfg.total;$('hBest').textContent=cfg.best;
+}
+const mult=()=>[1,1.5,2][cfg.diff];
+function curScore(){return Math.max(10,Math.round((100+Math.max(0,22-S.moves)*12+cfg.stage*10)*mult())-S.undos*20);}
+/* ---------- 老鼠 AI ---------- */
+function dists(blk){ // 到邊緣的最短步數（多源 BFS，從邊緣空格反向）
+  const D=new Int16Array(COLS*ROWS).fill(-1),q=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(isEdge(c,r)&&!blk[id(c,r)]){D[id(c,r)]=0;q.push([c,r]);}
+  for(let i=0;i<q.length;i++){const [c,r]=q[i];for(const [x,y] of nbrs(c,r)){if(blk[id(x,y)]||D[id(x,y)]>=0)continue;D[id(x,y)]=D[id(c,r)]+1;q.push([x,y]);}}
+  return D;
+}
+function mouseMove(){
+  const {blk,mc,mr}=S;
+  if(isEdge(mc,mr))return {esc:true};
+  const free=nbrs(mc,mr).filter(([x,y])=>!blk[id(x,y)]);
+  if(!free.length)return {trapped:true};
+  const D=dists(blk);
+  const reach=free.filter(([x,y])=>D[id(x,y)]>=0);
+  if(!reach.length){return {to:free[Math.floor(Math.random()*free.length)]};}// 無路可逃，亂走
+  if(Math.random()<[.35,.12,0][cfg.diff])return {to:free[Math.floor(Math.random()*free.length)]};
+  let best=Math.min(...reach.map(([x,y])=>D[id(x,y)]));
+  let cand=reach.filter(([x,y])=>D[id(x,y)]===best);
+  if(cfg.diff===2&&cand.length>1){ // 困難：選擇通往最多條最短路的方向
+    const sc=cand.map(([x,y])=>nbrs(x,y).filter(([a,b])=>!blk[id(a,b)]&&D[id(a,b)]===best-1).length+nbrs(x,y).filter(([a,b])=>!blk[id(a,b)]).length*.1);
+    const m=Math.max(...sc);cand=cand.filter((_,i)=>sc[i]===m);}
+  return {to:cand[Math.floor(Math.random()*cand.length)]};
+}
+/* ---------- 流程 ---------- */
+function snapshot(){return {blk:S.blk.slice(),mc:S.mc,mr:S.mr,moves:S.moves};}
+function place(c,r){
+  if(S.over||S.busy)return;if(S.blk[id(c,r)]||(c===S.mc&&r===S.mr))return;
+  hist.push(snapshot());if(hist.length>1)hist.shift();// 只能悔一步
+  S.blk[id(c,r)]=1;S.pop[id(c,r)]=performance.now();S.moves++;beep(300,.08,'square',.04);
+  $('bUndo').disabled=false;
+  S.busy=true;hudUpdate();
+  setTimeout(mouseTurn,160);
+}
+function mouseTurn(){
+  const m=mouseMove();
+  if(m.trapped){S.busy=false;finish(true);return;}
+  if(m.esc){S.escape=performance.now();beep(700,.3,'sawtooth',.05);S.over=true;setTimeout(()=>finish(false),600);return;}
+  const [x,y]=m.to;S.mc=x;S.mr=y;S.anim={t:performance.now(),fx:S.vx,fy:S.vy,tx:x,ty:y};
+  beep(520,.06,'triangle',.03);
+  setTimeout(()=>{S.vx=x;S.vy=y;S.anim=null;S.busy=false;
+    // 檢查是否被圍死（下一步無路）
+    const free=nbrs(S.mc,S.mr).filter(([a,b])=>!S.blk[id(a,b)]);
+    if(!free.length&&!isEdge(S.mc,S.mr))finish(true);},190);
+}
+function finish(win){
+  S.over=true;let msg;
+  if(win){const sc=curScore();cfg.total+=sc;const nb=sc>cfg.best;if(nb)cfg.best=sc;const st=cfg.stage;cfg.stage++;save();hudUpdate();
+    $('eT').textContent='🎉 抓到小老鼠了！';
+    $('eP').innerHTML='第 '+st+' 關完成，共用 '+S.moves+' 步'+(S.undos?'，悔棋 '+S.undos+' 次':'')+'。<br><b style="color:#ffc94a">本關得分 '+sc+'</b>'+(nb?' 🏆新紀錄！':'')+'<br>累計積分 '+cfg.total+'　最高單關 '+cfg.best;
+    $('bNext').style.display='';beep(880,.4,'triangle');
+  }else{
+    $('eT').textContent='💨 小老鼠逃走了';
+    $('eP').innerHTML='用了 '+S.moves+' 步，還是被牠溜出邊緣。<br>累計積分 '+cfg.total;
+    $('bNext').style.display='none';beep(140,.5,'sawtooth');
+  }
+  setTimeout(()=>$('ovEnd').classList.add('on'),700);
+}
+function undo(){
+  if(!hist.length||S.busy)return;
+  if(S.over&&!S.escape)return;
+  const h=hist.pop();S.blk=h.blk;S.mc=h.mc;S.mr=h.mr;S.vx=h.mc;S.vy=h.mr;S.moves=h.moves;S.undos++;S.over=false;S.escape=null;S.anim=null;
+  $('ovEnd').classList.remove('on');$('bUndo').disabled=true;hudUpdate();flash('悔棋一次，本關扣 20 分');
+}
+let mt=0;function flash(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,2600);}
+/* ---------- 繪圖 ---------- */
+let W=0,H=0,SZ=20,OX=0,OY=0,dpr=1;
+function layout(){
+  dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const top=48+Math.max(0,0)+66;W=window.innerWidth;H=window.innerHeight-top;
+  cv.style.top=top+'px';cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
+  const gw=Math.sqrt(3)*(COLS+.5),gh=1.5*(ROWS-1)+2;
+  SZ=Math.min((W-16)/gw,(H-24)/gh);OX=(W-SZ*gw)/2+SZ*Math.sqrt(3)/2;OY=(H-SZ*gh)/2+SZ;
+}
+const cx=(c,r)=>OX+SZ*Math.sqrt(3)*(c+(r&1?.5:0)),cy=(c,r)=>OY+SZ*1.5*r;
+function hex(x,y,s){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);const px=x+s*Math.cos(a),py=y+s*Math.sin(a);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
+let hover=null;
+function draw(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!S){requestAnimationFrame(draw);return;}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=cx(c,r),y=cy(c,r),b=S.blk[id(c,r)],e=isEdge(c,r);
+    const pt=S.pop[id(c,r)];let k=1;if(pt){k=Math.min(1,(now-pt)/220);}
+    hex(x,y,SZ*.93);
+    if(b){ctx.fillStyle='#5a4632';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#3a2c1d';ctx.stroke();
+      ctx.save();ctx.translate(x,y);const sc=.5+.5*(1-Math.pow(1-k,3));ctx.scale(sc,sc);
+      hex(0,-SZ*.06,SZ*.78);ctx.fillStyle='#8a6d4b';ctx.fill();hex(0,-SZ*.1,SZ*.6);ctx.fillStyle='#a58660';ctx.fill();ctx.restore();}
+    else{ctx.fillStyle=e?'#e8b66a':'#7fc47a';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=e?'#b9863a':'#4f8f52';ctx.stroke();
+      if(hover&&hover[0]===c&&hover[1]===r&&!S.over&&!S.busy&&!(c===S.mc&&r===S.mr)){hex(x,y,SZ*.93);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();}}
+  }
+  // 老鼠
+  let px=cx(S.vx,S.vy),py=cy(S.vx,S.vy),hop=0;
+  if(S.anim){const k=Math.min(1,(now-S.anim.t)/190);px=cx(S.anim.fx,S.anim.fy)*(1-k)+cx(S.anim.tx,S.anim.ty)*k;py=cy(S.anim.fx,S.anim.fy)*(1-k)+cy(S.anim.tx,S.anim.ty)*k;hop=Math.sin(k*Math.PI)*SZ*.35;}
+  let sc=1,rot=0;
+  if(S.escape){const k=Math.min(1,(now-S.escape)/600);const ex=px<W/2?-1:1,ey=py<H/2?-1:1;
+    const edgeX=(S.vx===0||S.vx===COLS-1),edgeY=(S.vy===0||S.vy===ROWS-1);
+    if(S.vx===0)px-=k*SZ*2;else if(S.vx===COLS-1)px+=k*SZ*2;if(S.vy===0)py-=k*SZ*2;else if(S.vy===ROWS-1)py+=k*SZ*2;sc=1-k*.4;}
+  ctx.save();ctx.translate(px,py-hop);ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,SZ*.55+hop,SZ*.6,SZ*.2,0,0,7);ctx.fill();
+  ctx.font=Math.round(SZ*1.6)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🐭',0,0);ctx.restore();
+  requestAnimationFrame(draw);
+}
+function pickCell(e){
+  const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;let best=null,bd=SZ*.95;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const d=Math.hypot(cx(c,r)-mx,cy(c,r)-my);if(d<bd){bd=d;best=[c,r];}}return best;
+}
+cv.addEventListener('pointerdown',e=>{if(!S||$('ovStart').classList.contains('on')||$('ovSet').classList.contains('on'))return;const p=pickCell(e);if(p)place(p[0],p[1]);});
+cv.addEventListener('pointermove',e=>{hover=pickCell(e);});
+cv.addEventListener('pointerleave',()=>hover=null);
+/* ---------- 介面 ---------- */
+function refreshSet(){
+  document.querySelectorAll('.rowD button').forEach(b=>b.classList.toggle('sel',+b.dataset.d===cfg.diff));
+  document.querySelectorAll('#rowS button').forEach(b=>b.classList.toggle('sel',+b.dataset.s===cfg.sound));
+  $('scInfo').textContent='累計積分 '+cfg.total+'　最高單關 '+cfg.best;
+}
+document.querySelectorAll('.rowD button').forEach(b=>b.onclick=()=>{const ch=cfg.diff!==+b.dataset.d;cfg.diff=+b.dataset.d;save();refreshSet();if(ch&&!$('ovStart').classList.contains('on')){$('ovSet').classList.remove('on');newGame();}});
+document.querySelectorAll('#rowS button').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;save();refreshSet();});
+$('bGo').onclick=()=>{$('ovStart').classList.remove('on');newGame();beep(1,.01);};
+$('bSet').onclick=()=>{refreshSet();$('ovSet').classList.add('on');};
+$('bSetOk').onclick=()=>$('ovSet').classList.remove('on');
+$('bSetNew').onclick=()=>{cfg.stage=1;save();$('ovSet').classList.remove('on');newGame();};
+$('bRe').onclick=()=>newGame();$('bUndo').onclick=undo;
+$('bNext').onclick=()=>newGame();$('bRetry').onclick=()=>newGame();
+window.addEventListener('resize',layout);
+/* PWA 安裝 */
+let dfp=null;const standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instUI(){document.querySelectorAll('.inst').forEach(b=>b.style.display=(dfp&&!standalone)?'':'none');document.querySelectorAll('.iosHint').forEach(b=>b.style.display=(isIOS&&!standalone)?'':'none');}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dfp=e;instUI();});
+window.addEventListener('appinstalled',()=>{dfp=null;instUI();flash('已安裝！可從主畫面開啟');});
+document.querySelectorAll('.inst').forEach(b=>b.onclick=async()=>{if(!dfp)return;dfp.prompt();try{await dfp.userChoice;}catch(e){}dfp=null;instUI();});
+instUI();
+window.__cm={get S(){return S},place,mouseMove,newGame,cfg,get hist(){return hist}};
+layout();refreshSet();newGame();requestAnimationFrame(draw);
+})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}
+</script>
+</body></html>
