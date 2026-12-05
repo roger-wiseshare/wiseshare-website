@@ -23,7 +23,3 @@ python3 _build/build.py
 - `style.css` 全站共用樣式、`CNAME` 自訂網域設定
 
 黃底的「【待填】」「【待確認】」是尚未提供或需要確認的資料。
-
-## 工具
-
-- `sales_nego/` AI 雙人議價模擬器（B2B 業務心法＋6-4-2 ROI 價值論述）。AI 連線透過 Google Apps Script，設定方式見 `sales_nego/_gas/README.md`。
