@@ -1,7 +1,7 @@
 {
-  "name": "圍捕小老鼠",
-  "short_name": "圍捕小老鼠",
-  "description": "六角格圍捕小老鼠益智遊戲 Catch the Mouse",
+  "name": "圍捕小企鵝",
+  "short_name": "圍捕小企鵝",
+  "description": "六角格圍捕小企鵝益智遊戲 Catch the Penguin",
   "id": "/catchmouse/",
   "start_url": "/catchmouse/?source=pwa",
   "scope": "/catchmouse/",

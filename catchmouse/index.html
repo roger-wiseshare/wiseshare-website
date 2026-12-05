@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>圍捕小老鼠 Catch the Mouse</title>
+<title>圍捕小企鵝 Catch the Penguin</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--acc:#ffc94a}
@@ -39,21 +39,21 @@ html,body{margin:0;height:100%;background:#a9d61b;color:#fff;font-family:"Noto S
 <meta name="theme-color" content="#a9d61b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="圍捕小老鼠">
+<meta name="apple-mobile-web-app-title" content="圍捕小企鵝">
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div class="plate l"><div class="it gold"><i>⭐</i><span id="hScore">0</span></div></div>
 <div class="plate r"><div class="it"><i>🧀</i><span id="hTotal">0</span></div><div class="it gold"><i>🏆</i><span id="hBest">0</span></div></div>
-<div id="msg">在草地放捕鼠夾，別讓小老鼠跳進土洞！</div>
+<div id="msg">在草地放捕獸夾，別讓小企鵝跳進土洞！</div>
 <div id="bot"><div id="ban">第 1 關・步數 0</div>
  <div id="brow"><button class="btn" id="bUndo">↩ 悔棋</button><button class="btn" id="bRe">↻ 重來</button><button class="btn" id="bSet">⚙ 設定</button></div></div>
 
 <div class="ov on" id="ovStart"><div class="card">
-<h1>🐭 圍捕小老鼠</h1><div style="opacity:.7;margin-bottom:6px">Catch the Mouse</div>
-<p>① 草地上有好幾個<b>土洞</b>，小老鼠一跳進土洞就逃走了。</p>
-<p>② 每回合你點一塊<b>草地</b>放上捕鼠夾，小老鼠接著朝最近的土洞跳一步。捕鼠夾牠過不去。</p>
-<p>③ 用捕鼠夾<b>封住所有通往土洞的路</b>，或把牠四面圍死就過關！步數越少，得分越高。</p>
+<h1>🐧 圍捕小企鵝</h1><div style="opacity:.7;margin-bottom:6px">Catch the Penguin</div>
+<p>① 草地上有好幾個<b>土洞</b>，小企鵝一跳進土洞就逃走了。</p>
+<p>② 每回合你點一塊<b>草地</b>放上捕獸夾，小企鵝接著朝最近的土洞跳一步。捕獸夾牠過不去。</p>
+<p>③ 用捕獸夾<b>封住所有通往土洞的路</b>，或把牠四面圍死就過關！步數越少，得分越高。</p>
 <div class="lab">難度</div>
 <div class="row rowD"><button class="btn" data-d="0">簡單</button><button class="btn" data-d="1">普通</button><button class="btn" data-d="2">困難</button></div>
 <div class="row"><button class="btn pri" id="bGo">開始遊戲</button><button class="btn inst" style="display:none">📲 安裝成 App</button></div>
@@ -102,14 +102,14 @@ function newGame(){
   S={blk:L.blk,goal:L.goal,mc:L.mc,mr:L.mr,vx:L.mc,vy:L.mr,moves:0,undos:0,over:false,busy:false,anim:null,sink:null,pop:{},face:-1,dizzy:false,seed:cfg.stage*131+cfg.diff*17+Math.floor(Math.random()*999)};
   hist=[];parts=[];$('ovEnd').classList.remove('on');
   buildCells();layout();hudUpdate();$('bUndo').disabled=true;
-  flash('在草地放捕鼠夾，別讓小老鼠跳進土洞！');
+  flash('在草地放捕獸夾，別讓小企鵝跳進土洞！');
 }
 function genLevel(){
   const blk=new Uint8Array(COLS*ROWS),goal=new Uint8Array(COLS*ROWS);const mc=COLS>>1,mr=ROWS>>1;
   const k=Math.floor((cfg.stage-1)/3);
   const nh=Math.min(8,[4,5,6][cfg.diff]+Math.min(2,k))+(ROWS>9?1:0);
   const nb=Math.max(2,[9,7,5][cfg.diff]-k)+(ROWS>9?2:0);
-  // 離老鼠至少 3 格的土洞（不貼邊，較像附圖）
+  // 離企鵝至少 3 格的土洞（不貼邊，較像附圖）
   const hd=hexDist(mc,mr);
   let g=0,tries=0;while(g<nh&&tries++<500){const c=Math.floor(rnd(0,COLS)),r=Math.floor(rnd(0,ROWS));const i=id(c,r);if(goal[i]||hd(c,r)<3)continue;
     let near=false;for(const [x,y] of nbrs(c,r))if(goal[id(x,y)])near=true;if(near)continue;goal[i]=1;g++;}
@@ -121,7 +121,7 @@ function hudUpdate(){
   $('hScore').textContent=curScore();$('hTotal').textContent=cfg.total;$('hBest').textContent=cfg.best;
   $('ban').textContent='第 '+cfg.stage+' 關・步數 '+S.moves;
 }
-/* ---------- 老鼠 AI（目標＝土洞） ---------- */
+/* ---------- 企鵝 AI（目標＝土洞） ---------- */
 function dists(blk,goal){
   const D=new Int16Array(COLS*ROWS).fill(-1),q=[];
   for(let i=0;i<COLS*ROWS;i++)if(goal[i]){D[i]=0;q.push([i%COLS,Math.floor(i/COLS)]);}
@@ -186,11 +186,11 @@ function finish(win){
   S.over=true;
   if(win){S.dizzy=true;starBurst(cx(S.vx,S.vy),cy(S.vx,S.vy)-SZ);
     const sc=curScore();cfg.total+=sc;const nb=sc>cfg.best;if(nb)cfg.best=sc;const st=cfg.stage;cfg.stage++;save();hudUpdate();
-    $('eT').textContent='🎉 小老鼠被困住了！';
+    $('eT').textContent='🎉 小企鵝被困住了！';
     $('eP').innerHTML='第 '+st+' 關完成，共用 '+S.moves+' 步'+(S.undos?'，悔棋 '+S.undos+' 次':'')+'。<br><b style="color:#d9570a;font-size:20px">本關得分 '+sc+'</b>'+(nb?' 🏆新紀錄！':'')+'<br>累計積分 '+cfg.total+'　最高單關 '+cfg.best;
     $('bNext').style.display='';beep(880,.4,'triangle');
   }else{
-    $('eT').textContent='🕳️ 小老鼠鑽進土洞了';
+    $('eT').textContent='🕳️ 小企鵝鑽進土洞了';
     $('eP').innerHTML='用了 '+S.moves+' 步，還是被牠溜進洞裡。<br>累計積分 '+cfg.total;
     $('bNext').style.display='none';
   }
@@ -279,45 +279,43 @@ function drawTrap(x,y,k,s){
   ctx.fillStyle='#e8a812';[[.12,.14,.05],[.18,.06,.035]].forEach(a=>{ctx.beginPath();ctx.arc(s*a[0],s*a[1],s*a[2],0,7);ctx.fill();});
   ctx.restore();
 }
-function drawMouse(x,y,t,s){
-  const f=S.face||-1; // f=-1 面向左，1 面向右
+function drawMouse(x,y,t,s){ // 原創小企鵝
+  const f=S.face||-1;
   ctx.save();ctx.translate(x,y+s*.3);
-  const bob=S.over?0:Math.sin(t*4)*s*.03;
-  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,s*.05,s*.66,s*.2,0,0,7);ctx.fill();
-  ctx.translate(0,bob);
-  // 捲尾
-  ctx.strokeStyle='#f2a3b8';ctx.lineWidth=s*.1;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(-f*s*.38,-s*.18);ctx.bezierCurveTo(-f*s*.85,-s*.12,-f*s*.9,-s*.75,-f*s*.62,-s*.7);ctx.bezierCurveTo(-f*s*.46,-s*.67,-f*s*.5,-s*.5,-f*s*.62,-s*.52);ctx.stroke();
-  // 腿
-  ctx.fillStyle='#8f5fb0';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.22,-s*.1,s*.14,s*.18,0,0,7);ctx.fill();});
-  ctx.fillStyle='#f6b7c6';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.26,s*.0,s*.2,s*.1,0,0,7);ctx.fill();});
-  // 身體
-  const bg2=ctx.createLinearGradient(0,-s*1.2,0,0);bg2.addColorStop(0,'#f9c9d2');bg2.addColorStop(1,'#eea8b8');
-  ctx.fillStyle=bg2;ctx.beginPath();ctx.ellipse(0,-s*.5,s*.46,s*.52,0,0,7);ctx.fill();
-  ctx.fillStyle='#fde5e8';ctx.beginPath();ctx.ellipse(f*s*.04,-s*.42,s*.27,s*.36,0,0,7);ctx.fill();
-  // 手
-  ctx.fillStyle='#f6b7c6';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.43,-s*.55,s*.09,s*.15,sx*.6,0,7);ctx.fill();});
-  // 大耳朵
-  [-1,1].forEach(sx=>{const ex=sx*s*.66,ey=-s*1.58;ctx.fillStyle='#a56fc4';ctx.beginPath();ctx.arc(ex,ey,s*.5,0,7);ctx.fill();ctx.fillStyle='#fbb5c6';ctx.beginPath();ctx.arc(ex,ey,s*.36,0,7);ctx.fill();ctx.fillStyle='#f48fab';ctx.beginPath();ctx.arc(ex+sx*s*.03,ey+s*.03,s*.2,0,7);ctx.fill();});
-  // 頭
-  const hg=ctx.createLinearGradient(0,-s*2.0,0,-s*1.0);hg.addColorStop(0,'#c18be0');hg.addColorStop(1,'#a56fc4');
-  ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,-s*1.3,s*.62,s*.54,0,0,7);ctx.fill();
-  // 吻部（朝向前方）
-  ctx.fillStyle='#fbc0cb';ctx.beginPath();ctx.ellipse(f*s*.22,-s*1.14,s*.42,s*.3,0,0,7);ctx.fill();
-  ctx.fillStyle='#8a4b3a';ctx.beginPath();ctx.ellipse(f*s*.55,-s*1.24,s*.12,s*.09,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(f*s*.52,-s*1.27,s*.04,s*.025,0,0,7);ctx.fill();
-  // 嘴與門牙
-  ctx.strokeStyle='#9a4a5a';ctx.lineWidth=Math.max(1.5,s*.04);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f*s*.2,-s*1.05);ctx.quadraticCurveTo(f*s*.38,-s*.93,f*s*.52,-s*1.08);ctx.stroke();
-  ctx.fillStyle='#fff';ctx.strokeStyle='#d8c8c8';ctx.lineWidth=1;[0,1].forEach(k=>{ctx.beginPath();ctx.rect(f*s*(.33+k*.09)-s*.04,-s*1.04,s*.08,s*.14);ctx.fill();ctx.stroke();});
-  // 大眼睛（呆萌）
-  const blink=(Math.floor(t*10)%40===0);
-  [[-.2,-1.52],[.2,-1.52]].forEach(([ox,oy])=>{const ex=s*ox+f*s*.06,ey=s*oy;
-    if(S.dizzy){ctx.strokeStyle='#3a2a5a';ctx.lineWidth=s*.05;ctx.beginPath();for(let a=0;a<12;a+=.3){const rr=s*.015*a;ctx.lineTo(ex+Math.cos(a)*rr,ey+Math.sin(a)*rr);}ctx.stroke();return;}
-    if(blink){ctx.strokeStyle='#3a2a5a';ctx.lineWidth=s*.05;ctx.beginPath();ctx.moveTo(ex-s*.12,ey);ctx.lineTo(ex+s*.12,ey);ctx.stroke();return;}
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,s*.2,0,7);ctx.fill();ctx.strokeStyle='#6a3f8a';ctx.lineWidth=s*.035;ctx.stroke();
-    ctx.fillStyle='#2a1a3a';ctx.beginPath();ctx.arc(ex+f*s*.06,ey+s*.02,s*.085,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+f*s*.09,ey-s*.015,s*.03,0,7);ctx.fill();});
-  // 眉毛
-  if(!S.dizzy){ctx.strokeStyle='#6a3f8a';ctx.lineWidth=s*.05;ctx.lineCap='round';[[-.2],[.2]].forEach(([ox])=>{const ex=s*ox+f*s*.06;ctx.beginPath();ctx.moveTo(ex-s*.13,-s*1.8+(ox<0?s*.03:0));ctx.quadraticCurveTo(ex,-s*1.9,ex+s*.13,-s*1.8+(ox>0?s*.03:0));ctx.stroke();});}
+  const sway=S.over?0:Math.sin(t*5)*.04;
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,s*.05,s*.7,s*.2,0,0,7);ctx.fill();
+  // 腳
+  ctx.fillStyle='#ff9a2e';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.26+f*s*.04,-s*.02,s*.24,s*.1,0,0,7);ctx.fill();});
+  ctx.translate(0,-s*.1);ctx.rotate(sway);ctx.translate(0,s*.1);
+  // 身體（蛋形）
+  const bg=ctx.createLinearGradient(-s*.7,0,s*.7,0);bg.addColorStop(0,'#2a3f73');bg.addColorStop(.5,'#3a5497');bg.addColorStop(1,'#2a3f73');
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-s*.98,s*.68,s*.98,0,0,7);ctx.fill();
+  // 小翅膀
+  const wv=S.over?.3:Math.sin(t*5)*.18;
+  [-1,1].forEach(sx=>{ctx.save();ctx.translate(sx*s*.62,-s*1.0);ctx.rotate(sx*(.42+wv*sx*-1));ctx.fillStyle='#233463';ctx.beginPath();ctx.ellipse(0,s*.2,s*.15,s*.4,0,0,7);ctx.fill();ctx.restore();});
+  // 肚子
+  ctx.fillStyle='#fff7ec';ctx.beginPath();ctx.ellipse(f*s*.03,-s*.72,s*.46,s*.66,0,0,7);ctx.fill();
+  // 臉部白色區
+  ctx.fillStyle='#fff7ec';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.24+f*s*.04,-s*1.46,s*.27,s*.3,0,0,7);ctx.fill();});
+  // 圍巾
+  ctx.strokeStyle='#e8343c';ctx.lineWidth=s*.2;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,-s*1.15,s*.52,s*.16,0,.1,Math.PI-.1);ctx.stroke();
+  ctx.fillStyle='#e8343c';ctx.beginPath();ctx.ellipse(-f*s*.36,-s*.92,s*.11,s*.22,.2*f,0,7);ctx.fill();
+  ctx.strokeStyle='#ff8a8f';ctx.lineWidth=s*.04;ctx.beginPath();ctx.moveTo(-s*.45,-s*1.16);ctx.quadraticCurveTo(0,-s*1.0,s*.45,-s*1.16);ctx.stroke();
+  // 頭頂小羽毛
+  ctx.fillStyle='#2a3f73';[[-.1,-.2],[0,0],[.1,-.2]].forEach(([ox,r],i)=>{ctx.save();ctx.translate(ox*s+f*s*.02,-s*1.96);ctx.rotate(r*2.5);ctx.beginPath();ctx.ellipse(0,-s*.07,s*.05,s*.14,0,0,7);ctx.fill();ctx.restore();});
+  // 眼睛
+  const blink=(Math.floor(t*10)%42===0);
+  [-1,1].forEach(sx=>{const ex=sx*s*.22+f*s*.05,ey=-s*1.5;
+    if(S.dizzy){ctx.strokeStyle='#1a1f3a';ctx.lineWidth=s*.04;ctx.beginPath();for(let a=0;a<11;a+=.3){const rr=s*.014*a;ctx.lineTo(ex+Math.cos(a)*rr,ey+Math.sin(a)*rr);}ctx.stroke();return;}
+    if(blink){ctx.strokeStyle='#1a1f3a';ctx.lineWidth=s*.05;ctx.lineCap='round';ctx.beginPath();ctx.arc(ex,ey,s*.09,Math.PI*.1,Math.PI*.9);ctx.stroke();return;}
+    ctx.fillStyle='#14182e';ctx.beginPath();ctx.ellipse(ex,ey,s*.1,s*.125,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+f*s*.03-s*.025,ey-s*.04,s*.04,0,7);ctx.fill();ctx.beginPath();ctx.arc(ex+f*s*.03+s*.03,ey+s*.045,s*.018,0,7);ctx.fill();});
+  // 腮紅
+  ctx.fillStyle='rgba(255,130,150,.55)';[-1,1].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx*s*.37+f*s*.05,-s*1.33,s*.08,s*.05,0,0,7);ctx.fill();});
+  // 嘴喙
+  const bx=f*s*.08;
+  ctx.fillStyle='#ff8a1e';ctx.beginPath();ctx.moveTo(bx-s*.15,-s*1.33);ctx.quadraticCurveTo(bx,-s*1.42,bx+s*.15,-s*1.33);ctx.quadraticCurveTo(bx,-s*1.12,bx-s*.15,-s*1.33);ctx.fill();
+  ctx.fillStyle='#ffb04a';ctx.beginPath();ctx.ellipse(bx,-s*1.32,s*.11,s*.04,0,0,7);ctx.fill();
   ctx.restore();
 }
 let hover=null;
@@ -336,7 +334,7 @@ function draw(now){
     ctx.fillStyle='rgba(255,255,200,.22)';ctx.beginPath();ctx.ellipse(x-q*.15,y-q*.28,q*.4,q*.12,0,0,7);ctx.fill();
     if(hover&&hover[0]===c&&hover[1]===r&&!S.over&&!S.busy&&!S.blk[i]&&!S.goal[i]&&!(c===S.mc&&r===S.mr)){blobPath(x,y,blobs[i],q);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fill();}
   }
-  // 土洞先畫（在老鼠腳下）
+  // 土洞先畫（在企鵝腳下）
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(S.goal[id(c,r)])drawHole(cx(c,r),cy(c,r),t,ps(r));
   let my=S.vy,mxp=cx(S.vx,S.vy),myp=cy(S.vx,S.vy),hop=0;
   if(S.anim){const k=Math.min(1,(now-S.anim.t)/230),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;mxp=cx(S.anim.fx,S.anim.fy)*(1-e)+cx(S.anim.tx,S.anim.ty)*e;myp=cy(S.anim.fx,S.anim.fy)*(1-e)+cy(S.anim.tx,S.anim.ty)*e;hop=Math.sin(k*Math.PI)*SZ*.5;my=S.anim.fy*(1-e)+S.anim.ty*e;}
