@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="app-version" content="2.4.3">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商機預測與管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 配色：藍＝時間軸與標題，黃＝待結案管道，紅＝成交與 YTD 標記，土黃＝未能成交。版面：頁籤（銷售管理會議／商機矩陣／團隊設定） */
+:root{--bg:#f4f6f9;--card:#fff;--ink:#14243a;--muted:#5b6b80;--line:#d5dde7;--blue:#0070c0;--blue-d:#0b4f82;--red:#e84c26;--tan:#c99a4a;--panel:#fff1b8;--panel-line:#2b6a94;--cell:#fff;--c1:#0b4f82;--c2:#2f8fd1;--c3:#e0a100;--good:#1b8a4b;--warn:#c4540a;--bad:#c0262d;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#162131;--ink:#e6edf5;--muted:#93a4b8;--line:#2a3a4f;--blue:#4aa8ec;--blue-d:#7cc0f2;--panel:#3a3317;--panel-line:#4aa8ec;--cell:#1d2b3f;--c1:#2f8fd1;--c2:#7cc0f2;--c3:#e0a100;--good:#4cc27f;--warn:#f08a4b;--bad:#ff7b80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#162131;--ink:#e6edf5;--muted:#93a4b8;--line:#2a3a4f;--blue:#4aa8ec;--blue-d:#7cc0f2;--panel:#3a3317;--panel-line:#4aa8ec;--cell:#1d2b3f;--c1:#2f8fd1;--c2:#7cc0f2;--c3:#e0a100;--good:#4cc27f;--warn:#f08a4b;--bad:#ff7b80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:26px;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:17px;margin:0 0 10px;font-weight:700;color:var(--blue-d)}
+h3{margin:0}
+.pinbar{position:sticky;top:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:6px 0 0;margin-top:-6px;box-shadow:0 6px 6px -6px rgba(0,0,0,.25)}
+.sub{color:var(--muted);margin:4px 0 0;max-width:72ch}
+.row-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--blue)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,.hscroll:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;line-height:1.5}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+label.chk input{width:auto;height:18px;width:18px;accent-color:var(--blue)}
+.bk{display:inline-block;min-width:22px;text-align:center;border-radius:4px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--muted);margin-left:3px;font-style:normal;padding:0 3px;line-height:18px}
+.fl .bk{margin-left:2px;min-width:0;padding:0 2px;font-size:11px;letter-spacing:-.3px}
+.fl>b.bkrow{white-space:nowrap;overflow-wrap:normal}
+.bk.on{background:var(--good);color:#fff;border-color:var(--good)}
+.bk.half{background:#b7791f;color:#fff;border-color:#b7791f}
+.bantlist{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.mgrbadge{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.hq{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hq .qa{display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:280px;overflow:auto}
+.qq{background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:8px;padding:6px 9px}
+.qr{background:color-mix(in srgb,var(--c3) 16%,transparent);border-radius:8px;padding:6px 9px}
+.qq.w{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.wcard{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
+.wcard.l1{border-left-color:#b7791f}.wcard.l3{border-left-color:var(--bad)}
+.wcard p{margin:0}
+.rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.radc{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--card);min-width:0}
+.radc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.hbar{height:8px;border-radius:4px;background:var(--cell);border:1px solid var(--line);overflow:hidden}
+.hbar>i{display:block;height:100%}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mc{border-radius:6px;padding:3px 5px;font-size:12px;border:1px solid var(--line);display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.mc.l2{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good)}
+.mc.l1{background:color-mix(in srgb,var(--warn) 16%,transparent);border-color:var(--warn)}
+.mc.l0{background:color-mix(in srgb,var(--bad) 9%,transparent);border-color:var(--bad)}
+.diag{font-size:12px;display:flex;flex-direction:column;gap:2px;color:var(--warn)}
+.selfi{font-size:13px;margin:4px 0;padding:6px 8px;border-radius:8px;background:var(--cell);border:1px solid var(--line)}
+input[type=number]{text-align:right}
+.tag{display:inline-block;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap}
+#verTag{border-style:solid;color:var(--blue-d);font-weight:700}
+.sim{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sim .info{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px}
+.sim .info b{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:none;padding:8px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{color:var(--blue-d);border-bottom-color:var(--blue)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.tile .u{font-size:13px;color:var(--muted)}
+.tile .pc{font-size:15px;font-weight:700;color:var(--blue-d);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.repgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:12px}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rep .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rep .nm b{font-size:17px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.g{background:var(--good)}.pill.a{background:#b7791f}.pill.o{background:var(--warn)}.pill.r{background:var(--bad)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--cell);border:1px solid var(--line)}
+.bar>div{height:100%;min-width:0}
+.legend{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;font-size:13px;align-items:baseline}
+.kv .a{color:var(--muted)}.kv .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.kv .p{font-variant-numeric:tabular-nums;color:var(--blue-d);font-weight:700}
+.advice{font-size:13px;display:flex;flex-direction:column;gap:3px;border-top:1px dashed var(--line);padding-top:8px}
+.advice p{margin:0}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.hint{font-size:12px;color:var(--muted)}
+.qlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.qlist ul{margin:4px 0 0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{white-space:nowrap;color:var(--muted);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.stalled td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.sbadge{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;color:#fff}
+.sbadge.commit{background:var(--c1)}.sbadge.likely{background:var(--c2)}.sbadge.lead{background:#a67700}.sbadge.won{background:var(--red)}.sbadge.lost{background:var(--tan);color:#1b1304}
+td .tb{display:flex;gap:4px}
+td .tb button{padding:1px 8px;font-size:12px}
+.loglist{font-size:13px;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
+.matrixtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.matrixtools select{width:auto}
+.matrix{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.box.closed{background:var(--red);color:#fff}
+.box.lost{background:var(--tan);color:#1b1304;border:3px solid var(--panel-line)}
+.box h3{font-size:14px;line-height:1.35}
+.box h3 small{display:block;font-weight:500;font-size:13px}
+.box .tot{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.box .lst{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}
+.mini{display:flex;flex-direction:column;gap:2px;font-size:13px;background:rgba(255,255,255,.2);border-radius:6px;padding:5px 7px}
+.lost .mini{background:rgba(255,255,255,.35)}
+.mini .m1{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini .m2{font-size:12px;overflow-wrap:anywhere}
+.mini button{align-self:flex-end;padding:1px 8px;font-size:12px;background:rgba(255,255,255,.9);color:#14243a;border-color:transparent}
+.empty{font-size:12px;opacity:.85}
+.main{min-width:0;background:var(--panel);border:1px solid var(--panel-line);border-radius:10px;padding:10px 0}
+.hscroll{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:139px;scrollbar-width:thin}
+.track{position:relative;width:max-content;min-width:100%}
+.gridrow{display:grid;grid-template-columns:120px repeat(var(--n),var(--cw));gap:8px;width:100%}
+.timeline{padding:0 11px;margin-bottom:8px;align-items:end}
+.ph{padding-top:22px;scroll-snap-align:start}
+.qh{height:34px;border-radius:6px;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.qh.past{background:var(--muted)}
+.qh.now{box-shadow:0 0 0 3px var(--red)}
+.lab{position:sticky;left:3px;z-index:4;background:var(--panel)}
+.lab::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-3px;right:-8px;background:var(--panel)}
+.timeline .lab{align-self:stretch}
+#ytdTop{position:absolute;z-index:3;transform:translateX(-50%);pointer-events:none;text-align:center;font-size:12px;font-weight:700;color:var(--red);white-space:nowrap;line-height:1.2}
+#ytdTop::after{content:"";display:block;margin:0 auto;border:7px solid transparent;border-top-color:var(--red);border-bottom:0}
+#ytdLine{position:absolute;z-index:1;width:0;border-left:2px dashed var(--red);opacity:.75;pointer-events:none}
+.stage{border:3px solid var(--panel-line);border-radius:6px;padding:8px;margin:0 0 8px;background:color-mix(in srgb,var(--panel) 70%,transparent);align-items:stretch}
+.stage:last-child{margin-bottom:0}
+.sname{font-weight:700;color:var(--blue-d);line-height:1.35;align-self:stretch}
+.sname small{display:block;font-weight:500;color:var(--muted)}
+.sname .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.cell{display:flex;flex-direction:column;gap:6px;min-height:56px;scroll-snap-align:start;min-width:0}
+.csum{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;margin-top:auto}
+.chip{position:relative;z-index:2;background:var(--cell);border:1px solid var(--line);border-left:5px solid var(--c1);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;font-size:13px}
+.chip.s-likely{border-left-color:var(--c2)}.chip.s-lead{border-left-color:var(--c3)}
+.chip.overdue{outline:2px solid var(--warn)}
+.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:20px;line-height:1.3}
+.fl>span{color:var(--muted);white-space:nowrap}
+.fl>b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.fl select{width:112px;padding:2px 4px;font-size:13px}
+.more-row{display:flex;align-items:center;gap:8px;min-height:22px;margin-top:2px}.more-btn{padding:0 14px;line-height:1.1;font-size:13px;border-radius:999px;color:var(--muted)}.rpt{position:fixed;left:-20000px;top:0;width:1000px;padding:0;background:#fff;color:#14243a;line-height:1.5;font-size:15px;--bg:#fff;--card:#fff;--ink:#14243a;--muted:#5b6b80;--line:#d5dde7;--blue:#0070c0;--blue-d:#0b4f82;--panel:#fff1b8;--panel-line:#2b6a94;--cell:#fff;--c1:#0b4f82;--c2:#2f8fd1;--c3:#e0a100;--good:#1b8a4b;--warn:#c4540a;--bad:#c0262d}
+.rpt .rb{padding:6px 24px;background:#fff}.rpt .rtitle{border-bottom:3px solid #0b4f82;padding-bottom:10px;margin-bottom:4px}.rpt .rtitle h1{font-size:30px}.rpt .rh{font-size:19px;font-weight:700;color:#0b4f82;border-left:5px solid #0070c0;padding-left:10px;margin:10px 0 2px}
+.tbl th.n{text-align:right}
+.more-body[hidden]{display:none}.more-row .note{font-size:12px}
+.fl.col{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-height:0}
+.fl.col input{font-size:13px;padding:3px 6px;height:30px}
+.rm{min-height:38px;display:flex;flex-direction:column;gap:2px}
+.note{font-size:12px;color:var(--warn);line-height:18px}
+.act{display:flex;gap:4px;margin-top:2px}
+.act button{flex:1;padding:3px 0;font-size:13px}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;border-top:1px dashed var(--line);padding-top:6px}
+.edit label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.edit .full{grid-column:1/-1}
+.add{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.3fr 1.2fr;gap:8px;align-items:end}
+.add label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.add .wide{grid-column:1/-1}
+.err{color:var(--warn);font-size:13px;min-height:20px;margin-top:6px}
+.chartwrap{overflow-x:auto}
+.chart{display:grid;grid-template-columns:repeat(var(--n),minmax(78px,1fr));gap:16px;align-items:end;height:250px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.stack{display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
+.ctot{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;margin-bottom:4px}
+.clab{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;border-top:1px solid var(--line);padding-top:4px;white-space:nowrap}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.person p{margin:0;font-size:13px;color:var(--muted)}
+.trait{display:grid;grid-template-columns:92px 1fr 72px;gap:8px;align-items:center;font-size:13px}
+.meter{height:8px;border-radius:4px;background:var(--cell);border:1px solid var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--blue)}
+.ver summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.ver table{margin-top:8px}
+.notes{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+@media (max-width:900px){.matrix{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}}
+@media (max-width:760px){h1{font-size:22px}.add{grid-template-columns:1fr 1fr}.chart{gap:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b4f82">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="商機管理">
+</head>
+<body>
+<div class="wrap">
+
+<div class="row-head">
+  <div>
+    <h1>商機預測與管理</h1>
+    <p class="sub">智享數位資通的銷售管理模式：1 位銷售主管、3 位銷售員，每週五開「銷售管理會議」，檢視每一筆商機有沒有往前推進，以及每位銷售員本季能否達標。</p>
+  </div>
+  <div class="btns"><span class="tag" id="verTag" title="版本 2.4.3">v2.4.3</span><span class="tag" id="stateTag">模擬資料</span></div>
+</div>
+
+<div class="pinbar" id="pinbar">
+<section class="sim" aria-label="模擬控制">
+  <div class="info" id="simInfo"></div>
+  <div class="btns">
+    <button id="btnNext" type="button" class="primary">▶ 進入下一週（週五銷售管理會議）</button>
+    <button id="btnReset" type="button">重新開始模擬</button>
+    <button id="btnReport" type="button" title="依目前分頁產生報告並下載 PDF：銷售管理會議→業務會議週報；商機矩陣→商機矩陣報告；團隊設定→團隊設定報告">產生報告</button>
+  </div>
+</section>
+<div id="rptMsg" class="hint" role="status" style="display:none;padding:0 4px"></div>
+
+<div class="tabs" role="tablist" aria-label="畫面">
+  <button type="button" role="tab" data-tab="meeting" id="tabMeeting" aria-selected="true">銷售管理會議</button>
+  <button type="button" role="tab" data-tab="matrix" id="tabMatrix" aria-selected="false">商機矩陣</button>
+  <button type="button" role="tab" data-tab="team" id="tabTeam" aria-selected="false">團隊設定</button>
+</div>
+</div>
+
+<!-- 銷售管理會議 -->
+<div id="pMeeting" style="display:flex;flex-direction:column;gap:14px">
+  <section class="tiles" id="mTiles" aria-label="本週摘要"></section>
+  <section class="card" aria-label="目標達成與商機覆蓋"><h2>目標達成與商機覆蓋（預看本季起未來四季）</h2><p class="hint" style="margin:0 0 10px">達標率＝已成交 ÷ 目標；商機覆蓋率＝在途商機金額 ÷ 尚未達成的缺口（都是實際金額，不乘機率）。銷售主管不能只盯本季：未來每一季的覆蓋倍數都要夠，而且要不斷增加新商機、把商機的狀態往前推。全年目標＝四季目標合計；本模擬開始前的 Q1～Q3 已成交金額可在「團隊設定」修改。</p><div id="mCov"></div></section>
+  <section aria-label="銷售員業績進展"><div class="repgrid" id="mReps"></div></section>
+  <section class="card" aria-label="主管提問"><h2 id="mQT">主管提問清單</h2><div class="mgrbadge" id="mQH"></div><div class="qlist" id="mQ"></div></section>
+  <section class="card" id="secW" aria-label="商機狀態告警"><h2>商機狀態告警（證據遲遲沒有進展、新商機連續斷線）</h2><div id="mW"></div></section>
+  <section class="card" aria-label="提早與推升建議"><h2>提早／推升建議（證據已達標）</h2><div id="mP"></div></section>
+  <section class="card" aria-label="案件健康度雷達"><h2>案件健康度雷達（MEDDICPC）</h2><p class="hint" style="margin:0 0 10px">MEDDICPC 不是填完就放著的表單，而是每週會議中用來打擊盲點、調度資源的診斷工具。每個元素分「已確認、部分、未掌握」，合成案件健康度；Champion 只有支持度、政治影響力低時，健康度下修 40%；確認交易的書面流程沒啟動，成交日期信心為零。</p><div id="mRad"></div></section>
+  <section class="card" aria-label="銷售員自評"><h2>銷售員會前自評與下週行動</h2><p class="hint" style="margin:0 0 10px">銷售員會前自評案件健康度，主管用證據檢視落差；跟進紀律低、經驗足的業務通常比較樂觀。</p><div class="qlist" id="mSelf"></div></section>
+  <section class="card" aria-label="商機推進檢視"><h2>商機推進檢視（本週是否往前推進）</h2><div id="mDeals"></div></section>
+  <section class="card" aria-label="本週事件紀錄"><h2>本週事件紀錄</h2><div class="loglist" id="mLog"></div></section>
+</div>
+
+<!-- 商機矩陣 -->
+<div id="pMatrix" style="display:none;flex-direction:column;gap:14px">
+  <section class="tiles" aria-label="本季摘要">
+    <div class="tile"><span class="k">本季目標（萬元）</span><span class="v" id="tTarget">0</span><span class="u" id="tTargetU"></span></div>
+    <div class="tile"><span class="k">已成交</span><span class="v" id="tWon">0</span><span class="pc" id="pWon"></span><span class="u" id="tWonN">0 筆</span></div>
+    <div class="tile"><span class="k">保守：已成交＋確認交易</span><span class="v" id="tS1">0</span><span class="pc" id="pS1"></span><span class="u" id="tS1g"></span></div>
+    <div class="tile"><span class="k">預期：再加有望交易</span><span class="v" id="tS2">0</span><span class="pc" id="pS2"></span><span class="u" id="tS2g"></span></div>
+    <div class="tile"><span class="k">樂觀：再加潛在商機</span><span class="v" id="tS3">0</span><span class="pc" id="pS3"></span><span class="u" id="tS3g"></span></div>
+  </section>
+  <section class="card" aria-label="商機矩陣">
+    <h2>商機矩陣</h2>
+    <p class="hint" id="ytdInfo" style="margin:0 0 10px"></p>
+    <div class="matrixtools">
+      <label for="fRep" class="hint">負責業務</label><select id="fRep"></select>
+      <button id="qPrev" type="button" aria-label="往前一季">◀ 前一季</button>
+      <button id="qNow" type="button">回到本季</button>
+      <button id="qNext" type="button" aria-label="往後一季">後一季 ▶</button>
+      <span class="hint" id="rangeInfo"></span>
+    </div>
+    <div class="matrix">
+      <div class="side">
+        <div class="box closed"><h3>Revenue／Closed-Deal<small>營收／成交</small></h3><div class="tot" id="closedTot">0</div><div class="lst" id="closedList"></div></div>
+        <div class="box lost"><h3>LOST／NO-GO Opportunity<small>未完成商機／未能成交</small></h3><div class="tot" id="lostTot">0</div><div class="lst" id="lostList"></div></div>
+      </div>
+      <div class="main">
+        <div class="hscroll" id="hscroll" tabindex="0" role="region" aria-label="季度時間軸，可左右捲動">
+          <div class="track" id="track">
+            <div id="ytdTop">YTD</div>
+            <div id="ytdLine"></div>
+            <div class="gridrow timeline" id="timeline"></div>
+            <div id="stages"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="card" aria-label="新增商機">
+    <h2>手動新增商機</h2>
+    <div class="add">
+      <label for="addCust">客戶名稱（1 個英文字母＋3 位數字）<input id="addCust" type="text" maxlength="4" placeholder="例：A001" autocomplete="off"></label>
+      <label for="addAmt">商機金額（萬元）<input id="addAmt" type="number" min="0" step="10" inputmode="decimal"></label>
+      <label for="addRep">負責業務<select id="addRep"></select></label>
+      <label for="addStage">商機狀態<select id="addStage"></select></label>
+      <label for="addPer">預計成交季度<select id="addPer"></select></label>
+      <label for="addNote" class="wide">狀態說明（選填）<input id="addNote" type="text" placeholder="例：客戶預算審核中"></label>
+    </div>
+    <div class="btns" style="margin-top:10px"><button id="addBtn" type="button">加入矩陣</button><span class="hint">商機名稱由系統產生：模擬日期 YYMMDD＋當天流水序號 2 碼，共 8 碼。手動新增時，B-A-N-T 與 MEDDICPC 依商機狀態預設（潛在商機全部未確認，有望交易已確認 B、A、N，確認交易以後全部確認），可在卡片編輯模式修改。</span></div>
+    <div class="err" id="addErr" role="alert"></div>
+  </section>
+  <section class="card" aria-label="各季待結案金額">
+    <h2>各季待結案金額（名目金額，依階段堆疊）</h2>
+    <div class="chartwrap"><div class="chart" id="chart"></div></div>
+    <div class="legend" id="chartLegend" style="margin-top:8px"></div>
+  </section>
+</div>
+
+<!-- 團隊設定 -->
+<div id="pTeam" style="display:none;flex-direction:column;gap:14px">
+  <section class="card"><h2>團隊成員（人物特質由 AI 設定）</h2><p class="hint" style="margin:0 0 10px">特質分數 1～10，會影響每週商機推進與成交的機會；季目標與特質可直接修改，修改後從下一週的模擬起生效。銷售主管可改由人類扮演；三位銷售員固定由 AI 扮演。</p><div class="team" id="teamBox"></div></section>
+</div>
+
+<section class="notes">
+  <div>商機分五個狀態：潛在商機、有望交易、確認交易、成交、未能成交。每週五會議前，系統先讓一週過去（每筆商機依負責業務的特質與亂數決定推進、停滯、延期、成交或未能成交），再隨機產生新的潛在商機並隨機指派給 3 位銷售員。</div>
+  <div>三個情境（保守、預期、樂觀）是把實際金額相加，不乘機率；只計預計成交季度在本季（含已逾期）的商機。補案規模的估算用的是該員的實績成交率，只用來估算要補多少商機，不用來預測單一商機。</div>
+  <div>B-A-N-T：B＝Budget（客戶有無預算）、A＝Authority（窗口是否有充分授權）、N＝Need（Must have 或 Nice to have）、T＝Timeline（何時動用預算）。AI 主管啟用 B-A-N-T 時，潛在商機要補齊 2 項才能升為有望交易，有望交易要 3 項才能升為確認交易，確認交易要 4 項才能成交；資訊遲遲沒有進展的商機不能提升、不給加速輔導，並對銷售員發出告警。</div>
+  <div>MEDDICPC：M＝Metrics 量化指標、E＝Economic Buyer 經濟決策者、D＝Decision Criteria 決策標準、D＝Decision Process 決策流程、I＝Identify Pain 識別痛點、C＝Champion 擁護者、P＝Paper Process 書面流程、C＝Competition 競爭分析。B-A-N-T 用在早期判斷是否為潛在商機，MEDDICPC 用在判斷商機能否往前、能否提早或推升。</div>
+  <div>銷售員的「學習領悟力」決定主管的提問與輔導有多少會落地：1～3 分多半不照做；4～7 分有聽懂，落實程度依分數而定；8～10 分落實快，而且運用的次數越多落實得越快。</div>
+  <div>目標達成與商機覆蓋：達標率＝已成交 ÷ 目標；商機覆蓋率＝在途商機金額 ÷ 尚未達成的缺口，全部用實際金額相加，不乘機率。全年目標＝四季目標合計，即時全年達標率＝本年累計已成交 ÷ 全年目標。AI 主管預看本季起四個季度，覆蓋倍數低於目標倍數（預設 3 倍）的季度，會要求銷售員開發預計該季成交的新商機。</div>
+  <div>模擬日期取代真實日期：YTD 標記、逾期提醒都依模擬日期計算。季度以日曆年度計（1～3 月為 Q1）。</div>
+</section>
+
+<section class="card ver" aria-label="版本紀錄">
+  <details>
+    <summary>版本紀錄（目前版本 v2.4.3）</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>版本</th><th>日期</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td>v2.4.3</td><td>2026-12-07</td><td>商機卡各列（客戶名稱、商機名稱、商機金額、負責業務）的行距縮小，卡片更緊湊。</td></tr>
+        <tr><td>v2.4.2</td><td>2026-12-07</td><td>修正「產生報告」：報告內容隨目前分頁而定。銷售管理會議→「業務會議週報」；商機矩陣→「商機矩陣報告」（本季摘要、矩陣、成交與未能成交、各季待結案金額，並依「負責業務」篩選）；團隊設定→「團隊設定報告」（主管、銷售員特質與季目標、覆蓋率設定）。</td></tr>
+        <tr><td>v2.4.1</td><td>2026-12-07</td><td>「產生報告」改以平台的下載功能存檔（在發布頁面中一般下載連結會被擋），並保留備用下載連結。</td></tr>
+        <tr><td>v2.4</td><td>2026-12-07</td><td>模擬控制列最右邊新增「產生報告」：一鍵產生本週「業務會議週報」並下載 PDF（A4、多頁、含頁碼），內容為本週摘要、目標達成與商機覆蓋（本季起未來四季）、團隊與各銷售員進展、主管提問與告警（人類扮演時為提問與回答）、提早推升建議、案件健康度雷達、銷售員自評與下週行動、本週變化紀錄。</td></tr>
+        <tr><td>v2.3.7</td><td>2026-12-07</td><td>會議頁區塊標題「主管告警」改為「商機狀態告警」。</td></tr>
+        <tr><td>v2.3.6</td><td>2026-12-07</td><td>全頁用語「警告」改為「告警」（含分級：提醒、告警、嚴重告警），語氣較不強烈。</td></tr>
+        <tr><td>v2.3.5</td><td>2026-12-07</td><td>修正「各季」與「近八週趨勢」表格：數字欄的標題改為靠右，與下方數字對齊。</td></tr>
+        <tr><td>v2.3.4</td><td>2026-12-07</td><td>商機卡預設只顯示到「負責業務」，下方加一個小箭頭，需要時才展開 B-A-N-T、MEDDICPC、商機狀態、狀態說明與延期／編輯；已逾期、已延期仍在箭頭旁標示，編輯時自動展開。</td></tr>
+        <tr><td>v2.3.3</td><td>2026-12-07</td><td>修正 v2.3.2 滾動時按鈕殘影閃動：改為只固定模擬控制列與分頁，高度不再隨捲動變化。</td></tr>
+        <tr><td>v2.3.2</td><td>2026-12-07</td><td>畫面上下滾動時，標題、模擬控制列（日期、進入下一週）與分頁固定在最上方；捲動後自動縮小，隱藏說明文字。</td></tr>
+        <tr><td>v2.3.1</td><td>2026-12-07</td><td>頁面標題由「商機預測矩陣」改為「商機預測與管理」，功能不變。</td></tr>
+        <tr><td>v2.3</td><td>2026-12-07</td><td>銷售主管必須預看未來幾個季度的商機覆蓋率，並不斷增加新商機、推進商機的狀態。會議頁新增「目標達成與商機覆蓋」：即時全年達標率、全年預期達標率、全年商機覆蓋率、每季達標率、每季商機覆蓋率（本年各季加本季起未來四季，覆蓋率＝在途商機金額 ÷ 尚未達成的缺口，不乘機率），附判讀、缺多少萬商機才到目標覆蓋倍數、近八週趨勢，每位銷售員卡片也有全年達標率與前三季覆蓋。AI 主管（可勾選「覆蓋率管理」）在覆蓋不足的季度要求銷售員開發新商機（受學習領悟力影響）、對證據齊備的商機給加速輔導，並對連續沒有新增商機的銷售員發出告警；人類主管可用「覆蓋率」與「開發新商機」提問並下達開發任務。新增商機的預計成交季度改為涵蓋未來四季。團隊設定新增目標覆蓋倍數、每週新商機與推進目標、本模擬開始前 Q1～Q3 已成交金額。沿用 v2.2 的資料，進行中的模擬不會被清除。</td></tr>
+        <tr><td>v2.2</td><td>2026-12-07</td><td>依 MEDDICPC 教材，把八個元素（M 量化指標、E 經濟決策者、D 決策標準、D 決策流程、I 識別痛點、C 擁護者、P 書面流程、C 競爭分析）加入銷售管理會議。每筆商機有 MEDDICPC 狀態（未掌握、部分、已確認）與案件健康度；新增「案件健康度雷達」、「提早／推升建議」與「銷售員會前自評與下週行動」；AI 主管（可勾選 MEDDICPC）依教材的核心叩問提問，證據不足的商機不能提升、不給加速並發出告警，證據齊備的商機推進較快；銷售員自評會有樂觀落差，由主管用證據檢視。沿用 v2.1 的資料，進行中的模擬不會被清除。</td></tr>
+        <tr><td>v2.1</td><td>2026-12-07</td><td>團隊設定新增：銷售主管「人類扮演」選項（預設不勾選；勾選後會議中的主管提問全由人類輸入，三位銷售員固定由 AI 扮演並回答）；AI 扮演主管時新增「人物特質」文字欄（AI 預設、可增修）與「B-A-N-T」選項。啟用 B-A-N-T 時，主管提問以 B、A、N、T 為主，資訊遲遲沒有進展的商機不能提升、不給加速輔導，並對銷售員發出分級告警。銷售員新增「學習領悟力」（1～3 抗拒、4～7 可教、8～10 高悟且越用越快），決定主管提問與輔導的落地程度。每筆商機新增 B-A-N-T 狀態（商機矩陣卡片與會議逐筆檢視可見，編輯模式可修改）。沿用 v2.0 的資料，進行中的模擬不會被清除。</td></tr>
+        <tr><td>v2.0</td><td>2026-12-06</td><td>銷售管理會議模擬：1 位主管與 3 位銷售員（人物特質由 AI 設定）；商機分潛在商機、有望交易、確認交易、成交、未能成交五個狀態；每週五會議前由系統隨機產生潛在商機並隨機指派；每週依特質與亂數模擬商機推進；會議看板含本週摘要、每位銷售員本季進展與達標預判、補上建議、主管提問清單、逐筆推進檢視與主管動作（輔導、延期、放棄）；沿用 v1.0 的商機矩陣（季度時間軸、YTD、五欄位），新增負責業務與業務篩選。取消年度目標，改為每位銷售員的季目標。資料保存格式改變，不沿用 v1.0 的資料。</td></tr>
+        <tr><td>v1.0</td><td>2026-12-06</td><td>定版。以每筆商機為單位，成交、延期、沒成交三種結局，不使用機率與加權；五欄位；三情境與百分比；YYYY Qn 季度時間軸；YTD 依日期定位。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint" style="margin:8px 0 0">版本規則：小幅調整升次版號（如 2.0→2.1），結構或規則改變升主版號（如 2.x→3.0）。每次改動都會更新本表、頁首版本標籤與發布標籤，並另存快照。</p>
+  </details>
+</section>
+
+</div>
+<script>
+(function(){
+var KEY="pipeline-sim-v2";
+var ST={lead:{zh:"潛在商機",en:"Sales Leads",color:"var(--c3)"},likely:{zh:"有望交易",en:"Most-Likely Deal",color:"var(--c2)"},commit:{zh:"確認交易",en:"Commit-Deal",color:"var(--c1)"},won:{zh:"成交"},lost:{zh:"未能成交"}};
+var ROWS=["commit","likely","lead"],ALL5=["lead","likely","commit","won","lost"];
+var NEXT={lead:"likely",likely:"commit",commit:"won"};
+var CUST_RE=/^[A-Z][0-9]{3}$/;
+var TRAITS=[["prospect","開發力"],["proposal","提案力"],["negotiate","談判力"],["discipline","跟進紀律"],["resilience","抗壓力"],["learn","學習領悟力"]];
+var BS={b:"預算",a:"授權",n:"需求",t:"時程"},BL=["b","a","n","t"];
+var BFULL={b:"B＝Budget（客戶有無預算）",a:"A＝Authority（窗口是否有充分授權）",n:"N＝Need（需求程度：Must have、Nice to have）",t:"T＝Timeline（客戶何時動用這筆預算）"};
+var REQ={lead:2,likely:3,commit:4};
+var BPRIO={lead:["n","b","a","t"],likely:["b","a","t","n"],commit:["t","a","b","n"]};
+var BQ={b:"客戶有編列預算嗎？額度與來源是什麼？",a:"你接觸的窗口有簽核權限嗎？真正拍板的人見過了嗎？",n:"客戶的需求是 Must have 還是 Nice to have？不做的代價是什麼？",t:"客戶打算什麼時候動用這筆預算？有沒有明確的決策日期？"};
+var MED=[
+ {k:"m",L:"M",en:"Metrics",zh:"量化指標",sh:"M 量化",sq:"你可以幫客戶賺（或省）多少錢？",q:"你可以幫客戶賺（或省）多少錢？ROI 模型算出來了嗎？",tr:["proposal"],a2:"建 ROI 模型",
+  lv:["尚未量化","有粗估效益，尚未量化 ROI","ROI 與商業價值模型已算出，客戶也認同"],act:"建立 ROI 與商業價值模型：不賣規格賣商業價值，把客戶的隱藏成本加總成數字"},
+ {k:"e",L:"E",en:"Economic Buyer",zh:"經濟決策者",sh:"E 決策者",sq:"誰真正有權批准這張訂單？",q:"如果今年專案預算增加 500 萬，最後會由誰來批准？你直接見過這個人了嗎？",tr:["negotiate","prospect"],a2:"找 Champion 引薦見經濟決策者",
+  lv:["尚未識別","已識別，但只透過 email 或轉述接觸","已直接接觸，並確認預算批准權"],act:"透過 Champion 推薦、產業協會或 LinkedIn 向上接觸，跟經濟決策者談 ROI，跟採購談規格"},
+ {k:"dc",L:"D",en:"Decision Criteria",zh:"決策標準",sh:"D 標準",sq:"客戶拿什麼量尺為供應商打分數？",q:"客戶到底拿什麼量尺為供應商打分數？我們的優勢寫進評分卡了嗎？",tr:["proposal"],a2:"把我方優勢寫進評分卡",
+  lv:["不清楚評分項目","知道評分項目，但由對手主導（價格權重高）","已把我方優勢（如 ESG、客製化服務）寫進計分卡，稀釋價格權重"],act:"主動重塑決策標準：教育客戶，把 ISO、ESG、客製化服務寫入 Vendor Qualification"},
+ {k:"dp",L:"D",en:"Decision Process",zh:"決策流程",sh:"D 流程",sq:"訂單從發起到付款，會經過哪些死亡關卡？",q:"訂單從發起到付款，會經過哪些死亡關卡？每一關誰負責、要多久、可能卡在哪？",tr:["discipline"],a2:"畫決策流程圖",
+  lv:["不清楚流程","知道大致流程，節點的負責人與時間未逐一確認","已畫出決策流程圖，每個節點的負責人、時程與卡關風險都確認"],act:"畫出從提案到付款的流程圖，預測卡關點（例如 Vendor Approval 約需 2 個月）並提前啟動並行處理"},
+ {k:"i",L:"I",en:"Identify Pain",zh:"識別痛點",sh:"I 痛點",sq:"不解決這個問題，客戶會面臨什麼企業級災難？",q:"如果不解決這個問題，客戶會面臨什麼企業級災難？你問到第幾個為什麼了？",tr:["prospect","proposal"],a2:"用 5 Why 挖根因",
+  lv:["尚未挖掘","只掌握表面抱怨（價格太高、交期太慢）","已挖到根因與企業級後果（成本升級為風險）"],act:"用 SPIN、5 Why 與魚骨圖往下挖到根因，讓痛點從「成本」上升到「風險」"},
+ {k:"c",L:"C",en:"Champion",zh:"擁護者",sh:"C 擁護者",sq:"誰在我們不在場的內部會議中願意為我們奮戰？",q:"誰在我們不在場的內部會議中，願意為我們奮戰？他的政治影響力夠高嗎？",tr:["negotiate","resilience"],a2:"找影響力高的擁護者",
+  lv:["尚未找到","有支持者，但政治影響力低","真正的擁護者：影響力高、支持度高、利益與方案一致"],act:"用 Political Map 找人，提供 ROI 數據與商業論述當彈藥，並保護 Champion 的立場與名聲"},
+ {k:"p",L:"P",en:"Paper Process",zh:"書面流程",sh:"P 書面",sq:"哪些法務與行政地雷會讓即將到手的訂單死亡？",q:"哪些法務與行政地雷（NDA、MSA、SOW、供應商認證、資安法審）會讓即將到手的訂單死亡？",tr:["discipline"],a2:"列 Paper Checklist 並啟動",
+  lv:["尚未盤點","已列出文件清單，但還沒啟動","文件流程已與 POC 並行啟動，時程可控"],act:"建立專屬 Paper Checklist，在做 POC 的同時就啟動供應商認證與 Legal Review"},
+ {k:"cp",L:"C",en:"Competition",zh:"競爭分析",sh:"C 競爭",sq:"除了競品，還有誰在跟我們搶預算？",q:"除了競品，還有誰在跟我們搶預算？「維持現狀」與「客戶自行開發」防住了嗎？",tr:["proposal","resilience"],a2:"做 Battle Card",
+  lv:["尚未分析","知道主要對手，但沒有破解策略","已建立 Battle Card，並防住維持現狀與自行開發"],act:"建立 Battle Card（對手優勢、弱點、破解策略），並預先防範「維持現狀」與「客戶自行開發」"}
+];
+var MD={};MED.forEach(function(m){MD[m.k]=m});
+var MLV=["未掌握","部分","已確認"],MICON=["✗","⚠","✓"];
+var REQM={lead:{h:0.15,must:{i:1}},likely:{h:0.4,must:{e:1,dp:1}},commit:{h:0.6,must:{e:2,p:2}}};
+var MPRIO={lead:["i","e","m","c","dp","dc","cp","p"],likely:["i","e","c","dp","m","dc","cp","p"],commit:["p","e","c","dp","cp","m","dc","i"]};
+var STRICT_RE=/嚴|強勢|直接|要求|果斷|鐵|盯|追究/g,GENTLE_RE=/溫和|鼓勵|耐心|支持|陪伴|關懷|傾聽|輔導/g;
+var NOTES={
+ lead:["官網詢價，待確認需求","展會名單，待電話確認","客戶轉介，尚未約訪","電話開發，初步有興趣","合作夥伴引薦，待安排拜訪","舊客戶增購詢問"],
+ likely:["已完成需求訪談，準備提案","客戶要求報價與方案","已簡報，等待客戶內部討論"],
+ commit:["報價已送出，議價中","客戶口頭同意，待簽約流程","合約條款審閱中"],
+ won:["已簽約","訂單確認，進入交付"],
+ lost:["價格未達共識","客戶選擇其他廠商","專案暫停","客戶預算被刪減"]
+};
+var AMTS=[80,100,120,150,150,200,200,250,250,300,300,350,400,500,600,800];
+function defaultTeam(){return{
+ mgr:{name:"陳建宏",role:"銷售主管",human:false,bant:true,med:true,fc:true,covX:3,newT:3,advT:2,persona:"穩健務實、重視數據與節奏。習慣追問「下一步行動與日期」，善於輔導，但要求每週都要看到商機往前推進。"},
+ reps:[
+  {id:"r1",name:"林子晴",role:"銷售員",style:"衝量型",ai:true,practice:0,warns:0,persona:"外向積極的開發型新人，客戶開發快、愛衝業績，但跟進細節常有疏漏，遇到冗長的決策流程容易失去耐心。肯聽主管的話，只是常常做到一半。",traits:{prospect:9,proposal:6,negotiate:5,discipline:4,resilience:6,learn:6},quota:900},
+  {id:"r2",name:"張家豪",role:"銷售員",style:"關係經營型",ai:true,practice:0,warns:0,persona:"沉穩的資深業務，擅長經營信任與議價，成交率高，但開發新客戶的節奏偏慢。做了十多年，對主管要求的流程與欄位不以為然，習慣照自己的方法來。",traits:{prospect:5,proposal:8,negotiate:9,discipline:7,resilience:8,learn:3},quota:1100},
+  {id:"r3",name:"黃雅婷",role:"銷售員",style:"分析型",ai:true,practice:0,warns:0,persona:"嚴謹的顧問型業務，提案準備充分、紀錄完整，但遇到價格壓力容易退縮，抗壓性較弱。把主管的建議當成方法論，學得快、也會舉一反三。",traits:{prospect:6,proposal:9,negotiate:6,discipline:9,resilience:5,learn:9},quota:800}
+ ]}}
+
+/* ---------- 日期與亂數 ---------- */
+function pad2(v){return (v<10?"0":"")+v}
+function dstr(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return dstr(d)}
+function qidOf(s){var d=parse(s);return d.getFullYear()*4+Math.floor(d.getMonth()/3)}
+function qname(q){return Math.floor(q/4)+" Q"+(q%4+1)}
+function info(){
+ var d=parse(S.date),y=d.getFullYear(),m=d.getMonth(),q=Math.floor(m/3);
+ var qs=new Date(y,q*3,1),qe=new Date(y,q*3+3,1),ys=new Date(y,0,1),ye=new Date(y+1,0,1);
+ return{y:y,m:m+1,d:d.getDate(),qid:y*4+q,frac:Math.min(1,Math.max(0,(d-qs)/(qe-qs))),
+  doy:Math.round((d-ys)/864e5)+1,days:Math.round((ye-ys)/864e5),left:Math.floor((qe-1-d)/(7*864e5)),
+  wk:Math.floor((d-qs)/(7*864e5))+1};
+}
+var S,Y,tab="meeting",editing=null,openCards={},hqSel={},hqText={};
+function rnd(){S.rs=(S.rs+0x6D2B79F5)|0;var t=Math.imul(S.rs^(S.rs>>>15),1|S.rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
+function pick(a){return a[Math.floor(rnd()*a.length)]}
+function randInt(a,b){return a+Math.floor(rnd()*(b-a+1))}
+
+/* ---------- 資料 ---------- */
+function repOf(id){for(var i=0;i<S.reps.length;i++)if(S.reps[i].id===id)return S.reps[i]}
+function byId(id){for(var i=0;i<S.deals.length;i++)if(S.deals[i].id===id)return S.deals[i]}
+function nextSeq(date,exceptId){var m=0;S.deals.forEach(function(x){if(x.date===date&&x.id!==exceptId&&x.seq>m)m=x.seq});return m+1>99?null:m+1}
+function orderNo(d){return d.date.slice(2,4)+d.date.slice(5,7)+d.date.slice(8,10)+pad2(d.seq)}
+function isOpen(d){return d.stage!=="won"&&d.stage!=="lost"}
+function newCust(){
+ var used={};S.deals.forEach(function(d){used[d.cust]=1});
+ for(var i=0;i<200;i++){var c=String.fromCharCode(65+randInt(0,25))+("00"+randInt(1,999)).slice(-3);if(!used[c])return c}
+ return "Z999";
+}
+/* ---------- B-A-N-T 與學習領悟力 ---------- */
+function seedBant(stage){
+ var p={lead:0.15,likely:0.6,commit:0.85}[stage]||0;
+ function y(){return rnd()<p?1:0}
+ var b=y(),a=y(),t=y(),nn=rnd()<p?(rnd()<0.55?2:1):0;
+ return{b:b,a:a,n:nn,t:t};
+}
+function fillBant(stage){
+ if(stage==="lead")return{b:0,a:0,n:0,t:0};
+ if(stage==="likely")return{b:1,a:1,n:1,t:0};
+ return{b:1,a:1,n:2,t:1};
+}
+function bantCount(d){var b=d.bant;return(b.b?1:0)+(b.a?1:0)+(b.n>0?1:0)+(b.t?1:0)}
+function missing(d){var b=d.bant;return BL.filter(function(k){return k==="n"?!b.n:!b[k]})}
+function missTxt(d){return missing(d).map(function(k){return BS[k]}).join("、")}
+function hasAsk(d){var q=d.bq||{},m=d.mq||{};return !!(q.b||q.a||q.n||q.t)||MED.some(function(x){return m[x.k]})}
+function gating(){return !S.mgr.human&&!!S.mgr.bant}
+function effOf(rep){
+ var L=rep.traits.learn,p=rep.practice||0;
+ if(L<=3)return 0.10+0.05*(L-1);
+ if(L<=7)return 0.35+0.10*(L-4);
+ return Math.min(1,(0.70+0.05*(L-8))*(1+0.12*p));
+}
+function learnBand(v){
+ if(v<=3)return"抗拒型（1～3 分）：對主管的指導不以為然，多半不照做，常見於資深業務。";
+ if(v<=7)return"可教型（4～7 分）：聽得懂也願意學，落地實踐的程度依分數有差別。";
+ return"高悟型（8～10 分）：領悟力強、學習意願高，落實快，運用越多次越快。";
+}
+function toneOf(text){
+ var s=(String(text).match(STRICT_RE)||[]).length,g=(String(text).match(GENTLE_RE)||[]).length;
+ return s>g?"strict":g>s?"gentle":"neutral";
+}
+var TONE_ZH={strict:"直接要求型（語氣較重）",gentle:"溫和支持型（語氣較柔）",neutral:"中性務實型"};
+function bantBadges(d){
+ var b=d.bant,h="";
+ BL.forEach(function(k){
+  var L=k.toUpperCase(),cls="bk",mark="",tip=BS[k]+"：未確認";
+  if(k==="n"){
+   if(b.n===2){cls+=" on";mark="✓";tip="需求：Must have"}
+   else if(b.n===1){cls+=" half";mark="△";tip="需求：Nice to have"}
+  }else if(b[k]){cls+=" on";mark="✓";tip=BS[k]+"：已確認"}
+  h+='<i class="'+cls+'" title="'+tip+'">'+L+mark+'</i>';
+ });
+ return h;
+}
+function seedMed(stage){
+ var pr={lead:[0.85,0.13],likely:[0.45,0.4],commit:[0.08,0.32]}[stage]||[0,0],o={};
+ MED.forEach(function(m){var r=rnd();o[m.k]=r<pr[0]?0:(r<pr[0]+pr[1]?1:2)});
+ return o;
+}
+function fillMed(stage){
+ var o={};
+ MED.forEach(function(m){o[m.k]=stage==="lead"?0:(stage==="likely"?1:2)});
+ if(stage==="likely"){o.i=2;o.p=0}
+ return o;
+}
+function gatingMed(){return !S.mgr.human&&S.mgr.med!==false}
+function medHealth(d){var t=0;MED.forEach(function(m){t+=d.med[m.k]});var h=t/16;if(d.med.c===1)h*=0.6;return h}
+function medFail(d){
+ var r=REQM[d.stage];if(!r)return[];
+ var out=[];
+ Object.keys(r.must).forEach(function(k){if(d.med[k]<r.must[k])out.push(MD[k].zh+"需"+(r.must[k]===2?"已確認":"至少部分掌握"))});
+ var h=medHealth(d);if(h<r.h)out.push("整體健康度 "+Math.round(h*100)+"%（需 "+Math.round(r.h*100)+"%）");
+ return out;
+}
+function medGaps(d){
+ var pr=MPRIO[d.stage]||MPRIO.lead;
+ return pr.map(function(k,i){return{k:k,i:i,l:d.med[k]}}).filter(function(x){return x.l<2}).sort(function(a,b){return a.l-b.l||a.i-b.i}).map(function(x){return x.k});
+}
+function medAsk(d){
+ var r=REQM[d.stage],out=[];
+ if(r)Object.keys(r.must).forEach(function(k){if(d.med[k]<r.must[k])out.push(k)});
+ medGaps(d).forEach(function(k){if(out.indexOf(k)<0)out.push(k)});
+ return out.slice(0,2);
+}
+function medDiag(d){
+ var o=[],m=d.med;
+ if(d.stage!=="lead"&&m.e===0)o.push("還沒識別經濟決策者，案件隨時可能被否決。");
+ if(m.e===1)o.push("經濟決策者只透過 email 或轉述接觸，需要直接見面確認預算批准權。");
+ if(m.c===1)o.push("Champion 支持度高但政治影響力低，案件健康度下修 40%。");
+ if(d.stage==="commit"&&m.p===0)o.push("書面流程（資安、法務審查）尚未啟動，成交日期信心為零。");
+ else if(d.stage==="commit"&&m.p===1)o.push("文件清單已列出但尚未啟動，成交日期信心偏低。");
+ if(m.i===1)o.push("痛點仍停在表面抱怨，要用 5 Why 挖到根因。");
+ if(m.dc===1)o.push("客戶評分卡仍由對手主導，價格權重偏高。");
+ if(d.stage!=="lead"&&m.cp<2)o.push("競爭分析不足，要防住「維持現狀」與「客戶自行開發」。");
+ return o.slice(0,3);
+}
+function closeConf(d){
+ if(d.stage!=="commit"&&d.stage!=="likely")return["hint","—"];
+ if(d.stage==="commit"&&d.med.p===0)return["bad","零（書面流程尚未啟動）"];
+ if(d.stage==="commit"&&d.med.p===1)return["warn","低（文件尚未啟動）"];
+ if(d.stage==="commit"&&d.med.p===2&&medHealth(d)>=0.6)return["good","高"];
+ return["warn","中"];
+}
+function evidenceReady(d){return bantCount(d)>=REQ[d.stage]&&medFail(d).length===0}
+function promoList(){
+ var out=[];
+ S.deals.filter(isOpen).forEach(function(d){
+  if(!evidenceReady(d))return;
+  if(d.stage!=="commit"&&d.stag>=1)out.push({d:d,kind:"promote"});
+  else if(d.stage==="commit"&&d.qid>Y.qid)out.push({d:d,kind:"pull"});
+ });
+ return out;
+}
+function optimism(rep){var t=rep.traits;return Math.max(0,7-t.discipline)*0.04+Math.max(0,t.prospect-6)*0.02+(t.learn<=3?0.06:0)}
+function healthColor(h){return h>=0.6?"var(--good)":h>=0.45?"#b7791f":"var(--bad)"}
+function mkDeal(o){
+ var seq=nextSeq(o.date)||1;
+ var d={id:S.nextId++,cust:o.cust,date:o.date,seq:seq,amt:o.amt,stage:o.stage,rep:o.rep,qid:o.qid,pp:0,stag:0,boost:false,note:o.note||"",created:o.created,closed:null,prev:null,moved:null,bant:o.bant||seedBant(o.stage),bq:{},bstag:0,med:o.med||seedMed(o.stage),mq:{},mstag:0,mboost:false};
+ S.deals.push(d);return d;
+}
+function genLead(lines,repOpt,qidOpt){
+ var rep=repOpt||pick(S.reps),reuse=S.deals.length&&rnd()<0.3;
+ var cust=reuse?pick(S.deals).cust:newCust();
+ var r0=rnd(),off=r0<0.55?0:(r0<0.85?1:(r0<0.95?2:3));
+ var d=mkDeal({cust:cust,date:S.date,amt:pick(AMTS),stage:"lead",rep:rep.id,qid:qidOpt!==undefined?qidOpt:Y.qid+off,note:pick(NOTES.lead),created:S.week});
+ if(lines)lines.push("新增潛在商機：客戶 "+d.cust+"（"+orderNo(d)+"，"+d.amt+" 萬）指派給 "+rep.name+(qidOpt!==undefined?"，預計 "+qname(d.qid)+" 成交（依主管要求開發）":"")+"。");
+ return d;
+}
+function defBase(){var o={};o[2026*4]=2400;o[2026*4+1]=2600;o[2026*4+2]=2300;return o}
+function newSim(seed){
+ var t=defaultTeam();
+ S={rs:seed|0,date:"2026-10-02",week:0,mgr:t.mgr,reps:t.reps,deals:[],nextId:1,log:[],stat:null,fr:"all",qa:[],base:defBase(),tasks:{},trend:[]};hqSel={};hqText={};
+ Y=info();
+ t.reps.forEach(function(rep){
+  [["commit",1],["likely",2],["lead",2]].forEach(function(p){
+   for(var i=0;i<p[1];i++)mkDeal({cust:newCust(),date:addDays("2026-08-03",randInt(0,57)),amt:pick(AMTS),stage:p[0],rep:rep.id,qid:Y.qid+(p[0]==="lead"&&rnd()<0.4?1:0),note:pick(NOTES[p[0]]),created:-1});
+  });
+ });
+ var lines=[],k=2;
+ for(var i=0;i<k;i++)genLead(lines);
+ S.stat=blankStat(k);
+ S.reps.forEach(function(r){r.nl=[S.deals.filter(function(d){return d.rep===r.id&&d.created===0}).length]});
+ recTrend();
+ S.log=[{date:S.date,week:0,lines:["模擬開始，本季起始的在途商機共 "+S.deals.filter(isOpen).length+" 筆。"].concat(lines)}];
+}
+function blankStat(k){return{adv:0,stay:0,delay:0,won:0,lost:0,wonAmt:0,newLeads:k||0,block:0,applied:0,resist:0,bant:0,med:0}}
+/* 舊版（v2.0）資料補欄位，進行中的模擬不會被清除 */
+function migrate(){
+ var dm={r1:6,r2:3,r3:9};
+ Y=info();
+ S.mgr=S.mgr||{};
+ if(S.mgr.fc===undefined)S.mgr.fc=true;
+ if(!(S.mgr.covX>0))S.mgr.covX=3;
+ if(!(S.mgr.newT>0))S.mgr.newT=3;
+ if(!(S.mgr.advT>0))S.mgr.advT=2;
+ if(!S.base)S.base=defBase();
+ if(!S.tasks)S.tasks={};
+ S.reps.forEach(function(r){if(!r.nl)r.nl=[]});
+ S.deals.forEach(function(d){if(d.mboost===undefined)d.mboost=false});
+ if(S.mgr.human===undefined)S.mgr.human=false;
+ if(S.mgr.bant===undefined)S.mgr.bant=true;
+ S.reps.forEach(function(r){
+  if(r.traits.learn===undefined)r.traits.learn=dm[r.id]||5;
+  if(r.practice===undefined)r.practice=0;
+  if(r.warns===undefined)r.warns=0;
+  r.ai=true;
+ });
+ if(!S.qa)S.qa=[];
+ S.deals.forEach(function(d){
+  if(!d.bant)d.bant=isOpen(d)?seedBant(d.stage):{b:1,a:1,n:2,t:1};
+  if(!d.bq)d.bq={};
+  if(d.bstag===undefined)d.bstag=0;
+  if(!d.med)d.med=isOpen(d)?seedMed(d.stage):{m:2,e:2,dc:2,dp:2,i:2,c:2,p:2,cp:2};
+  if(!d.mq)d.mq={};
+  if(d.mstag===undefined)d.mstag=0;
+ });
+ if(S.mgr.med===undefined)S.mgr.med=true;
+ if(S.stat){["block","applied","resist","bant","med"].forEach(function(k){if(S.stat[k]===undefined)S.stat[k]=0})}
+ if(!S.trend||!S.trend.length){S.trend=[];if(S.stat)recTrend()}
+}
+
+/* ---------- 每週模擬 ---------- */
+function evolve(d,lines,stat){
+ var rep=repOf(d.rep),t=rep.traits,gate=gating();
+ /* 1. 主管的指導（提問、告警、輔導）有多少落地，取決於學習領悟力 */
+ var guided=hasAsk(d)||d.boost||d.mboost,applied=false;
+ if(guided){
+  applied=rnd()<effOf(rep);
+  if(applied){rep.practice=(rep.practice||0)+1;stat.applied++}
+  else{stat.resist++;lines.push(rep.name+"："+d.cust+" 的主管指導沒有落實（"+(t.learn<=3?"不以為然，沒有照做":"聽懂了，但還沒做到")+"）。")}
+ }
+ /* 2. B-A-N-T 資訊：沒被追問時靠跟進紀律自己補，被追問且有落實時機會大增 */
+ var miss=missing(d),found=[];
+ miss.forEach(function(k){
+  var p=(d.bq&&d.bq[k]&&applied)?0.75:0.08+0.025*t.discipline;
+  if(rnd()<p){if(k==="n")d.bant.n=rnd()<0.55?2:1;else d.bant[k]=1;found.push(k)}
+ });
+ if(found.length){
+  d.bstag=0;stat.bant+=found.length;
+  lines.push(rep.name+"："+d.cust+" 新確認"+found.map(function(k){return BS[k]+(k==="n"?(d.bant.n===2?"（Must have）":"（Nice to have）"):"")}).join("、")+"。");
+ }else if(miss.length)d.bstag=(d.bstag||0)+1;
+ else d.bstag=0;
+ /* 2b. MEDDICPC 證據：沒被追問時靠該員的相關特質自己補，被追問且有落實時機會大增 */
+ var stF=d.stage==="lead"?0.6:(d.stage==="commit"?1.25:1.1),mfound=[];
+ MED.forEach(function(m){
+  var lv=d.med[m.k];if(lv>=2)return;
+  var tr=0;m.tr.forEach(function(x){tr+=t[x]});tr/=m.tr.length;
+  var p=(0.05+0.025*tr)*stF*(lv===1?0.8:1);
+  if(d.mq&&d.mq[m.k]&&applied)p=lv===0?0.6:0.5;
+  if(rnd()<p){d.med[m.k]=lv+1;mfound.push(m)}
+ });
+ if(mfound.length){
+  d.mstag=0;stat.med+=mfound.length;
+  lines.push(rep.name+"："+d.cust+" 的 MEDDICPC 有進展："+mfound.map(function(m){return m.zh+"（"+MLV[d.med[m.k]]+"）"}).join("、")+"。");
+ }else if(MED.some(function(m){return d.med[m.k]<2}))d.mstag=(d.mstag||0)+1;
+ else d.mstag=0;
+ /* 3. 推進機率：B-A-N-T 或 MEDDICPC 證據不足時（AI 主管啟用）不能提升、不給加速；證據齊備可提早推進 */
+ var bb=gate&&bantCount(d)<REQ[d.stage],mf=gatingMed()?medFail(d):[],mb=mf.length>0,blocked=bb||mb,boost=0;
+ var evid=(gate||gatingMed())&&!blocked?0.10:0;
+ if((d.boost||d.mboost)&&applied){if(blocked)lines.push(rep.name+"："+d.cust+" 的輔導加速無效，證據還沒補齊。");else boost=0.18}
+ d.boost=false;d.mboost=false;d.bq={};d.mq={};
+ var sizeF=1-Math.min(0.35,d.amt/4000),disc=0.7+0.03*t.discipline,need=d.bant.n===2?1.1:(d.bant.n===1?0.85:1);
+ var padv,plost=0.03,pdelay=0;
+ if(d.stage==="lead"){padv=(0.10+0.02*(t.prospect+t.discipline)/2)*sizeF*disc*need;plost=0.04}
+ else if(d.stage==="likely"){padv=(0.09+0.02*t.proposal)*sizeF*disc*need;pdelay=0.04}
+ else{padv=(0.10+0.025*t.negotiate)*sizeF*disc*need;pdelay=0.06}
+ padv=padv*(0.85+0.45*medHealth(d))+boost+evid;
+ var r=rnd(),who=rep.name+"："+d.cust+"（"+orderNo(d)+"，"+d.amt+" 萬）";
+ var from=d.stage,early=evid>0&&r>=padv-evid;
+ if(r<padv&&blocked){
+  var why=[];if(bb)why.push("B-A-N-T 缺"+missTxt(d));if(mb)why.push("MEDDICPC："+mf.join("、"));
+  d.stag+=1;stat.block++;d.moved={type:"block",text:"證據不足，不能提升（"+why.join("；")+"）"};
+  if(d.stag>=2)lines.push(who+"（"+ST[d.stage].zh+"）停滯 "+d.stag+" 週，原因：「"+why.join("；")+"」。");
+ }else if(r<padv){
+  var to=NEXT[from];d.stage=to;d.stag=0;stat.adv++;
+  if(to==="won"){d.closed=S.date;d.prev=from;d.note=pick(NOTES.won);stat.won++;stat.wonAmt+=d.amt;d.moved={type:"won",text:"成交"};lines.push(who+"成交。")}
+  else{d.note=pick(NOTES[to]);d.moved={type:"adv",text:ST[from].zh+" → "+ST[to].zh+(early?"（證據齊備，提早推進）":"")};lines.push(who+"由"+ST[from].zh+"推進為"+ST[to].zh+(early?"（證據齊備，提早推進）":"")+"。")}
+ }else if(r<padv+plost){
+  d.stage="lost";d.prev=from;d.closed=S.date;d.note=pick(NOTES.lost);stat.lost++;d.moved={type:"lost",text:"未能成交"};lines.push(who+"在"+ST[from].zh+"階段未能成交（"+d.note+"）。");
+ }else if(r<padv+plost+pdelay){
+  d.qid+=1;d.pp+=1;d.stag+=1;stat.delay++;d.moved={type:"delay",text:"客戶延期，改為 "+qname(d.qid)};d.note="客戶要求延後決策";lines.push(who+"客戶要求延期，預計成交改為 "+qname(d.qid)+"。");
+ }else{
+  d.stag+=1;stat.stay++;d.moved={type:"stay",text:"停滯第 "+d.stag+" 週"};
+  if(d.stag>=2)lines.push(who+"（"+ST[d.stage].zh+"）已停滯 "+d.stag+" 週。");
+ }
+}
+/* ---------- 主管（AI 扮演）的 B-A-N-T 提問與告警 ---------- */
+function warnText(rep,d,lvl,tone){
+ var nx=ST[NEXT[d.stage]].zh,head=["提醒","告警","嚴重告警"][lvl-1];
+ var body=d.cust+"（"+f(d.amt)+" 萬，"+ST[d.stage].zh+"）已連續 "+d.bstag+" 週沒有新增"+missTxt(d)+"的資訊，在補齊以前不能提升為"+nx+"，也不給加速輔導。";
+ var tail=tone==="strict"?"下次會議我要看到答案，沒有的話這筆列入檢討。":tone==="gentle"?"如果卡在客戶那邊，告訴我，我陪你一起去拜訪。":"請在下次會議前補上並回報。";
+ return head+"："+body+tail;
+}
+function bantQuestion(rep,d,els,tone){
+ var core=els.map(function(k){return BQ[k]}).join("");
+ var tail=tone==="strict"?"這週我要看到答案。":tone==="gentle"?"需要我陪你一起去問嗎？":"請在下次會議前補上。";
+ return"「"+esc(d.cust)+"（"+f(d.amt)+" 萬，"+ST[d.stage].zh+"）還缺"+els.map(function(k){return BS[k]}).join("、")+"。"+core+tail+"」";
+}
+function medQuestion(rep,d,els,tone){
+ var core=els.map(function(k){return MD[k].q}).join("");
+ var tail=tone==="strict"?"這週我要看到答案。":tone==="gentle"?"需要我陪你一起去拜訪嗎？":"請在下次會議前補上。";
+ return"「"+esc(d.cust)+"（"+f(d.amt)+" 萬，"+ST[d.stage].zh+"）MEDDICPC 還缺："+els.map(function(k){return MD[k].zh}).join("、")+"。"+core+tail+"」";
+}
+function medWarnText(rep,d,lvl,tone){
+ var nx=ST[NEXT[d.stage]].zh,head=["提醒","告警","嚴重告警"][lvl-1],fails=medFail(d).slice(0,3).join("、");
+ var body=d.cust+"（"+f(d.amt)+" 萬，"+ST[d.stage].zh+"）已連續 "+d.mstag+" 週沒有新增 MEDDICPC 證據，"+fails+"，在補齊以前不能提升為"+nx+"，也不給加速輔導。";
+ var dg=medDiag(d)[0];
+ var tail=tone==="strict"?"下次會議我要看到證據，沒有的話這筆列入檢討。":tone==="gentle"?"如果卡在客戶那邊，告訴我，我陪你一起去拜訪。":"請在下次會議前補上並回報。";
+ return head+"："+body+(dg?dg:"")+tail;
+}
+/* ---------- 目標達成與商機覆蓋（v2.3） ---------- */
+function fcOn(){return !S.mgr.human&&S.mgr.fc!==false}
+function covX(){return S.mgr.covX>0?S.mgr.covX:3}
+function teamQuota(){var t=0;S.reps.forEach(function(r){t+=r.quota});return t}
+function quotaOf(rid){return rid&&rid!=="all"?repOf(rid).quota:teamQuota()}
+function baseOf(q,rid){var b=(S.base&&S.base[q])||0,T=teamQuota();return rid&&rid!=="all"?(T>0?b*repOf(rid).quota/T:0):b}
+function dealsOf(rid){return rid&&rid!=="all"?S.deals.filter(function(d){return d.rep===rid}):S.deals}
+function sumStage(a,st){return sum(a,function(d){return d.stage===st})}
+/* 單一季度：目標、已成交、達標率、缺口、在途商機、覆蓋倍數（在途商機 ÷ 缺口，都是實際金額，不乘機率） */
+function qm(q,rid){
+ var all=dealsOf(rid),T=quotaOf(rid);
+ var won=baseOf(q,rid)+sum(all,function(d){return d.stage==="won"&&d.closed&&qidOf(d.closed)===q});
+ var op=q<Y.qid?[]:all.filter(function(d){return isOpen(d)&&(q===Y.qid?d.qid<=q:d.qid===q)});
+ var c=sumStage(op,"commit"),l=sumStage(op,"likely"),e=sumStage(op,"lead"),pipe=c+l+e,gap=Math.max(0,T-won);
+ return{q:q,T:T,won:won,rate:T>0?won/T:null,gap:gap,c:c,l:l,e:e,pipe:pipe,eff:c+l,cov:gap>0?pipe/gap:null,covE:gap>0?(c+l)/gap:null,past:q<Y.qid};
+}
+/* 全年（日曆年度）：全年目標＝四季目標合計 */
+function ym(rid){
+ var q0=Y.y*4,T=0,won=0,i;
+ for(i=0;i<4;i++){var r=qm(q0+i,rid);T+=r.T;won+=r.won}
+ var op=dealsOf(rid).filter(function(d){return isOpen(d)&&d.qid<=q0+3});
+ var c=sumStage(op,"commit"),l=sumStage(op,"likely"),e=sumStage(op,"lead"),pipe=c+l+e,gap=Math.max(0,T-won);
+ return{T:T,won:won,rate:T>0?won/T:null,exp:won+c+l,rateExp:T>0?(won+c+l)/T:null,c:c,l:l,e:e,pipe:pipe,gap:gap,cov:gap>0?pipe/gap:null,covE:gap>0?(c+l)/gap:null,nq:q0+3-Y.qid};
+}
+function covCls(v){var X=covX();return v===null||v>=X?"good":(v>=X*2/3?"warn":"bad")}
+function covTxt(v){return v===null?"已達標":v.toFixed(1)+" 倍"}
+function avgAmt(){return S.deals.length?Math.round(sum(S.deals)/S.deals.length):200}
+function avg4New(){var t=(S.trend||[]).slice(-4);if(!t.length)return null;var s=0;t.forEach(function(x){s+=x.newN});return s/t.length}
+function avg4Adv(){var t=(S.trend||[]).slice(-4);if(!t.length)return null;var s=0;t.forEach(function(x){s+=x.advN});return s/t.length}
+function recTrend(){
+ var tm=ym("all"),cur=qm(Y.qid,"all"),nd=S.deals.filter(function(d){return d.created===S.week});
+ S.trend=(S.trend||[]).concat([{w:S.week,date:S.date,newN:nd.length,newAmt:sum(nd),advN:S.stat?S.stat.adv:0,wonAmt:S.stat?S.stat.wonAmt:0,ytd:tm.rate,cq:cur.rate,covQ:cur.cov,covY:tm.cov}]).slice(-26);
+}
+function weakQs(){
+ var X=covX();
+ return[0,1,2,3].map(function(i){return qm(Y.qid+i,"all")}).filter(function(r){return r.cov!==null&&r.cov<X}).sort(function(a,b){return a.cov-b.cov||a.q-b.q});
+}
+function covList(rows){return rows.map(function(r){return qname(r.q)+" 覆蓋 "+r.cov.toFixed(1)+" 倍"}).join("、")}
+function covQuestion(rep,q,n,weak,tone,low,a4){
+ var X=covX(),head=weak.length?"未來四季的商機覆蓋不足："+covList(weak)+"（目標 "+X+" 倍）。":"";
+ var lw=low?"近四週平均每週只新增 "+a4.toFixed(1)+" 筆商機，低於團隊每週 "+(S.mgr.newT||3)+" 筆的目標。":"";
+ var tail=tone==="strict"?"下次會議我要看到名單，沒有的話列入檢討。":tone==="gentle"?"需要的話我陪你一起去約客戶。":"請在下次會議前回報。";
+ return"「"+head+lw+"本週請你開發 "+n+" 筆預計 "+qname(q)+" 成交的新商機，把客戶名單與第一次拜訪日期給我。"+tail+"」";
+}
+function newWarnText(rep,st,lv,tone){
+ var head=["提醒","告警","嚴重告警"][lv-1],tail=tone==="strict"?"下次會議我要看到新名單。":tone==="gentle"?"如果不知道從哪裡開發，告訴我，我們一起排。":"請本週補上新商機。";
+ return head+"：「"+rep.name+"」已連續 "+st+" 週沒有新增任何商機，後面的季度會沒有東西可以成交，覆蓋率只會越來越低。"+tail;
+}
+function boostQuestion(rep,d,tone){
+ return"「"+esc(d.cust)+"（"+f(d.amt)+" 萬，"+ST[d.stage].zh+"）證據已經齊備，這週我陪你推：約客戶確認下一個決策點與簽約時間。"+(tone==="strict"?"我要看到日期。":"")+"」";
+}
+function planFc(plan,gb,gm){
+ var tone=toneOf(S.mgr.persona),rows=[0,1,2,3].map(function(i){return qm(Y.qid+i,"all")});
+ var weak=weakQs(),fut=weak.filter(function(r){return r.q>Y.qid||Y.left>=4}),a4=avg4New(),low=a4!==null&&a4<(S.mgr.newT||3);
+ S.reps.forEach(function(rep,i){
+  if(weak.length||low){
+   var q=fut.length?fut[i%fut.length].q:Y.qid+1,n=weak.length>=2?2:1;
+   plan.tasks[rep.id]={qid:q,n:n};
+   plan.qs[rep.id].push(covQuestion(rep,q,n,weak,tone,low,a4));
+  }
+  var nl=rep.nl||[],st=0;
+  for(var k=nl.length-1;k>=0&&nl[k]===0;k--)st++;
+  if(st>=2){var lv=Math.min(3,st-1);plan.warns[rep.id].push({d:null,lvl:lv,kind:"新商機",text:newWarnText(rep,st,lv,tone)})}
+  var cand=S.deals.filter(function(d){return d.rep===rep.id&&(d.stage==="likely"||d.stage==="commit")&&!(gb&&bantCount(d)<REQ[d.stage])&&!(gm&&medFail(d).length)});
+  cand.sort(function(a,b){return b.amt-a.amt});
+  if(cand.length){cand[0].mboost=true;plan.qs[rep.id].push(boostQuestion(rep,cand[0],tone))}
+ });
+}
+function planMgr(){
+ var plan={qs:{},warns:{},tasks:{}};
+ S.reps.forEach(function(r){plan.qs[r.id]=[];plan.warns[r.id]=[]});
+ if(S.mgr.human)return plan;
+ S.deals.forEach(function(d){d.bq={};d.mq={};d.mboost=false});
+ var gb=gating(),gm=gatingMed();
+ if(fcOn())planFc(plan,gb,gm);
+ S.tasks=plan.tasks;
+ if(!gb&&!gm)return plan;
+ var tone=toneOf(S.mgr.persona),ord={commit:0,likely:1,lead:2};
+ S.reps.forEach(function(rep){
+  var cand=S.deals.filter(function(d){return d.rep===rep.id&&isOpen(d)&&((gb&&missing(d).length>0)||(gm&&d.stage!=="lead"&&medGaps(d).length>0))});
+  cand.sort(function(a,b){return(Math.max(b.bstag,b.mstag)-Math.max(a.bstag,a.mstag))||(ord[a.stage]-ord[b.stage])||(b.amt-a.amt)});
+  cand.slice(0,3).forEach(function(d){
+   if(gb&&missing(d).length>0){
+    var ms=missing(d),els=BPRIO[d.stage].filter(function(k){return ms.indexOf(k)>=0}).slice(0,2);
+    els.forEach(function(k){d.bq[k]=true});
+    plan.qs[rep.id].push(bantQuestion(rep,d,els,tone));
+   }else{
+    var me=medAsk(d);me.forEach(function(k){d.mq[k]=true});
+    plan.qs[rep.id].push(medQuestion(rep,d,me,tone));
+   }
+  });
+  cand.forEach(function(d){
+   if(gb&&missing(d).length>0&&d.bstag>=2){var l1=Math.min(3,d.bstag-1);plan.warns[rep.id].push({d:d,lvl:l1,kind:"B-A-N-T",text:warnText(rep,d,l1,tone)})}
+   if(gm&&d.stage!=="lead"&&d.mstag>=2&&medFail(d).length>0){var l2=Math.min(3,d.mstag-1);plan.warns[rep.id].push({d:d,lvl:l2,kind:"MEDDICPC",text:medWarnText(rep,d,l2,tone)})}
+  });
+ });
+ return plan;
+}
+/* ---------- 人類扮演主管：銷售員（AI）的回答 ---------- */
+function hsh(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function ch(a,key){return a[hsh(key)%a.length]}
+function parseMed(text){
+ var o=[];
+ if(/ROI|效益|量化|賺|省多少|投資報酬/i.test(text))o.push("m");
+ if(/經濟決策|批准|誰核准|預算批/.test(text))o.push("e");
+ if(/決策標準|評分|計分卡|評選|scorecard/i.test(text))o.push("dc");
+ if(/決策流程|關卡|卡關|流程|時間表|審批/.test(text)&&!/書面|文件|法務|NDA|MSA|SOW|資安/i.test(text))o.push("dp");
+ if(/痛點|後果|不解決|根因|5 ?Why|災難/i.test(text))o.push("i");
+ if(/擁護|champion|支持者|內部盟友|奮戰/i.test(text))o.push("c");
+ if(/書面|文件|法務|NDA|MSA|SOW|資安|法審|Legal/i.test(text))o.push("p");
+ if(/競爭|競品|對手|維持現狀|自行開發|No Decision|Internal Build/i.test(text))o.push("cp");
+ return o;
+}
+function answerMed(rep,d,k){
+ var m=MD[k],lv=d.med[k],L=rep.traits.learn;
+ if(lv===2)return m.zh+"：已確認，"+m.lv[2]+"。";
+ if(lv===1)return m.zh+"：部分掌握，目前是「"+m.lv[1]+"」。"+(L<=3?"差不多夠用了。":"我會補到位："+m.a2+"。");
+ return m.zh+"：還沒開始。"+(L<=3?"我不太習慣照這個欄位來，我靠經驗判斷。":rep.traits.discipline<=5?"這塊我沒有留紀錄，需要再補。":"下週我會先"+m.a2+"。");
+}
+function parseEls(text){
+ var els=[];
+ if(/預算|經費|額度|budget/i.test(text))els.push("b");
+ if(/授權|決策者|拍板|簽核|窗口|老闆|authority/i.test(text))els.push("a");
+ if(/需求|痛點|必要|must|nice|need/i.test(text))els.push("n");
+ if(/時程|時間|何時|什麼時候|上線|動用|日期|期限|timeline/i.test(text))els.push("t");
+ return els;
+}
+function answerEl(rep,d,k){
+ var b=d.bant,L=rep.traits.learn,nm=BS[k];
+ if(k==="b"&&b.b)return"預算：客戶已確認有編列，額度涵蓋 "+f(d.amt)+" 萬。";
+ if(k==="a"&&b.a)return"授權：窗口有簽核權限，拍板的人也見過了。";
+ if(k==="n"&&b.n===2)return"需求：是 Must have，不做會直接影響客戶的營運。";
+ if(k==="n"&&b.n===1)return"需求：目前偏 Nice to have，客戶還沒有迫切性。";
+ if(k==="t"&&b.t)return"時程：客戶預計在 "+qname(d.qid)+" 動用這筆預算。";
+ return nm+"：還沒確認。"+(L<=3?"我覺得太早問會嚇到客戶，先不問。":rep.traits.discipline<=5?"這塊我沒有留紀錄，需要再補。":"我已列入本週要向客戶確認的清單。");
+}
+function parseTask(text){
+ if(!/開發|新商機|新增.{0,4}商機|商機.{0,4}新增|新客戶|拜訪名單|補.{0,3}商機/.test(text))return null;
+ var m=text.match(/(\d+|[一二兩三四五六])\s*(筆|個|件)/),cn={"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6},n=m?(cn[m[1]]||parseInt(m[1],10)):2;
+ n=Math.min(6,Math.max(1,n||2));
+ var q,qm2=text.match(/(20\d\d)\s*Q\s*([1-4])/i);
+ if(qm2)q=parseInt(qm2[1],10)*4+parseInt(qm2[2],10)-1;
+ else if(/下下季/.test(text))q=Y.qid+2;
+ else if(/下一季|下季|下個季度/.test(text))q=Y.qid+1;
+ else if(/本季|這一季|這季/.test(text))q=Y.qid;
+ else{var w=weakQs().filter(function(r){return r.q>Y.qid||Y.left>=4});q=w.length?w[0].q:Y.qid+1}
+ return{qid:q,n:n};
+}
+function covSummary(rep){
+ var rows=[0,1,2,3].map(function(i){return qm(Y.qid+i,rep.id)}),y=ym(rep.id);
+ return"我負責的部分：全年達標率 "+pct(y.won,y.T)+"；商機覆蓋倍數 "+rows.map(function(r){return qname(r.q)+" "+(r.cov===null?"已達標":r.cov.toFixed(1)+" 倍")}).join("、")+"。";
+}
+function taskReply(rep,t){
+ var L=rep.traits.learn,qn=qname(t.qid);
+ if(L<=3)return"新客戶不是想開就有，我先把手上的客戶顧好，有空再試試看。";
+ if(L<=7)return"好，我會開發 "+t.n+" 筆預計 "+qn+" 成交的新商機，盡量這週補上。";
+ return"好，我本週會開發 "+t.n+" 筆預計 "+qn+" 成交的新商機，週三前把名單與拜訪日期給您。";
+}
+function repReply(rep,d,els,kind,text,meds,ex){
+ var L=rep.traits.learn,key=rep.id+"|"+(d?d.id:0)+"|"+text+"|"+S.week,parts=[],open,close;
+ if(kind==="warn")open=L<=3?"（神情不以為然）「知道了。」":L<=7?"「我會改進。」":"「了解，我會立刻補齊並回報。」";
+ else open=L<=3?ch(["「這個我心裡有數，客戶那邊我熟。」","「又要多填一個欄位？我的做法一向是看客戶反應。」"],key):L<=7?ch(["「好的，我了解。」","「收到，我整理一下。」"],key):ch(["「謝謝主管提醒，這正是我漏掉的。」","「好問題，我馬上對照這一筆。」"],key);
+ if(!d){
+  var s=stats(rep.id);
+  parts.push("本季已成交 "+f(s.won)+" 萬（"+pct(s.won,s.quota)+"），保守 "+f(s.s1)+" 萬、預期 "+f(s.s2)+" 萬（"+pct(s.s2,s.quota)+"）。"+(s.s2>=s.quota?"預期情境可以達標，我會盯住有望交易。":"預期情境還差 "+f(s.quota-s.s2)+" 萬，我會加強開發。"));
+ }else if(els.length||(meds&&meds.length)){
+  els.forEach(function(k){parts.push(answerEl(rep,d,k))});
+  (meds||[]).forEach(function(k){parts.push(answerMed(rep,d,k))});
+ }else{
+  var ms=missing(d);
+  parts.push("目前是"+ST[d.stage].zh+"，"+(d.stag>0?"已停滯 "+d.stag+" 週":"本週沒有停滯")+"，狀況：「"+(d.note||"尚無說明")+"」。B-A-N-T 已確認 "+bantCount(d)+"／4"+(ms.length?"，還缺"+missTxt(d):"")+"；MEDDICPC 健康度 "+Math.round(medHealth(d)*100)+"%。");
+ }
+ if(ex&&ex.cov)parts.push(covSummary(rep));
+ if(ex&&ex.task)parts.push(taskReply(rep,ex.task));
+ close=L<=3?ch(["「不用盯太緊，我會處理。」","「報表我之後再補。」"],key):L<=7?"「這週我會處理，下次會議回報。」":"「我已排進本週行程，週一前補上並回報下一步。」";
+ return open+" "+parts.join(" ")+" "+close;
+}
+function askRep(repId,dealId,text,kind){
+ var rep=repOf(repId),d=dealId?byId(dealId):null,els=parseEls(text),meds=parseMed(text);
+ if(d){
+  d.bq=d.bq||{};d.mq=d.mq||{};
+  els.forEach(function(k){d.bq[k]=true});
+  meds.forEach(function(k){d.mq[k]=true});
+ }
+ var task=parseTask(text),cov=/覆蓋|商機量|管道|pipeline|達標率/i.test(text);
+ if(task){if(!S.tasks)S.tasks={};S.tasks[repId]=task}
+ S.qa.push({rep:repId,deal:d?d.id:0,kind:kind,q:text,a:repReply(rep,d,els,kind,text,meds,{task:task,cov:cov}),els:els,meds:meds});
+ if(kind==="warn")rep.warns=(rep.warns||0)+1;
+}
+function advanceWeek(){
+ var plan=planMgr(),pre=[];
+ if(S.mgr.human){
+  var qn=S.qa.filter(function(x){return x.kind==="ask"}).length,wn=S.qa.filter(function(x){return x.kind==="warn"}).length;
+  if(qn||wn)pre.push("上次會議：主管（人類）提問 "+qn+" 次、發出告警 "+wn+" 次。");
+ }else if(gating()||gatingMed()||fcOn()){
+  S.reps.forEach(function(r){var w=(plan.warns[r.id]||[]).length;if(w){r.warns=(r.warns||0)+w;pre.push("上次會議：主管 "+S.mgr.name+" 對 "+r.name+" 發出 "+w+" 次告警（證據不足、新商機斷線）。")}});
+ }
+ var tsum=0;S.reps.forEach(function(r){if(S.tasks&&S.tasks[r.id])tsum+=S.tasks[r.id].n});
+ if(tsum)pre.push("上次會議：主管"+(S.mgr.human?"（人類）":"針對覆蓋率不足的季度，")+"要求銷售員開發新商機共 "+tsum+" 筆。");
+ S.qa=[];
+ S.date=addDays(S.date,7);S.week++;Y=info();
+ var lines=pre.slice(),stat=blankStat(0);
+ S.deals.forEach(function(d){d.moved=null});
+ S.deals.filter(isOpen).forEach(function(d){evolve(d,lines,stat)});
+ var tk=S.tasks||{},tkN=0;
+ S.reps.forEach(function(rep){
+  var t=tk[rep.id];if(!t)return;
+  if(rnd()<effOf(rep)){
+   rep.practice=(rep.practice||0)+1;stat.applied++;
+   for(var j=0;j<t.n;j++){genLead(lines,rep,t.qid);tkN++}
+  }else{
+   stat.resist++;
+   lines.push(rep.name+"：主管要求開發 "+t.n+" 筆預計 "+qname(t.qid)+" 成交的新商機，沒有落實（"+(rep.traits.learn<=3?"覺得手上的客戶就夠了，沒有照做":"聽懂了，但這週還沒排出時間")+"）。");
+  }
+ });
+ S.tasks={};
+ var k=pick([0,1,1,1,2,2,3]);
+ for(var i=0;i<k;i++)genLead(lines);
+ stat.newLeads=k+tkN;S.stat=stat;
+ S.reps.forEach(function(r){var c=S.deals.filter(function(d){return d.rep===r.id&&d.created===S.week}).length;r.nl=(r.nl||[]).concat([c]).slice(-6)});
+ recTrend();
+ S.log.unshift({date:S.date,week:S.week,lines:lines.length?lines:["本週沒有變化。"]});
+ S.log=S.log.slice(0,14);
+ editing=null;
+}
+
+/* ---------- 統計 ---------- */
+function sum(a,fn){var t=0;a.forEach(function(d){if(!fn||fn(d))t+=d.amt});return t}
+function stats(repId){
+ var mine=S.deals.filter(function(d){return !repId||repId==="all"||d.rep===repId});
+ var quota=0;S.reps.forEach(function(r){if(!repId||repId==="all"||r.id===repId)quota+=r.quota});
+ var wonQ=mine.filter(function(d){return d.stage==="won"&&qidOf(d.closed)===Y.qid});
+ var open=mine.filter(function(d){return isOpen(d)&&d.qid<=Y.qid});
+ var c=sum(open,function(d){return d.stage==="commit"}),l=sum(open,function(d){return d.stage==="likely"}),e=sum(open,function(d){return d.stage==="lead"});
+ var w=sum(wonQ),wonAll=mine.filter(function(d){return d.stage==="won"}),lostAll=mine.filter(function(d){return d.stage==="lost"});
+ return{mine:mine,quota:quota,won:w,wonN:wonQ.length,c:c,l:l,e:e,s1:w+c,s2:w+c+l,s3:w+c+l+e,open:open,
+  histWon:wonAll.length,histLost:lostAll.length,histWonAmt:sum(wonAll),histLostAmt:sum(lostAll)};
+}
+function pct(v,t){return t>0?(Math.round(v/t*1000)/10).toFixed(1)+"%":"—"}
+function f(v){return Math.round(v).toLocaleString("zh-TW")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function $(id){return document.getElementById(id)}
+function n(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0}
+function segBar(s){
+ var base=Math.max(s.quota,s.s3,1),parts=[[s.won,"var(--red)","已成交"],[s.c,ST.commit.color,"確認交易"],[s.l,ST.likely.color,"有望交易"],[s.e,ST.lead.color,"潛在商機"]];
+ var h='<div class="bar" role="img" aria-label="已成交與在途商機占季目標">';
+ parts.forEach(function(p){h+='<div style="width:'+(p[0]/base*100)+'%;background:'+p[1]+'" title="'+p[2]+'：'+f(p[0])+' 萬"></div>'});
+ h+='</div>';
+ return h+'<div class="legend">'+parts.map(function(p){return '<span><i style="background:'+p[1]+'"></i>'+p[2]+' '+f(p[0])+'</span>'}).join("")+'</div>';
+}
+
+/* ---------- 會議頁 ---------- */
+function verdict(s){
+ if(s.quota<=0)return["a","未設定目標"];
+ if(s.won>=s.quota)return["g","本季已達標"];
+ if(s.s1>=s.quota)return["g","保守即可達標"];
+ if(s.s2>=s.quota)return["a","預期可達標，需穩住有望交易"];
+ if(s.s3>=s.quota)return["o","需全部成交才達標"];
+ return["r","即使全部成交仍不足"];
+}
+function advice(rep,s){
+ var out=[],q=s.quota,gap1=q-s.s1,gap2=q-s.s2,gap3=q-s.s3,left=Y.left;
+ var stalled=s.open.filter(function(d){return d.stag>=2&&d.stage!=="lead"});
+ if(s.won>=q)out.push('<p class="good">本季目標已達成，建議把力氣放在下一季的有望交易與潛在商機。</p>');
+ else{
+  if(gap1>0)out.push('<p>確認交易合計 '+f(s.c)+' 萬，距目標還差 <b>'+f(Math.max(0,q-s.won))+'</b> 萬中的 '+f(gap1)+' 萬需靠有望交易補上；有望交易本季共 '+f(s.l)+' 萬，要盡快推進到確認交易並簽約。</p>');
+  else out.push('<p class="good">確認交易全數成交即可達標，重點是不要讓它們延期或停滯。</p>');
+  if(gap2>0){
+   var rate=(s.histWon+s.histLost>=3)?s.histWon/(s.histWon+s.histLost):null,rtxt=rate===null?"尚無足夠實績，暫以 40% 估算":"依實績成交率 "+Math.round(rate*100)+"%";
+   var r=rate===null?0.4:Math.max(rate,0.1),need=gap2/r,avg=s.mine.length?Math.round(sum(s.mine)/s.mine.length):200,k=Math.ceil(need/Math.max(avg,1));
+   out.push('<p class="warn">有望交易全數成交仍差 <b>'+f(gap2)+'</b> 萬。補案規模估算（'+rtxt+'）：需再開發約 '+f(need)+' 萬、約 '+k+' 筆（平均 '+f(avg)+' 萬）新商機。'+(left<4?'本季只剩 '+left+' 次會議，新商機來不及走完流程，建議改為加速現有有望交易，並與客戶確認能否提前簽約。':'本季還有 '+left+' 次會議，新商機必須在 2～3 週內進到有望交易才來得及。')+'</p>');
+  }
+  if(gap3>0)out.push('<p class="bad">即使所有本季商機（含潛在商機）全數成交仍差 '+f(gap3)+' 萬，單靠本季現有商機無法達標，需主管介入調配資源。</p>');
+ }
+ if(stalled.length)out.push('<p class="warn">停滯 2 週以上的有望／確認交易：'+stalled.map(function(d){return esc(d.cust)+'（'+f(d.amt)+' 萬，'+d.stag+' 週）'}).join('、')+'。</p>');
+ return out.join("");
+}
+function covLine(rid){
+ var y=ym(rid),r0=qm(Y.qid,rid),r1=qm(Y.qid+1,rid),r2=qm(Y.qid+2,rid);
+ function c(r){return'<b class="'+covCls(r.cov)+'">'+covTxt(r.cov)+'</b>'}
+ return'<div class="hint covline">全年達標率 <b>'+pct(y.won,y.T)+'</b>（含確認＋有望 '+pct(y.exp,y.T)+'）｜覆蓋：本季 '+c(r0)+'、'+qname(Y.qid+1)+' '+c(r1)+'、'+qname(Y.qid+2)+' '+c(r2)+'</div>';
+}
+function renderCov(){
+ var X=covX(),tm=ym("all"),cur=qm(Y.qid,"all"),nxt=[1,2,3].map(function(i){return qm(Y.qid+i,"all")}),avg=avgAmt();
+ var minR=nxt.slice().sort(function(a,b){return(a.cov===null?99:a.cov)-(b.cov===null?99:b.cov)})[0];
+ var a4=avg4New(),v4=avg4Adv(),NT=S.mgr.newT||3,AT=S.mgr.advT||2,last=(S.trend||[])[S.trend.length-1]||{newN:0,newAmt:0,advN:0};
+ function tile(k,v,u,cls){return'<div class="tile"><span class="k">'+k+'</span><span class="v '+(cls||"")+'">'+v+'</span><span class="u">'+u+'</span></div>'}
+ var h='<div class="tiles">'+
+  tile("即時全年達標率",pct(tm.won,tm.T),"全年累計已成交 "+f(tm.won)+" 萬／全年目標 "+f(tm.T)+" 萬，還差 "+f(tm.gap)+" 萬",tm.rate>=1?"good":"")+
+  tile("全年預期達標率",pct(tm.exp,tm.T),"已成交＋確認＋有望合計 "+f(tm.exp)+" 萬",tm.exp>=tm.T?"good":"warn")+
+  tile("全年商機覆蓋率",covTxt(tm.cov),"全部在途商機 "+f(tm.pipe)+" 萬 ÷ 全年缺口 "+f(tm.gap)+" 萬（目標 "+X+" 倍）",covCls(tm.cov))+
+  tile("本季達標率",pct(cur.won,cur.T),qname(Y.qid)+" 已成交 "+f(cur.won)+" 萬／目標 "+f(cur.T)+" 萬",cur.rate>=1?"good":"")+
+  tile("本季商機覆蓋率",covTxt(cur.cov),"在途 "+f(cur.pipe)+" 萬 ÷ 本季缺口 "+f(cur.gap)+" 萬",covCls(cur.cov))+
+  tile("未來三季最低覆蓋",covTxt(minR.cov),qname(minR.q)+"（確認＋有望 "+(minR.covE===null?"已達標":minR.covE.toFixed(1)+" 倍")+"）",covCls(minR.cov))+
+  tile("本週新增商機",last.newN+" 筆",f(last.newAmt)+" 萬；近四週平均 "+(a4===null?"—":a4.toFixed(1))+" 筆／週（目標 "+NT+"）",a4!==null&&a4<NT?"warn":"good")+
+  tile("本週推進商機",last.advN+" 筆","近四週平均 "+(v4===null?"—":v4.toFixed(1))+" 筆／週（目標 "+AT+"）",v4!==null&&v4<AT?"warn":"good")+
+ '</div>';
+ /* 各季表：本年各季、再加本季起未來四季 */
+ var q0=Y.y*4,lo=q0,hi=Math.max(q0+3,Y.qid+4),rows=[];
+ for(var q=lo;q<=hi;q++)rows.push(qm(q,"all"));
+ h+='<div class="tbl" style="margin-top:10px"><table><thead><tr><th>季度</th><th class="n">目標（萬）</th><th class="n">已成交（萬）</th><th class="n">達標率</th><th class="n">缺口（萬）</th><th class="n">確認交易</th><th class="n">有望交易</th><th class="n">潛在商機</th><th class="n">在途合計</th><th class="n">商機覆蓋率</th><th class="n">確認＋有望覆蓋</th><th>判讀</th></tr></thead><tbody>';
+ rows.forEach(function(r){
+  var tx;
+  if(r.past)tx='<span class="hint">已結束，達標率 '+pct(r.won,r.T)+'</span>';
+  else if(r.cov===null)tx='<span class="good">已達標</span>';
+  else if(r.cov>=X)tx='<span class="good">覆蓋充足</span>';
+  else{var need=Math.ceil(r.gap*X-r.pipe);tx='<span class="'+covCls(r.cov)+'">覆蓋不足，要到 '+X+' 倍還缺 '+f(need)+' 萬（約 '+Math.ceil(need/avg)+' 筆）</span>'}
+  h+='<tr'+(r.q===Y.qid?' style="background:color-mix(in srgb,var(--blue) 8%,transparent)"':'')+'><td><b>'+qname(r.q)+'</b>'+(r.q===Y.qid?' <span class="tag">本季</span>':'')+'</td><td class="n">'+f(r.T)+'</td><td class="n">'+f(r.won)+'</td><td class="n">'+pct(r.won,r.T)+'</td><td class="n">'+f(r.gap)+'</td><td class="n">'+(r.past?'—':f(r.c))+'</td><td class="n">'+(r.past?'—':f(r.l))+'</td><td class="n">'+(r.past?'—':f(r.e))+'</td><td class="n">'+(r.past?'—':f(r.pipe))+'</td><td class="n '+(r.past?'':covCls(r.cov))+'">'+(r.past?'—':covTxt(r.cov))+'</td><td class="n">'+(r.past?'—':(r.covE===null?'已達標':r.covE.toFixed(1)+' 倍'))+'</td><td>'+tx+'</td></tr>';
+ });
+ h+='<tr style="font-weight:700;border-top:2px solid var(--line)"><td>'+Y.y+' 全年</td><td class="n">'+f(tm.T)+'</td><td class="n">'+f(tm.won)+'</td><td class="n">'+pct(tm.won,tm.T)+'</td><td class="n">'+f(tm.gap)+'</td><td class="n">'+f(tm.c)+'</td><td class="n">'+f(tm.l)+'</td><td class="n">'+f(tm.e)+'</td><td class="n">'+f(tm.pipe)+'</td><td class="n '+covCls(tm.cov)+'">'+covTxt(tm.cov)+'</td><td class="n">'+(tm.covE===null?'已達標':tm.covE.toFixed(1)+' 倍')+'</td><td>含 '+Y.y+' 年所有尚未結案的商機</td></tr>';
+ h+='</tbody></table></div>';
+ /* 主管解讀 */
+ var out=[],qLeft=Math.max(0,cur.gap),nq=tm.nq,beyond=Math.max(0,tm.gap-cur.gap-nq*cur.T);
+ if(tm.gap<=0)out.push('<p class="good">全年目標已達成。</p>');
+ else{
+  out.push('<p>全年累計已成交 <b>'+f(tm.won)+'</b> 萬（'+pct(tm.won,tm.T)+'），全年還差 <b>'+f(tm.gap)+'</b> 萬；本季缺口 '+f(cur.gap)+' 萬'+(nq>0?'，本年之後還有 '+nq+' 季各 '+f(cur.T)+' 萬的目標':'，本年已沒有後續季度')+'。</p>');
+  if(beyond>0)out.push('<p class="bad">就算本季與本年後續各季都剛好達標，全年仍差 <b>'+f(beyond)+'</b> 萬，必須靠本季或後續季度超額成交才補得回來；建議把有望交易提早拉進本季，並盡快補足確認交易。</p>');
+  else out.push('<p class="good">只要本季與本年後續各季如期達標，全年可以達標。</p>');
+ }
+ var weak=weakQs();
+ if(weak.length)out.push('<p class="'+(weak.some(function(r){return r.cov<X*2/3})?'bad':'warn')+'">未來四季覆蓋倍數低於 '+X+' 倍：'+covList(weak)+'。覆蓋率不夠，表示即使每筆都順利成交，也不夠達成該季目標；新商機必須現在就開發。</p>');
+ else out.push('<p class="good">本季起四季的商機覆蓋倍數都已達 '+X+' 倍以上。</p>');
+ if(a4!==null)out.push('<p class="'+(a4<NT?'warn':'good')+'">近四週平均每週新增 '+a4.toFixed(1)+' 筆商機，團隊目標每週 '+NT+' 筆'+(a4<NT?'，新商機不夠，覆蓋率會繼續下滑。':'，新商機持續進來。')+(v4!==null?' 近四週平均每週推進 '+v4.toFixed(1)+' 筆（目標 '+AT+' 筆）'+(v4<AT?'，推進偏慢，需要主管輔導與清除卡點。':'。'):'')+'</p>');
+ h+='<div class="advice" style="margin-top:10px">'+out.join("")+'</div>';
+ /* 近八週趨勢 */
+ var tr=(S.trend||[]).slice(-8).reverse();
+ h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">近八週趨勢（新增、推進、達標率與覆蓋率）</summary><div class="tbl"><table><thead><tr><th>週次</th><th>日期</th><th class="n">新增商機</th><th class="n">推進</th><th class="n">成交（萬）</th><th class="n">全年達標率</th><th class="n">本季達標率</th><th class="n">本季覆蓋</th><th class="n">全年覆蓋</th></tr></thead><tbody>'+tr.map(function(x){return'<tr><td>第 '+x.w+' 週</td><td>'+x.date+'</td><td class="n">'+x.newN+' 筆／'+f(x.newAmt)+' 萬</td><td class="n">'+x.advN+' 筆</td><td class="n">'+f(x.wonAmt)+'</td><td class="n">'+pct(x.ytd===null?0:x.ytd,1)+'</td><td class="n">'+pct(x.cq===null?0:x.cq,1)+'</td><td class="n">'+covTxt(x.covQ)+'</td><td class="n">'+covTxt(x.covY)+'</td></tr>'}).join("")+'</tbody></table></div></details>';
+ $("mCov").innerHTML=h;
+}
+function renderMeeting(){
+ var st=S.stat||blankStat(0),tl=[["本週新增潛在商機",st.newLeads+" 筆","隨機產生並指派"],["本週推進",st.adv+" 筆","含成交"],["本週停滯",st.stay+" 筆","沒有往前"],["本週延期",st.delay+" 筆","客戶要求延後"],["本週成交",f(st.wonAmt)+" 萬",st.won+" 筆"],["本週未能成交",st.lost+" 筆",""],["主管指導落地",(st.applied||0)+" 次","未落實 "+(st.resist||0)+" 次"],["補齊 B-A-N-T",(st.bant||0)+" 項","銷售員新確認的資訊"],["MEDDICPC 進展",(st.med||0)+" 項","證據新增或升級"]];
+ if(gating()||gatingMed())tl.push(["證據不足受阻",(st.block||0)+" 筆","不能提升"]);
+ $("mTiles").innerHTML=tl.map(function(t){return '<div class="tile"><span class="k">'+t[0]+'</span><span class="v">'+t[1]+'</span><span class="u">'+t[2]+'</span></div>'}).join("");
+ renderCov();
+ var team=stats("all"),h="";
+ var tv=verdict(team);
+ h+='<div class="rep"><div class="nm"><b>團隊合計</b><span class="pill '+tv[0]+'">'+tv[1]+'</span></div><div class="hint">'+esc(S.mgr.role)+' '+esc(S.mgr.name)+'｜本季目標 '+f(team.quota)+' 萬</div>'+segBar(team)+kvHtml(team)+covLine("all")+'<div class="advice">'+advice(null,team)+'</div></div>';
+ S.reps.forEach(function(rep){
+  var s=stats(rep.id),v=verdict(s);
+  h+='<div class="rep"><div class="nm"><b>'+esc(rep.name)+'</b><span class="pill '+v[0]+'">'+v[1]+'</span></div><div class="hint">'+esc(rep.role)+'｜'+esc(rep.style)+'｜本季目標 '+f(s.quota)+' 萬</div>'+segBar(s)+kvHtml(s)+covLine(rep.id)+'<div class="advice">'+advice(rep,s)+'</div></div>';
+ });
+ $("mReps").innerHTML=h;
+ /* 主管提問 */
+ var plan=planMgr(),q="",human=!!S.mgr.human;
+ $("mQT").textContent=human?"主管提問（由您扮演銷售主管）":"主管提問清單（AI 扮演銷售主管）";
+ $("mQH").innerHTML='<span class="tag">'+esc(S.mgr.role)+' '+esc(S.mgr.name)+'</span><span class="tag">'+(human?'人類扮演':'AI 扮演｜'+TONE_ZH[toneOf(S.mgr.persona)])+'</span>'+(human?'<span class="tag">三位銷售員由 AI 扮演並回答</span>':'<span class="tag">B-A-N-T '+(S.mgr.bant?'已啟用':'未啟用')+'</span><span class="tag">MEDDICPC '+(S.mgr.med!==false?'已啟用':'未啟用')+'</span><span class="tag">覆蓋率管理 '+(fcOn()?'已啟用':'未啟用')+'</span>')+'<span class="hint">到「團隊設定」可切換</span>';
+ $("secW").style.display=(gating()||gatingMed()||fcOn())?"":"none";
+ if(human){$("mQ").innerHTML=renderHumanQ();renderWarns(plan);renderDealsAndLog();return}
+ S.reps.forEach(function(rep){
+  var s=stats(rep.id),qs=(plan.qs[rep.id]||[]).slice(),mine=S.deals.filter(function(d){return d.rep===rep.id&&isOpen(d)});
+  mine.filter(function(d){return d.stag>=2&&d.stage!=="lead"}).slice(0,2).forEach(function(d){qs.push('「'+esc(d.cust)+'（'+f(d.amt)+' 萬，'+ST[d.stage].zh+'）已停滯 '+d.stag+' 週，客戶下一個決策點是什麼？需要我協助哪一件事？」')});
+  mine.filter(function(d){return d.qid<Y.qid}).slice(0,1).forEach(function(d){qs.push('「'+esc(d.cust)+' 已超過預計成交季度，這筆要成交、延期還是放棄？」')});
+  var fresh=mine.filter(function(d){return d.created===S.week});
+  if(fresh.length)qs.push('「本週新增 '+fresh.length+' 筆潛在商機（'+fresh.map(function(d){return esc(d.cust)}).join('、')+'），決策者是誰？第一次拜訪排在哪一天？」');
+  if(rep.traits.discipline<=5)qs.push('「請在下週一前把每筆商機的下一步行動與日期補齊，我要逐筆確認。」');
+  if(rep.traits.negotiate<=5&&s.c>0)qs.push('「確認交易的報價與讓價底線是多少？談判前先和我對過。」');
+  if(rep.traits.resilience<=5&&s.s2<s.quota)qs.push('「這季壓力較大，哪些客戶需要我一起出面？」');
+  if(rep.traits.prospect<=5&&s.s3<s.quota)qs.push('「本週有哪幾通開發電話或拜訪？我們來排下週的開發名單。」');
+  if(!qs.length)qs.push('「這週一切順利，下週最想突破的一筆是哪一筆？」');
+  q+='<div><b>'+esc(S.mgr.name)+' 問 '+esc(rep.name)+'</b><ul>'+qs.slice(0,8).map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></div>';
+ });
+ $("mQ").innerHTML=q;
+ renderWarns(plan);renderDealsAndLog();
+}
+function repReact(rep){
+ var L=rep.traits.learn;
+ return L<=3?"（"+rep.name+"不以為然）「客戶有他的節奏，我有分寸。」":L<=7?"（"+rep.name+"）「我知道了，會去補。」":"（"+rep.name+"）「了解，我今天就聯絡客戶確認。」";
+}
+function renderWarns(plan){
+ var h="";
+ if(gating()||gatingMed()||fcOn()){
+  S.reps.forEach(function(rep){
+   var ws=plan.warns[rep.id]||[];
+   h+='<h3 style="margin:6px 0 4px;font-size:15px">'+esc(rep.name)+'（本次告警 '+ws.length+' 筆，累計被告警 '+(rep.warns||0)+' 次）</h3>';
+   if(!ws.length)h+='<p class="hint" style="margin:0 0 6px">本週沒有需要告警的商機。</p>';
+   else{
+    ws.forEach(function(w){h+='<div class="wcard l'+w.lvl+'"><p><span class="tag">'+w.kind+'</span> <b>'+esc(w.text)+'</b></p></div>'});
+    h+='<p class="hint" style="margin:0 0 6px">'+esc(repReact(rep))+'</p>';
+   }
+  });
+ }
+ $("mW").innerHTML=h;
+}
+function renderHumanQ(){
+ var h="";
+ S.reps.forEach(function(rep){
+  var open=S.deals.filter(function(d){return d.rep===rep.id&&isOpen(d)}),ord={commit:0,likely:1,lead:2};
+  open.sort(function(a,b){return ord[a.stage]-ord[b.stage]||b.amt-a.amt});
+  var sel=hqSel[rep.id]||0;
+  h+='<div class="hq" data-hqrep="'+rep.id+'"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">'+esc(rep.name)+'</b><span class="tag">AI 扮演｜'+esc(rep.style)+'</span></div>'+
+  '<label class="hint">針對 <select class="hqDeal" aria-label="'+esc(rep.name)+'提問對象"><option value="0">整體業績（本季進展）</option>'+open.map(function(d){return '<option value="'+d.id+'"'+(d.id===sel?' selected':'')+'>'+esc(d.cust)+'｜'+f(d.amt)+' 萬｜'+ST[d.stage].zh+'｜B-A-N-T '+bantCount(d)+'／4</option>'}).join("")+'</select></label>'+
+  '<div class="btns">'+[["b","B 預算"],["a","A 授權"],["n","N 需求"],["t","T 時程"],["prog","進度"],["cov","覆蓋率"],["pros","開發新商機"]].map(function(x){return '<button type="button" data-hq="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'+
+  '<div class="btns">'+MED.map(function(m){return '<button type="button" data-hq="M:'+m.k+'" title="'+esc(m.sq)+'">'+esc(m.sh)+'</button>'}).join("")+'</div>'+
+  '<input type="text" class="hqText" placeholder="輸入您要問的話，或按上面的按鈕帶入範例" value="'+esc(hqText[rep.id]||"")+'" aria-label="向'+esc(rep.name)+'提問">'+
+  '<div class="btns"><button type="button" class="primary" data-hqsend="ask">提問</button><button type="button" data-hqsend="warn">發出告警</button></div>'+
+  '<div class="qa" aria-live="polite">';
+  var mine=S.qa.filter(function(x){return x.rep===rep.id});
+  if(!mine.length)h+='<p class="hint" style="margin:0">本次會議還沒有提問。提問中提到預算、授權、需求、時程的字眼，會被當成對應的 B-A-N-T 追問；有落實的話，銷售員下週比較可能補齊。</p>';
+  mine.forEach(function(x){
+   var d=x.deal?byId(x.deal):null;
+   h+='<div class="qq'+(x.kind==="warn"?' w':'')+'"><b>'+(x.kind==="warn"?'告警':'主管')+(d?'（'+esc(d.cust)+'）':'')+'：</b>'+esc(x.q)+'</div><div class="qr"><b>'+esc(rep.name)+'：</b>'+esc(x.a)+'</div>';
+  });
+  h+='</div><p class="hint" style="margin:0">學習領悟力 '+rep.traits.learn+' 分，指導落地率約 '+Math.round(effOf(rep)*100)+'%。</p></div>';
+ });
+ return h;
+}
+function renderPromo(){
+ var h="",pl=promoList();
+ if(!pl.length)h='<p class="hint" style="margin:0">目前沒有「證據已達標、卻還沒推升」的商機。證據判斷同時看 B-A-N-T 與 MEDDICPC：有望交易要 B-A-N-T 3 項、健康度 40% 且經濟決策者與決策流程至少部分掌握；確認交易要 B-A-N-T 4 項、健康度 60% 且經濟決策者已接觸、書面流程已啟動。</p>';
+ pl.forEach(function(x){
+  var d=x.d,hp=Math.round(medHealth(d)*100),nx=d.stage!=="commit"?ST[NEXT[d.stage]].zh:"";
+  h+='<div class="wcard l1" data-id="'+d.id+'"><p><b>'+esc(d.cust)+'（'+f(d.amt)+' 萬，'+ST[d.stage].zh+'）｜'+esc(repOf(d.rep).name)+'</b></p><p>'+
+  (x.kind==="promote"?'B-A-N-T '+bantCount(d)+'／4，MEDDICPC 健康度 '+hp+'%，兩項證據都已達「'+nx+'」的門檻，但已停滯 '+d.stag+' 週，建議提早推升為'+nx+'。':'證據齊備（健康度 '+hp+'%，經濟決策者已接觸、書面流程已啟動），但預計成交仍在 '+qname(d.qid)+'，建議拉進本季並全力收單。')+
+  '</p><div class="tb"><button type="button" data-act="'+x.kind+'">'+(x.kind==="promote"?'推升為'+nx:'拉進本季')+'</button></div></div>';
+ });
+ $("mP").innerHTML=h;
+}
+function medCells(d){
+ return'<div class="mgrid">'+MED.map(function(m){var lv=d.med[m.k];return'<div class="mc l'+lv+'" title="'+esc(m.lv[lv])+'"><b>'+esc(m.sh)+'</b><span>'+MICON[lv]+' '+MLV[lv]+'</span></div>'}).join("")+'</div>';
+}
+function renderRad(){
+ var h="",ord={commit:0,likely:1,lead:2};
+ S.reps.forEach(function(rep){
+  var mine=S.deals.filter(function(d){return d.rep===rep.id&&isOpen(d)});
+  mine.sort(function(a,b){return ord[a.stage]-ord[b.stage]||b.amt-a.amt});
+  h+='<h3 style="margin:10px 0 6px;font-size:15px">'+esc(rep.name)+'（在途 '+mine.length+' 筆）</h3><div class="rad">';
+  mine.forEach(function(d){
+   var hh=medHealth(d),cc=closeConf(d),dg=medDiag(d);
+   h+='<div class="radc"><div class="hd"><b>'+esc(d.cust)+'｜'+f(d.amt)+' 萬</b><span class="sbadge '+d.stage+'">'+ST[d.stage].zh+'</span><span class="hint">預計 '+qname(d.qid)+'</span></div>'+
+   '<div class="hbar" role="img" aria-label="案件健康度 '+Math.round(hh*100)+'%"><i style="width:'+Math.round(hh*100)+'%;background:'+healthColor(hh)+'"></i></div>'+
+   '<div class="hint">健康度 <b>'+Math.round(hh*100)+'%</b>｜B-A-N-T '+bantCount(d)+'／4｜成交日期信心：<span class="'+cc[0]+'">'+cc[1]+'</span></div>'+medCells(d)+
+   (dg.length?'<div class="diag">'+dg.map(function(x){return'<span>・'+esc(x)+'</span>'}).join("")+'</div>':'<div class="hint good">目前沒有明顯盲點。</div>')+'</div>';
+  });
+  h+='</div>';
+ });
+ $("mRad").innerHTML=h;
+}
+function renderSelf(){
+ var h="",ord={commit:0,likely:1,lead:2};
+ S.reps.forEach(function(rep){
+  var opt=optimism(rep),L=rep.traits.learn,mine=S.deals.filter(function(d){return d.rep===rep.id&&isOpen(d)});
+  mine.sort(function(a,b){return ord[a.stage]-ord[b.stage]||b.amt-a.amt});
+  h+='<div><b>'+esc(rep.name)+'（'+esc(rep.style)+'）</b><div class="hint">自評偏樂觀程度約 '+Math.round(opt*100)+' 個百分點</div>';
+  mine.slice(0,3).forEach(function(d){
+   var act=[],real=Math.round(medHealth(d)*100),self=Math.min(100,real+Math.round(opt*100)),gap=self-real;
+   if(missing(d).length&&d.stage==="lead")act.push("先補 B-A-N-T："+missTxt(d)+"。");
+   var n=rep.traits.discipline>=6?2:1;
+   medAsk(d).slice(0,n).forEach(function(k,i){
+    var m=MD[k];
+    act.push(L>=8?m.zh+"："+m.act+"。":(L<=3&&i===0?m.zh+"：先靠老關係問問看，不一定照流程填。":m.zh+"：照主管教的方法補上（"+m.a2+"）。"));
+   });
+   if(!act.length)act.push("證據齊備，下週要求客戶確認簽約時間。");
+   h+='<div class="selfi"><b>'+esc(d.cust)+'（'+f(d.amt)+' 萬，'+ST[d.stage].zh+'）</b>：我評估健康度 '+self+'%；主管用證據檢視為 <b>'+real+'%</b>'+(gap>=12?'，<span class="warn">落差 '+gap+' 點，自評偏樂觀，請拿出證據</span>':'')+'。<br>下週行動：'+act.map(esc).join("")+'</div>';
+  });
+  if(!mine.length)h+='<p class="hint">目前沒有在途商機。</p>';
+  h+='</div>';
+ });
+ $("mSelf").innerHTML=h;
+}
+function renderDealsAndLog(){
+ renderPromo();renderRad();renderSelf();
+ var dh="";
+ S.reps.forEach(function(rep){
+  var rows=S.deals.filter(function(d){return d.rep===rep.id&&(isOpen(d)||(d.moved&&(d.stage==="won"||d.stage==="lost")))});
+  var order={commit:0,likely:1,lead:2,won:3,lost:4};
+  rows.sort(function(a,b){return order[a.stage]-order[b.stage]||b.stag-a.stag||b.amt-a.amt});
+  dh+='<h3 style="margin:10px 0 4px;font-size:15px">'+esc(rep.name)+'（在途 '+rows.filter(isOpen).length+' 筆）</h3><div class="tbl"><table><thead><tr><th>商機名稱</th><th>客戶</th><th>金額（萬）</th><th>商機狀態</th><th>預計成交</th><th>B-A-N-T／MEDDICPC</th><th>本週推進</th><th>狀態說明</th><th>主管動作</th></tr></thead><tbody>';
+  rows.forEach(function(d){
+   var mv;
+   if(d.created===S.week&&S.week>=0&&d.stage==="lead")mv='<span class="good">★ 本週新增</span>';
+   else if(!d.moved)mv='<span class="hint">—</span>';
+   else if(d.moved.type==="adv"||d.moved.type==="won")mv='<span class="good">✓ '+esc(d.moved.text)+'</span>';
+   else if(d.moved.type==="lost")mv='<span class="bad">✗ '+esc(d.moved.text)+'</span>';
+   else if(d.moved.type==="delay")mv='<span class="warn">⏸ '+esc(d.moved.text)+'</span>';
+   else if(d.moved.type==="block")mv='<span class="bad">⛔ '+esc(d.moved.text)+'</span>';
+   else mv='<span class="'+(d.stag>=2?'warn':'hint')+'">— '+esc(d.moved.text)+'</span>';
+   var act=isOpen(d)?'<div class="tb" data-id="'+d.id+'"><button type="button" data-act="boost" aria-pressed="'+d.boost+'">'+(d.boost?'已輔導':'輔導')+'</button><button type="button" data-act="delay">延期</button><button type="button" data-act="drop">放棄</button></div>':'';
+   dh+='<tr class="'+(isOpen(d)&&d.stag>=2?'stalled':'')+'"><td class="n">'+orderNo(d)+'</td><td>'+esc(d.cust)+'</td><td class="n">'+f(d.amt)+'</td><td><span class="sbadge '+d.stage+'">'+ST[d.stage].zh+'</span></td><td>'+qname(d.qid)+(d.qid<Y.qid&&isOpen(d)?' <span class="warn">逾期</span>':'')+(d.pp?'<br><span class="hint">已延期 '+d.pp+' 次</span>':'')+'</td><td style="white-space:nowrap">'+bantBadges(d)+(isOpen(d)&&d.bstag>=2&&missing(d).length?'<br><span class="warn hint">已 '+d.bstag+' 週無進展</span>':'')+(isOpen(d)?'<br><span class="hint">MEDDICPC 健康度 '+Math.round(medHealth(d)*100)+'%</span>':'')+'</td><td>'+mv+'</td><td>'+esc(d.note||"")+'</td><td>'+act+'</td></tr>';
+  });
+  dh+='</tbody></table></div>';
+ });
+ $("mDeals").innerHTML=dh;
+ /* 紀錄 */
+ var lh="";
+ S.log.slice(0,6).forEach(function(e,i){lh+='<div><b>'+e.date+'（第 '+e.week+' 週）</b></div>'+e.lines.map(function(l){return '<div class="'+(i===0?'':'hint')+'">・'+esc(l)+'</div>'}).join("")});
+ $("mLog").innerHTML=lh;
+}
+function kvHtml(s){
+ return '<div class="kv"><span class="a">已成交</span><span class="n">'+f(s.won)+' 萬（'+s.wonN+' 筆）</span><span class="p">'+pct(s.won,s.quota)+'</span>'+
+ '<span class="a">保守（＋確認交易）</span><span class="n">'+f(s.s1)+' 萬</span><span class="p">'+pct(s.s1,s.quota)+'</span>'+
+ '<span class="a">預期（＋有望交易）</span><span class="n">'+f(s.s2)+' 萬</span><span class="p">'+pct(s.s2,s.quota)+'</span>'+
+ '<span class="a">樂觀（＋潛在商機）</span><span class="n">'+f(s.s3)+' 萬</span><span class="p">'+pct(s.s3,s.quota)+'</span></div>';
+}
+
+/* ---------- 矩陣頁 ---------- */
+function range(){
+ var lo=(Y.y-1)*4,hi=Y.qid+3;
+ S.deals.forEach(function(d){if(d.qid<lo)lo=d.qid});
+ S.deals.filter(isOpen).forEach(function(d){if(d.qid>hi)hi=d.qid});
+ return{lo:lo,hi:hi};
+}
+function qOptions(cur){
+ var r=range(),hi=Math.max(r.hi,(Y.y+1)*4+3),h="";
+ for(var q=r.lo;q<=hi;q++)h+='<option value="'+q+'"'+(q===cur?' selected':'')+'>'+qname(q)+'</option>';
+ return h;
+}
+function stageOpts(cur){return ALL5.map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+ST[k].zh+'</option>'}).join("")}
+function repOpts(cur){return S.reps.map(function(r){return '<option value="'+r.id+'"'+(r.id===cur?' selected':'')+'>'+esc(r.name)+'</option>'}).join("")}
+function chip(d){
+ var ed=editing===d.id,over=d.qid<Y.qid,open=ed||!!openCards[d.id];
+ var h='<div class="chip s-'+d.stage+(over?' overdue':'')+'" data-id="'+d.id+'">'+
+ '<div class="fl"><span>客戶名稱</span><b>'+esc(d.cust)+'</b></div>'+
+ '<div class="fl"><span>商機名稱</span><b>'+orderNo(d)+'</b></div>'+
+ '<div class="fl"><span>商機金額</span><b>'+f(d.amt)+' 萬</b></div>'+
+ '<div class="fl"><span>負責業務</span><b>'+esc(repOf(d.rep).name)+'</b></div>'+
+ '<div class="more-row"><button type="button" class="more-btn" data-act="more" aria-expanded="'+open+'" aria-label="'+(open?'收合商機細節':'展開商機細節')+'">'+(open?'▴':'▾')+'</button>'+(over?'<span class="note">已逾期</span>':'')+(d.pp?'<span class="note">已延期 '+d.pp+' 次</span>':'')+'</div>'+
+ '<div class="more-body"'+(open?'':' hidden')+'>'+
+ '<div class="fl"><span>B-A-N-T</span><b class="bkrow">'+bantBadges(d)+'</b></div>'+
+ '<div class="fl"><span>MEDDICPC</span><b class="bkrow" style="color:'+healthColor(medHealth(d))+'">健康度 '+Math.round(medHealth(d)*100)+'%</b></div>'+
+ '<label class="fl"><span>商機狀態</span><select data-f="stage" aria-label="商機狀態">'+stageOpts(d.stage)+'</select></label>'+
+ '<label class="fl col"><span>狀態說明</span><input type="text" data-f="note" value="'+esc(d.note||"")+'" placeholder="填寫說明後按 Enter"></label>'+
+ '<div class="rm">'+(over?'<div class="note">已逾期，請決定去向</div>':'')+(d.pp?'<div class="note">已延期 '+d.pp+' 次</div>':'')+'</div>';
+ if(ed){
+  h+='<div class="edit"><label>客戶名稱<input type="text" maxlength="4" data-f="cust" value="'+esc(d.cust)+'"></label>'+
+  '<label>金額（萬元）<input type="number" min="0" step="10" data-f="amt" value="'+d.amt+'"></label>'+
+  '<label>負責業務<select data-f="rep">'+repOpts(d.rep)+'</select></label>'+
+  '<label>預計成交季度<select data-f="qid">'+qOptions(d.qid)+'</select></label>'+
+  '<label>B 預算<select data-f="bb"><option value="0"'+(d.bant.b?'':' selected')+'>未確認</option><option value="1"'+(d.bant.b?' selected':'')+'>已確認</option></select></label>'+
+  '<label>A 授權<select data-f="ba"><option value="0"'+(d.bant.a?'':' selected')+'>未確認</option><option value="1"'+(d.bant.a?' selected':'')+'>已確認</option></select></label>'+
+  '<label>N 需求<select data-f="bn"><option value="0"'+(d.bant.n===0?' selected':'')+'>未確認</option><option value="1"'+(d.bant.n===1?' selected':'')+'>Nice to have</option><option value="2"'+(d.bant.n===2?' selected':'')+'>Must have</option></select></label>'+
+  '<label>T 時程<select data-f="bt"><option value="0"'+(d.bant.t?'':' selected')+'>未確認</option><option value="1"'+(d.bant.t?' selected':'')+'>已確認</option></select></label>'+
+  MED.map(function(m){return '<label>'+m.L+' '+m.zh+'<select data-f="m_'+m.k+'">'+[0,1,2].map(function(v){return '<option value="'+v+'"'+(d.med[m.k]===v?' selected':'')+'>'+MLV[v]+'</option>'}).join("")+'</select></label>'}).join("")+
+  '<button type="button" data-act="del" class="full">刪除這筆商機</button></div>';
+ }
+ h+='<div class="act"><button type="button" data-act="defer">延期</button><button type="button" data-act="edit" aria-expanded="'+ed+'">'+(ed?'收合':'編輯')+'</button></div></div></div>';
+ return h;
+}
+function mini(d){
+ return '<div class="mini" data-id="'+d.id+'"><div class="m1"><span>'+orderNo(d)+'</span><span>'+f(d.amt)+'</span></div><div class="m2">客戶 '+esc(d.cust)+'｜'+esc(repOf(d.rep).name)+'｜'+d.closed+(d.note?'｜'+esc(d.note):'')+'</div><button type="button" data-act="reopen">還原</button></div>';
+}
+var lastCw=0,lastLo=null,goNow=true;
+function colWidth(){var w=$("hscroll").clientWidth;return Math.max(170,Math.floor((w-174)/4))}
+function placeYtd(){
+ var track=$("track"),ph=$("ph"+Y.qid);if(!ph||!$("hscroll").clientWidth)return;
+ var tr=track.getBoundingClientRect(),pr=ph.getBoundingClientRect();
+ var x=pr.left-tr.left+Y.frac*pr.width,top=$("ytdTop"),line=$("ytdLine");
+ top.style.left=x+"px";top.style.top=(pr.top-tr.top)+"px";
+ var lt=pr.bottom-tr.top;line.style.left=x+"px";line.style.top=lt+"px";line.style.height=Math.max(0,tr.height-lt-4)+"px";
+ top.textContent="YTD "+pad2(Y.m)+"/"+pad2(Y.d);
+}
+function scrollToIndex(i,smooth){
+ var sc=$("hscroll"),step=lastCw+8,max=sc.scrollWidth-sc.clientWidth,left=Math.max(0,Math.min(max,i*step));
+ var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(sc.scrollTo)sc.scrollTo({left:left,behavior:(smooth&&!reduce)?"smooth":"auto"});else sc.scrollLeft=left;
+}
+function renderMatrix(){
+ var sc=$("hscroll");if(!sc.clientWidth)return;
+ var keepIdx=lastCw?Math.round(sc.scrollLeft/(lastCw+8)):null,keepLo=lastLo;
+ var fr=S.fr||"all",deals=S.deals.filter(function(d){return fr==="all"||d.rep===fr});
+ var s=stats(fr),quota=s.quota;
+ $("tTarget").textContent=f(quota);$("tTargetU").textContent=(fr==="all"?"3 位銷售員合計":esc(repOf(fr).name))+"，"+qname(Y.qid);
+ $("tWon").textContent=f(s.won);$("pWon").textContent="占本季目標 "+pct(s.won,quota);$("tWonN").textContent=s.wonN+" 筆";
+ [[s.s1,"tS1"],[s.s2,"tS2"],[s.s3,"tS3"]].forEach(function(p){
+  $(p[1]).textContent=f(p[0]);$("p"+p[1].slice(1)).textContent="占本季目標 "+pct(p[0],quota);var g=$(p[1]+"g");
+  var gap=quota-p[0];g.textContent=quota>0?((gap>0?"距目標還差 ":"超出目標 ")+f(Math.abs(gap))):"";g.className="u "+(gap>0?"warn":"good");
+ });
+ $("ytdInfo").textContent="模擬日期 "+S.date+"｜目前在 "+qname(Y.qid)+"，該季已過 "+Math.round(Y.frac*100)+"%｜年初至今 "+Y.doy+"／"+Y.days+" 天（"+(Math.round(Y.doy/Y.days*1000)/10).toFixed(1)+"%）｜早於本季仍未結案的商機以橘框提醒";
+ var won=deals.filter(function(d){return d.stage==="won"}),lost=deals.filter(function(d){return d.stage==="lost"});
+ $("closedTot").textContent=f(sum(won))+" 萬";$("lostTot").textContent=f(sum(lost))+" 萬";
+ $("closedList").innerHTML=won.length?won.slice().reverse().map(mini).join(""):'<div class="empty">尚無成交商機</div>';
+ $("lostList").innerHTML=lost.length?lost.slice().reverse().map(mini).join(""):'<div class="empty">尚無未能成交商機</div>';
+ var open=deals.filter(isOpen),r=range(),N=r.hi-r.lo+1,cw=colWidth(),track=$("track");
+ track.style.setProperty("--n",N);track.style.setProperty("--cw",cw+"px");
+ var th='<div class="lab"></div>';
+ for(var q=r.lo;q<=r.hi;q++)th+='<div class="ph" id="ph'+q+'"><div class="qh'+(q<Y.qid?' past':'')+(q===Y.qid?' now':'')+'">'+qname(q)+(q===Y.qid?'（本季）':'')+'</div></div>';
+ $("timeline").innerHTML=th;
+ var sh="";
+ ROWS.forEach(function(k){
+  sh+='<div class="gridrow stage"><div class="sname lab"><span class="sw" style="background:'+ST[k].color+'"></span>'+ST[k].en+'<small>（'+ST[k].zh+'）</small></div>';
+  for(var q=r.lo;q<=r.hi;q++){
+   var cell=open.filter(function(d){return d.stage===k&&d.qid===q});
+   sh+='<div class="cell">'+cell.map(chip).join("")+'<div class="csum">'+(cell.length?cell.length+' 筆，小計 '+f(sum(cell)):'—')+'</div></div>';
+  }
+  sh+='</div>';
+ });
+ $("stages").innerHTML=sh;
+ $("rangeInfo").textContent="可左右滑動，範圍 "+qname(r.lo)+" 至 "+qname(r.hi);
+ lastCw=cw;lastLo=r.lo;
+ var c0=Y.qid;open.forEach(function(d){if(d.qid<c0)c0=d.qid});
+ var cs=[],mx=1;
+ for(q=c0;q<=r.hi;q++){var t=sum(open,function(d){return d.qid===q});cs.push([q,t]);if(t>mx)mx=t}
+ var ch="";
+ cs.forEach(function(p){
+  var seg="";ROWS.slice().reverse().forEach(function(k){var a=sum(open,function(d){return d.qid===p[0]&&d.stage===k});seg+='<div style="height:'+(a/mx*180)+'px;background:'+ST[k].color+'" title="'+ST[k].zh+'：'+f(a)+' 萬"></div>'});
+  ch+='<div class="col"><div class="ctot">'+f(p[1])+'</div><div class="stack">'+seg+'</div><div class="clab">'+qname(p[0])+(p[0]===Y.qid?'（現在）':'')+'</div></div>';
+ });
+ $("chart").style.setProperty("--n",cs.length);$("chart").innerHTML=ch;
+ $("chartLegend").innerHTML=ROWS.map(function(k){return '<span><i style="background:'+ST[k].color+'"></i>'+ST[k].zh+'</span>'}).join("");
+ var keepPer=parseInt($("addPer").value,10);$("addPer").innerHTML=qOptions(isNaN(keepPer)?Y.qid:keepPer);
+ if(goNow||keepIdx===null){scrollToIndex(Y.qid-r.lo,false);goNow=false}
+ else scrollToIndex(keepIdx+(keepLo!==null?keepLo-r.lo:0),false);
+ placeYtd();
+}
+
+/* ---------- 團隊頁 ---------- */
+function renderTeam(){
+ var m=S.mgr,h='<div class="person" data-mgrcard="1"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">'+esc(m.name)+'</b><span class="tag">'+esc(m.role)+'｜'+(m.human?'人類扮演':'AI 扮演')+'</span></div>'+
+ '<label class="chk"><input type="checkbox" data-mgr="human"'+(m.human?' checked':'')+'> 人類扮演</label>'+
+ '<p class="hint">預設不勾選（由 AI 扮演）。勾選後，「銷售管理會議」中銷售主管的提問全由您輸入，三位銷售員固定由 AI 扮演並回答。</p>';
+ if(m.human){
+  h+='<p>目前由您擔任銷售主管：到「銷售管理會議」頁，選擇要問的銷售員與商機後提問或發出告警。AI 扮演主管時才使用的「人物特質」與「B-A-N-T」設定在此先隱藏，取消勾選後會恢復。</p>';
+ }else{
+  h+='<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)">人物特質（AI 預設，可自行增修）<textarea rows="4" data-mgr="persona" aria-label="銷售主管人物特質">'+esc(m.persona)+'</textarea></label>'+
+  '<p class="hint">文字中的關鍵詞（例如「嚴格」「直接」「溫和」「鼓勵」）會影響提問與告警的語氣。目前判讀：<b>'+TONE_ZH[toneOf(m.persona)]+'</b>。</p>'+
+  '<label class="chk"><input type="checkbox" data-mgr="bant"'+(m.bant?' checked':'')+'> B-A-N-T</label>'+
+  '<ul class="bantlist">'+BL.map(function(k){return '<li>'+BFULL[k]+'</li>'}).join("")+'</ul>'+
+  '<p class="hint">早期與客戶互動時用來判斷商機能否列為潛在商機並追蹤，推進過程中也用來判斷商機的成熟度。勾選後，主管提問多以 B-A-N-T 為主；潛在商機要確認 2 項才能升為有望交易，有望交易要 3 項才能升為確認交易，確認交易要 4 項才能成交；資訊遲遲沒有進展的商機不能提升、不給加速輔導，並對銷售員發出告警（連續 2 週提醒、3 週告警、4 週以上嚴重告警）。</p>'+
+  '<label class="chk"><input type="checkbox" data-mgr="fc"'+(m.fc!==false?' checked':'')+'> 覆蓋率管理（預看未來四季）</label>'+
+  '<p class="hint">勾選後，主管會預看本季起四個季度的商機覆蓋率：低於目標覆蓋倍數的季度，要求每位銷售員開發預計該季成交的新商機（落地程度看學習領悟力）；近四週新增商機低於每週目標時同樣催促；對證據齊備的商機給加速輔導；連續 2 週沒有新增商機的銷售員會被提醒、告警。數字門檻在本頁最下方的「目標與覆蓋率設定」。</p>'+
+  '<label class="chk"><input type="checkbox" data-mgr="med"'+(m.med!==false?' checked':'')+'> MEDDICPC</label>'+
+  '<ul class="bantlist">'+MED.map(function(x){return '<li>'+x.L+'＝'+x.en+' '+x.zh+'：'+x.sq+'</li>'}).join("")+'</ul>'+
+  '<p class="hint">B-A-N-T 用在早期判斷是否為潛在商機並追蹤；MEDDICPC 用在判斷商機能否往前，甚至提早或推升狀態。每個元素分「未掌握、部分、已確認」，合成案件健康度。勾選後：潛在商機要痛點至少部分掌握、健康度 15%，才能升為有望交易；有望交易要健康度 40%，且經濟決策者與決策流程至少部分掌握，才能升為確認交易；確認交易要健康度 60%，且經濟決策者已直接接觸、書面流程已啟動，才能成交。證據齊備的商機推進較快，並列入「提早／推升建議」；證據遲遲沒有進展則不能提升、不給加速並發出告警。Champion 只有支持度、政治影響力低時，健康度下修 40%；確認交易的書面流程沒啟動，成交日期信心為零。</p>';
+ }
+ h+='</div>';
+ S.reps.forEach(function(r){
+  var s=stats(r.id),tot=s.histWon+s.histLost;
+  h+='<div class="person" data-rep="'+r.id+'"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">'+esc(r.name)+'</b><span class="tag">'+esc(r.role)+'｜'+esc(r.style)+'｜AI 扮演</span></div><p>'+esc(r.persona)+'</p>';
+  TRAITS.forEach(function(t){h+='<div class="trait"><span>'+t[1]+'</span><div class="meter"><i style="width:'+r.traits[t[0]]*10+'%"></i></div><input type="number" min="1" max="10" step="1" data-k="'+t[0]+'" value="'+r.traits[t[0]]+'" aria-label="'+esc(r.name)+t[1]+'"></div>'});
+  h+='<p class="hint">學習領悟力：'+learnBand(r.traits.learn)+'目前主管指導的落地率約 <b>'+Math.round(effOf(r)*100)+'%</b>，累計落地 '+(r.practice||0)+' 次，被主管告警 '+(r.warns||0)+' 次。</p>';
+  h+='<div class="trait"><span>季目標</span><span class="hint">萬元</span><input type="number" min="0" step="50" data-k="quota" value="'+r.quota+'" aria-label="'+esc(r.name)+'季目標"></div>';
+  h+='<p class="hint">累計結案 '+tot+' 筆：成交 '+s.histWon+' 筆（'+f(s.histWonAmt)+' 萬）、未能成交 '+s.histLost+' 筆；實績成交率 '+(tot?Math.round(s.histWon/tot*100)+'%':'尚無資料')+'。</p></div>';
+ });
+ var yy=Y.y,bq=[0,1,2,3].filter(function(i){return yy*4+i<Y.qid});
+ h+='<div class="person" data-cfgbox="1"><b style="font-size:17px">目標與覆蓋率設定</b>'+
+ '<div class="trait"><span>目標覆蓋倍數</span><span class="hint">在途商機 ÷ 缺口</span><input type="number" min="1" max="10" step="0.5" data-cfg="covX" value="'+covX()+'" aria-label="目標覆蓋倍數"></div>'+
+ '<div class="trait"><span>每週新商機目標</span><span class="hint">筆（團隊）</span><input type="number" min="1" max="20" step="1" data-cfg="newT" value="'+(m.newT||3)+'" aria-label="每週新商機目標"></div>'+
+ '<div class="trait"><span>每週推進目標</span><span class="hint">筆（團隊）</span><input type="number" min="1" max="20" step="1" data-cfg="advT" value="'+(m.advT||2)+'" aria-label="每週推進目標"></div>'+
+ '<p class="hint">全年目標＝三位銷售員季目標合計 × 4＝<b>'+f(teamQuota()*4)+'</b> 萬。模擬從 '+qname(Y.qid)+' 才開始，所以本年在這之前的各季已成交金額（團隊合計）由您設定，用來計算即時全年達標率：</p>'+
+ (bq.length?bq.map(function(i){var qq=yy*4+i;return'<div class="trait"><span>'+qname(qq)+' 已成交</span><span class="hint">萬元</span><input type="number" min="0" step="50" data-cfg="base:'+qq+'" value="'+((S.base&&S.base[qq])||0)+'" aria-label="'+qname(qq)+'已成交金額"></div>'}).join(""):'<p class="hint">目前是本年第一季，沒有需要設定的前期金額。</p>')+
+ '<p class="hint">這些預設值（Q1 2,400、Q2 2,600、Q3 2,300 萬）是模擬的起始假設，不是實際業績；修改後從目前這一週立即生效。</p></div>';
+ $("teamBox").innerHTML=h;
+}
+
+/* ---------- 主繪製 ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function render(){
+ Y=info();
+ $("simInfo").innerHTML='<span>模擬日期 <b>'+S.date+'（週五）</b></span><span>第 <b>'+S.week+'</b> 次會議</span><span>目前 <b>'+qname(Y.qid)+'</b> 第 <b>'+Y.wk+'</b> 週</span><span>本季剩餘 <b>'+Y.left+'</b> 次會議</span>';
+ ["meeting","matrix","team"].forEach(function(k){
+  $("p"+k.charAt(0).toUpperCase()+k.slice(1)).style.display=(k===tab)?"flex":"none";
+  $("tab"+k.charAt(0).toUpperCase()+k.slice(1)).setAttribute("aria-selected",k===tab?"true":"false");
+ });
+ var fr=$("fRep");if(fr.options.length!==S.reps.length+1)fr.innerHTML='<option value="all">全部業務</option>'+repOpts("");
+ fr.value=S.fr||"all";
+ if(!$("addRep").options.length)$("addRep").innerHTML=repOpts("")+'<option value="rnd">隨機指派</option>';
+ if(!$("addStage").options.length)$("addStage").innerHTML=stageOpts("lead");
+ if(tab==="meeting")renderMeeting();
+ else if(tab==="matrix")renderMatrix();
+ else renderTeam();
+}
+function commit(){save();render()}
+
+/* ---------- 事件 ---------- */
+function hqHost(el){return el.closest("[data-hqrep]")}
+document.addEventListener("click",function(e){
+ var tb=e.target.closest("[data-tab]");
+ if(tb){tab=tb.dataset.tab;if(tab==="matrix")goNow=true;render();return}
+ var hb=e.target.closest("[data-hq]");
+ if(hb){
+  var host=hqHost(hb),rid=host.dataset.hqrep,did=parseInt(host.querySelector(".hqDeal").value,10)||0,d=did?byId(did):null,k=hb.dataset.hq,txt;
+  var isM=k.indexOf("M:")===0,mk=isM?k.slice(2):"";
+  if(k==="cov")txt="未來四個季度你負責的商機覆蓋率各是多少？哪一季最缺？本週打算新增幾筆商機補上？";
+  else if(k==="pros"){var wq=weakQs().filter(function(r){return r.q>Y.qid||Y.left>=4});txt="本週請你開發 2 筆預計 "+qname(wq.length?wq[0].q:Y.qid+1)+" 成交的新商機，把客戶名單與第一次拜訪日期給我。"}
+  else if(!d)txt=k==="prog"?"本季目標還差多少？打算怎麼補上？":(isM?"這一季你有哪些商機的「"+MD[mk].zh+"」還沒到位？"+MD[mk].sq:"這一季你有哪些商機的"+BS[k]+"還沒確認？");
+  else if(k==="prog")txt=d.cust+" 這週有沒有往前？下一步行動與日期是什麼？";
+  else if(isM)txt=d.cust+" 這筆："+MD[mk].q;
+  else txt=d.cust+" 客戶的"+({b:"預算確認了嗎？額度與來源是什麼？",a:"授權窗口是誰？有簽核權限嗎？",n:"需求是 Must have 還是 Nice to have？",t:"時程是什麼時候？客戶何時動用這筆預算？"})[k];
+  var inp=host.querySelector(".hqText");inp.value=txt;hqText[rid]=txt;inp.focus();return;
+ }
+ var hs=e.target.closest("[data-hqsend]");
+ if(hs){
+  var host2=hqHost(hs),rid2=host2.dataset.hqrep,inp2=host2.querySelector(".hqText"),text=inp2.value.trim();
+  if(!text){inp2.focus();return}
+  var did2=parseInt(host2.querySelector(".hqDeal").value,10)||0;
+  hqSel[rid2]=did2;hqText[rid2]="";
+  askRep(rid2,did2,text,hs.dataset.hqsend);commit();return;
+ }
+ var b=e.target.closest("[data-act]");if(!b)return;
+ var host=b.closest("[data-id]");if(!host)return;
+ var d=byId(parseInt(host.dataset.id,10));if(!d)return;
+ var a=b.dataset.act;
+ if(a==="more"){openCards[d.id]=!openCards[d.id];render();return}
+ if(a==="edit"){editing=editing===d.id?null:d.id;if(editing)openCards[d.id]=true;render();return}
+ if(a==="defer"||a==="delay"){d.qid+=1;d.pp+=1;d.moved={type:"delay",text:"主管決議延期至 "+qname(d.qid)}}
+ else if(a==="boost")d.boost=!d.boost;
+ else if(a==="drop"){d.prev=d.stage;d.stage="lost";d.closed=S.date;d.note="主管決議放棄";d.moved={type:"lost",text:"主管決議放棄"}}
+ else if(a==="reopen"){d.stage=d.prev&&isOpen({stage:d.prev})?d.prev:"commit";d.closed=null}
+ else if(a==="del"){S.deals=S.deals.filter(function(x){return x!==d});editing=null}
+ else if(a==="promote"){
+  var fr0=d.stage,to0=NEXT[fr0];
+  if(to0&&to0!=="won"){d.stage=to0;d.stag=0;d.note=ch(NOTES[to0],d.id+"|"+S.week);d.moved={type:"adv",text:"主管依證據推升："+ST[fr0].zh+" → "+ST[to0].zh};
+   if(S.log[0])S.log[0].lines.push("主管依證據推升 "+repOf(d.rep).name+" 的 "+d.cust+"："+ST[fr0].zh+" → "+ST[to0].zh+"。")}
+ }
+ else if(a==="pull"){d.qid=Y.qid;d.boost=true;d.moved={type:"adv",text:"拉進本季（提早成交）"};if(S.log[0])S.log[0].lines.push("主管把 "+repOf(d.rep).name+" 的 "+d.cust+" 拉進本季，全力收單。")}
+ commit();
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.id==="fRep"){S.fr=t.value;commit();return}
+ if(t.classList&&t.classList.contains("hqDeal")){hqSel[hqHost(t).dataset.hqrep]=parseInt(t.value,10)||0;return}
+ if(t.dataset&&t.dataset.mgr){
+  if(t.dataset.mgr==="persona")S.mgr.persona=t.value.trim()||defaultTeam().mgr.persona;
+  else S.mgr[t.dataset.mgr]=t.checked;
+  commit();return;
+ }
+ if(t.dataset&&t.dataset.cfg){
+  var ck=t.dataset.cfg,cv=n(t.value);
+  if(ck.indexOf("base:")===0){if(!S.base)S.base={};S.base[parseInt(ck.slice(5),10)]=cv}
+  else if(ck==="covX")S.mgr.covX=cv>0?cv:3;
+  else S.mgr[ck]=Math.max(1,Math.round(cv)||1);
+  commit();return;
+ }
+ var tp=t.closest("[data-rep]");
+ if(tp&&t.dataset.k){
+  var rep=repOf(tp.dataset.rep),v=n(t.value);
+  if(t.dataset.k==="quota")rep.quota=v;else rep.traits[t.dataset.k]=Math.min(10,Math.max(1,Math.round(v)||1));
+  commit();return;
+ }
+ if(!t.dataset.f)return;
+ var host=t.closest("[data-id]"),d=host&&byId(parseInt(host.dataset.id,10));if(!d)return;
+ var k=t.dataset.f;
+ if(k==="stage"){
+  var old=d.stage,ns=t.value;
+  if(ns==="won"||ns==="lost"){if(isOpen(d)){d.prev=old}d.closed=S.date}else d.closed=null;
+  d.stage=ns;
+ }
+ else if(k==="note")d.note=t.value.trim();
+ else if(k==="amt")d.amt=n(t.value);
+ else if(k==="rep")d.rep=t.value;
+ else if(k==="qid")d.qid=parseInt(t.value,10);
+ else if(k==="cust"){var v=t.value.trim().toUpperCase();if(CUST_RE.test(v))d.cust=v}
+ else if(k==="bb")d.bant.b=parseInt(t.value,10)||0;
+ else if(k==="ba")d.bant.a=parseInt(t.value,10)||0;
+ else if(k==="bt")d.bant.t=parseInt(t.value,10)||0;
+ else if(k==="bn")d.bant.n=parseInt(t.value,10)||0;
+ else if(k.indexOf("m_")===0)d.med[k.slice(2)]=parseInt(t.value,10)||0;
+ commit();
+});
+$("addBtn").addEventListener("click",function(){
+ var cust=$("addCust").value.trim().toUpperCase(),amt=n($("addAmt").value),err=$("addErr");
+ if(!CUST_RE.test(cust)){err.textContent="客戶名稱需為 1 個英文字母加 3 位數字，例如 A001。";$("addCust").focus();return}
+ if(!amt){err.textContent="請填入大於 0 的商機金額。";$("addAmt").focus();return}
+ if(!nextSeq(S.date)){err.textContent="同一天的商機已滿 99 筆，請先進入下一週。";return}
+ var rep=$("addRep").value==="rnd"?pick(S.reps).id:$("addRep").value,st=$("addStage").value;
+ var d=mkDeal({cust:cust,date:S.date,amt:amt,stage:st,rep:rep,qid:parseInt($("addPer").value,10),note:$("addNote").value.trim(),created:S.week,bant:fillBant(st),med:fillMed(st)});
+ if(st==="won"||st==="lost"){d.closed=S.date;d.prev="commit"}
+ $("addCust").value="";$("addAmt").value="";$("addNote").value="";
+ err.textContent="已新增，商機名稱為 "+orderNo(d)+"，負責業務 "+repOf(rep).name+"。";
+ commit();
+});
+document.addEventListener("input",function(e){var t=e.target;if(t.classList&&t.classList.contains("hqText"))hqText[hqHost(t).dataset.hqrep]=t.value});
+document.addEventListener("keydown",function(e){
+ var t=e.target;
+ if(e.key==="Enter"&&t.classList&&t.classList.contains("hqText")){e.preventDefault();var b=hqHost(t).querySelector('[data-hqsend="ask"]');if(b)b.click()}
+});
+$("btnNext").addEventListener("click",function(){advanceWeek();goNow=false;commit()});
+/* ---------- 業務會議週報（PDF） ---------- */
+function loadScript(src){return new Promise(function(ok,ng){var e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=function(){ng(new Error("載入失敗："+src))};document.head.appendChild(e)})}
+function ensurePdfLibs(){
+ var jobs=[];
+ if(!window.html2canvas)jobs.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"));
+ if(!(window.jspdf&&window.jspdf.jsPDF))jobs.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"));
+ return Promise.all(jobs);
+}
+function fixColors(doc){
+ var cv=document.createElement("canvas");cv.width=cv.height=1;var cx=cv.getContext("2d",{willReadFrequently:true});
+ function rgba(c){cx.clearRect(0,0,1,1);cx.fillStyle="#000";cx.fillStyle=c;cx.fillRect(0,0,1,1);var d=cx.getImageData(0,0,1,1).data;return"rgba("+d[0]+","+d[1]+","+d[2]+","+(d[3]/255).toFixed(3)+")"}
+ var props=["color","backgroundColor","borderTopColor","borderRightColor","borderBottomColor","borderLeftColor","outlineColor"];
+ var w=doc.defaultView;
+ doc.querySelectorAll(".rpt, .rpt *").forEach(function(el){
+  var cs=w.getComputedStyle(el);
+  props.forEach(function(k){var v=cs[k];if(v&&v.indexOf("color(")>=0)el.style[k]=rgba(v)});
+  var bi=cs.backgroundImage;if(bi&&bi!=="none"&&bi.indexOf("color(")>=0)el.style.backgroundImage="none";
+  var bs=cs.boxShadow;if(bs&&bs.indexOf("color(")>=0)el.style.boxShadow="none";
+ });
+}
+function rptBlocks(){
+ var human=!!S.mgr.human,tm=ym("all"),cur=qm(Y.qid,"all"),blocks=[];
+ var pend="";function add(html,cls){if(/^<div class="rh">/.test(html)&&html.indexOf("</div>")===html.length-6){pend+=html;return}var d=document.createElement("div");d.className="rb"+(cls?" "+cls:"");d.innerHTML=pend+html;pend="";blocks.push(d);return d}
+ function addKids(src,filterFn){
+  var c=document.createElement("div");c.innerHTML=src;
+  c.querySelectorAll("button,input,select,textarea,.tb").forEach(function(x){x.remove()});
+  c.querySelectorAll("details").forEach(function(x){x.setAttribute("open","")});
+  Array.prototype.slice.call(c.children).forEach(function(k){if(!filterFn||filterFn(k))add(k.outerHTML)});
+ }
+ var isTab=tab==="matrix"||tab==="team";
+ function head(t,sub){add('<div class="rtitle"><h1>'+t+'</h1><div class="sub" style="max-width:none">智享數位資通｜模擬日期 <b>'+S.date+'（週五）</b>｜第 <b>'+S.week+'</b> 次會議｜'+qname(Y.qid)+' 第 '+Y.wk+' 週'+(sub?'｜'+sub:'')+'</div></div>')}
+ function flat(html){
+  var c=document.createElement("div");c.innerHTML=html;
+  c.querySelectorAll("button,.tb").forEach(function(x){x.remove()});
+  c.querySelectorAll("input").forEach(function(x){
+   var t=x.type==="checkbox"?(x.hasAttribute("checked")?"☑":"☐"):'<b>'+esc(x.getAttribute("value")||"")+'</b>';
+   var sp=document.createElement("span");sp.innerHTML=t;x.replaceWith(sp)});
+  c.querySelectorAll("textarea").forEach(function(x){var d=document.createElement("div");d.style.cssText="border:1px solid #d5dde7;border-radius:6px;padding:6px 8px;white-space:pre-wrap";d.textContent=x.textContent;x.replaceWith(d)});
+  c.querySelectorAll("select").forEach(function(x){var sp=document.createElement("b");sp.textContent=x.options[x.selectedIndex]?x.options[x.selectedIndex].text:"";x.replaceWith(sp)});
+  c.querySelectorAll("details").forEach(function(x){x.setAttribute("open","")});
+  return c;
+ }
+ if(tab==="matrix"){
+  renderMatrix();
+  var fr=S.fr||"all",frn=fr==="all"?"全部業務":repOf(fr).name,deals=S.deals.filter(function(d){return fr==="all"||d.rep===fr}),open=deals.filter(isOpen),r=range();
+  head("商機矩陣報告","負責業務：<b>"+esc(frn)+"</b>");
+  add('<div class="rh">一、本季摘要</div>');addKids('<div class="tiles">'+document.querySelector("#pMatrix .tiles").innerHTML+'</div>');
+  add('<div class="rh">二、商機矩陣（在途商機，依狀態與預計成交季度）</div>');
+  add('<p class="hint" style="margin:0">'+esc($("ytdInfo").textContent)+'</p>');
+  var qs=[];for(var q=r.lo;q<=r.hi;q++){if((q>=Y.qid&&q<=Y.qid+3)||open.some(function(d){return d.qid===q}))qs.push(q)}
+  for(var i=0;i<qs.length;i+=5){
+   var part=qs.slice(i,i+5),t='<table class="mx" style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px"><colgroup><col style="width:130px">'+part.map(function(){return'<col>'}).join("")+'</colgroup><thead><tr><th style="border:1px solid #d5dde7;background:#eef3f8;padding:5px"></th>'+part.map(function(q){return'<th style="border:1px solid #d5dde7;background:'+(q===Y.qid?'#dcebf7':'#eef3f8')+';padding:5px">'+qname(q)+(q===Y.qid?'（本季）':'')+'</th>'}).join("")+'</tr></thead><tbody>';
+   ROWS.forEach(function(k){
+    t+='<tr><td style="border:1px solid #d5dde7;padding:5px;vertical-align:top;font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:'+ST[k].color+'"></span>'+ST[k].zh+'<br><small style="font-weight:400;color:#5b6b80">'+ST[k].en+'</small></td>';
+    part.forEach(function(q){
+     var cell=open.filter(function(d){return d.stage===k&&d.qid===q});
+     t+='<td style="border:1px solid #d5dde7;padding:4px;vertical-align:top">'+cell.map(function(d){return'<div style="border:1px solid #d5dde7;border-left:4px solid '+ST[k].color+';border-radius:5px;padding:2px 5px;margin:0 0 4px"><b>'+esc(d.cust)+'</b>｜'+f(d.amt)+' 萬<br><small style="color:#5b6b80">'+esc(repOf(d.rep).name)+'｜'+orderNo(d)+'</small></div>'}).join("")+'<div style="color:#5b6b80;font-size:12px">'+(cell.length?cell.length+' 筆，小計 '+f(sum(cell))+' 萬':'—')+'</div></td>';
+    });
+    t+='</tr>';
+   });
+   add(t+'</tbody></table>');
+  }
+  var won=deals.filter(function(d){return d.stage==="won"}),lost=deals.filter(function(d){return d.stage==="lost"});
+  add('<div class="rh">三、成交與未能成交</div>');
+  add('<p style="margin:0"><b>Revenue／Closed-Deal 營收／成交：'+won.length+' 筆，合計 '+f(sum(won))+' 萬</b></p>');
+  if(won.length)addKids('<div class="lst">'+won.slice().reverse().map(mini).join("")+'</div>',function(){return true});
+  add('<p style="margin:0"><b>LOST／NO-GO 未能成交：'+lost.length+' 筆，合計 '+f(sum(lost))+' 萬</b></p>');
+  if(lost.length)addKids('<div class="lst">'+lost.slice().reverse().map(mini).join("")+'</div>',function(){return true});
+  add('<div class="rh">四、各季待結案金額（名目金額，依狀態堆疊）</div>');
+  add($("chart").outerHTML+'<div class="legend" style="margin-top:8px">'+$("chartLegend").innerHTML+'</div>');
+  return blocks;
+ }
+ if(tab==="team"){
+  renderTeam();
+  head("團隊設定報告","主管：<b>"+esc(S.mgr.name)+(S.mgr.human?'（人類扮演）':'（AI 扮演）')+"</b>");
+  var kids=Array.prototype.slice.call(flat($("teamBox").innerHTML).children),ttl=["銷售主管","","","","目標與覆蓋率設定"];
+  var nm=["一、銷售主管"];S.reps.forEach(function(x,i){nm.push((["二","三","四","五"][i])+"、銷售員 "+esc(x.name))});nm.push("六、目標與覆蓋率設定");
+  kids.forEach(function(k,i){add('<div class="rh">'+(nm[i]||"")+'</div>');add(k.outerHTML)});
+  return blocks;
+ }
+ renderMeeting();
+ add('<div class="rtitle"><h1>業務會議週報</h1><div class="sub" style="max-width:none">智享數位資通｜銷售主管 '+esc(S.mgr.name)+(human?'（人類扮演）':'（AI 扮演）')+'｜模擬日期 <b>'+S.date+'（週五）</b>｜第 <b>'+S.week+'</b> 次會議｜'+qname(Y.qid)+' 第 '+Y.wk+' 週，本季剩餘 '+Y.left+' 次會議</div><div class="hint" style="margin-top:6px">摘要：即時全年達標率 <b>'+pct(tm.won,tm.T)+'</b>（全年預期 '+pct(tm.exp,tm.T)+'）｜全年商機覆蓋 <b>'+covTxt(tm.cov)+'</b>｜本季達標率 <b>'+pct(cur.won,cur.T)+'</b>｜本季商機覆蓋 <b>'+covTxt(cur.cov)+'</b>。達標率＝已成交 ÷ 目標；覆蓋率＝在途商機金額 ÷ 尚未達成的缺口，皆為實際金額，不乘機率。</div></div>');
+ add('<div class="rh">一、本週摘要</div>');addKids('<div class="tiles">'+$("mTiles").innerHTML+'</div>');
+ add('<div class="rh">二、目標達成與商機覆蓋（本季起未來四季）</div>');addKids($("mCov").innerHTML);
+ add('<div class="rh">三、團隊合計與各銷售員本季進展</div>');addKids($("mReps").innerHTML);
+ if(human){
+  add('<div class="rh">四、主管（人類）提問與銷售員回答</div>');
+  var any=false;
+  S.reps.forEach(function(rep){
+   var mine=S.qa.filter(function(x){return x.rep===rep.id});if(!mine.length)return;any=true;
+   add('<div><b>'+esc(rep.name)+'</b>（學習領悟力 '+rep.traits.learn+' 分，指導落地率約 '+Math.round(effOf(rep)*100)+'%）'+mine.map(function(x){var d=x.deal?byId(x.deal):null;return'<div class="qq'+(x.kind==="warn"?' w':'')+'"><b>'+(x.kind==="warn"?'告警':'主管')+(d?'（'+esc(d.cust)+'）':'')+'：</b>'+esc(x.q)+'</div><div class="qr"><b>'+esc(rep.name)+'：</b>'+esc(x.a)+'</div>'}).join("")+'</div>');
+  });
+  if(!any)add('<p class="hint">本次會議主管（人類）尚未提問。</p>');
+ }else{
+  add('<div class="rh">四、主管提問清單</div>');addKids($("mQ").innerHTML);
+ }
+ if($("secW").style.display!=="none"){add('<div class="rh">五、商機狀態告警</div>');addKids($("mW").innerHTML)}
+ add('<div class="rh">六、提早推升與拉進本季建議</div>');addKids($("mP").innerHTML);
+ add('<div class="rh">七、案件健康度雷達（MEDDICPC）</div>');addKids($("mRad").innerHTML);
+ add('<div class="rh">八、銷售員會前自評與下週行動</div>');addKids($("mSelf").innerHTML);
+ var lg=S.log&&S.log[0];
+ add('<div class="rh">九、本週變化紀錄</div>');
+ add('<ul style="margin:0;padding-left:20px">'+((lg&&lg.lines)||["本週沒有變化。"]).map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>');
+ if(pend){add("<div></div>")}
+ return blocks;
+}
+function makeReport(){
+ var btn=$("btnReport"),msg=$("rptMsg");
+ function say(h){msg.innerHTML=h;msg.style.display=h?"":"none"}
+ btn.disabled=true;btn.textContent="產生中…";say("正在產生"+(tab==="matrix"?"商機矩陣報告":tab==="team"?"團隊設定報告":"週報")+" PDF，請稍候…");
+ var root=null;
+ ensurePdfLibs().then(function(){
+  var blocks=rptBlocks();
+  root=document.createElement("div");root.className="rpt";blocks.forEach(function(b){root.appendChild(b)});document.body.appendChild(root);
+  var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  var PW=210,PH=297,M=8,CW=PW-2*M,CH=PH-2*M-6,y=M,pages=1,fontsReady=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  return fontsReady.then(function(){
+   var chain=Promise.resolve();
+   blocks.forEach(function(b){
+    chain=chain.then(function(){return window.html2canvas(b,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,onclone:function(d){fixColors(d)}})}).then(function(cv){
+     var h=cv.height*CW/cv.width;
+     if(h<=CH){
+      if(y+h>M+CH){doc.addPage();pages++;y=M}
+      doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",M,y,CW,h);y+=h;
+     }else{
+      /* 太高的區塊：分頁切片 */
+      var perPx=Math.floor(CH*cv.width/CW),off=0;
+      if(y>M+CH*0.7){doc.addPage();pages++;y=M}
+      while(off<cv.height){
+       var avail=(M+CH-y)*cv.width/CW,sl=Math.min(cv.height-off,Math.max(40,Math.floor(avail)));
+       var c2=document.createElement("canvas");c2.width=cv.width;c2.height=sl;c2.getContext("2d").drawImage(cv,0,off,cv.width,sl,0,0,cv.width,sl);
+       var sh=sl*CW/cv.width;doc.addImage(c2.toDataURL("image/jpeg",0.92),"JPEG",M,y,CW,sh);y+=sh;off+=sl;
+       if(off<cv.height){doc.addPage();pages++;y=M}
+      }
+     }
+    });
+   });
+   return chain.then(function(){
+    for(var i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(i+" / "+pages,PW/2,PH-4,{align:"center"})}
+    var name=(tab==="matrix"?"商機矩陣報告_":tab==="team"?"團隊設定報告_":"業務會議週報_")+S.date+"_第"+S.week+"次會議.pdf",blob=doc.output("blob"),url=URL.createObjectURL(blob);
+    var viaClaude=false;
+    return (window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null)).then(function(dl){
+     if(!dl||!dl.save)return false;
+     return dl.save({filename:name,data:blob}).then(function(){return true},function(){return doc.output("arraybuffer"),dl.save({filename:name,data:doc.output("arraybuffer")}).then(function(){return true},function(){return false})});
+    }).catch(function(){return false}).then(function(ok){
+     if(!ok){try{doc.save(name)}catch(e){}}
+     say((tab==='matrix'?'商機矩陣報告':tab==='team'?'團隊設定報告':'週報')+'已產生（共 '+pages+' 頁）。若沒有自動下載，<a href="'+url+'" download="'+name+'" target="_blank" rel="noopener"><b>請按這裡下載 PDF</b></a>。');
+    });
+   });
+  });
+ }).catch(function(e){say('<span class="bad">產生週報失敗：'+esc(e&&e.message?e.message:String(e))+'。請確認網路可連線後再試一次。</span>')}).then(function(){
+  if(root&&root.parentNode)root.parentNode.removeChild(root);
+  btn.disabled=false;btn.textContent="產生報告";render();
+ });
+}
+$("btnReport").addEventListener("click",makeReport);
+$("btnReset").addEventListener("click",function(){newSim((Math.random()*4294967296)>>>0);goNow=true;editing=null;commit()});
+$("qPrev").addEventListener("click",function(){var sc=$("hscroll");scrollToIndex(Math.round(sc.scrollLeft/(lastCw+8))-1,true)});
+$("qNext").addEventListener("click",function(){var sc=$("hscroll");scrollToIndex(Math.round(sc.scrollLeft/(lastCw+8))+1,true)});
+$("qNow").addEventListener("click",function(){scrollToIndex(Y.qid-lastLo,true)});
+$("hscroll").addEventListener("keydown",function(e){
+ if(e.target!==$("hscroll"))return;
+ if(e.key==="ArrowRight"){e.preventDefault();$("qNext").click()}
+ else if(e.key==="ArrowLeft"){e.preventDefault();$("qPrev").click()}
+});
+var lastW=0;
+if(window.ResizeObserver)new ResizeObserver(function(){var w=$("hscroll").clientWidth;if(w&&w!==lastW){lastW=w;if(tab==="matrix")render()}}).observe($("hscroll"));
+window.addEventListener("load",placeYtd);
+
+/* ---------- 啟動 ---------- */
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.deals&&o.reps&&o.date)S=o}}catch(e){}
+if(!S)newSim(20261002);else migrate();
+render();
+})();
+
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}
+</script>
+</body>
+</html>

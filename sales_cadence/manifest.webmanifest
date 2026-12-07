@@ -1,0 +1,33 @@
+{
+  "name": "商機預測與管理",
+  "short_name": "商機管理",
+  "description": "銷售管理週會模擬：商機預測、覆蓋率管理與業務會議週報",
+  "id": "/sales_cadence/",
+  "start_url": "/sales_cadence/?source=pwa",
+  "scope": "/sales_cadence/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#0b4f82",
+  "theme_color": "#0b4f82",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
