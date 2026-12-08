@@ -40,6 +40,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #overBox{background:#0006}
 #overBox .box{text-align:center}
 #overMsg{font-size:24px;font-weight:900;margin:4px 0 12px}
+.tut-panel{position:absolute;top:128px;width:clamp(190px,21vw,290px);display:none;flex-direction:column;background:var(--hud);border-radius:12px;backdrop-filter:blur(4px);overflow:hidden;font-size:13px;line-height:1.5;border:1px solid var(--line)}
+body.tut .tut-panel{display:flex}
+#tutL{left:8px;bottom:56px}#tutR{right:8px;bottom:120px}
+.tut-panel h3{margin:0;padding:7px 10px;font-size:14px;background:var(--tag);flex:none}
+.tbody{overflow-y:auto;padding:4px 9px;flex:1;min-height:0;overscroll-behavior:contain}
+.te{border-bottom:1px dashed var(--line);padding:6px 0}
+.th{font-weight:800}.tl{margin-top:2px;font-weight:700;color:#0b7a8a}
+:root[data-theme=dark] .tl{color:#7fe0ee}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] .tl{color:#7fe0ee}}
+.ts2,.tt{opacity:.85;font-size:12px;margin-top:2px}
+.tw{background:#ff3b3024;border:1px solid #ff3b30;border-radius:8px;padding:5px 7px;margin-top:5px;font-weight:600}
+.tok{color:#1a9a4a;margin-top:4px;font-weight:700}
+.ts{margin:4px 0;padding-left:7px;border-left:4px solid}
+.ts.s1{border-color:#1ec8ff}.ts.s2{border-color:#a98bff}
+@media(max-width:900px){.tut-panel{top:auto;bottom:8px;width:calc(50% - 12px);height:36vh}#tutL{left:8px}#tutR{right:8px;bottom:8px}body.tut #log{display:none}body.tut #hover{display:none}}
 @media(max-width:640px){h1 small{display:none}#hover{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -52,12 +67,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <body>
 <header>
   <h1>三國象棋 3D<small>吃子真打版</small></h1>
-  <div class="row"><button class="alt" id="undoBtn">悔棋</button><button class="alt" id="viewBtn">視角：紅方</button><button class="alt" id="setBtn">設定</button><button id="newBtn">重新開始</button></div>
+  <div class="row"><button class="alt" id="undoBtn">悔棋</button><button class="alt" id="tutBtn">教學：開</button><button class="alt" id="viewBtn">視角：紅方</button><button class="alt" id="setBtn">設定</button><button id="newBtn">重新開始</button></div>
 </header>
 <div id="view">
   <div class="hud" id="hudTop"><div><span class="chip red" id="chipH"></span><span class="chip blk" id="chipA"></span></div><div id="status"></div><div id="stat"></div></div>
   <div class="hud" id="hover">點選棋子走棋；3D 模式可拖曳旋轉視角</div>
   <div class="hud" id="log"></div>
+  <aside class="tut-panel" id="tutL"><h3>🔎 對手棋步解讀・警告</h3><div class="tbody" id="tutLB"></div></aside>
+  <aside class="tut-panel" id="tutR"><h3>💡 我的建議（接下來兩步）</h3><div class="tbody" id="tutRB"></div></aside>
 </div>
 <div id="overBox"><div class="box"><div id="overMsg"></div><div class="row"><button id="againBtn">再來一局</button><button class="alt" id="closeOver">看棋盤</button></div></div></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
@@ -1113,7 +1130,7 @@ function confetti(){
 <script>
 /* ================= 遊戲流程與介面 ================= */
 const $=id=>document.getElementById(id);
-const S={mode:'3d',board:null,turn:'r',human:'r',level:'normal',history:[],busy:false,over:false,sel:null,targets:[],last:null,speedMode:'full',sound:true,theme:'auto',log:[],stats:{w:0,l:0,d:0},counted:null,thinking:false,gid:0,viewIdx:0,checkKing:null};
+const S={mode:'3d',board:null,turn:'r',human:'r',level:'normal',history:[],busy:false,over:false,sel:null,targets:[],last:null,speedMode:'full',sound:true,theme:'auto',log:[],stats:{w:0,l:0,d:0},counted:null,thinking:false,gid:0,viewIdx:0,checkKing:null,plies:[],tutor:undefined};
 
 /* ---- 音效 ---- */
 const SFX=(()=>{
@@ -1152,10 +1169,10 @@ window.SFX=SFX;
 
 /* ---- 設定 ---- */
 function loadSettings(){
-  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme','mode'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});if(S.mode==='2d')S.mode='mini';}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('xq3d_settings')||'null');if(s){['human','level','speedMode','sound','theme','mode','tutor'].forEach(k=>{if(s[k]!==undefined)S[k]=s[k];});if(S.mode==='2d')S.mode='mini';}}catch(e){}
   try{const st=JSON.parse(localStorage.getItem('xq3d_stats')||'null');if(st)S.stats=st;}catch(e){}
 }
-function saveSettings(){try{localStorage.setItem('xq3d_settings',JSON.stringify({human:S.human,level:S.level,speedMode:S.speedMode,sound:S.sound,theme:S.theme,mode:S.mode}));}catch(e){}}
+function saveSettings(){try{localStorage.setItem('xq3d_settings',JSON.stringify({human:S.human,level:S.level,speedMode:S.speedMode,sound:S.sound,theme:S.theme,mode:S.mode,tutor:S.tutor}));}catch(e){}}
 function saveStats(){try{localStorage.setItem('xq3d_stats',JSON.stringify(S.stats));}catch(e){}}
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',S.theme);
@@ -1187,16 +1204,249 @@ function updateStatusText(){
   else setStatus('輪到電腦…');
 }
 
+/* ================= 教學系統：棋譜辨識、建議與警告 ================= */
+const CNUM=['','一','二','三','四','五','六','七','八','九'];
+const numTxt=(s,n)=>s==='r'?CNUM[n]:String.fromCharCode(0xFF10+n);
+const colNo=(s,c)=>s==='r'?9-c:c+1;
+function notate(b,m){ // 中文縱線記譜：炮二平五、馬８進７…
+  const [fr,fc,tr,tc]=m,p=b[fr][fc],s=p.s,t=p.t,nm=TYPE_NAME[s][t];
+  const fwd=s==='r'?-1:1,dr=(tr-fr)*fwd;
+  const dir=dr>0?'進':dr<0?'退':'平';
+  const same=[];for(let r=0;r<ROWS;r++){const q=b[r][fc];if(q&&q.s===s&&q.t===t)same.push(r);}
+  let head;
+  if(same.length>1){
+    same.sort((x,y)=>(x-y)*fwd*-1); // 越前面（靠近敵方）越前
+    const idx=same.indexOf(fr),n=same.length;
+    const pre=n===2?(idx===0?'前':'後'):(idx===0?'前':idx===n-1?'後':(n===3?'中':CNUM[idx+1]));
+    head=pre+nm;
+  }else head=nm+numTxt(s,colNo(s,fc));
+  const tgt=(dir==='平'||t==='H'||t==='E'||t==='A')?colNo(s,tc):Math.abs(dr);
+  return head+dir+numTxt(s,tgt);
+}
+function parseNot(b,s,str){return legalMoves(b,s).find(m=>notate(b,m)===str)||null;}
+/* 常見開局棋譜（簡化版，僅供學習參考）；w 為相對熱門程度 */
+const BOOK=[
+ {name:'中炮對屏風馬',w:36,moves:['炮二平五','馬８進７','馬二進三','車９平８','車一平二','馬２進３','兵七進一','卒７進１','車二進六','炮８平９'],
+  c:['架起當頭炮，炮鎮中路，直指對方中卒，是最常見的進攻開局。','屏風馬：出右馬，與另一匹馬形成屏風，防守穩健。','紅馬跳出，保護中兵並準備出車。','黑車出動，爭奪肋道。','紅右車開出，搶佔二路線。','黑左馬也跳出，屏風馬成形。','挺七兵，開通右馬路線，爭取先機。','黑挺７卒，活通馬路並限制紅馬。','車過河壓制對方陣腳，是「中炮七兵過河車」的典型走法。','黑炮平邊，避開車的壓迫、準備反擊。']},
+ {name:'中炮對順炮',w:22,moves:['炮二平五','炮８平５','馬二進三','馬８進７','車一平二','車９進１','車二進四','車９平４'],
+  c:['先架當頭炮。','順炮：黑方也架中炮，雙方炮口相對，形勢尖銳。','紅馬護中兵，保持中路壓力。','黑馬出動，護住中卒。','紅右車開出。','黑車先進一步，準備橫移（橫車）。','紅車巡河，掌控河界。','黑車平到肋道，爭奪局面（橫車）。']},
+ {name:'中炮對列炮',w:12,moves:['炮二平五','炮２平５','馬二進三','馬２進３','車一平二','車１進１'],
+  c:['先架當頭炮。','列炮：黑方左炮也平中，雙方各一炮對峙，先手往往佔優。','紅馬跳出護中兵。','黑左馬跳出，護中卒。','紅車開出。','黑左車進一，準備出動。']},
+ {name:'中炮對反宮馬',w:10,moves:['炮二平五','馬８進７','馬二進三','馬２進３','車一平二','炮８平６'],
+  c:['先架當頭炮。','黑方先出右馬，準備變化。','紅馬跳出護中兵。','黑左馬跳出。','紅車開出。','反宮馬：黑炮平到士角，守中帶攻，靈活多變。']},
+ {name:'仙人指路對卒底炮',w:8,moves:['兵七進一','炮８平３'],
+  c:['仙人指路：挺七兵，試探對方意圖，進可攻退可守。','卒底炮：黑炮平到卒底，著眼反擊。']},
+ {name:'飛相局',w:5,moves:['相三進五','卒７進１'],
+  c:['飛相局：先固守後反擊，走法穩健。','黑挺７卒，搶先爭取空間。']},
+ {name:'起馬局',w:4,moves:['馬二進三','卒７進１'],
+  c:['起馬局：先出馬，靈活待變，可轉入多種佈局。','黑挺７卒，搶先活通馬路。']},
+ {name:'士角炮',w:3,moves:['炮二平六','馬８進７'],
+  c:['士角炮：炮平士角，先守後攻，變化靈活。','黑出右馬，穩健應對。']}
+];
+(function validateBook(){ // 逐步驗證棋譜在引擎上是合法的，不合法的整條移除
+  for(let i=BOOK.length-1;i>=0;i--){
+    const L=BOOK[i];let b=initialBoard(),ok=true;
+    for(let k=0;k<L.moves.length;k++){
+      const s=k%2===0?'r':'b',m=parseNot(b,s,L.moves[k]);
+      if(!m){ok=false;L.bad=k;break;}
+      applyMove(b,m);
+    }
+    if(!ok){console.warn('棋譜不合法，已略過',L.name,L.bad,L.moves[L.bad]);BOOK.splice(i,1);}
+  }
+})();
+const matchBook=nots=>BOOK.filter(L=>L.moves.length>=nots.length&&nots.every((x,i)=>L.moves[i]===x));
+
+/* ---- 戰術工具 ---- */
+const pName=p=>{const F=V.figs[p.id];return `${F?F.spec.name:''}（${TYPE_NAME[p.s][p.t]}）`;};
+function attackList(b,s){ // s 方所有「吃子」著法，附：被吃子是否有根、淨得分
+  const res=[];
+  for(const m of legalMoves(b,s)){
+    const v=b[m[2]][m[3]];if(!v)continue;
+    const att=b[m[0]][m[1]];
+    const cap=applyMove(b,m);let defended=false;
+    for(const r of genMoves(b,oppS(s))){
+      if(r[2]===m[2]&&r[3]===m[3]){const c2=applyMove(b,r);const bad=inCheck(b,oppS(s));undoMove(b,r,c2);if(!bad){defended=true;break;}}
+    }
+    undoMove(b,m,cap);
+    res.push({m,att,vic:v,defended,net:VAL[v.t]-(defended?VAL[att.t]:0)});
+  }
+  return res;
+}
+function explain(b0,m){ // 一句話說明這步棋的用意
+  const p=b0[m[0]][m[1]],s=p.s,t=p.t,q=b0[m[2]][m[3]],home=s==='r'?9:0;
+  const b=cloneBoard(b0);applyMove(b,m);const out=[];
+  if(q)out.push(`吃掉對方的${TYPE_NAME[q.s][q.t]}`);
+  if(inCheck(b,oppS(s)))out.push('將軍，逼對方應將');
+  if(t==='C'&&m[3]===4&&!q&&m[1]!==4)out.push('架中炮，直指對方中路');
+  if(t==='R'&&m[0]===home&&!q)out.push('出動底線車，開通車路');
+  if(t==='H'&&m[0]===home&&!q)out.push('出馬，增加進攻與防守子力');
+  if(t==='P'&&!q&&(s==='r'?m[2]<=4&&m[0]>4:m[2]>=5&&m[0]<5))out.push('兵過河，戰力提升');
+  const th=attackList(b,s).filter(x=>x.m[0]===m[2]&&x.m[1]===m[3]&&x.net>0).sort((x,y)=>y.net-x.net)[0];
+  if(th)out.push(`下一步威脅吃${TYPE_NAME[th.vic.s][th.vic.t]}${th.defended?'':'（無根）'}`);
+  if(!out.length)out.push(t==='K'||t==='A'||t==='E'?'鞏固防線':'調整陣型，爭取更好位置');
+  return out.join('；');
+}
+function findThreats(b,me){ // 對方若再走一步，可能讓我方被吃子或被將軍
+  const op=oppS(me),caps=new Map(),checks=[];
+  for(const x of attackList(b,op)){
+    if(x.net<=0)continue;
+    const k=x.m[2]*10+x.m[3],old=caps.get(k);if(!old||x.net>old.net)caps.set(k,x);
+  }
+  for(const m of legalMoves(b,op)){
+    if(b[m[2]][m[3]])continue;
+    const nt=notate(b,m);
+    const cap=applyMove(b,m);const chk=inCheck(b,me);undoMove(b,m,cap);
+    if(chk)checks.push({m,nt});
+  }
+  return {caps:[...caps.values()].sort((a,b2)=>b2.net-a.net).slice(0,3),checks:checks.slice(0,2)};
+}
+
+/* ---- 棋盤上的虛線箭頭 ---- */
+let HINTS={threats:null,sugg:null};
+function ensureHints(){if(!V.hints){V.hints=new THREE.Group();V.scene.add(V.hints);}return V.hints;}
+function clearHints(){
+  HINTS={threats:null,sugg:null};
+  if(!V.hints)return;
+  while(V.hints.children.length){const o=V.hints.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose&&x.geometry.dispose();x.material&&(x.material.map&&x.material.map.dispose(),x.material.dispose&&x.material.dispose());});}
+}
+function dashArrow(G,fr,fc,tr,tc,color,label){
+  const x0=cxOf(fc),z0=czOf(fr),x1=cxOf(tc),z1=czOf(tr);
+  const dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz),ang=Math.atan2(dz,dx),ux=dx/len,uz=dz/len;
+  const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,side:THREE.DoubleSide,depthTest:false});
+  const dash=.2,gap=.13,w=.085,end=Math.max(0,len-.42);
+  for(let d=.3;d<end;d+=dash+gap){
+    const l=Math.min(dash,end-d);if(l<.05)break;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(l,w),mat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,-ang,0);
+    const cc=d+l/2;m.position.set(x0+ux*cc,.09,z0+uz*cc);m.renderOrder=900;G.add(m);
+  }
+  const sh=new THREE.Shape();sh.moveTo(.3,0);sh.lineTo(-.12,.2);sh.lineTo(-.12,-.2);sh.closePath();
+  const hd=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);hd.rotation.order='YXZ';hd.rotation.set(-Math.PI/2,-ang,0);
+  hd.position.set(x1-ux*.26,.09,z1-uz*.26);hd.renderOrder=900;G.add(hd);
+  if(label){const sp=textSprite(label,{color:'#fff',stroke:'#'+color.toString(16).padStart(6,'0'),w:128,h:128,scale:.62,font:'900 84px "Noto Sans TC",sans-serif'});sp.position.set(x1,.75,z1);G.add(sp);}
+}
+function redrawHints(){
+  const G=ensureHints();
+  while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose());}
+  if(!tutorOn()||S.over)return;
+  const t=HINTS.threats,sg=HINTS.sugg;
+  if(t){
+    for(const x of t.caps)dashArrow(G,x.m[0],x.m[1],x.m[2],x.m[3],0xff3b30,'!');
+    for(const x of t.checks)dashArrow(G,x.m[0],x.m[1],x.m[2],x.m[3],0xff9f0a,'將');
+  }
+  if(sg){
+    if(sg.m1)dashArrow(G,sg.m1[0],sg.m1[1],sg.m1[2],sg.m1[3],0x1ec8ff,'①');
+    if(sg.m2)dashArrow(G,sg.m2[0],sg.m2[1],sg.m2[2],sg.m2[3],0xa98bff,'②');
+  }
+}
+
+/* ---- 教學框 ---- */
+const tutorOn=()=>S.tutor!==false&&S.tutor!=='off';
+function tPush(side,html){
+  const box=$(side==='L'?'tutLB':'tutRB'),d=document.createElement('div');
+  d.className='te';d.innerHTML=html;box.appendChild(d);
+  while(box.children.length>60)box.removeChild(box.firstChild);
+  requestAnimationFrame(()=>box.scrollTo({top:box.scrollHeight,behavior:'smooth'}));
+  return d;
+}
+function tReset(){
+  $('tutLB').innerHTML='';$('tutRB').innerHTML='';
+  tPush('L','<div class="tt">對手每走一步，這裡會說明它最可能是哪一份棋譜的第幾步，並在對方的下一步可能吃子或將軍時發出警告。</div>');
+  tPush('R','<div class="tt">輪到你時，這裡會建議接下來的兩步，並在棋盤上用 <b style="color:#1ec8ff">①藍色</b>、<b style="color:#a98bff">②紫色</b> 虛線標示；<b style="color:#ff3b30">紅色</b>虛線是被吃子的警告，<b style="color:#ff9f0a">橘色</b>虛線是可能被將軍的走法。</div>');
+}
+function applyTutorVisibility(){
+  document.body.classList.toggle('tut',tutorOn());
+  $('tutBtn').textContent='教學：'+(tutorOn()?'開':'關');
+}
+const roundNo=n=>Math.floor((n-1)/2)+1;
+
+/* ---- 對手走完之後：解讀＋警告 ---- */
+function tutorAfterOpp(bBefore,m,nt){
+  if(!tutorOn())return;
+  const n=S.plies.length,P=S.plies.map(p=>p.not),sideTxt=sideLabel(oppS(S.human));
+  let html=`<div class="th">第 ${roundNo(n)} 回合・對手（${sideTxt}）：<b>${nt}</b></div>`;
+  const lines=matchBook(P);
+  if(lines.length){
+    const tot=lines.reduce((a,L)=>a+L.w,0),sorted=lines.slice().sort((a,b)=>b.w-a.w),top=sorted[0];
+    html+=`<div class="tl">📖 最可能是《${top.name}》第 ${n} 步（約 ${Math.round(top.w/tot*100)}%）</div>`;
+    if(sorted.length>1)html+=`<div class="ts2">也可能是：${sorted.slice(1).map(L=>`《${L.name}》${Math.round(L.w/tot*100)}%`).join('、')}</div>`;
+    const cm=top.c&&top.c[n-1];if(cm)html+=`<div class="tt">${cm}</div>`;
+    if(top.moves.length===n)html+=`<div class="ts2">這條棋譜到此結束，之後靠自己判斷。</div>`;
+  }else{
+    const prev=matchBook(P.slice(0,-1));
+    if(prev.length&&n>1){
+      const exp=[...new Set(prev.map(L=>L.moves[n-1]).filter(Boolean))];
+      html+=`<div class="tl">📖 脫譜！棋譜在這一步原本是：${exp.join('、')||'（已結束）'}</div>`;
+    }else html+=`<div class="tl">📖 已不在常見開局棋譜內（進入中局）</div>`;
+    html+=`<div class="tt">用意：${explain(bBefore,m)}。</div>`;
+  }
+  // 警告
+  const th=findThreats(S.board,S.human);
+  const lines2=[];
+  for(const x of th.caps)lines2.push(`你的 <b>${pName(x.vic)}</b> 可能被對方 ${pName(x.att)} 吃掉（${x.defended?'有根但仍吃虧':'無根子'}）　<small>走法：${notate(S.board,x.m)}</small>`);
+  for(const x of th.checks)lines2.push(`對方可走 <b>${x.nt}</b> 將軍`);
+  if(lines2.length){
+    html+=`<div class="tw">⚠ 警告：<br>${lines2.join('<br>')}<div class="ts2">棋盤上的紅色／橘色虛線就是對方可能的進攻路線。</div></div>`;
+    HINTS.threats=th;redrawHints();
+    try{SFX.bell();}catch(e){}
+    $('hover').textContent='⚠ 注意：對方下一步可能吃子或將軍！';
+  }else html+=`<div class="tok">✅ 暫時沒有明顯的吃子或將軍威脅。</div>`;
+  tPush('L',html);
+}
+
+/* ---- 輪到我：建議接下來兩步 ---- */
+let advTimer=0;
+function scheduleAdvice(){
+  if(!tutorOn())return;
+  clearTimeout(advTimer);
+  const gid=S.gid,n0=S.plies.length;
+  const el=tPush('R','<div class="th">分析中…</div>');
+  advTimer=setTimeout(()=>{
+    if(gid!==S.gid||S.over||S.turn!==S.human||S.plies.length!==n0){el.remove();return;}
+    const me=S.human,op=oppS(me),b=S.board,n=S.plies.length,P=S.plies.map(p=>p.not);
+    let m1=null,m2=null,r1=null,srcTxt='電腦分析',bookName=null,bookStep=null;
+    const lines=matchBook(P).filter(L=>L.moves.length>n).sort((a,b2)=>b2.w-a.w);
+    let L=lines[0];
+    if(L){m1=parseNot(b,me,L.moves[n]);if(m1){srcTxt='棋譜推薦';bookName=L.name;bookStep=n+1;}}
+    if(!m1)m1=chooseMove(b,me,'hard');
+    if(m1){
+      const b1=cloneBoard(b);applyMove(b1,m1);
+      if(L&&bookName&&L.moves[n+1])r1=parseNot(b1,op,L.moves[n+1]);
+      if(!r1)r1=chooseMove(b1,op,'normal');
+      if(r1){
+        const b2=cloneBoard(b1);applyMove(b2,r1);
+        if(L&&bookName&&L.moves[n+2])m2=parseNot(b2,me,L.moves[n+2]);
+        if(!m2)m2=chooseMove(b2,me,'hard');
+        if(m2){HINTS.sugg={m1,m2,b1,b2};}
+      }
+      if(!HINTS.sugg)HINTS.sugg={m1,m2:null};
+    }
+    redrawHints();
+    let html=`<div class="th">第 ${roundNo(n+1)} 回合建議</div>`;
+    if(!m1)html+='<div class="tt">目前沒有可走的棋。</div>';
+    else{
+      const nt1=notate(b,m1);
+      html+=`<div class="ts s1">① <b>${nt1}</b> <small>${srcTxt}${bookName?`：《${bookName}》第 ${bookStep} 步`:''}</small><br>${(bookName&&L.c&&L.c[n])||explain(b,m1)}</div>`;
+      if(HINTS.sugg&&HINTS.sugg.m2){
+        const bb=HINTS.sugg.b1,bb2=HINTS.sugg.b2;
+        html+=`<div class="ts2">（預期對手可能回：${notate(bb,r1)}）</div><div class="ts s2">② <b>${notate(bb2,HINTS.sugg.m2)}</b><br>${explain(bb2,HINTS.sugg.m2)}</div>`;
+      }
+    }
+    el.innerHTML=html;
+    requestAnimationFrame(()=>$('tutRB').scrollTo({top:$('tutRB').scrollHeight,behavior:'smooth'}));
+  },80);
+}
+
 /* ---- 新局 ---- */
 function newGame(){
   S.gid++;
-  S.board=initialBoard();S.turn='r';S.history=[];S.busy=false;S.over=false;S.sel=null;S.targets=[];S.last=null;S.log=[];S.counted=null;S.thinking=false;S.checkKing=null;
+  S.board=initialBoard();S.turn='r';S.history=[];S.busy=false;S.over=false;S.sel=null;S.targets=[];S.last=null;S.log=[];S.counted=null;S.thinking=false;S.checkKing=null;S.plies=[];
+  clearHints();redrawHints();tReset();applyTutorVisibility();
   syncFigures(S.board);clearMarkers();renderLog();
   V.cam.want.set(0,0,0);V.cam.wantZoom=1;
   setView(S.human==='r'?'red':'black');S.viewIdx=S.human==='r'?0:1;
   renderHud();updateStatusText();
   pushLog(`對局開始：${sideLabel('r')} 先手`);
-  if(S.turn!==S.human)aiTurn();
+  if(S.turn!==S.human)aiTurn();else scheduleAdvice();
 }
 
 /* ---- 選取與走子 ---- */
@@ -1237,7 +1487,10 @@ function onHover(x,y){
 async function doMove(m){
   const gid=S.gid;
   S.busy=true;S.thinking=false;
-  S.history.push({board:cloneBoard(S.board),turn:S.turn,last:S.last});
+  clearHints();redrawHints();clearTimeout(advTimer);
+  const nt=notate(S.board,m);
+  S.history.push({board:cloneBoard(S.board),turn:S.turn,last:S.last,np:S.plies.length});
+  const bBefore=S.history[S.history.length-1].board;S.plies.push({not:nt,s:S.turn,m});
   const mover=S.board[m[0]][m[1]],target=S.board[m[2]][m[3]];
   const A=V.figs[mover.id],D=target?V.figs[target.id]:null;
   const movingSide=S.turn;
@@ -1264,6 +1517,7 @@ async function doMove(m){
   }
   refreshMarkers();
   S.busy=false;renderHud();updateStatusText();
+  if(movingSide!==S.human){tutorAfterOpp(bBefore,m,nt);if(S.turn===S.human)scheduleAdvice();}
   if(S.turn!==S.human)aiTurn();
 }
 
@@ -1280,7 +1534,7 @@ function aiTurn(){
 
 async function finishGame(winner,kind,lastMover){
   const gid=S.gid;
-  S.over=true;
+  S.over=true;clearHints();redrawHints();
   const loserKing=Object.values(V.figs).find(f=>f.alive&&f.type==='K'&&f.side===oppS(winner));
   const humanWin=winner===S.human;
   setStatus(`${sideLabel(winner)}獲勝！（${kind==='mate'?'將死':'困斃'}）`,'win');
@@ -1315,6 +1569,7 @@ function undo(){
   syncFigures(S.board);
   V.cam.want.set(0,0,0);V.cam.wantZoom=1;
   if(inCheck(S.board,S.turn))S.checkKing=findKing(S.board,S.turn);
+  S.plies.length=h.np;clearHints();redrawHints();tPush('L','<div class="tt">↩ 悔棋，重新分析目前局面。</div>');if(S.turn===S.human)scheduleAdvice();
   refreshMarkers();renderHud();updateStatusText();pushLog('↩ 悔棋');
 }
 
@@ -1327,6 +1582,7 @@ function openSettings(){
   <label>戰鬥動畫<select id="sSpeed">${opt([['full','完整'],['fast','快速'],['off','關閉（直接吃子）']],S.speedMode)}</select></label>
   <label>音效<select id="sSound">${opt([['on','開'],['off','關']],S.sound?'on':'off')}</select></label>
   <label>棋盤<select id="sMode">${opt([['3d','3D（三國人物，可旋轉視角）'],['mini','微 3D（可愛棋子，固定視角）'],['flat','2D（單純平面棋盤與棋子）']],S.mode)}</select></label>
+  <label>教學提示<select id="sTutor">${opt([['on','開（教學框與棋盤虛線）'],['off','關']],tutorOn()?'on':'off')}</select></label>
   <label>外觀<select id="sTheme">${opt([['auto','自動（跟隨系統）'],['light','淺色'],['dark','深色']],S.theme)}</select></label>
   <div class="row" style="margin-top:12px"><button id="sOk">完成</button></div>
   <p style="font-size:12px;opacity:.7;margin:8px 0 0">更改「執子」會重新開始新的一局。</p>`;
@@ -1334,6 +1590,7 @@ function openSettings(){
   $('sOk').onclick=()=>{
     const nh=$('sHuman').value;
     S.level=$('sLevel').value;S.speedMode=$('sSpeed').value;S.sound=$('sSound').value==='on';S.theme=$('sTheme').value;
+    const wasT=tutorOn();S.tutor=$('sTutor').value==='on';applyTutorVisibility();if(!S.tutor){clearHints();redrawHints();}else if(!wasT&&!S.busy&&!S.over&&S.turn===S.human)scheduleAdvice();
     const nm=$('sMode').value;
     applyTheme();applySpeed();saveSettings();
     $('modal').className='';
@@ -1360,7 +1617,7 @@ function cycleView(){
 }
 
 function init(){
-  loadSettings();
+  loadSettings();if(S.tutor===undefined)S.tutor=window.innerWidth>=900;
   initView($('view'));
   S.board=initialBoard();buildAllFigures(S.board);
   setupControls(V.renderer.domElement,onClick,onHover,()=>S.mode!=='3d');
@@ -1368,6 +1625,7 @@ function init(){
   $('viewBtn').style.display=S.mode==='3d'?'':'none';
   matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
   $('undoBtn').onclick=undo;
+  $('tutBtn').onclick=()=>{const was=tutorOn();S.tutor=!was;saveSettings();applyTutorVisibility();if(was){clearHints();redrawHints();}else if(!S.busy&&!S.over&&S.turn===S.human)scheduleAdvice();};
   $('viewBtn').onclick=cycleView;
   $('setBtn').onclick=openSettings;
   $('newBtn').onclick=()=>{if(S.over||S.history.length===0||confirm('確定要重新開始嗎？')){$('overBox').className='';newGame();}};
@@ -1375,7 +1633,7 @@ function init(){
   $('closeOver').onclick=()=>{$('overBox').className='';};
   $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')$('modal').className='';});
   newGame();
-  window.__xq={S,V,doMove,newGame};
+  window.__xq={S,V,doMove,newGame,notate,parseNot,BOOK,matchBook,findThreats,scheduleAdvice};
 }
 if(!window.__TEST__)window.addEventListener('DOMContentLoaded',init);
 
