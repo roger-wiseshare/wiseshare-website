@@ -38,6 +38,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .quote p{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:#F0963C}
 .txt{margin:0;font-size:17px;line-height:1.65;color:var(--body)}
 .ref{font-size:13px;color:var(--muted);margin-top:6px}
+.sig-label{color:var(--tag)}
+.sig-label .big{font-size:15px}
 .sig{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
 .sig b{flex:none;font-size:13px;color:var(--tag);border:1px solid var(--tag);border-radius:5px;padding:1px 6px;margin-top:2px}
 .sig span{font-size:17px;line-height:1.6;color:var(--body)}
@@ -164,7 +166,10 @@ function renderCard(c){
   if(c.scienceRef) sci.appendChild(el('div','ref',c.scienceRef));
   card.appendChild(sci);
 
-  const sig = section('生活／實戰訊號');
+  const sig = el('section');
+  const sl = el('div','label sig-label');
+  sl.append('生活／實戰', el('span','big','誤區'), '訊號');
+  sig.appendChild(sl);
   (c.signals || []).forEach(s => {
     const row = el('div','sig');
     row.appendChild(el('b',null,s.tag));
