@@ -123,12 +123,16 @@ function loadSaved(){
 }
 function numVal(n){ return parseInt(String(n).replace(/\D/g,''),10) || 0; }
 
-// 每次開啟抽 3 張：優先抽還沒存過的卡，不夠再從已存過的補
-function pickThree(){
+// 每次抽 3 張：這次造訪讀過的先跳過；優先抽還沒存過的卡，不夠再從已存過的補
+// 全部讀完一輪後重新開始（但不會和剛讀完的三張重複）
+function pickThree(exclude, avoid){
+  exclude = exclude || new Set(); avoid = avoid || [];
   const saved = loadSaved();
   const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-  const fresh = shuffle(CARDS.filter(c => !saved[c.num]));
-  const seen = shuffle(CARDS.filter(c => saved[c.num]));
+  let pool = CARDS.filter(c => !exclude.has(c.num));
+  if(pool.length < 3){ exclude.clear(); pool = CARDS.filter(c => !avoid.includes(c.num)); }
+  const fresh = shuffle(pool.filter(c => !saved[c.num]));
+  const seen = shuffle(pool.filter(c => saved[c.num]));
   return fresh.concat(seen).slice(0,3);
 }
 
@@ -203,7 +207,9 @@ const deck = $('deck'), prevBtn = $('prev'), nextBtn = $('next'), countEl = $('c
 const tabToday = $('tabToday'), tabSaved = $('tabSaved'), readerView = $('readerView'), shelfView = $('shelfView');
 const backBtn = $('backBtn'), listEl = $('list'), shelfSub = $('shelfSub'), sortBar = $('sortBar');
 
-const today = pickThree();
+let today = pickThree();
+const readThisVisit = new Set(today.map(c => c.num));
+let round = 1;
 let shown = [];        // 目前在閱讀器裡的卡
 let mode = 'today';    // today ｜ saved
 let current = 0;
@@ -225,8 +231,9 @@ function fillDeck(cards, start){
 function updateMeta(){
   const n = Object.keys(loadSaved()).length;
   tabSaved.textContent = '我的收藏' + (n ? '（' + n + '）' : '');
+  const atEnd = current === shown.length - 1;
   metaEl.textContent = mode === 'today'
-    ? '學習卡 v' + VERSION + (n ? '・已收藏 ' + n + ' 張' : '')
+    ? (atEnd ? '讀完這三張了，按 → 再讀三張' : '第 ' + round + ' 組・學習卡 v' + VERSION + (n ? '・已收藏 ' + n + ' 張' : ''))
     : '收藏 ' + shown[current].num + '・' + fmtDate(shown[current].viewedAt);
 }
 
@@ -235,26 +242,43 @@ function setCurrent(i){
   current = Math.max(0, Math.min(shown.length - 1, i));
   countEl.textContent = (current + 1) + ' / ' + shown.length;
   prevBtn.disabled = current === 0;
-  nextBtn.disabled = current === shown.length - 1;
+  const last = current === shown.length - 1;
+  nextBtn.disabled = mode === 'saved' && last;   // 新學習圖卡讀到最後一張，→ 仍可按
+  nextBtn.setAttribute('aria-label', mode === 'today' && last ? '再讀三張' : '下一張');
   updateMeta();
 }
+let lockUntil = 0;   // 按鈕換卡的動畫期間，不讓捲動事件改掉目前張數
 function goTo(i){
   const target = Math.max(0, Math.min(shown.length - 1, i));
+  lockUntil = Date.now() + 700;
   deck.scrollTo({ left: target * deck.clientWidth, behavior: 'smooth' });
   setCurrent(target);
 }
 
 prevBtn.addEventListener('click', () => goTo(current - 1));
-nextBtn.addEventListener('click', () => goTo(current + 1));
+function goNext(){
+  if(mode === 'today' && current === shown.length - 1) loadMore();
+  else goTo(current + 1);
+}
+// 讀完三張後再抽三張：先把剛讀完的存起來
+function loadMore(){
+  saveToday();
+  const prev = today.map(c => c.num);
+  today = pickThree(readThisVisit, prev);
+  today.forEach(c => readThisVisit.add(c.num));
+  round++;
+  fillDeck(today, 0);
+}
+nextBtn.addEventListener('click', goNext);
 document.addEventListener('keydown', e => {
   if(readerView.hidden) return;
-  if(e.key === 'ArrowRight') goTo(current + 1);
+  if(e.key === 'ArrowRight') goNext();
   else if(e.key === 'ArrowLeft') goTo(current - 1);
 });
 let scrollTimer = null;
 deck.addEventListener('scroll', () => {
   clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(() => setCurrent(Math.round(deck.scrollLeft / deck.clientWidth)), 80);
+  scrollTimer = setTimeout(() => { if(Date.now() < lockUntil) return; setCurrent(Math.round(deck.scrollLeft / deck.clientWidth)); }, 80);
 }, { passive: true });
 
 function fmtDate(iso){
