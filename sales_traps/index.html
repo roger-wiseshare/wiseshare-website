@@ -83,6 +83,25 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .empty{font-size:15px;line-height:1.7;color:var(--body);background:var(--panel2);border-radius:12px;padding:16px}
 .back{align-self:flex-start;margin-left:max(0px,calc((100% - min(calc(100vw - 24px),480px)) / 2));font:700 13px 'Noto Sans TC',sans-serif;color:var(--accent);background:none;border:0;cursor:pointer;padding:4px 2px}
 </style>
+<style>
+.gate-title{margin:0 0 6px;font-size:24px;font-weight:900;color:#fff}
+.gate-lead{font-size:15px;line-height:1.65;color:var(--body);margin:0 0 14px}
+.gate-lead b{color:var(--tag)}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.field input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font:500 16px 'Noto Sans TC',sans-serif;padding:0 12px}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--muted);margin:4px 0 12px}
+.consent input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.err{min-height:20px;font-size:14px;font-weight:700;color:#FF9C8A;margin:0 0 8px}
+.btn{width:100%;height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--card);font:900 16px 'Noto Sans TC',sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5}
+.link{display:block;margin:12px auto 0;background:none;border:0;color:var(--accent);font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer;padding:6px}
+.link.dim{color:var(--muted)}
+.note{font-size:13px;line-height:1.6;color:var(--muted);background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:12px}
+.item.locked{opacity:.55}
+.item.locked .go{color:var(--tag)}
+</style>
 <main class="app">
 <div class="tabs" role="tablist" aria-label="切換頁面">
 <button id="tabToday" role="tab" aria-selected="true" type="button">新學習圖卡</button>
@@ -110,6 +129,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 <div class="list" id="list"></div>
 </div>
 </section>
+
+<section class="view" id="gateView" hidden>
+<div class="shelf" id="gateBox"></div>
+</section>
 </main>
 
 <script>
@@ -118,10 +141,32 @@ const CARDS = [{"num":"#001","titleZh":"盲目陌生開發","titleEn":"BLIND COL
 const STORE_KEY = 'wiseshare_learning_cards_v1';
 const SORT_KEY = 'wiseshare_learning_cards_sort';
 
+// ===== 閱讀權限：#001–#015 人人可看；#016–#050 登記資料；#051 起付費會員 =====
+const FREE_MAX = 15, LEAD_MAX = 50;
+const ACCESS_KEY = 'wiseshare_access_v1';
+const LEAD_ENDPOINT = "";   // Google Apps Script 網頁應用程式網址；空字串＝只存在本機
+const CONTACT_TEXT = '想成為付費會員，請洽智享取得會員碼。';
+const SALT = 'wiseshare-traps-2026';
+const MEMBER_HASHES = ["6fc701b4f23a6c9f51b27d9a739dddcff1bd7444c7e6bc84f308c4e4282d1bdd", "954f3fbdd659c5eeb920cc2493b246d3f3799be27621edee964942944930318d", "1147ae111d03b67ff44b2707ee21626df5ca6ed39dc5bae9ab718cd7fe7de6a5", "1932102a833972d6ae05fbe53d80f925d91f2a54c7b37eb615995ed676d468ed", "f41a239da6800b97ce98e25379fbf3685a8cd5f0bdc2722f059cac8e476ecc01", "46ec4b9552aa064b0fd4ea42609941cb711ed6f08347e21b458597e392080cdf", "ff60c5c33e26c75c6aefb8301a601832e8610b3b6e5f32a450b3b652c1044c5c", "8c3ee68e211c597d951c11354e2f071b79d8b7d696df5eee59c0c9cbfd37ab21", "13618eea8ab7a00cf8a20b419f6e1853d6d9b423470fe915b53f0592479618bb", "8a73f4f24367bd466999044de2ab59a10896fc9be1cf96edbfc7e9543c36f32b", "93f7f4d79c0c9c7199c1e3907aca91c291ee49be06092307bf51e5ab6c3d2486", "3d0ba5b0adc8032c08d8b541f0247b4da7c107c587d2a689dc02ae6809d0aa9b", "2be68eaa8eb4362c1d692d7dbc15d564e6db35e6e39270c4ba04ed08a5091ddf", "915ae4aab64f31cc2eadb4bdfc8da1db6fab691153f98a6d44d7c44045b6b07d", "085e3608e5ab81aa1766912f1b2d92c7876ba892d479a9d62968e2e44a23aa92", "e463f20d81d5bfbd04f7b4da53072fa6ccbd284addde8fa64b10ebc02b6cfe0c", "2bc9fef296f334a4b81cb87665a43b24bb1351aef737718bce004c88cf46f166", "0e7459ada5618d1bfa8d74627b0e11756a23f91fe1269d5ba80b5a478b938e39", "69c10de3b707d2ee6a2f19ac60c01bbe927e15961668c9b9dbfd2daf22f7e7f5", "d0f8e7746588baf6b5627f06b027ce195e0c2da536abd0029a784a789cbb41c6", "c89b38a20b6456360b974c247946ce4a227ba59bbe7667fa43a14a7f6a019960", "8b5e9d3178dadd14748f3f77ff94e0bc997858e0d6f180a1ef7042824cc8b812", "a01edee75b2be3bb5d5a7c5d8257466bc4984c292850ebb9da9498993e5935e9", "876da263230663753ba88021467f53d865f1ccf58beaa17cfe2a29c5bfd18668", "e78958a6719e9a277bba50de7927952e01d23e247b1f069774fb6063d9930c2e", "abdccbe233312325dbfcd55ebe198ec41e2f9913d7d5f9f51c0fc85b92850e26", "8c2f19290d2fdc57ce1d51c49b79a1ac323edc07fcf50f9ede780859a81d14e8", "fb2f7920605a0a02a6f8fc3d6ad4bbcf58418d0ec15eac6448307e99725a7253", "aa4ab9aa66d35432ec3ba082ffac845c9a6f6c5a3107512d9874102c24f61b62", "e1e21de8f595e330d2c8285966dfbdc2004681c44dc03816f30ff25d2677f52c"];
+
 function loadSaved(){
   try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; }
 }
 function numVal(n){ return parseInt(String(n).replace(/\D/g,''),10) || 0; }
+
+function loadAccess(){ try{ return JSON.parse(localStorage.getItem(ACCESS_KEY)) || {}; }catch(e){ return {}; } }
+function saveAccess(a){ try{ localStorage.setItem(ACCESS_KEY, JSON.stringify(a)); }catch(e){} }
+function accessLevel(){
+  const a = loadAccess();
+  if(a.member && MEMBER_HASHES.includes(a.member)) return 2;   // 會員碼若被撤銷，下次部署後即失效
+  return a.lead ? 1 : 0;
+}
+function tierOf(num){ const n = numVal(num); return n <= FREE_MAX ? 0 : (n <= LEAD_MAX ? 1 : 2); }
+const isUnlocked = c => tierOf(c.num) <= accessLevel();
+function canContinue(){
+  const open = CARDS.filter(isUnlocked);
+  return open.length === CARDS.length || open.some(c => !readThisVisit.has(c.num));
+}
 
 // 每次抽 3 張：這次造訪讀過的先跳過；優先抽還沒存過的卡，不夠再從已存過的補
 // 全部讀完一輪後重新開始（但不會和剛讀完的三張重複）
@@ -129,8 +174,11 @@ function pickThree(exclude, avoid){
   exclude = exclude || new Set(); avoid = avoid || [];
   const saved = loadSaved();
   const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-  let pool = CARDS.filter(c => !exclude.has(c.num));
-  if(pool.length < 3){ exclude.clear(); pool = CARDS.filter(c => !avoid.includes(c.num)); }
+  const open = CARDS.filter(isUnlocked);
+  const hasLocked = open.length < CARDS.length;
+  let pool = open.filter(c => !exclude.has(c.num));
+  if(!pool.length && hasLocked) return null;      // 已讀完目前開放的卡 → 需要解鎖
+  if(pool.length < 3 && !hasLocked){ exclude.clear(); pool = open.filter(c => !avoid.includes(c.num)); }
   const fresh = shuffle(pool.filter(c => !saved[c.num]));
   const seen = shuffle(pool.filter(c => saved[c.num]));
   return fresh.concat(seen).slice(0,3);
@@ -205,6 +253,7 @@ function renderCard(c){
 const $ = id => document.getElementById(id);
 const deck = $('deck'), prevBtn = $('prev'), nextBtn = $('next'), countEl = $('count'), metaEl = $('meta');
 const tabToday = $('tabToday'), tabSaved = $('tabSaved'), readerView = $('readerView'), shelfView = $('shelfView');
+const gateView = $('gateView'), gateBox = $('gateBox');
 const backBtn = $('backBtn'), listEl = $('list'), shelfSub = $('shelfSub'), sortBar = $('sortBar');
 
 let today = pickThree();
@@ -233,7 +282,7 @@ function updateMeta(){
   tabSaved.textContent = '我的收藏' + (n ? '（' + n + '）' : '');
   const atEnd = current === shown.length - 1;
   metaEl.textContent = mode === 'today'
-    ? (atEnd ? '讀完這三張了，按 → 再讀三張' : '第 ' + round + ' 組・學習卡 v' + VERSION + (n ? '・已收藏 ' + n + ' 張' : ''))
+    ? (atEnd ? (canContinue() ? '讀完這一組了，按 → 再讀下一組' : '已讀完目前開放的卡，按 → 解鎖更多') : '第 ' + round + ' 組・學習卡 v' + VERSION + (n ? '・已收藏 ' + n + ' 張' : ''))
     : '收藏 ' + shown[current].num + '・' + fmtDate(shown[current].viewedAt);
 }
 
@@ -244,7 +293,7 @@ function setCurrent(i){
   prevBtn.disabled = current === 0;
   const last = current === shown.length - 1;
   nextBtn.disabled = mode === 'saved' && last;   // 新學習圖卡讀到最後一張，→ 仍可按
-  nextBtn.setAttribute('aria-label', mode === 'today' && last ? '再讀三張' : '下一張');
+  nextBtn.setAttribute('aria-label', mode === 'today' && last ? (canContinue() ? '再讀下一組' : '解鎖更多') : '下一張');
   updateMeta();
 }
 let lockUntil = 0;   // 按鈕換卡的動畫期間，不讓捲動事件改掉目前張數
@@ -263,6 +312,7 @@ function goNext(){
 // 讀完三張後再抽三張：先把剛讀完的存起來
 function loadMore(){
   saveToday();
+  if(!canContinue()){ showGate(accessLevel() + 1, loadMore); return; }
   const prev = today.map(c => c.num);
   today = pickThree(readThisVisit, prev);
   today.forEach(c => readThisVisit.add(c.num));
@@ -299,31 +349,35 @@ function renderShelf(){
   const arr = savedList();
   sortBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortBy)));
   sortBar.hidden = arr.length < 2;
-  shelfSub.textContent = arr.length ? '共 ' + arr.length + ' 張，點一張就能翻看。' : '';
+  const nLocked = arr.filter(c => !isUnlocked(c)).length;
+  shelfSub.textContent = arr.length ? '共 ' + arr.length + ' 張，點一張就能翻看。' + (nLocked ? '其中 ' + nLocked + ' 張需解鎖。' : '') : '';
   if(!arr.length){
     listEl.replaceChildren(el('div','empty','還沒有收藏。看完「新學習圖卡」後離開頁面，這三張卡就會自動存到這台裝置，之後可以在這裡回頭翻看。'));
     return;
   }
-  listEl.replaceChildren(...arr.map((c, i) => {
-    const b = el('button','item'); b.type = 'button';
+  listEl.replaceChildren(...arr.map(c => {
+    const locked = !isUnlocked(c);
+    const b = el('button','item' + (locked ? ' locked' : '')); b.type = 'button';
     b.appendChild(el('span','no',c.num));
     const t = el('span','t');
     t.appendChild(el('b',null,c.titleZh));
     t.appendChild(el('small',null,'最近瀏覽 ' + fmtDate(c.viewedAt)));
     b.appendChild(t);
-    b.appendChild(el('span','go','→'));
-    b.addEventListener('click', () => openSaved(i));
+    b.appendChild(el('span','go', locked ? '🔒' : '→'));
+    b.addEventListener('click', () => locked ? showGate(accessLevel() + 1, () => showTab('saved')) : openSaved(c));
     return b;
   }));
 }
 
-function openSaved(i){
+function openSaved(card){
   mode = 'saved';
+  const list = savedList().filter(isUnlocked);
   shelfView.hidden = true; readerView.hidden = false; backBtn.hidden = false;
-  fillDeck(savedList(), i);
+  fillDeck(list, Math.max(0, list.findIndex(c => c.num === card.num)));
 }
 
 function showTab(which){
+  gateView.hidden = true;
   tabToday.setAttribute('aria-selected', String(which === 'today'));
   tabSaved.setAttribute('aria-selected', String(which === 'saved'));
   if(which === 'today'){
@@ -357,6 +411,117 @@ function saveToday(){
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') saveToday(); });
 window.addEventListener('pagehide', saveToday);
+
+
+// ===== 解鎖畫面 =====
+let gateDone = null;
+function showGate(need, onDone){
+  gateDone = onDone || null;
+  readerView.hidden = true; shelfView.hidden = true; gateView.hidden = false;
+  need === 1 ? renderLeadForm() : renderMemberForm(false);
+  gateBox.scrollTop = 0;
+}
+function afterUnlock(){
+  gateView.hidden = true; readerView.hidden = false;
+  const f = gateDone; gateDone = null;
+  updateMeta();
+  if(f) f();
+}
+function field(label, type, name, auto, ph){
+  const w = el('label','field'); w.appendChild(el('span',null,label));
+  const i = el('input'); i.type = type; i.name = name; i.autocomplete = auto; i.placeholder = ph || ''; i.required = true; i.maxLength = 80;
+  if(name === 'phone') i.inputMode = 'tel'; if(name === 'email') i.inputMode = 'email';
+  w.appendChild(i); return w;
+}
+function laterBtn(){
+  const b = el('button','link dim','稍後再說'); b.type = 'button';
+  b.addEventListener('click', () => { gateDone = null; showTab('today'); });
+  return b;
+}
+
+function renderLeadForm(){
+  gateBox.replaceChildren();
+  gateBox.appendChild(el('h2','gate-title','解鎖第 16～50 張'));
+  const p = el('p','gate-lead'); p.append('前 15 張已經讀完了。留下聯絡資料，就能繼續讀 ', el('b',null,'#016～#050'), '，共 35 張。');
+  gateBox.appendChild(p);
+  const form = el('form'); form.noValidate = true;
+  form.append(field('企業名稱','text','company','organization','例：智享顧問股份有限公司'),
+              field('姓名','text','name','name'),
+              field('電子郵件','email','email','email','name@company.com'),
+              field('電話','tel','phone','tel','0912-345-678'));
+  const cons = el('label','consent'); const cb = el('input'); cb.type = 'checkbox'; cb.name = 'consent';
+  cons.append(cb, el('span',null,'我同意智享（wiseshare.com.tw）蒐集、處理及利用上述個人資料，用於提供學習卡服務及後續聯繫。'));
+  const err = el('div','err'); err.setAttribute('role','alert');
+  const go = el('button','btn','送出並解鎖'); go.type = 'submit';
+  form.append(cons, err, go);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = n => form.elements[n].value.trim();
+    const lead = { company: v('company'), name: v('name'), email: v('email'), phone: v('phone') };
+    const digits = lead.phone.replace(/[\s\-()+]/g,'');
+    if(!lead.company) return err.textContent = '請填寫企業名稱';
+    if(!lead.name) return err.textContent = '請填寫姓名';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) return err.textContent = '電子郵件格式不正確';
+    if(!/^\d{8,15}$/.test(digits)) return err.textContent = '請填寫正確的電話（8～15 位數字）';
+    if(!cb.checked) return err.textContent = '請勾選同意蒐集個人資料';
+    err.textContent = ''; go.disabled = true;
+    lead.source = 'sales_traps v' + VERSION; lead.at = new Date().toISOString();
+    lead.sent = await sendLead(lead);
+    const a = loadAccess(); a.lead = lead; saveAccess(a);
+    afterUnlock();
+  });
+  gateBox.appendChild(form);
+  const have = el('button','link','已有會員碼？'); have.type = 'button';
+  have.addEventListener('click', () => renderMemberForm(true));
+  gateBox.append(have, laterBtn());
+}
+
+function renderMemberForm(canGoBack){
+  gateBox.replaceChildren();
+  gateBox.appendChild(el('h2','gate-title','付費會員專屬'));
+  const p = el('p','gate-lead'); p.append(canGoBack ? '輸入會員碼，即可解鎖全部 ' : '#051 之後的學習卡為付費會員專屬。輸入會員碼，即可解鎖 ', el('b',null,'#051～#100'), '。');
+  gateBox.appendChild(p);
+  const form = el('form'); form.noValidate = true;
+  const w = el('label','field'); w.appendChild(el('span',null,'會員碼'));
+  const inp = el('input'); inp.type = 'text'; inp.name = 'code'; inp.placeholder = 'XXXX-XXXX-XXXX'; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; inp.maxLength = 20;
+  w.appendChild(inp);
+  const err = el('div','err'); err.setAttribute('role','alert');
+  const go = el('button','btn','啟用會員'); go.type = 'submit';
+  form.append(w, err, go);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length < 8) return err.textContent = '請輸入完整的會員碼';
+    if(!(window.crypto && crypto.subtle)) return err.textContent = '此瀏覽器不支援驗證，請改用 Safari 或 Chrome';
+    go.disabled = true;
+    const h = await sha256Hex(SALT + ':' + code);
+    if(!MEMBER_HASHES.includes(h)){ go.disabled = false; return err.textContent = '會員碼不正確，請再確認'; }
+    const a = loadAccess(); a.member = h; a.memberAt = new Date().toISOString(); saveAccess(a);
+    afterUnlock();
+  });
+  gateBox.appendChild(form);
+  gateBox.appendChild(el('div','note',CONTACT_TEXT));
+  if(canGoBack){ const b = el('button','link','← 回到資料登記'); b.type = 'button'; b.addEventListener('click', renderLeadForm); gateBox.appendChild(b); }
+  gateBox.appendChild(laterBtn());
+}
+
+async function sha256Hex(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+// 把登記資料送到 Google Apps Script；沒設定網址或網路失敗時回傳 false，之後開啟頁面會再補送
+async function sendLead(lead){
+  if(!LEAD_ENDPOINT) return false;
+  try{
+    const { sent, ...payload } = lead;
+    await fetch(LEAD_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    return true;
+  }catch(e){ return false; }
+}
+(async function retryPendingLead(){
+  const a = loadAccess();
+  if(a.lead && !a.lead.sent && LEAD_ENDPOINT){ a.lead.sent = await sendLead(a.lead); saveAccess(a); }
+})();
 
 showTab('today');
 
