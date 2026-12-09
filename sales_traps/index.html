@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日三張學習卡 v1.0</title>
+<meta name="claude:search" content="手機直式的學習卡瀏覽頁，每次打開隨機抽出三張 B2B 銷售雷區學習卡，另有「我的收藏」可回頭翻看存過的卡，可安裝成 App。用左右箭頭或滑動切換，每張卡含核心警句、科學怎麼說、實戰訊號、實戰案例與問問自己。深藍底配亮藍強調色的 9:16 卡片版型，類似閃卡或每日一課。">
+<meta name="version" content="1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B1730">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="銷售雷區卡">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 版型 v1.0：深藍底、亮藍強調、9:16 卡片 */
+:root{--bg:#070F20;--card:#0B1730;--panel:#16305C;--panel2:#12264A;--line:#2D4E85;--accent:#6FA8F5;--text:#E6EDF8;--body:#D5DFEE;--muted:#9FB3D1;--tag:#FFC98A;--ok:#7FE0B0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 12px;gap:10px}
+.deck{--w:min(calc(100vw - 24px),480px);width:var(--w);height:min(calc(var(--w) * 16 / 9),calc(100dvh - 86px));display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;scroll-behavior:smooth}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 2px}
+.card{height:100%;overflow-y:auto;background:var(--card);border-radius:18px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tag-no{display:inline-block;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--card);background:var(--accent);padding:4px 10px;border-radius:6px}
+.title{margin:10px 0 0;font-size:34px;line-height:1.15;font-weight:900;color:#fff}
+.en{font-size:14px;letter-spacing:3px;font-weight:500;color:var(--accent);margin-top:6px}
+.label{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:6px}
+.quote{background:var(--panel);border-radius:14px;padding:16px 18px}
+.quote p{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:#fff}
+.txt{margin:0;font-size:15px;line-height:1.6;color:var(--body)}
+.ref{font-size:12px;color:var(--muted);margin-top:6px}
+.sig{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.sig b{flex:none;font-size:12px;color:var(--tag);border:1px solid var(--tag);border-radius:5px;padding:1px 6px;margin-top:2px}
+.sig span{font-size:15px;line-height:1.55;color:var(--body)}
+.hl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}
+.hl small{display:block;font-size:12px;font-weight:700;color:var(--ok);margin-bottom:4px}
+.hl p{margin:0;font-size:16px;line-height:1.5;font-weight:700;color:#fff}
+.ask{margin-top:auto;background:var(--accent);color:var(--card);border-radius:14px;padding:14px 18px}
+.ask .label{color:var(--card);font-weight:900;margin-bottom:4px}
+.ask p{margin:0;font-size:16px;line-height:1.55;font-weight:700}
+</style>
+<style>
+.app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));gap:10px}
+.tabs{width:min(calc(100vw - 24px),480px);display:flex;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--card)}
+.view{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.view[hidden]{display:none}
+.deck{--w:min(calc(100vw - 24px),480px);width:var(--w);height:min(calc(var(--w) * 16 / 9),calc(100dvh - 140px));display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;scroll-behavior:smooth}
+.deck::-webkit-scrollbar{display:none}
+.nav{width:min(calc(100vw - 24px),480px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav button{width:56px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-size:22px;font-weight:700;cursor:pointer;font-family:inherit}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav button:not(:disabled):active{transform:scale(.96)}
+.mid{text-align:center;line-height:1.3}
+.count{font-size:15px;font-weight:700;color:#fff}
+.meta{font-size:11px;color:var(--muted)}
+.shelf{width:min(calc(100vw - 24px),480px);height:min(calc(min(calc(100vw - 24px),480px) * 16 / 9),calc(100dvh - 140px));overflow-y:auto;background:var(--card);border-radius:18px;padding:22px 18px}
+.shelf h2{margin:0 0 4px;font-size:24px;font-weight:900;color:#fff}
+.shelf .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.sort{display:flex;gap:6px;margin-bottom:12px}
+.sort button{font:700 12px 'Noto Sans TC',sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.sort button[aria-pressed="true"]{color:var(--card);background:var(--accent);border-color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);cursor:pointer;font-family:inherit}
+.item:active{transform:scale(.99)}
+.item .no{flex:none;font-size:12px;font-weight:700;color:var(--card);background:var(--accent);border-radius:5px;padding:2px 7px}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:16px;color:#fff;font-weight:700}
+.item .t small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.item .go{flex:none;color:var(--accent);font-size:18px}
+.empty{font-size:15px;line-height:1.7;color:var(--body);background:var(--panel2);border-radius:12px;padding:16px}
+.back{align-self:flex-start;margin-left:max(0px,calc((100% - min(calc(100vw - 24px),480px)) / 2));font:700 13px 'Noto Sans TC',sans-serif;color:var(--accent);background:none;border:0;cursor:pointer;padding:4px 2px}
+</style>
+<main class="app">
+<div class="tabs" role="tablist" aria-label="切換頁面">
+<button id="tabToday" role="tab" aria-selected="true" type="button">今日三張</button>
+<button id="tabSaved" role="tab" aria-selected="false" type="button">我的收藏</button>
+</div>
+
+<section class="view" id="readerView">
+<button class="back" id="backBtn" type="button" hidden>← 回收藏清單</button>
+<div class="deck" id="deck" aria-roledescription="carousel"></div>
+<nav class="nav" aria-label="切換學習卡">
+<button id="prev" type="button" aria-label="上一張">←</button>
+<div class="mid"><div class="count" id="count">1 / 3</div><div class="meta" id="meta">學習卡 v1.0</div></div>
+<button id="next" type="button" aria-label="下一張">→</button>
+</nav>
+</section>
+
+<section class="view" id="shelfView" hidden>
+<div class="shelf">
+<h2>我的收藏</h2>
+<div class="sub" id="shelfSub"></div>
+<div class="sort" id="sortBar">
+<button type="button" data-sort="recent" aria-pressed="true">最近瀏覽</button>
+<button type="button" data-sort="num" aria-pressed="false">依編號</button>
+</div>
+<div class="list" id="list"></div>
+</div>
+</section>
+</main>
+
+<script>
+const VERSION = '1.0';
+const CARDS = [{"num":"#001","titleZh":"盲目陌生開發","titleEn":"BLIND COLD CALLING","quote":"不了解對象就盲目推銷，只是在對不對的人說不對的話。","science":"行銷與銷售科學研究顯示，未經篩選的盲目開發（Spray and Pray）成功率低於 1%，反而會快速耗竭業務精力並損害品牌信譽。有效的 B2B 開發需要先進行理想客戶畫像（ICP）與客戶意圖分析（Intent Data）。","scienceRef":"參考：CEB / Gartner B2B Buying Study","signals":[{"tag":"開發","text":"拿到名單就狂打電話、發群發郵件，開場白千篇一律。"},{"tag":"話術","text":"「您好，我們是做 ERP 系統的，不曉得您這邊有需求嗎？」"},{"tag":"心態","text":"認為銷售只是機率遊戲，「打得夠多，總會有人買單」。"}],"caseStudy":"某 SaaS 軟體業務一天盲打 100 通電話，皆以「不需要」被掛斷。經分析，其撥打對象皆為無預算的中小企業，而非目標製造業。調整為「鎖定 50 家特定規模製造業、調研痛點後精準開發」，轉換率提升了 6 倍。","caseRef":"出處：Harvard Business Review: The Death of the Cold Call","question":"在聯絡這位客戶之前，我能用 30 秒說出他們的痛點和業務現狀嗎？"},{"num":"#002","titleZh":"特徵轟炸","titleEn":"FEATURE DUMPING","quote":"客戶關心的是他的痛點與回報，而不是你產品的零件與規格。","science":"認知心理學中的「知識詛咒（Curse of Knowledge）」指出，專家常誤以為對方對技術細節同樣熱衷。過早灌輸特徵而未轉化為業務價值，會造成客戶認知超載。","scienceRef":"參考：Rackham，《SPIN Selling》","signals":[{"tag":"溝通","text":"簡報前 20 分鐘全在講產品架構、模組與專利。"},{"tag":"話術","text":"「我們系統有 30 種功能模組、128 個 API 接口、全雲端部署…」"},{"tag":"盲點","text":"把產品演示（Demo）當成價值展示，客戶一臉茫然。"}],"caseStudy":"某資安新創向傳統企業總經理大談加密演算法，對方敷衍稱「再研究」。","highlight":{"label":"調整後 → 成功推進","text":"「降低 40% 勒索軟體停機風險，保護 2 億元營收」"},"caseRef":"","question":"我剛剛講的每一項功能，能對應到客戶具體的哪一個財務或營運痛點？"},{"num":"#003","titleZh":"表面需求盲從","titleEn":"SURFACE NEED ILLUSION","quote":"只解決客戶嘴上說的需求，你永遠只能賺到微薄的執行費。","science":"組織行為學與「五個為什麼（5 Whys）」根因分析證實，客戶初始表達的採購請求往往只是「預設解方（Prescribed Solution）」，而非真正的商業痛點。直接報價會讓自己淪為可被隨意替換的比價供應商。","scienceRef":"參考：Miller Heiman《新策略銷售》需求層級理論","signals":[{"tag":"習慣","text":"客戶一問「你們 CRM 怎麼賣」，銷售立刻寄出標準報價單。"},{"tag":"盲點","text":"從未追問「為什麼現在想換系統？」「沒有這套工具對業績有什麼影響？」"},{"tag":"結果","text":"報價後客戶嫌貴，因為他只用「買軟體」而非「解決營收流失」來衡量價值。"}],"caseStudy":"一家物流公司向顧問詢價「倉儲條碼掃描器」。資深銷售深挖後發現，真正痛點是「旺季錯單率高達 8%，導致大客戶罰款與退貨」。銷售將方案升級為「防呆揀貨流程系統」，成交金額從 15 萬拉高至 120 萬。","caseRef":"出處：Challenger Sale 挑戰者銷售實戰案例庫","question":"如果客戶今天不買我們的產品，他原本想解決的那個商業問題會惡化到什麼程度？"},{"num":"#004","titleZh":"忽略現狀對手","titleEn":"IGNORING THE STATUS QUO","quote":"你最大的競爭對手不是同行，而是客戶決定「什麼都不改」。","science":"行為經濟學中的「現狀偏誤（Status Quo Bias）」與「損失規避（Loss Aversion）」指出，人們對改變帶來的潛在風險感受，是獲得同等收益快感的 2 倍以上。超過 50% 的 B2B 商機最終死於「無決策（No Decision）」。","scienceRef":"參考：Kahneman & Tversky 前景理論 / Dixon《JOLT 效應》","signals":[{"tag":"策略","text":"花大量力氣比較自家產品與競爭對手的優劣，卻沒比較「維持現狀的代價」。"},{"tag":"話術","text":"「我們比 A 廠商便宜 10%，功能也比他們多很多。」"},{"tag":"警訊","text":"客戶點頭認同你比競品好，但三個月後表示「今年先用舊方法撐著」。"}],"caseStudy":"某人資系統業務擊敗了所有競品，卻在最後一刻被客戶擱置。後來他幫人資長算了一筆帳：「維持用 Excel 手動算薪，每月耗費 60 小時且錯誤罰款風險高，一年隱形成本高達 45 萬」。客戶隔週立刻批准預算。","caseRef":"出處：Matt Dixon & Ted McKenna《The JOLT Effect》","question":"我是否已經幫客戶量化出「繼續維持現狀，每個月正在損失多少錢或時間」？"},{"num":"#005","titleZh":"審問式查戶口","titleEn":"INTERROGATION QUESTIONING","quote":"沒有提供洞見的提問，只會讓客戶覺得你在做免費市調。","science":"社會交換理論（Social Exchange Theory）表明，高品質對話建立在「價值互惠」之上。當銷售人員像警察審問般連續拋出 BANT（預算、權限、需求、時間）問題時，會觸發客戶的防備心理，導致對方給予敷衍或虛假資訊。","scienceRef":"參考：Gong.io 100 萬通 B2B 銷售通話語音分析研究","signals":[{"tag":"習慣","text":"照著筆記本清單逐條發問，問完一題直接跳下一題，毫無回饋。"},{"tag":"話術","text":"「你們今年預算多少？誰是最後拍板的人？預計幾月要上線？」"},{"tag":"反應","text":"客戶語氣變冷淡，開始回答「預算還沒定」、「這我不太清楚」。"}],"caseStudy":"Gong 研究團隊分析十萬筆通話發現，頂尖業務在提問前會先分享「同業洞察（Insight）」，例如：「我們觀察到同規模電商常在雙11遇到超賣，不曉得你們怎麼應對？」此法讓客戶敞開心扉分享真實預算的機率提升 3.2 倍。","caseRef":"出處：Gong Labs B2B Discovery Call Benchmark Report","question":"我在問客戶問題之前，是否先給了對方一個有價值的產業觀察或啟發？"},{"num":"#006","titleZh":"自我中心式共鳴","titleEn":"PREMATURE EMPATHY TRAP","quote":"還沒聽完問題就說「我完全懂你」，是對專業最大的敷衍。","science":"溝通心理學中的「主動傾聽（Active Listening）」強調，真正的信任來自於「精準複述與深層確認（Labeling & Mirroring）」。過早表態認同會讓客戶覺得你只是想趕快推銷，而非真正理解他們組織內部的複雜度。","scienceRef":"參考：Chris Voss《Never Split the Difference》談判心理學","signals":[{"tag":"口頭禪","text":"客戶剛講兩句，業務就打斷說：「對對對！這問題我們遇過太多次了！」"},{"tag":"行為","text":"急著接話把話題引導回自家產品，沒有追問問題背後的細節。"},{"tag":"警訊","text":"客戶心裡想：「你根本不了解我們產業的特殊規定，別裝懂了。」"}],"caseStudy":"某醫療軟體業務拜訪醫院資訊室，主任剛抱怨「護理站交班系統很卡」，業務立刻插話「我們系統最快了」。主任隨後冷淡結束會談。另一位業務則安靜聽完 15 分鐘，並精準總結出跨科別病歷同步的痛點，順利拿下標案。","caseRef":"出處：Harvard Business Review: The Power of Listening in Sales","question":"在客戶講完痛點後，我是否能先停頓兩秒，並用自己的話精準複述確認？"},{"num":"#007","titleZh":"缺乏差異化定位","titleEn":"COMMODITY SEA OF SAMENESS","quote":"當你聽起來跟所有競爭對手一模一樣時，客戶唯一能比的只剩價格。","science":"行銷定位理論與神經科學指出，大腦的網狀激活系統（RAS）會自動過濾重複且可預測的資訊。當銷售話術充滿「一站式、高效能、客製化、優質服務」等陳腔濫調時，客戶會直接將你歸類為同質化商品。","scienceRef":"參考：April Dunford《Obviously Awesome》B2B 定位研究","signals":[{"tag":"話術","text":"「我們服務最好、系統最穩定、價格也很有競爭力。」"},{"tag":"簡報","text":"把公司 Logo 遮掉，整份簡報直接拿給競爭對手用也完全無違和感。"},{"tag":"結果","text":"採購要求你填寫規格比價表，最後選了報價最低的那家。"}],"caseStudy":"一家雲端代管商原本主打「7x24 小時專業維運」，客戶無感。後來將定位聚焦為「專為跨境電商大促設計的零停機護航團隊，承諾故障 5 分鐘內賠付」，成功擺脫價格戰，毛利率提升 28%。","caseRef":"出處：Corporate Visions B2B Differentiation Study","question":"如果把簡報上的公司名稱遮住，客戶還看得出這份提案只有我們做得到嗎？"},{"num":"#008","titleZh":"資歷篩選失靈","titleEn":"UNQUALIFIED PIPELINE BLOAT","quote":"把沒有預算與迫切性的名單塞進漏斗，只是在製造虛假的忙碌。","science":"銷售漏斗管理研究顯示，銷售人員平均有 40% 的時間浪費在「永遠不會成交的偽商機（Zombie Deals）」上。缺乏嚴格的資格審查框架（如 MEDDIC），會導致資源錯配，排擠真正高勝率大單的跟進時間。","scienceRef":"參考：Dick Dunkel & Jack Napoli《MEDDIC》銷售方法論","signals":[{"tag":"心態","text":"捨不得淘汰不合適的客戶，覺得「多一個機會總比沒有好」。"},{"tag":"習慣","text":"對方只是學生做報告或同行套情報，業務仍花三小時寫客製提案。"},{"tag":"警訊","text":"CRM 裡掛著幾十個「高機率成交」案子，月底結算卻掛蛋。"}],"caseStudy":"某 B2B 數據公司導入嚴格的資格審查機制，規定必須同時滿足「明確痛點、量化指標、觸及經濟決策者」才可進入提案階段。雖然漏斗案件數減少了 45%，但團隊整體成交總額卻逆勢成長 35%。","caseRef":"出處：CSO Insights Sales Optimization Study","question":"我現在花最多時間服務的這個客戶，他真的具備「痛點、預算、決策權與時間表」嗎？"},{"num":"#009","titleZh":"單線聯繫陷阱","titleEn":"SINGLE-THREADING TRAP","quote":"把所有籌碼壓在單一窗口身上，一旦窗口異動，交易立刻歸零。","science":"根據 Gartner 統計，平均 B2B 採購決策涉及 6 到 11 位利益關係人（Stakeholders）。單線聯繫（Single-threading）會造成資訊孤島與盲目樂觀，當唯一聯繫人離職、調職或在內部失勢時，整個商機會瞬間蒸發。","scienceRef":"參考：Gartner: The B2B Buying Journey","signals":[{"tag":"習慣","text":"只和一位採購專員或專案窗口聯絡，從未與其他部門接觸。"},{"tag":"話術","text":"「對方的承辦人員跟我很熟，他說沒問題，穩拿的。」"},{"tag":"警訊","text":"窗口離職、請假或調任時，專案立刻陷入完全停擺狀態。"}],"caseStudy":"某系統整合商與一家金融機構的經理談判長達半年，雙方私交甚篤。簽約前夕，該經理突然跳槽。新接任經理帶入自己熟識的廠商，舊專案直接作廢。若早期建立多點聯繫（主管、財務、IT），便能降低此風險。","caseRef":"出處：Miller Heiman: Strategic Selling","question":"除了目前這位窗口，我還認識客戶內部至少 3 位不同層級或部門的人嗎？"},{"num":"#010","titleZh":"錯把評估者當決策者","titleEn":"EVALUATOR VS DECISION MAKER","quote":"技術人員只能說「不」，只有掌握預算的人才能說「好」。","science":"B2B 採購權力結構研究指出，中階技術評估者（Technical Evaluator）通常擁有「否決權（Veto Power）」，但沒有「預算批准權（Economic Buyer Authority）」。在錯誤層級投入過多資源，是導致專案在終點線前被推翻的主因。","scienceRef":"參考：MEDDIC 經濟買家（Economic Buyer）決策模型","signals":[{"tag":"誤判","text":"因為 IT 主管或部門組長說「這方案很棒」，就以為案子已經成交。"},{"tag":"盲點","text":"從未見過真正簽核這筆預算的副總、財務長（CFO）或總經理。"},{"tag":"結局","text":"最後一刻傳來消息：「老闆覺得今年預算要縮減，專案暫緩。」"}],"caseStudy":"某雲端服務商花了四個月與客戶的工程師進行 POC 測試，技術評分拿到滿分第一。然而上呈財務長審批時，財務長問「這對公司毛利率有何幫助？」，現場無人能答，預算當場被砍，反而是見過財務長的競品勝出。","caseRef":"出處：Gartner Enterprise Buying Dynamics Report","question":"在這筆交易中，誰是那個「即使其他人都反對他也能拍板買單，或者其他人都同意他也能一票否決」的人？"},{"num":"#011","titleZh":"忽略隱形反對者","titleEn":"BLIND TO THE BLOCKER","quote":"暗箭往往來自那些你從未拜訪過、卻因新系統而利益受損的部門。","science":"組織變革管理（Change Management）研究顯示，任何新工具的導入都會重新分配企業內部的權力、工作量與透明度。那些感到地位受威脅或流程變麻煩的「隱形反對者（Blocker）」，會以合規、資安或整合困難為由在背後阻撓。","scienceRef":"參考：John Kotter 組織變革阻力研究","signals":[{"tag":"盲點","text":"只顧著討好支持你的使用部門，完全沒去了解法務、資安或財務的顧慮。"},{"tag":"徵兆","text":"專案進度突然無故變慢，窗口支支吾吾說「內部還有一些聲音在協調」。"},{"tag":"心態","text":"認為「只要業務部門老闆想買，其他部門自然會配合」。"}],"caseStudy":"某自動化行銷軟體獲得行銷總監力挺，卻在採購階段卡關兩個月。業務主動拜訪 IT 主管後才發現，IT 擔心新系統會增加維運負擔。業務隨即提供「全託管 API 串接服務」，消除 IT 顧慮，合約三天內順利簽署。","caseRef":"出處：Harvard Business Review: Selling to Multiple Stakeholders","question":"如果導入我們的方案，客戶公司內部哪個部門的工作量會增加，或哪個人的權力會被削弱？"},{"num":"#012","titleZh":"未賦能內部教練","titleEn":"UNARMED CHAMPION TRAP","quote":"95% 的決策發生在你不在場的內部會議裡，你給了窗口什麼武器？","science":"Gartner 買家行為研究指出，B2B 採購團隊僅有 17% 的時間與所有供應商見面，其餘時間都在進行內部討論。如果支持你的「內部推進者（Champion）」缺乏說服老闆的商業論據，他會在內部會議中被輕易擊潰。","scienceRef":"參考：Gartner B2B Sales Enablement & Champion Building","signals":[{"tag":"習慣","text":"把 60 頁產品介紹簡報丟給窗口，說「麻煩你幫我跟你們老闆報告一下」。"},{"tag":"誤區","text":"把「友善的聯絡人（Coach）」誤認為「有影響力的冠軍（Champion）」。"},{"tag":"結果","text":"窗口匯報完傳訊說：「老闆問了幾個財務問題我答不出來，案子被打槍了。」"}],"caseStudy":"某 ERP 銷售不再讓窗口自己去向 CEO 匯報，而是親自為窗口量身打造「一頁式高管決策摘要（Executive Summary）」與「ROI 試算表」，並陪他演練 15 分鐘 Q&A。窗口在董事會順利過關，成功拿下千萬訂單。","caseRef":"出處：Force Management: Command of the Sale","question":"當我的內部窗口走進老闆辦公室爭取預算時，他手上有沒有我幫他準備好的「一頁式必勝彈藥」？"},{"num":"#013","titleZh":"快樂耳朵幻覺","titleEn":"HAPPY EARS SYNDROME","quote":"客套的讚美不是購買意願，沒有承諾的熱情只是禮貌。","science":"心理學中的「確認偏誤（Confirmation Bias）」會讓銷售人員過度解讀客戶的友善訊號（如「很有趣」、「保持聯繫」），並選擇性忽略拖延與模糊的警訊，導致業績預測嚴重失真。","scienceRef":"參考：Sandler Selling System 銷售心理偏誤研究","signals":[{"tag":"話術","text":"客戶說「這東西看起來很棒，我們下個月討論看看」，業務就認為穩了。"},{"tag":"習慣","text":"開完氣氛融洽的會議後，在 CRM 系統直接把成交機率調高到 80%。"},{"tag":"盲點","text":"把客戶的「禮貌性點頭」當成「預算已核准的承諾」。"}],"caseStudy":"某業務主管在月底檢視預測時，發現業務員把一筆「客戶說非常喜歡」的案子列為必成單。主管要求業務打電話測試「請對方先提供法務合約範本」，結果客戶支吾推託，才揭穿這只是客戶打發業務的客套話。","caseRef":"出處：Sandler Training: Why Salespeople Get Happy Ears","question":"除了客戶口頭說「很不錯」之外，他是否已經為這件事付出了時間、內部協調或具體行動？"},{"num":"#014","titleZh":"無視採購流程黑盒","titleEn":"BUYING PROCESS BLINDNESS","quote":"客戶想買是一回事，他們公司「怎麼買」是另一場完全不同的戰役。","science":"B2B 採購治理研究顯示，現代企業採購必須經過預算審批、供應商評鑑、資安合規、法務審約與採購議價五大關卡。銷售人員若不了解客戶內部的「紙上流程（Paper Process）」，專案就會在最後一哩路無止盡延宕。","scienceRef":"參考：MEDDIC Paper Process 採購流程研究","signals":[{"tag":"盲點","text":"從未問過客戶：「過去貴公司採購類似金額的服務，通常要經過哪些部門簽核？」"},{"tag":"驚嚇","text":"以為下週能簽約，突然被告知「新供應商建檔需要兩個月委員會審查」。"},{"tag":"被動","text":"等採購部門主動發難，才發現缺乏 ISO 資安認證或特定保險證明。"}],"caseStudy":"某新創軟體商與大型金控談妥合作，業務滿心歡喜以為能在 Q4 認列業績。直到 12 月初才得知金控規定所有外包系統必須先通過三週的滲透測試與法務委員會，導致業績被迫遞延至隔年 Q2，業務因此錯失年度獎金。","caseRef":"出處：Gartner: Navigating Enterprise Procurement","question":"我是否能畫出客戶從「點頭同意」到「正式用印付款」之間的每一道簽核關卡與所需天數？"},{"num":"#015","titleZh":"越級報告引發反彈","titleEn":"RECKLESS BYPASSING","quote":"沒有鋪墊的越級匯報，會把原本幫你的窗口變成你最恨的敵人。","science":"組織政治與面子理論（Face-Negotiation Theory）指出，基層或中階窗口將專案視為自己的職責領地。若銷售人員在未告知、未賦能窗口的情況下直接寫信給其直屬上司，會讓窗口感到被背叛與被否定，進而全力封殺你的方案。","scienceRef":"參考：Miller Heiman 組織政治與影響力地圖研究","signals":[{"tag":"衝動","text":"覺得窗口推進太慢，私下直接發 LinkedIn 訊息或寄信給客戶 CEO。"},{"tag":"後果","text":"CEO 把信轉發給該窗口並問「這是怎麼回事？」，窗口對你徹底黑化。"},{"tag":"誤區","text":"不懂得用「邀請窗口一起向高層匯報」的共贏方式向上突破。"}],"caseStudy":"某設備業務嫌採購專員回信太慢，直接打電話給製造副總推銷。副總掛掉電話後立刻斥責採購專員失職。該採購專員隨即在評比報告中放大該設備的缺點，最終成功讓副總改選另一家供應商。","caseRef":"出處：Harvard Business Review: Navigating Organizational Politics","question":"當我需要接觸更高層決策者時，我該如何設計一個讓基層窗口也能「一起在老闆面前露臉加分」的理由？"},{"num":"#016","titleZh":"預設採購必為敵人","titleEn":"PROCUREMENT PARANOIA","quote":"採購部門的職責不是阻止交易，而是確保公司買得安全且合規。","science":"B2B 採購心理學研究顯示，專業採購人員的 KPI 除了成本節省（Cost Saving），更包含「供應鏈風險控制」與「合規透明」。將採購視為敵人而採取對抗態度，會促使對方啟動更嚴苛的比價與條款審查。","scienceRef":"參考：CIPS 英國皇家採購與供應學會談判白皮書","signals":[{"tag":"態度","text":"一聽到「這案子要轉交採購部處理」就嘆氣，把採購當成砍價機器。"},{"tag":"習慣","text":"在業務部門面前說採購的壞話，或試圖繞過採購流程。"},{"tag":"盲點","text":"不知道如何提供採購需要的「總持有成本（TCO）分析」來幫採購寫結案報告。"}],"caseStudy":"一位資深大客戶銷售在案件進入採購階段時，主動準備了一份《專案風險評估與三年 TCO 節省對照表》給採購經理，讓採購經理能輕鬆向財務長證明這筆採購的合規與省錢效益，最終一毛未砍順利簽約。","caseRef":"出處：Negotiating with Procurement: A Collaborative Approach","question":"我能不能給採購人員一份漂亮數據，讓他在向主管匯報時證明「這筆採購是他的專業政績」？"},{"num":"#017","titleZh":"過度承諾與客製失控","titleEn":"OVER-PROMISING & SCOPE CREEP","quote":"為了簽單而答應做不到的客製，是在為三個月後的違約埋下定時炸彈。","science":"專案管理中的「範疇蔓延（Scope Creep）」與心理學「承諾升級」顯示，業務人員在季底業績壓力下容易產生樂觀偏誤，低估技術開發難度。這不僅吞噬公司利潤，更會導致交付失敗與客戶永久流失。","scienceRef":"參考：PMI 專案管理協會範疇失控成本研究","signals":[{"tag":"口頭禪","text":"客戶隨口問「這個功能能改嗎？」，業務不問研發直接喊「沒問題，包在我身上！」"},{"tag":"文件","text":"合約附件規格寫得模糊不清，沒有明確定義驗收標準與變更收費機制。"},{"tag":"衝突","text":"簽約後研發團隊抗議做不出來，業務反過來怪技術部門不懂變通。"}],"caseStudy":"某軟體業務為了拿下 80 萬訂單，口頭答應客戶免費客製一套特殊報表系統。結果研發團隊投入 4 個月人力仍無法驗收，公司倒虧 150 萬人力成本，客戶也因系統延遲上線而要求全額退費並求償。","caseRef":"出處：Harvard Business Review: Why Sales and Delivery Clash","question":"我剛剛答應客戶的這個客製化要求，是否經過交付團隊確認，且白紙黑字寫清楚了邊界？"},{"num":"#018","titleZh":"反射性降價妥協","titleEn":"REFLEXIVE DISCOUNTING","quote":"客戶一嫌貴你就降價，只會證明你原本的報價水份太高。","science":"行為定價學中的「價格錨定效應（Price Anchoring）」指出，當銷售人員在未重新確認價值的情況下迅速降價，會破壞客戶對產品價值的信任，並訓練客戶在每次談判時都用「太貴了」來索取更多折扣。","scienceRef":"參考：Hermann Simon《Confessions of the Pricing Man》定價研究","signals":[{"tag":"反射","text":"客戶皺眉說「超出預算了」，業務 5 秒內就說「那我幫您申請八折」。"},{"tag":"心態","text":"業務自己都覺得自家產品定價太貴，談價格時眼神閃爍、底氣不足。"},{"tag":"惡性循環","text":"月底為了衝量瘋狂打折，導致老客戶發現後要求比照辦理，品牌價值崩盤。"}],"caseStudy":"某顧問公司分析內部數據發現，習慣在初次報價後一週內主動給折扣的業務，其最終成交率反而比堅持原價、轉而強化價值論證的業務低 18%，且平均客單價少了 32%。","caseRef":"出處：Gong Labs: The Impact of Discounting on Win Rates","question":"當客戶說「太貴了」的時候，他是真的沒錢，還是我還沒讓他看到「省下或賺回來的錢遠大於報價」？"},{"num":"#019","titleZh":"對高管講技術黑話","titleEn":"SPEAKING TECH TO EXECUTIVES","quote":"高階主管不在乎你的引擎怎麼造，他們只在乎這台車能帶公司去哪裡。","science":"組織層級溝通研究顯示，C-Level 高階主管的決策視角聚焦於四大指標：「營收成長、成本削減、風險規避、戰略轉型」。使用過多技術細節與操作步驟向高管匯報，會被視為「缺乏商業高度的基層執行者」。","scienceRef":"參考：Corporate Visions: Selling to the C-Suite","signals":[{"tag":"簡報","text":"向總經理報告時，花 15 分鐘展示軟體介面按鈕與操作流程（Demo）。"},{"tag":"詞彙","text":"滿口都是 SLA、API、Throughput、演算法參數等基層工程術語。"},{"tag":"反應","text":"高管聽了五分鐘就打斷說：「這部分你跟我們 IT 經理對接就好，我先去開下一個會。」"}],"caseStudy":"某資安廠商向銀行總經理簡報，原本講述零信任架構原理，總經理興趣缺缺。業務立刻切換成商業語言：「這套機制能讓貴行在金管會新規上路前 100% 合規，避免最高 5000 萬罰鍰與商譽損失」，總經理當場拍板。","caseRef":"出處：Harvard Business Review: How to Pitch to Senior Executives","question":"如果把這份簡報裡的技術名詞全部刪掉，我還能不能說清楚這筆投資對客戶財報的具體貢獻？"},{"num":"#020","titleZh":"缺乏量化 ROI 論證","titleEn":"MISSING QUANTIFIED ROI","quote":"沒有財務數字支撐的「提升效率」，在 CFO 眼裡只是沒有根據的口號。","science":"企業資本配置決策研究指出，B2B 採購本質上是一種「資本投資行為」。在經濟不確定時期，超過 80% 的企業要求每筆新支出都必須附帶明確的投資回收期（Payback Period）與可驗證的投資報酬率（ROI）計算模型。","scienceRef":"參考：Forrester Total Economic Impact (TEI) 研究方法論","signals":[{"tag":"話術","text":"「用了我們的平台，可以大幅提升團隊溝通效率、優化客戶體驗。」"},{"tag":"盲點","text":"從未向客戶詢問「目前人工處理這件事的時薪、人數與錯誤率」。"},{"tag":"卡關","text":"業務部門很想買，但寫不出預算申請書說服財務長撥款。"}],"caseStudy":"某自動化測試軟體業務原本說「能加快上線速度」，客戶無感。後來他與測試主管一起算出：「每次發布省下 4 位工程師 3 天加班費，加上減少線上 Bug 損失，半年即可回本，首年淨 ROI 達 240%」，預算一週內獲批。","caseRef":"出處：IDC Business Value White Paper Study","question":"我是否能用客戶自己提供的基準數據，幫他算出一張財務長看了也會點頭的「投資回收期試算表」？"},{"num":"#021","titleZh":"無條件單方面讓步","titleEn":"UNILATERAL CONCESSION TRAP","quote":"談判不是慈善捐贈，每一次讓步都必須換回對等的承諾。","science":"哈佛談判專案（Harvard Negotiation Project）的「互惠原則（Reciprocity）」表明，無條件的單方面讓步不僅無法換取對方感激，反而會刺激對方的貪婪預期（Escalating Demands）。有條件的交換（If-Then）才能建立健康的商業邊界。","scienceRef":"參考：Chris Voss & Roger Fisher《哈佛談判術》","signals":[{"tag":"妥協","text":"客戶要求延長付款帳期至 90 天，業務直接答應，沒有要求任何回報。"},{"tag":"贈送","text":"免費加送教育訓練或額外帳號，卻沒確認客戶何時能完成簽約。"},{"tag":"後續","text":"答應完條件 A 後，客戶隔天又提出條件 B 和條件 C，永無止境。"}],"caseStudy":"某 SaaS 業務面對客戶要求 15% 折扣時，不再直接答應，而是說：「如果貴司能在本週五前完成用印，並同意在三個月後提供一份具名成功案例，我可以為您向總部申請 12% 的專案折扣。」客戶欣然接受，雙方準時成交。","caseRef":"出處：Karrass Effective Negotiating Research","question":"在下次答應客戶任何折扣、帳期或贈品之前，我準備好用哪句「如果……那麼……」來交換對等條件？"},{"num":"#022","titleZh":"公開貶低競爭對手","titleEn":"COMPETITOR BASHING TRAP","quote":"當你花時間攻擊競爭對手時，你其實是在免費幫他打廣告並降低自己的格調。","science":"社會心理學中的「自發性特質轉移（Spontaneous Trait Transference）」研究發現，當人們聽見某人說另一個人或競爭者的壞話時，聽眾大腦會無意識地將那些負面特質聯想並投射到說話者自己身上，進而降低對你的信任感。","scienceRef":"參考：Skowronski & Carlston 社會認知心理學實驗","signals":[{"tag":"話術","text":"「千萬別買 A 公司的系統，他們售後服務很爛、系統常當機。」"},{"tag":"情緒","text":"一聽到客戶正在評估某競品，語氣立刻變得激動或充滿防禦性。"},{"tag":"反應","text":"客戶覺得你缺乏自信，甚至暗中把你說的缺點拿去向該競品求證與殺價。"}],"caseStudy":"某醫療器材業務被客戶問及與龍頭競品的差異時，他先肯定：「A 品牌在基礎機型確實非常成熟可靠」，接著冷靜補充：「不過針對貴院這種高周轉率門診，我們的雙通道設計能省下 30% 耗材費」。客戶對其專業度高度讚賞並決定採購。","caseRef":"出處：Gong Labs: What Happens When You Trash-Talk Competitors","question":"當客戶提到競爭對手時，我能否做到「先客觀肯定對方長處，再精準切入我們獨特的適用場景」？"},{"num":"#023","titleZh":"無底線免費試用","titleEn":"UNCONTROLLED FREE POC","quote":"沒有明確成功標準的免費試用，只是一場浪費雙方資源的無薪打工。","science":"行為經濟學「稟賦效應（Endowment Effect）」與「沉沒成本」顯示，完全免費且無門檻的服務會降低客戶的心理重視度。若未在概念驗證（POC）前簽署「共同成功計畫（Mutual Action Plan）」，試用結束後客戶往往懶得推動正式採購。","scienceRef":"參考：B2B SaaS Enterprise POC Conversion Study","signals":[{"tag":"習慣","text":"客戶說「先開帳號給我們免費試用三個月看看」，業務立刻照辦。"},{"tag":"盲點","text":"試用前沒有約定「只要達到哪三個具體指標，雙方就進入正式簽約」。"},{"tag":"結果","text":"試用期滿客戶根本沒登入幾次，接著要求「再延長免費試用兩個月」。"}],"caseStudy":"某 AI 質檢廠商將「30 天免費試用」改為「2 週付費概念驗證（可全額折抵後續合約）」，並白紙黑字約定「若瑕疵檢出率達 98% 即啟動正式採購」。結果 POC 期間客戶高管高度重視配合，轉化率從 22% 飆升至 78%。","caseRef":"出處：Winning by Design: SaaS POC Best Practices","question":"在啟動這次免費測試或 Demo 之前，我們與客戶是否已經白紙黑字約定好「測試成功的驗收標準與後續動作」？"},{"num":"#024","titleZh":"會議結束無下一步","titleEn":"NO NEXT STEP DEFINED","quote":"沒有在當下敲定明確下一步的會議，等於把成交的主導權拱手讓人。","science":"銷售動能理論（Sales Momentum）與 Gong.io 大數據分析顯示，在會議結束前最後 5 分鐘明確敲定下次會議時間與具體行動的商機，其成交率比說「我再跟您聯繫」的商機高出 71%。一旦會議結束，客戶注意力會立刻被日常工作淹沒。","scienceRef":"參考：Gong Labs: Next Steps & Closing Rate Correlation","signals":[{"tag":"結束語","text":"「今天謝謝您，那資料我寄給您，下週我再打電話跟您追蹤！」"},{"tag":"習慣","text":"會議還剩 1 分鐘才草草結束，根本沒留時間對齊後續時程。"},{"tag":"後續","text":"下週打電話過去，客戶開始不接電話，變成無止盡的追魂奪命連環 Call。"}],"caseStudy":"某 B2B 團隊規定業務在每次會議結束前 5 分鐘必須打開行事曆說：「為了確保我們能趕上貴司 Q3 上線目標，我們現在先敲定下週三下午兩點與貴司 IT 主管進行 20 分鐘技術對接，方便嗎？」案件週期因此縮短了 34%。","caseRef":"出處：Salesforce State of Sales Report","question":"我剛剛結束的這場客戶會議，雙方行事曆上是否已經出現了下一場會議的具體邀請？"},{"num":"#025","titleZh":"無效騷擾式跟進","titleEn":"JUST CHECKING IN TRAP","quote":"「請問考慮得怎麼樣了？」是 B2B 銷售中最令人厭煩的零價值訊息。","science":"注意經濟學與溝通心理學指出，決策者每天收到上百封郵件，大腦會自動屏蔽缺乏新資訊刺激（Novelty）的訊息。單純「追蹤進度」是在向客戶索取時間與情緒勞動，而「價值型跟進（Value-Added Follow-up）」則是在提供解決方案。","scienceRef":"參考：Jill Konrath《SNAP Selling》買家注意力研究","signals":[{"tag":"訊息","text":"「王經理您好，請問上週報價單內部討論得怎麼樣了？有需要我服務的地方嗎？」"},{"tag":"頻率","text":"每隔三天就發一則內容完全相同的問候貼圖或催促訊息。"},{"tag":"結果","text":"從「已讀」變成「不讀不回」，最後被客戶封鎖或列入黑名單。"}],"caseStudy":"某物流系統業務不再問「考慮得如何」，而是在第 7 天寄出一份《某同業如何透過路徑優化在油價上漲季省下 18% 運費》的 1 頁案例摘要，並附註「想到您上週提到的車隊調度問題，供您參考」。客戶 10 分鐘內便回電約見。","caseRef":"出處：HubSpot B2B Email Engagement Benchmark","question":"我正準備發出去的這封跟進訊息，如果客戶沒有買單，他讀完這封信本身能獲得什麼新知識或幫助？"},{"num":"#026","titleZh":"臨門一腳不敢締約","titleEn":"FEAR OF ASKING FOR THE ORDER","quote":"如果你不敢開口請客戶簽約，你就是在幫競爭對手培養客戶。","science":"銷售心理學研究指出，許多技術型或顧問型銷售人員害怕被拒絕（Rejection Sensitivity），因此在價值已經充分傳遞後仍不敢提出成交請求（Closing），導致專案無限期停留在「教育客戶」階段，最終被敢於推進的對手收割。","scienceRef":"參考：Brian Tracy 成交心理學與決策推力研究","signals":[{"tag":"猶豫","text":"所有疑問都已解答、試用也很滿意，業務卻說「那您再慢慢考慮，不急」。"},{"tag":"心態","text":"擔心提出簽約要求會顯得太具侵略性（Pushy），破壞好不容易建立的關係。"},{"tag":"結果","text":"客戶覺得這件事既然不急，那就先處理其他供應商急著要簽的專案。"}],"caseStudy":"某企業培訓顧問常在提案後客氣地等客戶主動聯繫，成交率僅 15%。主管指導他在確認客戶對課程大綱滿意後，直接平靜地問：「既然方向完全一致，我們是否就以 10 月 15 日作為開課日，今天先啟動合約用印流程？」成交率立刻翻倍。","caseRef":"出處：Harvard Business Review: Asking for the Business","question":"既然客戶已經認同方案能解決他的痛點，是什麼心理恐懼讓我現在還不敢開口請他簽約？"},{"num":"#027","titleZh":"沉默異議未拆彈","titleEn":"UNSPOKEN OBJECTION BOMB","quote":"客戶不提出反對意見，不代表他完全同意，往往代表他已經在心裡淘汰你了。","science":"溝通心理學中的「表面和諧偏誤」顯示，在華人與亞洲商業文化中，客戶遇到疑慮時傾向於「禮貌性沉默」或「微笑點頭」，而非當面反駁。未被引導說出口的隱性異議（Hidden Objections），會在決策會議上成為致命一擊。","scienceRef":"參考：JOLT Effect 決策猶豫與隱性風險研究","signals":[{"tag":"誤判","text":"簡報完問「請問大家有什麼問題嗎？」，全場安靜，業務就開心收工。"},{"tag":"表面","text":"客戶全程微笑說「都很清楚、很好」，會後卻再也約不到下次會議。"},{"tag":"盲點","text":"沒有主動替客戶說出他心裡最擔心的風險（例如導入失敗怎麼辦）。"}],"caseStudy":"頂尖業務在提案結尾不會問「有沒有問題」，而是主動說：「通常像貴司這樣規模的企業，在導入這套系統前最擔心兩件事：第一是舊資料轉移會不會遺失，第二是員工抗拒使用。不曉得這兩點是不是也是您的顧慮？」客戶立刻點頭傾訴。","caseRef":"出處：Matt Dixon《The JOLT Effect》去風險化技巧","question":"如果我是這位客戶，這筆採購案最讓我晚上睡不著覺的風險是什麼？我主動幫他說出來了嗎？"},{"num":"#028","titleZh":"簽約即失聯斷層","titleEn":"POST-SALE ABANDONMENT","quote":"簽約不是銷售的終點，而是客戶終身價值（LTV）與轉介紹的起點。","science":"SaaS 與訂閱制商業經濟學（Bowtie Funnel 模型）證實，B2B 企業超過 70% 的淨利潤來自於續約（Renewal）、增購（Upsell）與交叉銷售（Cross-sell）。簽約後立刻消失會引發客戶嚴重的「買後失調（Buyer's Remorse）」，大幅提高首年流失率。","scienceRef":"參考：Winning by Design: The Revenue Bowtie Model","signals":[{"tag":"態度","text":"收到頭期款後，就把客戶的 Line 或電話轉交給客服，自己再也不出現。"},{"tag":"斷層","text":"業務在銷售階段承諾的目標，沒有完整交接給客戶成功（CS）與交付團隊。"},{"tag":"後果","text":"一年後合約到期想續約時，發現客戶根本沒把系統用起來，直接解約。"}],"caseStudy":"某雲端 HR 系統商要求業務在簽約後必須參與「啟動會議（Kick-off）」與「上線 90 天價值檢核會議」，確認當初承諾的算薪省時目標已達成。此舉不僅讓續約率達到 96%，更帶來了 40% 的加購模組營收。","caseRef":"出處：Gainsight Customer Success & Net Dollar Retention Report","question":"在過去三個月簽約的老客戶中，我有沒有主動回去確認他們是否真的拿到了當初我承諾的商業成果？"},{"num":"#029","titleZh":"放棄過早錯失長尾","titleEn":"PREMATURE GIVE-UP TRAP","quote":"80% 的 B2B 成交發生在第 5 次到第 12 次有效觸達之後，但多數人在第 2 次就放棄了。","science":"B2B 採購週期研究顯示，企業預算編列與需求爆發具有高度週期性。今天的「不需要」往往只是「本季預算已鎖死」。缺乏長期培育機制（Lead Nurturing）會讓前期投入的所有認知成本，在半年後免費送給持續跟進的競爭對手。","scienceRef":"參考：Marketing Donut & Brevet Group B2B Follow-up Statistics","signals":[{"tag":"行為","text":"客戶說「今年沒有預算」，業務直接把名單標記為「無效客戶」並刪除。"},{"tag":"短視","text":"只關注本月或本季能立刻簽單的客戶，對半年後的潛在商機毫無耐心。"},{"tag":"遺憾","text":"隔年看到客戶買了競品，問起來才知道「因為那家業務每季都寄產業報告給我」。"}],"caseStudy":"某工業自動化業務針對「暫無預算」的 120 家目標工廠，建立每兩個月一次的「同業節能改造案例電子報」與節日輕量問候。14 個月後，其中 19 家工廠在編列新年度預算時主動找他報價，貢獻了全年一半的業績。","caseRef":"出處：Forrester B2B Lead Nurturing & Pipeline Velocity Study","question":"對於那些「現在沒預算、但非常符合我們理想客戶畫像」的名單，我有沒有建立系統化的每季價值培育節奏？"},{"num":"#030","titleZh":"忽略專案復盤學習","titleEn":"WIN/LOSS BLINDNESS","quote":"不知道自己為什麼贏，就無法複製成功；不知道自己為什麼輸，就會重複踩雷。","science":"認知心理學中的「自我服務偏誤（Self-Serving Bias）」讓人們在成交時歸功於「自己能力強」，在丟單時歸咎於「我們價格太貴、客戶不懂貨」。缺乏客觀的贏單與丟單分析（Win/Loss Analysis），會讓銷售團隊陷入低水平重複。","scienceRef":"參考：Gartner Win/Loss Analysis Best Practices","signals":[{"tag":"藉口","text":"CRM 丟單原因欄位，90% 都填寫「價格太高」或「客戶預算取消」。"},{"tag":"習慣","text":"案子一旦丟掉就立刻刪掉資料，從不打電話向客戶請教真實落選原因。"},{"tag":"停滯","text":"連續三季在同一個產業、同一個決策階段以完全相同的方式丟單。"}],"caseStudy":"某 B2B 軟體公司導入「丟單 15 分鐘訪談機制」，由主管在丟單後兩週致電客戶請教真實原因。結果驚訝發現，60% 丟單並非因為價格貴，而是「我們在資安合規說明上的文件不夠完整」。補強文件後，勝率在兩季內提升了 24%。","caseRef":"出處：Clozd B2B Win-Loss Analysis Benchmark Report","question":"最近丟掉的那筆重要商機，我是否敢於打一通不帶推銷目的的電話，真誠請教客戶我們輸在哪裡？"}];
+const STORE_KEY = 'wiseshare_learning_cards_v1';
+const SORT_KEY = 'wiseshare_learning_cards_sort';
+
+function loadSaved(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; }
+}
+function numVal(n){ return parseInt(String(n).replace(/\D/g,''),10) || 0; }
+
+// 每次開啟抽 3 張：優先抽還沒存過的卡，不夠再從已存過的補
+function pickThree(){
+  const saved = loadSaved();
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const fresh = shuffle(CARDS.filter(c => !saved[c.num]));
+  const seen = shuffle(CARDS.filter(c => saved[c.num]));
+  return fresh.concat(seen).slice(0,3);
+}
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text != null) n.textContent = text;
+  return n;
+}
+function section(label){
+  const s = el('section');
+  s.appendChild(el('div','label',label));
+  return s;
+}
+
+function renderCard(c){
+  const slide = el('div','slide');
+  slide.setAttribute('role','group');
+  slide.setAttribute('aria-label', c.num + ' ' + c.titleZh);
+  const card = el('article','card');
+
+  const head = el('header');
+  head.appendChild(el('div','tag-no','學習卡 ' + c.num));
+  head.appendChild(el('h1','title',c.titleZh));
+  head.appendChild(el('div','en',c.titleEn));
+  card.appendChild(head);
+
+  const q = el('div','quote');
+  q.appendChild(el('div','label','核心警句'));
+  q.appendChild(el('p',null,c.quote));
+  card.appendChild(q);
+
+  const sci = section('科學怎麼說');
+  sci.appendChild(el('p','txt',c.science));
+  if(c.scienceRef) sci.appendChild(el('div','ref',c.scienceRef));
+  card.appendChild(sci);
+
+  const sig = section('生活／實戰訊號');
+  (c.signals || []).forEach(s => {
+    const row = el('div','sig');
+    row.appendChild(el('b',null,s.tag));
+    row.appendChild(el('span',null,s.text));
+    sig.appendChild(row);
+  });
+  card.appendChild(sig);
+
+  const cs = section('實戰案例');
+  cs.appendChild(el('p','txt',c.caseStudy));
+  if(c.highlight){
+    const h = el('div','hl');
+    h.appendChild(el('small',null,c.highlight.label));
+    h.appendChild(el('p',null,c.highlight.text));
+    cs.appendChild(h);
+  }
+  if(c.caseRef) cs.appendChild(el('div','ref',c.caseRef));
+  card.appendChild(cs);
+
+  const ask = el('div','ask');
+  ask.appendChild(el('div','label','問問自己'));
+  ask.appendChild(el('p',null,c.question));
+  card.appendChild(ask);
+
+  slide.appendChild(card);
+  return slide;
+}
+
+const $ = id => document.getElementById(id);
+const deck = $('deck'), prevBtn = $('prev'), nextBtn = $('next'), countEl = $('count'), metaEl = $('meta');
+const tabToday = $('tabToday'), tabSaved = $('tabSaved'), readerView = $('readerView'), shelfView = $('shelfView');
+const backBtn = $('backBtn'), listEl = $('list'), shelfSub = $('shelfSub'), sortBar = $('sortBar');
+
+const today = pickThree();
+let shown = [];        // 目前在閱讀器裡的卡
+let mode = 'today';    // today ｜ saved
+let current = 0;
+let sortBy = 'recent';
+try{ sortBy = localStorage.getItem(SORT_KEY) || 'recent'; }catch(e){}
+
+function fillDeck(cards, start){
+  shown = cards;
+  deck.replaceChildren(...cards.map(renderCard));
+  deck.setAttribute('aria-label', mode === 'today' ? '今日三張學習卡' : '我的收藏');
+  requestAnimationFrame(() => {
+    deck.style.scrollBehavior = 'auto';
+    deck.scrollLeft = (start || 0) * deck.clientWidth;
+    deck.style.scrollBehavior = '';
+    setCurrent(start || 0);
+  });
+}
+
+function updateMeta(){
+  const n = Object.keys(loadSaved()).length;
+  tabSaved.textContent = '我的收藏' + (n ? '（' + n + '）' : '');
+  metaEl.textContent = mode === 'today'
+    ? '學習卡 v' + VERSION + (n ? '・已收藏 ' + n + ' 張' : '')
+    : '收藏 ' + shown[current].num + '・' + fmtDate(shown[current].viewedAt);
+}
+
+function setCurrent(i){
+  if(!shown.length) return;
+  current = Math.max(0, Math.min(shown.length - 1, i));
+  countEl.textContent = (current + 1) + ' / ' + shown.length;
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === shown.length - 1;
+  updateMeta();
+}
+function goTo(i){
+  const target = Math.max(0, Math.min(shown.length - 1, i));
+  deck.scrollTo({ left: target * deck.clientWidth, behavior: 'smooth' });
+  setCurrent(target);
+}
+
+prevBtn.addEventListener('click', () => goTo(current - 1));
+nextBtn.addEventListener('click', () => goTo(current + 1));
+document.addEventListener('keydown', e => {
+  if(readerView.hidden) return;
+  if(e.key === 'ArrowRight') goTo(current + 1);
+  else if(e.key === 'ArrowLeft') goTo(current - 1);
+});
+let scrollTimer = null;
+deck.addEventListener('scroll', () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => setCurrent(Math.round(deck.scrollLeft / deck.clientWidth)), 80);
+}, { passive: true });
+
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '/' + p(d.getMonth()+1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function savedList(){
+  const arr = Object.values(loadSaved());
+  if(sortBy === 'num') arr.sort((a,b) => numVal(a.num) - numVal(b.num));
+  else arr.sort((a,b) => String(b.viewedAt).localeCompare(String(a.viewedAt)) || numVal(a.num) - numVal(b.num));
+  return arr;
+}
+
+function renderShelf(){
+  const arr = savedList();
+  sortBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortBy)));
+  sortBar.hidden = arr.length < 2;
+  shelfSub.textContent = arr.length ? '共 ' + arr.length + ' 張，點一張就能翻看。' : '';
+  if(!arr.length){
+    listEl.replaceChildren(el('div','empty','還沒有收藏。看完「今日三張」後離開頁面，這三張卡就會自動存到這台裝置，之後可以在這裡回頭翻看。'));
+    return;
+  }
+  listEl.replaceChildren(...arr.map((c, i) => {
+    const b = el('button','item'); b.type = 'button';
+    b.appendChild(el('span','no',c.num));
+    const t = el('span','t');
+    t.appendChild(el('b',null,c.titleZh));
+    t.appendChild(el('small',null,'最近瀏覽 ' + fmtDate(c.viewedAt)));
+    b.appendChild(t);
+    b.appendChild(el('span','go','→'));
+    b.addEventListener('click', () => openSaved(i));
+    return b;
+  }));
+}
+
+function openSaved(i){
+  mode = 'saved';
+  shelfView.hidden = true; readerView.hidden = false; backBtn.hidden = false;
+  fillDeck(savedList(), i);
+}
+
+function showTab(which){
+  tabToday.setAttribute('aria-selected', String(which === 'today'));
+  tabSaved.setAttribute('aria-selected', String(which === 'saved'));
+  if(which === 'today'){
+    mode = 'today'; backBtn.hidden = true;
+    shelfView.hidden = true; readerView.hidden = false;
+    fillDeck(today, 0);
+  }else{
+    saveToday();               // 先把今天這三張收進來，收藏頁才會看到
+    readerView.hidden = true; shelfView.hidden = false;
+    renderShelf(); updateMeta();
+  }
+}
+tabToday.addEventListener('click', () => showTab('today'));
+tabSaved.addEventListener('click', () => showTab('saved'));
+backBtn.addEventListener('click', () => showTab('saved'));
+sortBar.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  sortBy = b.dataset.sort;
+  try{ localStorage.setItem(SORT_KEY, sortBy); }catch(err){}
+  renderShelf();
+});
+
+// 離開頁面時，把今天的三張卡存進裝置；同一編號會被新的覆蓋
+function saveToday(){
+  try{
+    const saved = loadSaved();
+    const at = new Date().toISOString();
+    today.forEach(c => { saved[c.num] = Object.assign({}, c, { viewedAt: at, version: VERSION }); });
+    localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+  }catch(e){ /* 無痕模式或空間不足時略過 */ }
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') saveToday(); });
+window.addEventListener('pagehide', saveToday);
+
+showTab('today');
+
+if('serviceWorker' in navigator && window.isSecureContext){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
+}
+</script>
+</body>
+</html>
