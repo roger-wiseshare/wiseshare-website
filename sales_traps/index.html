@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>每日三張學習卡 v1.0</title>
-<meta name="claude:search" content="手機直式的學習卡瀏覽頁，每次打開隨機抽出三張 B2B 銷售雷區學習卡，另有「我的收藏」可回頭翻看存過的卡，可安裝成 App。用左右箭頭或滑動切換，每張卡含核心警句、科學怎麼說、實戰訊號、實戰案例與問問自己。深藍底配亮藍強調色的 9:16 卡片版型，類似閃卡或每日一課。">
+<meta name="claude:search" content="手機直式的學習卡瀏覽頁，每次打開隨機抽出三張 B2B 銷售雷區學習卡，另有「我的收藏」可回頭翻看存過的卡，可安裝成 App。用左右箭頭或滑動切換，每張卡含核心警句、專家觀點、實戰誤區訊號、實戰案例與問問自己。深藍底配亮藍強調色的 9:16 卡片版型，類似閃卡或每日一課。">
 <meta name="version" content="1.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -213,14 +213,14 @@ function renderCard(c){
   q.appendChild(el('p',null,c.quote));
   card.appendChild(q);
 
-  const sci = section('科學怎麼說');
+  const sci = section('專家觀點');
   sci.appendChild(el('p','txt',c.science));
   if(c.scienceRef) sci.appendChild(el('div','ref',c.scienceRef));
   card.appendChild(sci);
 
   const sig = el('section');
   const sl = el('div','label sig-label');
-  sl.append('生活／實戰', el('span','big','誤區'), '訊號');
+  sl.append('實戰', el('span','big','誤區'), '訊號');
   sig.appendChild(sl);
   (c.signals || []).forEach(s => {
     const row = el('div','sig');
