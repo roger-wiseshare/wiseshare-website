@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>每日三張學習卡 v1.0</title>
-<meta name="claude:search" content="手機直式的學習卡瀏覽頁，每次打開隨機抽出三張 B2B 銷售雷區學習卡，另有「我的收藏」可回頭翻看存過的卡，可安裝成 App。用左右箭頭或滑動切換，每張卡含核心警句、專家觀點、實戰誤區訊號、實戰案例與問問自己。深藍底配亮藍強調色的 9:16 卡片版型，類似閃卡或每日一課。">
+<meta name="claude:search" content="手機直式的學習卡瀏覽頁，每次打開隨機抽出三張 B2B 銷售雷區學習卡，另有「我的收藏」可回頭翻看存過的卡，可安裝成 App。用左右箭頭或滑動切換，每張卡含核心警句、羅傑觀點、實戰誤區訊號、實戰案例與問問自己。深藍底配亮藍強調色的 9:16 卡片版型，類似閃卡或每日一課。">
 <meta name="version" content="1.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -33,11 +33,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .tag-no{display:inline-block;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--card);background:var(--accent);padding:4px 10px;border-radius:6px}
 .title{margin:10px 0 0;font-size:34px;line-height:1.15;font-weight:900;color:#fff}
 .en{font-size:14px;letter-spacing:3px;font-weight:500;color:var(--accent);margin-top:6px}
-.label{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:6px}
+.label{font-size:13px;font-weight:700;color:var(--tag);letter-spacing:1px;margin-bottom:6px}
 .quote{background:var(--panel);border-radius:14px;padding:16px 18px}
 .quote p{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:#F0963C}
 .txt{margin:0;font-size:17px;line-height:1.65;color:var(--body)}
 .ref{font-size:13px;color:var(--muted);margin-top:6px}
+.ref a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.ref a:active{color:var(--tag)}
 .sig-label{color:var(--tag)}
 .sig-label .big{font-size:15px}
 .sig{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
@@ -46,8 +48,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .hl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}
 .hl small{display:block;font-size:13px;font-weight:700;color:var(--ok);margin-bottom:4px}
 .hl p{margin:0;font-size:18px;line-height:1.5;font-weight:700;color:#fff}
-.ask{margin-top:auto;background:var(--accent);color:var(--card);border-radius:14px;padding:14px 18px}
-.ask .label{color:var(--card);font-weight:900;margin-bottom:4px}
+.ask{margin-top:auto;background:var(--panel);color:#fff;border-radius:14px;padding:14px 18px}
+.ask .label{color:var(--tag);font-weight:900;margin-bottom:4px}
 .ask p{margin:0;font-size:16px;line-height:1.55;font-weight:700}
 </style>
 <style>
@@ -196,6 +198,19 @@ function section(label){
   return s;
 }
 
+// 參考／出處：連到該文獻名稱的搜尋結果（外開瀏覽器）
+function refEl(text){
+  const d = el('div','ref');
+  const m = text.match(/^(參考|出處)[：:]\s*(.*)$/);
+  const label = m ? m[1] + '：' : '', name = m ? m[2] : text;
+  const a = el('a', null, name);
+  a.href = 'https://www.google.com/search?q=' + encodeURIComponent(name);
+  a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.addEventListener('click', e => e.stopPropagation());
+  d.append(label, a);
+  return d;
+}
+
 function renderCard(c){
   const slide = el('div','slide');
   slide.setAttribute('role','group');
@@ -213,9 +228,9 @@ function renderCard(c){
   q.appendChild(el('p',null,c.quote));
   card.appendChild(q);
 
-  const sci = section('專家觀點');
+  const sci = section('羅傑觀點');
   sci.appendChild(el('p','txt',c.science));
-  if(c.scienceRef) sci.appendChild(el('div','ref',c.scienceRef));
+  if(c.scienceRef) sci.appendChild(refEl(c.scienceRef));
   card.appendChild(sci);
 
   const sig = el('section');
@@ -238,7 +253,7 @@ function renderCard(c){
     h.appendChild(el('p',null,c.highlight.text));
     cs.appendChild(h);
   }
-  if(c.caseRef) cs.appendChild(el('div','ref',c.caseRef));
+  if(c.caseRef) cs.appendChild(refEl(c.caseRef));
   card.appendChild(cs);
 
   const ask = el('div','ask');
