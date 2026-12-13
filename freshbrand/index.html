@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日新鮮事｜72 則商業思維與行為經濟學速成知識庫</title>
-  <meta name="app-version" content="v1.0" />
+  <meta name="app-version" content="v1.1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="每日新鮮事" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans TC & Noto Serif TC -->
@@ -79,7 +86,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#16221F] leading-none">每日新鮮事</h1>
-            <span class="app-version inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.0</span>
+            <span class="app-version inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.1</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1B4332]/10 text-[#1B4332]">完整典藏版</span>
           </div>
           <p class="text-[11px] text-zinc-500 mt-0.5 hidden md:block">財經・投資・管理・銷售 行為經濟學與系統定律速成實驗室</p>
@@ -281,7 +288,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
       <div class="flex items-center gap-2">
         <span class="font-bold text-[#16221F]">每日新鮮事｜商業思維與行為經濟學速成實驗室</span>
-        <span class="app-version font-semibold text-[#B45309]">v1.0</span>
+        <span class="app-version font-semibold text-[#B45309]">v1.1</span>
         <span>•</span>
         <span>完整收錄 72+ 則實戰模型</span>
       </div>
@@ -2356,5 +2363,6 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>
