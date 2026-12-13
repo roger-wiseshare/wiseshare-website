@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日新鮮事｜72 則商業思維與行為經濟學速成知識庫</title>
-  <meta name="app-version" content="v1.3" />
+  <meta name="app-version" content="v1.4" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#1B4332" />
@@ -155,6 +155,8 @@
     html.dark [class~="focus:border-[#1E3A5F]"]:focus{border-color:#8DB6E8}
     html.dark .group:hover [class~="group-hover:text-[#1B4332]"]{color:#7BD3A3}
     html.dark [class~="bg-gradient-to-br"]{background-image:linear-gradient(to bottom right,#18211D,#121815,#0F1512)}
+    /* v1.4 語音朗讀：目前念到的段落 */
+    .tts-active { background-color: rgba(245,158,11,.14) !important; outline: 2px solid rgba(245,158,11,.55); outline-offset: 3px; border-radius: .75rem; transition: background-color .2s, outline-color .2s; }
     /* 固定 px 的字級改用 rem，讓「字體大小」設定能一起縮放 */
     html [class~="text-[10px]"] { font-size: .625rem; }
     html [class~="text-[11px]"] { font-size: .6875rem; }
@@ -176,7 +178,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#16221F] leading-none whitespace-nowrap">每日新鮮事</h1>
-            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.3</span>
+            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.4</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1B4332]/10 text-[#1B4332]">完整典藏版</span>
           </div>
           <p class="text-[11px] text-zinc-500 mt-0.5 hidden md:block">財經・投資・管理・銷售 行為經濟學與系統定律速成實驗室</p>
@@ -384,7 +386,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
       <div class="flex items-center gap-2">
         <span class="font-bold text-[#16221F]">每日新鮮事｜商業思維與行為經濟學速成實驗室</span>
-        <span class="app-version font-semibold text-[#B45309]">v1.3</span>
+        <span class="app-version font-semibold text-[#B45309]">v1.4</span>
         <span>•</span>
         <span>完整收錄 72+ 則實戰模型</span>
       </div>
@@ -429,6 +431,28 @@
 
         <!-- Modal Scrollable Body -->
         <div id="modal-body" class="p-5 sm:p-8 overflow-y-auto space-y-8">
+          <!-- Text-to-Speech Bar -->
+          <div id="tts-bar" class="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E2DC] bg-[#FAF8F5] px-3 py-2.5">
+            <button id="tts-play" type="button" onclick="ttsToggle()" class="inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1B4332] text-white hover:bg-[#143326] transition cursor-pointer">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span id="tts-play-label">朗讀學習內容</span>
+            </button>
+            <button id="tts-stop" type="button" onclick="ttsStop()" class="hidden inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5E2DC] bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+              <span>停止</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 text-xs text-zinc-600 whitespace-nowrap">
+              <span>語速</span>
+              <select id="tts-rate" onchange="ttsSetRate(this.value)" class="rounded-lg border border-[#E5E2DC] bg-white px-2 py-1 text-xs font-semibold text-zinc-700 cursor-pointer">
+                <option value="0.8">0.8x</option>
+                <option value="1">1x</option>
+                <option value="1.2">1.2x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </label>
+            <span id="tts-status" class="text-[11px] text-zinc-500 ml-auto"></span>
+          </div>
+
           <!-- Title & Hook -->
           <div>
             <h2 id="modal-title" class="serif-title text-2xl sm:text-3xl font-bold text-[#16221F] leading-tight mb-3"></h2>
@@ -2075,6 +2099,7 @@
       const item = all.find(k => k.id === id);
       if (!item) return;
 
+      ttsStop();
       state.activeModalId = id;
       state.activeDomainTab = defaultDomain;
 
@@ -2111,10 +2136,12 @@
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       document.getElementById('modal-body').scrollTop = 0;
+      ttsInitBar();
       lucide.createIcons();
     }
 
     function closeLessonModal() {
+      ttsStop();
       document.getElementById('lesson-modal').classList.add('hidden');
       document.body.style.overflow = '';
       state.activeModalId = null;
@@ -2132,10 +2159,10 @@
       const masterBtn = document.getElementById('modal-master-btn');
       const masterLabel = document.getElementById('modal-master-label');
       if (isMastered) {
-        masterBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#1B4332] bg-[#1B4332] text-white transition cursor-pointer';
+        masterBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#1B4332] bg-[#1B4332] text-white transition cursor-pointer whitespace-nowrap shrink-0';
         masterLabel.textContent = '已掌握此模型';
       } else {
-        masterBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5E2DC] bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer';
+        masterBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5E2DC] bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer whitespace-nowrap shrink-0';
         masterLabel.textContent = '標記為已掌握';
       }
       lucide.createIcons();
@@ -2509,11 +2536,12 @@
     const SETTINGS_ON = 'bg-[#1B4332] text-white border border-[#1B4332]';
     const SETTINGS_OFF = 'bg-white text-zinc-700 border border-[#E5E2DC] hover:bg-zinc-50';
     const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    let uiSettings = { theme: 'light', size: 'md' };
+    let uiSettings = { theme: 'light', size: 'md', rate: 1 };
     try {
       const saved = JSON.parse(localStorage.getItem('ent72_settings') || '{}');
       if (['light', 'dark', 'system'].includes(saved.theme)) uiSettings.theme = saved.theme;
       if (SIZE_PCT[saved.size]) uiSettings.size = saved.size;
+      if ([0.8, 1, 1.2, 1.5].includes(saved.rate)) uiSettings.rate = saved.rate;
     } catch (e) {}
 
     function applySettings() {
@@ -2573,6 +2601,179 @@
       systemDarkQuery.addEventListener('change', () => { if (uiSettings.theme === 'system') applySettings(); });
     }
     applySettings();
+
+    // ===== v1.4 語音朗讀（瀏覽器內建語音，只念學習內容，不含測驗）=====
+    const tts = { segs: [], i: 0, state: 'idle', gen: 0, voice: null };
+    const ttsSupported = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+    function ttsPlain(html) {
+      const d = document.createElement('div');
+      d.innerHTML = String(html || '');
+      return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    // 切成短句：避免部分瀏覽器長句中途中斷，也方便標示目前段落
+    function ttsChunks(text, max = 80) {
+      const out = [];
+      const sentences = text.split(/(?<=[。！？；])/).map(x => x.trim()).filter(Boolean);
+      let buf = '';
+      const flush = () => { if (buf) { out.push(buf); buf = ''; } };
+      for (const sen of sentences) {
+        if (sen.length > max * 1.5) {
+          flush();
+          const parts = sen.split(/(?<=[，、：])/);
+          let b = '';
+          for (const p of parts) {
+            if ((b + p).length > max && b) { out.push(b); b = ''; }
+            b += p;
+          }
+          if (b) out.push(b);
+        } else if ((buf + sen).length > max && buf) {
+          flush(); buf = sen;
+        } else {
+          buf += sen;
+        }
+      }
+      flush();
+      return out;
+    }
+
+    function ttsBuild(item) {
+      const segs = [];
+      const add = (text, el, domain) => {
+        const t = ttsPlain(text);
+        if (!t) return;
+        ttsChunks(t).forEach(c => segs.push({ text: c, el, domain }));
+      };
+      add('第' + item.num + '則，' + item.title + '。', '#modal-title');
+      add(item.title + '：' + item.tagline, '#modal-title');
+      add(item.hook, '#modal-hook');
+      add('核心故事與底層邏輯。', null);
+      (item.concept || []).forEach((p, idx) => add(p, '#modal-concept p:nth-child(' + (idx + 1) + ')'));
+      add('四大商業領域實戰應用。', null);
+      const names = { finance: '財經', investing: '投資', management: '管理', sales: '銷售' };
+      ['finance', 'investing', 'management', 'sales'].forEach(d => {
+        const data = item.domains && item.domains[d];
+        if (!data) return;
+        add(names[d] + '領域。', '#domain-detail-box', d);
+        add('傳統直覺陷阱：' + data.trap, '#domain-detail-box', d);
+        add('實戰破局策略：' + data.strategy, '#domain-detail-box', d);
+        add('為什麼有效：' + data.why, '#domain-detail-box', d);
+      });
+      add('實戰避坑指南。', null);
+      (item.pitfalls || []).filter(p => p.role || p.advice).forEach((p, idx) => {
+        add((p.role || '') + '。' + (p.advice || ''), '#modal-pitfalls > div:nth-child(' + (idx + 1) + ')');
+      });
+      add('本則朗讀完畢。', null);
+      return segs;
+    }
+
+    function ttsPickVoice() {
+      const vs = speechSynthesis.getVoices();
+      const norm = v => (v.lang || '').replace('_', '-').toLowerCase();
+      tts.voice = vs.find(v => norm(v) === 'zh-tw') || vs.find(v => norm(v).startsWith('zh-tw')) || vs.find(v => norm(v).startsWith('zh')) || null;
+    }
+    if (ttsSupported()) {
+      ttsPickVoice();
+      speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', ttsPickVoice);
+    }
+
+    function ttsClearHighlight() {
+      document.querySelectorAll('.tts-active').forEach(e => e.classList.remove('tts-active'));
+    }
+
+    function ttsUi() {
+      const label = document.getElementById('tts-play-label');
+      const stopBtn = document.getElementById('tts-stop');
+      const status = document.getElementById('tts-status');
+      const play = document.getElementById('tts-play');
+      if (!label || !stopBtn || !status || !play) return;
+      const icon = tts.state === 'playing' ? 'pause' : 'volume-2';
+      play.querySelector('svg, i').outerHTML = '<i data-lucide="' + icon + '" class="w-4 h-4"></i>';
+      label.textContent = tts.state === 'playing' ? '暫停' : (tts.state === 'paused' ? '繼續朗讀' : '朗讀學習內容');
+      stopBtn.classList.toggle('hidden', tts.state === 'idle');
+      const pct = tts.segs.length ? Math.min(100, Math.round(tts.i / tts.segs.length * 100)) : 0;
+      status.textContent = tts.state === 'idle' ? '' : (tts.state === 'paused' ? '已暫停 ' : '朗讀中 ') + pct + '%';
+      lucide.createIcons();
+    }
+
+    function ttsInitBar() {
+      const bar = document.getElementById('tts-bar');
+      if (!bar) return;
+      if (!ttsSupported()) {
+        bar.innerHTML = '<span class="text-xs text-zinc-500">此瀏覽器不支援語音朗讀。</span>';
+        return;
+      }
+      document.getElementById('tts-rate').value = String(uiSettings.rate);
+      ttsUi();
+    }
+
+    function ttsSpeakCurrent() {
+      if (tts.state !== 'playing') return;
+      if (tts.i >= tts.segs.length) { ttsStop(); return; }
+      const seg = tts.segs[tts.i];
+      if (seg.domain && (state.activeDomainTab !== seg.domain || state.showFullMatrix)) selectDomainTab(seg.domain);
+      ttsClearHighlight();
+      if (seg.el) {
+        const el = document.querySelector('#modal-body ' + seg.el) || document.querySelector(seg.el);
+        if (el) { el.classList.add('tts-active'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      }
+      const my = ++tts.gen;
+      const u = new SpeechSynthesisUtterance(seg.text);
+      u.lang = (tts.voice && tts.voice.lang) || 'zh-TW';
+      if (tts.voice) u.voice = tts.voice;
+      u.rate = uiSettings.rate;
+      u.onend = () => { if (my !== tts.gen || tts.state !== 'playing') return; tts.i++; ttsUi(); ttsSpeakCurrent(); };
+      u.onerror = (e) => { if (my !== tts.gen) return; if (e.error === 'canceled' || e.error === 'interrupted') return; tts.state = 'idle'; ttsClearHighlight(); ttsUi(); showToast('語音朗讀失敗，請再試一次'); };
+      speechSynthesis.cancel();
+      setTimeout(() => { if (my === tts.gen && tts.state === 'playing') speechSynthesis.speak(u); }, 60);
+      ttsUi();
+    }
+
+    function ttsToggle() {
+      if (!ttsSupported()) return;
+      if (tts.state === 'playing') { ttsPause(); return; }
+      if (tts.state === 'idle') {
+        const item = getAllCourses().find(k => k.id === state.activeModalId);
+        if (!item) return;
+        tts.segs = ttsBuild(item);
+        tts.i = 0;
+        if (!tts.voice) ttsPickVoice();
+      }
+      tts.state = 'playing';
+      ttsSpeakCurrent();
+    }
+
+    function ttsPause() {
+      if (tts.state !== 'playing') return;
+      tts.state = 'paused';
+      tts.gen++;
+      speechSynthesis.cancel();
+      ttsUi();
+    }
+
+    function ttsStop() {
+      if (!ttsSupported()) return;
+      tts.state = 'idle';
+      tts.gen++;
+      tts.i = 0;
+      tts.segs = [];
+      speechSynthesis.cancel();
+      ttsClearHighlight();
+      ttsUi();
+    }
+
+    function ttsSetRate(v) {
+      const r = parseFloat(v);
+      if (![0.8, 1, 1.2, 1.5].includes(r)) return;
+      uiSettings.rate = r;
+      saveSettings();
+      if (tts.state === 'playing') { tts.gen++; speechSynthesis.cancel(); ttsSpeakCurrent(); }
+    }
+
+    // 切到背景或鎖定螢幕時暫停，回來後可按「繼續朗讀」
+    document.addEventListener('visibilitychange', () => { if (document.hidden) ttsPause(); });
+    window.addEventListener('pagehide', () => { if (ttsSupported()) speechSynthesis.cancel(); });
 
     // Escape key closes modals
     document.addEventListener('keydown', (e) => {
