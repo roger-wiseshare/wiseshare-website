@@ -4,10 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日新鮮事｜72 則商業思維與行為經濟學速成知識庫</title>
-  <meta name="app-version" content="v1.1" />
+  <meta name="app-version" content="v1.2" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#1B4332" />
+  <script>
+    /* 在畫面繪製前套用外觀設定，避免閃白 */
+    (function () {
+      try {
+        var st = JSON.parse(localStorage.getItem('ent72_settings') || '{}');
+        var sizes = { sm: 90, md: 100, lg: 115, xl: 130 };
+        var dark = st.theme === 'dark' || (st.theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        var de = document.documentElement;
+        if (dark) de.classList.add('dark');
+        if (sizes[st.size]) de.style.fontSize = sizes[st.size] + '%';
+      } catch (e) {}
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="每日新鮮事" />
@@ -71,6 +84,83 @@
     .animate-draw {
       animation: cardDraw 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* ===== v1.2 外觀設定：深黑模式與字體大小 ===== */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0B100E; color: #E6ECE8; }
+    html.dark input, html.dark textarea, html.dark select { color: #E9EFEB; }
+    html.dark ::placeholder { color: #7E8B85; opacity: 1; }
+    html.dark ::-webkit-scrollbar-track { background: #0B100E; }
+    html.dark ::-webkit-scrollbar-thumb { background: #34413B; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #4A5A52; }
+    html.dark [class~="text-[#16221F]"]{color:#E9EFEB}
+    html.dark [class~="text-zinc-800"]{color:#DDE4E0}
+    html.dark [class~="text-zinc-700"]{color:#C9D2CD}
+    html.dark [class~="text-zinc-600"]{color:#B3BDB7}
+    html.dark [class~="text-zinc-500"]{color:#9AA6A0}
+    html.dark [class~="text-zinc-400"]{color:#8A9690}
+    html.dark [class~="text-[#1B4332]"]{color:#5FC08C}
+    html.dark [class~="text-[#1E3A5F]"]{color:#8DB6E8}
+    html.dark [class~="text-[#B45309]"]{color:#F2A650}
+    html.dark [class~="text-amber-700"]{color:#F0B35C}
+    html.dark [class~="text-amber-800"]{color:#F5C06E}
+    html.dark [class~="text-amber-900"]{color:#F8D08A}
+    html.dark [class~="text-emerald-800"]{color:#7ADBAE}
+    html.dark [class~="text-emerald-950"]{color:#D1FAE5}
+    html.dark [class~="text-sky-800"]{color:#7DD3FC}
+    html.dark [class~="text-indigo-800"]{color:#A5B4FC}
+    html.dark [class~="text-rose-800"]{color:#FDA4AF}
+    html.dark [class~="text-rose-700"]{color:#FB7185}
+    html.dark [class~="bg-white"]{background-color:#151C19}
+    html.dark [class~="bg-[#FAF8F5]"]{background-color:#1C2521}
+    html.dark [class~="bg-zinc-100"]{background-color:#232D29}
+    html.dark [class~="bg-[#1B4332]"]{background-color:#1F5039}
+    html.dark [class~="bg-[#1E3A5F]"]{background-color:#2A4F7F}
+    html.dark [class~="bg-[#16221F]"]{background-color:#1F2B26}
+    html.dark [class~="bg-emerald-50"]{background-color:rgba(16,185,129,.13)}
+    html.dark [class~="bg-indigo-50"]{background-color:rgba(99,102,241,.16)}
+    html.dark [class~="bg-sky-50"]{background-color:rgba(14,165,233,.15)}
+    html.dark [class~="bg-amber-50"]{background-color:rgba(245,158,11,.14)}
+    html.dark [class~="bg-white/85"]{background-color:rgba(21,28,25,.85)}
+    html.dark [class~="bg-[#FAF8F5]/92"]{background-color:rgba(11,16,14,.92)}
+    html.dark [class~="border-[#E5E2DC]"]{border-color:#2A3430}
+    html.dark [class~="border-zinc-100"]{border-color:#232D29}
+    html.dark [class~="border-emerald-100"]{border-color:rgba(16,185,129,.28)}
+    html.dark [class~="border-emerald-200"]{border-color:rgba(16,185,129,.32)}
+    html.dark [class~="border-emerald-200/80"]{border-color:rgba(16,185,129,.32)}
+    html.dark [class~="border-rose-100"]{border-color:rgba(244,63,94,.28)}
+    html.dark [class~="border-rose-200/80"]{border-color:rgba(244,63,94,.32)}
+    html.dark [class~="border-[#1B4332]"]{border-color:#3E9A6B}
+    html.dark [class~="hover:bg-zinc-50"]:hover{background-color:#1F2824}
+    html.dark [class~="hover:bg-slate-50"]:hover{background-color:#1F2824}
+    html.dark [class~="hover:bg-zinc-100"]:hover{background-color:#26312D}
+    html.dark [class~="hover:bg-zinc-200/60"]:hover{background-color:rgba(255,255,255,.08)}
+    html.dark [class~="hover:bg-zinc-200/70"]:hover{background-color:rgba(255,255,255,.09)}
+    html.dark [class~="hover:bg-[#143326]"]:hover{background-color:#2A6A4B}
+    html.dark [class~="hover:bg-amber-50/60"]:hover{background-color:rgba(245,158,11,.14)}
+    html.dark [class~="hover:bg-amber-50/40"]:hover{background-color:rgba(245,158,11,.12)}
+    html.dark [class~="hover:bg-indigo-50/40"]:hover{background-color:rgba(99,102,241,.14)}
+    html.dark [class~="hover:bg-emerald-50/40"]:hover{background-color:rgba(16,185,129,.12)}
+    html.dark [class~="hover:bg-sky-50/40"]:hover{background-color:rgba(14,165,233,.13)}
+    html.dark [class~="hover:border-indigo-300"]:hover{border-color:rgba(129,140,248,.55)}
+    html.dark [class~="hover:border-emerald-300"]:hover{border-color:rgba(52,211,153,.5)}
+    html.dark [class~="hover:border-sky-300"]:hover{border-color:rgba(56,189,248,.5)}
+    html.dark [class~="hover:border-amber-300"]:hover{border-color:rgba(251,191,36,.5)}
+    html.dark [class~="hover:border-[#1B4332]/60"]:hover{border-color:rgba(95,192,140,.6)}
+    html.dark [class~="hover:text-zinc-800"]:hover{color:#FFFFFF}
+    html.dark [class~="hover:text-zinc-700"]:hover{color:#E9EFEB}
+    html.dark [class~="hover:text-[#16221F]"]:hover{color:#FFFFFF}
+    html.dark [class~="focus:bg-white"]:focus{background-color:#1C2521}
+    html.dark [class~="focus:border-[#1B4332]"]:focus{border-color:#3E9A6B}
+    html.dark [class~="focus:border-[#1E3A5F]"]:focus{border-color:#8DB6E8}
+    html.dark .group:hover [class~="group-hover:text-[#1B4332]"]{color:#7BD3A3}
+    html.dark [class~="bg-gradient-to-br"]{background-image:linear-gradient(to bottom right,#18211D,#121815,#0F1512)}
+    /* 固定 px 的字級改用 rem，讓「字體大小」設定能一起縮放 */
+    html [class~="text-[10px]"] { font-size: .625rem; }
+    html [class~="text-[11px]"] { font-size: .6875rem; }
+    html [class~="text-[15px]"] { font-size: .9375rem; }
+    html [class~="sm:text-[15px]"] { }
+    @media (min-width: 640px) { html [class~="sm:text-[15px]"] { font-size: .9375rem; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#1B4332] selection:text-white">
@@ -86,7 +176,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#16221F] leading-none">每日新鮮事</h1>
-            <span class="app-version inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.1</span>
+            <span class="app-version inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.2</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1B4332]/10 text-[#1B4332]">完整典藏版</span>
           </div>
           <p class="text-[11px] text-zinc-500 mt-0.5 hidden md:block">財經・投資・管理・銷售 行為經濟學與系統定律速成實驗室</p>
@@ -105,6 +195,12 @@
         <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border border-[#E5E2DC] bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer" title="匯出或匯入知識庫與學習筆記">
           <i data-lucide="database" class="w-3.5 h-3.5 text-[#1E3A5F]"></i>
           <span class="hidden lg:inline">備份／匯入</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border border-[#E5E2DC] bg-white text-zinc-700 hover:bg-zinc-50 transition cursor-pointer" title="外觀設定">
+          <i data-lucide="settings" class="w-3.5 h-3.5 text-[#1B4332]"></i>
+          <span class="hidden lg:inline">設定</span>
         </button>
 
         <!-- Saved Counter -->
@@ -288,7 +384,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
       <div class="flex items-center gap-2">
         <span class="font-bold text-[#16221F]">每日新鮮事｜商業思維與行為經濟學速成實驗室</span>
-        <span class="app-version font-semibold text-[#B45309]">v1.1</span>
+        <span class="app-version font-semibold text-[#B45309]">v1.2</span>
         <span>•</span>
         <span>完整收錄 72+ 則實戰模型</span>
       </div>
@@ -548,6 +644,57 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div onclick="closeSettingsModal()" class="fixed inset-0 bg-[#16221F]/55 backdrop-blur-xs"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-center justify-center pointer-events-none">
+      <div class="pointer-events-auto relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#E5E2DC] overflow-hidden my-6 p-6 space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-[#1B4332]"></i>
+            <h3 class="text-base font-bold text-[#16221F]">外觀設定</h3>
+          </div>
+          <button onclick="closeSettingsModal()" class="p-1.5 rounded-full text-zinc-400 hover:text-zinc-800 cursor-pointer" aria-label="關閉">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-700">
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-[#1E3A5F]"></i>
+            <span>顯示模式</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" id="setting-theme-group">
+            <button type="button" data-theme="light" onclick="setTheme('light')" class="setting-opt px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">淺色</button>
+            <button type="button" data-theme="dark" onclick="setTheme('dark')" class="setting-opt px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">深黑</button>
+            <button type="button" data-theme="system" onclick="setTheme('system')" class="setting-opt px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">跟隨系統</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-700">
+            <i data-lucide="a-large-small" class="w-3.5 h-3.5 text-[#1E3A5F]"></i>
+            <span>字體大小</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2" id="setting-size-group">
+            <button type="button" data-size="sm" onclick="setFontSize('sm')" class="setting-opt px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">小</button>
+            <button type="button" data-size="md" onclick="setFontSize('md')" class="setting-opt px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">標準</button>
+            <button type="button" data-size="lg" onclick="setFontSize('lg')" class="setting-opt px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">大</button>
+            <button type="button" data-size="xl" onclick="setFontSize('xl')" class="setting-opt px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">特大</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-[#E5E2DC] bg-[#FAF8F5] p-4 space-y-1.5">
+          <p class="text-[11px] text-zinc-500">預覽</p>
+          <p class="serif-title text-lg font-bold text-[#16221F]">損失厭惡 Loss Aversion</p>
+          <p class="text-sm text-zinc-700 leading-relaxed">失去一百元的痛苦，通常大於得到一百元的快樂。</p>
+        </div>
+
+        <p class="text-[11px] text-zinc-500 leading-relaxed">設定會自動儲存在這台裝置的瀏覽器，下次開啟仍會保留。</p>
       </div>
     </div>
   </div>
@@ -2352,12 +2499,72 @@
       }, 2600);
     }
 
+    // ===== v1.2 外觀設定 =====
+    const SIZE_PCT = { sm: 90, md: 100, lg: 115, xl: 130 };
+    const SETTINGS_ON = 'bg-[#1B4332] text-white border border-[#1B4332]';
+    const SETTINGS_OFF = 'bg-white text-zinc-700 border border-[#E5E2DC] hover:bg-zinc-50';
+    const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    let uiSettings = { theme: 'light', size: 'md' };
+    try {
+      const saved = JSON.parse(localStorage.getItem('ent72_settings') || '{}');
+      if (['light', 'dark', 'system'].includes(saved.theme)) uiSettings.theme = saved.theme;
+      if (SIZE_PCT[saved.size]) uiSettings.size = saved.size;
+    } catch (e) {}
+
+    function applySettings() {
+      const dark = uiSettings.theme === 'dark' || (uiSettings.theme === 'system' && systemDarkQuery && systemDarkQuery.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.fontSize = SIZE_PCT[uiSettings.size] + '%';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0B100E' : '#1B4332');
+      document.querySelectorAll('#setting-theme-group .setting-opt').forEach(b => {
+        b.className = 'setting-opt px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition ' + (b.dataset.theme === uiSettings.theme ? SETTINGS_ON : SETTINGS_OFF);
+      });
+      document.querySelectorAll('#setting-size-group .setting-opt').forEach(b => {
+        b.className = 'setting-opt px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer transition ' + (b.dataset.size === uiSettings.size ? SETTINGS_ON : SETTINGS_OFF);
+      });
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem('ent72_settings', JSON.stringify(uiSettings)); } catch (e) {}
+    }
+
+    function setTheme(theme) {
+      uiSettings.theme = theme;
+      saveSettings();
+      applySettings();
+    }
+
+    function setFontSize(size) {
+      uiSettings.size = size;
+      saveSettings();
+      applySettings();
+    }
+
+    function openSettingsModal() {
+      applySettings();
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    if (systemDarkQuery && systemDarkQuery.addEventListener) {
+      systemDarkQuery.addEventListener('change', () => { if (uiSettings.theme === 'system') applySettings(); });
+    }
+    applySettings();
+
     // Escape key closes modals
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (state.activeModalId) closeLessonModal();
         closeAddCourseModal();
         closeBackupModal();
+        closeSettingsModal();
       }
     });
 

@@ -1,4 +1,4 @@
-const VERSION='v1.1';
+const VERSION='v1.2';
 const CACHE='freshbrand-'+VERSION;
 const LOCAL=['./','icon-192.png','icon-512.png','manifest.webmanifest'];
 const CDN=['https://cdn.tailwindcss.com','https://unpkg.com/lucide@latest','https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap'];
