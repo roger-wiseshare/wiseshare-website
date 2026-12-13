@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日新鮮事｜72 則商業思維與行為經濟學速成知識庫</title>
-  <meta name="app-version" content="v1.4" />
+  <meta name="app-version" content="v1.4.1" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#1B4332" />
@@ -178,7 +178,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#16221F] leading-none whitespace-nowrap">每日新鮮事</h1>
-            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.4</span>
+            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.4.1</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1B4332]/10 text-[#1B4332]">完整典藏版</span>
           </div>
           <p class="text-[11px] text-zinc-500 mt-0.5 hidden md:block">財經・投資・管理・銷售 行為經濟學與系統定律速成實驗室</p>
@@ -386,7 +386,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
       <div class="flex items-center gap-2">
         <span class="font-bold text-[#16221F]">每日新鮮事｜商業思維與行為經濟學速成實驗室</span>
-        <span class="app-version font-semibold text-[#B45309]">v1.4</span>
+        <span class="app-version font-semibold text-[#B45309]">v1.4.1</span>
         <span>•</span>
         <span>完整收錄 72+ 則實戰模型</span>
       </div>
@@ -2725,8 +2725,19 @@
       u.rate = uiSettings.rate;
       u.onend = () => { if (my !== tts.gen || tts.state !== 'playing') return; tts.i++; ttsUi(); ttsSpeakCurrent(); };
       u.onerror = (e) => { if (my !== tts.gen) return; if (e.error === 'canceled' || e.error === 'interrupted') return; tts.state = 'idle'; ttsClearHighlight(); ttsUi(); showToast('語音朗讀失敗，請再試一次'); };
-      speechSynthesis.cancel();
-      setTimeout(() => { if (my === tts.gen && tts.state === 'playing') speechSynthesis.speak(u); }, 60);
+      // iOS Safari 規定 speak() 必須在點按手勢內直接呼叫，所以閒置時同步播放、不可用 setTimeout；
+      // 只有「正在念或排隊中」才需要先 cancel，並稍等讓引擎清空（此時語音已被使用者手勢解鎖）。
+      const go = () => {
+        if (my !== tts.gen || tts.state !== 'playing') return;
+        if (speechSynthesis.paused) speechSynthesis.resume();
+        speechSynthesis.speak(u);
+      };
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+        setTimeout(go, 60);
+      } else {
+        go();
+      }
       ttsUi();
     }
 
