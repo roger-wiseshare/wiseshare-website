@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日新鮮事｜72 則商業思維與行為經濟學速成知識庫</title>
-  <meta name="app-version" content="v1.4.1" />
+  <meta name="app-version" content="v1.4.2" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#1B4332" />
@@ -178,7 +178,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#16221F] leading-none whitespace-nowrap">每日新鮮事</h1>
-            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.4.1</span>
+            <span class="app-version inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#B45309]/10 text-[#B45309]">v1.4.2</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1B4332]/10 text-[#1B4332]">完整典藏版</span>
           </div>
           <p class="text-[11px] text-zinc-500 mt-0.5 hidden md:block">財經・投資・管理・銷售 行為經濟學與系統定律速成實驗室</p>
@@ -386,7 +386,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
       <div class="flex items-center gap-2">
         <span class="font-bold text-[#16221F]">每日新鮮事｜商業思維與行為經濟學速成實驗室</span>
-        <span class="app-version font-semibold text-[#B45309]">v1.4.1</span>
+        <span class="app-version font-semibold text-[#B45309]">v1.4.2</span>
         <span>•</span>
         <span>完整收錄 72+ 則實戰模型</span>
       </div>
@@ -451,6 +451,7 @@
               </select>
             </label>
             <span id="tts-status" class="text-[11px] text-zinc-500 ml-auto"></span>
+            <div id="tts-diag" class="w-full text-[11px] text-zinc-500 leading-snug break-all"></div>
           </div>
 
           <!-- Title & Hook -->
@@ -2603,7 +2604,8 @@
     applySettings();
 
     // ===== v1.4 語音朗讀（瀏覽器內建語音，只念學習內容，不含測驗）=====
-    const tts = { segs: [], i: 0, state: 'idle', gen: 0, voice: null };
+    const tts = { segs: [], i: 0, state: 'idle', gen: 0, voice: null, started: 0, events: [] };
+    const ttsIsIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const ttsSupported = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
     function ttsPlain(html) {
@@ -2675,7 +2677,27 @@
     }
     if (ttsSupported()) {
       ttsPickVoice();
-      speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', ttsPickVoice);
+      speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => { ttsPickVoice(); ttsDiagRender(); });
+    }
+
+    function ttsDiagRender() {
+      const el = document.getElementById('tts-diag');
+      if (!el) return;
+      let info = '';
+      if (ttsSupported()) {
+        const vs = speechSynthesis.getVoices();
+        const zh = vs.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('zh'));
+        info = '語音庫 ' + vs.length + ' 個、中文 ' + zh.length + ' 個'
+          + (tts.voice ? '；選用 ' + tts.voice.name + '（' + tts.voice.lang + '）' : '；未指定語音')
+          + (ttsIsIOS ? '；iOS 由系統依語言挑選' : '');
+      }
+      el.textContent = info + (tts.events.length ? '｜事件：' + tts.events.join(' → ') : '');
+    }
+
+    function ttsEvt(name) {
+      tts.events.push(name);
+      if (tts.events.length > 6) tts.events.shift();
+      ttsDiagRender();
     }
 
     function ttsClearHighlight() {
@@ -2706,6 +2728,7 @@
       }
       document.getElementById('tts-rate').value = String(uiSettings.rate);
       ttsUi();
+      ttsDiagRender();
     }
 
     function ttsSpeakCurrent() {
@@ -2720,11 +2743,15 @@
       }
       const my = ++tts.gen;
       const u = new SpeechSynthesisUtterance(seg.text);
-      u.lang = (tts.voice && tts.voice.lang) || 'zh-TW';
-      if (tts.voice) u.voice = tts.voice;
+      u.lang = 'zh-TW';
+      // iOS 直接指定語音物件有機會變成無聲，改只給語言讓系統挑；其他平台才指定語音
+      if (tts.voice && !ttsIsIOS) { u.voice = tts.voice; u.lang = tts.voice.lang || 'zh-TW'; }
       u.rate = uiSettings.rate;
+      u.volume = 1;
+      u.onstart = () => { tts.started = my; if (tts.i === 0 || !tts.events.length) ttsEvt('開始'); };
+      u.onpause = () => ttsEvt('系統暫停');
       u.onend = () => { if (my !== tts.gen || tts.state !== 'playing') return; tts.i++; ttsUi(); ttsSpeakCurrent(); };
-      u.onerror = (e) => { if (my !== tts.gen) return; if (e.error === 'canceled' || e.error === 'interrupted') return; tts.state = 'idle'; ttsClearHighlight(); ttsUi(); showToast('語音朗讀失敗，請再試一次'); };
+      u.onerror = (e) => { if (my !== tts.gen) return; ttsEvt('錯誤:' + e.error); if (e.error === 'canceled' || e.error === 'interrupted') return; tts.state = 'idle'; ttsClearHighlight(); ttsUi(); showToast('語音朗讀失敗，請再試一次'); };
       // iOS Safari 規定 speak() 必須在點按手勢內直接呼叫，所以閒置時同步播放、不可用 setTimeout；
       // 只有「正在念或排隊中」才需要先 cancel，並稍等讓引擎清空（此時語音已被使用者手勢解鎖）。
       const go = () => {
@@ -2738,6 +2765,14 @@
       } else {
         go();
       }
+      ttsEvt('送出第' + (tts.i + 1) + '段');
+      setTimeout(() => {
+        if (my === tts.gen && tts.state === 'playing' && tts.started !== my) {
+          ttsEvt('3秒內未開始發聲');
+          const st = document.getElementById('tts-status');
+          if (st) st.textContent = '沒有聲音？請檢查靜音開關與音量';
+        }
+      }, 3000);
       ttsUi();
     }
 
@@ -2759,7 +2794,7 @@
       if (tts.state !== 'playing') return;
       tts.state = 'paused';
       tts.gen++;
-      speechSynthesis.cancel();
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       ttsUi();
     }
 
@@ -2769,7 +2804,7 @@
       tts.gen++;
       tts.i = 0;
       tts.segs = [];
-      speechSynthesis.cancel();
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       ttsClearHighlight();
       ttsUi();
     }
