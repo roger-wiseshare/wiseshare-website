@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 一律要求 Email 已驗證
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    // 管理員：以已驗證的 Email 判定
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'roger.jy.wang@gmail.com';
+    }
+    function profilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    // 0＝無權限；2＝會員；3＝進階／管理員
+    function userTier() {
+      return isAdmin() ? 3
+        : (signedIn() && exists(profilePath()) && get(profilePath()).data.status == 'approved'
+            ? get(profilePath()).data.tier : 0);
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      // 只能建立「待核准」的自己，且不能自行設定等級
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'name', 'status', 'tier', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.tier == 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // 第二層（minTier 2）會員、第三層（minTier 3）管理員／進階會員
+    match /content/{id} {
+      allow read: if isAdmin() || userTier() >= resource.data.minTier;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

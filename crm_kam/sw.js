@@ -1,7 +1,7 @@
 // CRM & KAM 白皮書 Service Worker。更新版本時請同步修改 VERSION。
-const VERSION = '1.1';
+const VERSION = '1.2';
 const CACHE = 'crm-kam-' + VERSION;
-const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CORE = ['./', 'index.html', 'styles.css', 'member.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
