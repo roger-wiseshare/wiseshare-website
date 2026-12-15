@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>客戶關係與關鍵客戶管理（CRM &amp; KAM）戰略與實戰白皮書 crm_kam v1.0</title>
+  <meta name="app-version" content="1.0" />
+  <meta name="author" content="Roger Wang" />
+  <meta name="description" content="B2B 大客戶經營完整方法論：CRM 與 KAM 差異、客戶分級計算器、決策鏈權力地圖、人際關係四層次與四同心法、製造業跨國五廠實戰、組織與指標。crm_kam v1.0" />
+  <meta name="theme-color" content="#0B1733" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CRM·KAM" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #0B1733;
+      border: 3px solid #F59E0B;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    :focus-visible { outline: 2px solid #F59E0B; outline-offset: 2px; }
+    .gate-fail { animation: gateflash .6s ease 1; }
+    @keyframes gateflash { 0% { background-color: #fecdd3; } 100% { background-color: transparent; } }
+    @media (prefers-reduced-motion: reduce) { .gate-fail { animation: none; } html { scroll-behavior: auto !important; } }
+    /* Print Friendly Rules */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      .stakeholder-card.hidden { display: block !important; }
+      .crm-row.hidden { display: table-row !important; }
+      details > *:not(summary) { display: block !important; }
+      a[href^="http"]::after { content: ""; }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-navy-900">
+
+  <!-- Top Utility & Mobile Nav Bar -->
+  <header class="sticky top-0 z-50 bg-navy-950/95 backdrop-blur-md border-b border-white/10 text-white no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 font-black text-base shrink-0 shadow">
+          KAM
+        </div>
+        <div class="truncate">
+          <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold block">Enterprise Advisory Whitepaper ・ crm_kam v1.0</span>
+          <span class="text-sm sm:text-base font-bold truncate block">客戶關係與關鍵客戶管理實戰白皮書</span>
+        </div>
+      </div>
+
+      <!-- Desktop Quick Nav -->
+      <nav class="hidden xl:flex items-center gap-1 text-xs font-medium" id="top-nav">
+        <a href="#ch1" data-nav="ch1" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">一、CRM與KAM差異</a>
+        <a href="#ch2" data-nav="ch2" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">二、四大核心框架</a>
+        <a href="#ch3" data-nav="ch3" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">三、評估分級與計算器</a>
+        <a href="#ch4" data-nav="ch4" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">四、四層次與四同心法</a>
+        <a href="#ch5" data-nav="ch5" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">五、50億製造業實戰</a>
+        <a href="#ch6" data-nav="ch6" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">六、組織與指標</a>
+        <a href="#appendix" data-nav="appendix" class="nav-link px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">附錄</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="install-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs sm:text-sm font-extrabold transition" title="安裝成手機或電腦 App">
+          <span>⬇ 安裝 App</span>
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white border border-white/15 transition" title="列印或另存為 PDF">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span class="hidden sm:inline">匯出 / 列印 PDF</span>
+        </button>
+        <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="開啟目錄">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobile-menu" class="hidden xl:hidden bg-navy-900 border-t border-white/10 px-4 py-3 space-y-1">
+      <a href="#ch1" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第一章：CRM 與 KAM 的本質差異</a>
+      <a href="#ch2" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第二章：KAM 四大核心運作框架</a>
+      <a href="#ch3" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第三章：B2B 關鍵客戶評估分級與計算器</a>
+      <a href="#ch4" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第四章：人際關係經營「四層次」與「四同類型」</a>
+      <a href="#ch5" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第五章：50億製造業升級與跨國五廠實戰</a>
+      <a href="#ch6" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">第六章：組織落地機制與核心衡量指標</a>
+      <a href="#appendix" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">附錄：術語表、安裝 App 與版本紀錄</a>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white border-b border-amber-500/30">
+    <!-- Subtle Geometric Background Accents -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-400 blur-3xl"></div>
+      <div class="absolute bottom-0 left-10 w-80 h-80 rounded-full bg-blue-400 blur-3xl"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        B2B 企業戰略客戶經營完整架構・方法論・工具與實戰演練　｜　crm_kam v1.0
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight max-w-4xl">
+        客戶關係與關鍵客戶管理
+        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 mt-2">
+          （CRM &amp; KAM）實戰白皮書
+        </span>
+      </h1>
+      <p class="mt-5 text-base sm:text-xl text-slate-300 max-w-3xl leading-relaxed font-normal">
+        從規模化交易到戰略價值共創的系統化運作體系——涵蓋雙維度評估分級模型、人際關係「四層次與四同心法」、跨國多廠區攻堅權力地圖，以及可落地的 CRM 追蹤架構。
+      </p>
+
+      <!-- Executive Summary Cards -->
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+          <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">戰略核心思維</div>
+          <div class="text-lg font-bold mt-1">80/20 法則深度營運</div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">將占比約 3%–5% 的 S 級戰略客戶視為「獨立市場」經營，並以 A 級客戶作為成長梯隊，創造複利型淨收入留存（NDR）。</p>
+        </div>
+        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+          <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">科學分級與配置</div>
+          <div class="text-lg font-bold mt-1">60% 客戶價值 × 40% 我方優勢</div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">透過 7 項量化指標劃分 S/A/B/C 四級客戶，並以守門規則確保「雙高」才能升為 S 級，避開「高營收、低利潤」的偽戰略陷阱。</p>
+        </div>
+        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+          <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">決策鏈與關係經營</div>
+          <div class="text-lg font-bold mt-1">四層次 × 四同破冰</div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">從「認識→互動→信賴→依賴」，結合同鄉、同學、同袍、同事紐帶穿透多層級決策鏈。</p>
+        </div>
+        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+          <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">組織協同作戰</div>
+          <div class="text-lg font-bold mt-1">高管贊助 ＋ 鐵三角</div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">AR（客戶經理）、SR（解決方案專家）、FR（交付與成功經理）協同作戰，建立不可替代的轉換成本。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+    <div class="flex flex-col lg:flex-row gap-10">
+
+      <!-- Sticky Sidebar TOC (Desktop) -->
+      <aside class="hidden lg:block w-72 shrink-0 no-print">
+        <div class="sticky top-24 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+            <span>白皮書章節目錄</span>
+            <span class="px-2 py-0.5 rounded bg-navy-900 text-amber-400 text-[10px]">6 大核心模組</span>
+          </div>
+          <ul class="space-y-1.5 text-sm" id="side-nav">
+            <li>
+              <a href="#ch1" data-nav="ch1" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">01</span>
+                <span>CRM 與 KAM 的本質差異</span>
+              </a>
+            </li>
+            <li>
+              <a href="#ch2" data-nav="ch2" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">02</span>
+                <span>KAM 四大核心運作框架</span>
+              </a>
+            </li>
+            <li>
+              <a href="#ch3" data-nav="ch3" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">03</span>
+                <span>關鍵客戶評估分級與計算器</span>
+              </a>
+            </li>
+            <li>
+              <a href="#ch4" data-nav="ch4" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">04</span>
+                <span>人際關係四層次與四同心法</span>
+              </a>
+            </li>
+            <li>
+              <a href="#ch5" data-nav="ch5" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">05</span>
+                <span>50億製造業升級與五廠實戰</span>
+              </a>
+            </li>
+            <li>
+              <a href="#ch6" data-nav="ch6" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">06</span>
+                <span>組織落地機制與衡量指標</span>
+              </a>
+            </li>
+            <li>
+              <a href="#appendix" data-nav="appendix" class="side-link flex items-start gap-2.5 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 font-medium transition">
+                <span class="text-xs font-bold text-amber-600 mt-0.5">附</span>
+                <span>術語表・安裝 App・版本紀錄</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <a href="#calculator-anchor" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
+              <span>⚡ 開啟客戶分級即時計算器</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Article Sections -->
+      <main class="flex-1 min-w-0 space-y-16">
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 1: CRM vs KAM -->
+        <!-- ========================================================= -->
+        <section id="ch1" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 01</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Strategic Foundation</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">CRM 與 KAM 的本質差異</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            客戶關係管理（CRM）與關鍵客戶管理（KAM）雖然都以客戶為核心，但兩者在戰略高度、資源配置與運作邏輯上存在本質差異。<strong>CRM 著重於「流程標準化與規模化覆蓋」</strong>，解決的是如何用系統工具高效處理大量客戶的互動與交易；<strong>KAM 則著重於「戰略投資與客製化共創」</strong>，將少數對企業具備決定性影響的客戶視為獨立市場來經營。企業若僅依靠傳統 CRM 管理少數貢獻高營收的核心客戶，往往會錯失深度擴張的機會。
+          </p>
+
+          <!-- 6-Dimension Comparison Table -->
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">CRM vs. KAM 六大維度核心對比矩陣</h3>
+              <span class="text-xs text-amber-300 font-medium">從「交易效率」躍遷至「戰略夥伴」</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3.5 px-5 font-bold w-36">比較維度</th>
+                    <th class="py-3.5 px-5 font-bold w-1/2 border-l border-slate-200">客戶關係管理 (CRM)</th>
+                    <th class="py-3.5 px-5 font-bold w-1/2 border-l border-slate-200 bg-amber-50/70 text-navy-900">關鍵客戶管理 (KAM)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">核心目標</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">提升交易效率、降低獲客與維繫成本、提高整體轉化率</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">鎖定高價值客戶、建立長期不可替代的戰略夥伴關係、最大化客戶終身價值（LTV）</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">管理對象</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">全體客戶或特定客群（一對多標準化營運）</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">少數核心大客戶（S 級約 3%–5% 專屬經營＋A 級約 10%–15% 重點成長，合計約 13%–20%，即 80/20 法則所指的「關鍵少數」）</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">互動模式</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">單點對接（業務對採購）、標準化服務流程</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">多層級網狀對接（高管對高管、技術對研發、營運對供應鏈）</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">價值主張</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">銷售現有標準化產品或解決方案</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">共同研發（Co-creation）、客製化整合方案、協助客戶達成其商業目標</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">組織架構</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">業務部門主導，客服與行銷輔助</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">跨部門虛擬或實體團隊（客戶總監、解決方案架構師、產品經理、高管贊助人）</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-5 font-bold text-navy-900">時間視角</td>
+                    <td class="py-4 px-5 text-slate-600 border-l border-slate-200">短期至中期（季度或年度業績達標）</td>
+                    <td class="py-4 px-5 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">中長期（3 至 5 年甚至更長的戰略規劃）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ▼ v1.0 補強：CRM 與 KAM 是分層搭配 ▼ -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">CRM 與 KAM 不是二選一，而是「分層」搭配</h3>
+              <span class="text-xs text-amber-300 font-medium">CRM 是全客戶共用的資料底座，KAM 是疊在其上的戰略經營方法</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 space-y-3 text-sm">
+                <div class="flex items-stretch gap-3">
+                  <div class="w-24 shrink-0 rounded-xl bg-amber-500 text-navy-950 font-extrabold text-center flex flex-col items-center justify-center px-2 py-3">
+                    <span class="text-lg leading-none">S + A</span>
+                    <span class="text-[11px] font-bold mt-1">約 13%–20%</span>
+                  </div>
+                  <div class="flex-1 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="font-extrabold text-navy-900">KAM：專屬／共享鐵三角，一對一深度經營</div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">關係地圖、JBP、QBR／EBR、高管贊助人。CRM 提供營收、商機、互動紀錄與關係盤點的資料底座。</p>
+                  </div>
+                </div>
+                <div class="flex items-stretch gap-3">
+                  <div class="w-24 shrink-0 rounded-xl bg-navy-700 text-white font-extrabold text-center flex flex-col items-center justify-center px-2 py-3">
+                    <span class="text-lg leading-none">B</span>
+                    <span class="text-[11px] font-bold mt-1">約 30%–40%</span>
+                  </div>
+                  <div class="flex-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="font-extrabold text-navy-900">CRM 標準流程＋客戶成功經理（CSM）一對多</div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">標準續約計畫、使用率與滿意度追蹤、依漏斗與工單自動提醒。</p>
+                  </div>
+                </div>
+                <div class="flex items-stretch gap-3">
+                  <div class="w-24 shrink-0 rounded-xl bg-slate-300 text-slate-800 font-extrabold text-center flex flex-col items-center justify-center px-2 py-3">
+                    <span class="text-lg leading-none">C</span>
+                    <span class="text-[11px] font-bold mt-1">40% 以上</span>
+                  </div>
+                  <div class="flex-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="font-extrabold text-navy-900">CRM 自動化＋數位自助服務</div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">自動化行銷漏斗、標準報價與合約、知識庫與 AI 客服，把服務成本壓到最低。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-span-5 p-5 rounded-2xl bg-navy-900 text-white">
+                <div class="text-amber-400 text-xs font-extrabold uppercase tracking-wider">Key Insight</div>
+                <p class="text-sm leading-relaxed mt-2">
+                  沒有 CRM 的資料紀律，KAM 的關係盤點、JBP 進度與淨收入留存率（NDR）都無從衡量；沒有 KAM 的戰略投入，CRM 只會把最重要的客戶當成「一筆筆商機」處理。
+                </p>
+                <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+                  實務上因此是「同一套 CRM 系統、不同強度的經營方法」：C 級靠系統自動化，B 級靠流程標準化，S／A 級才投入人的深度經營。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ▼ v1.0 補強：為什麼 KAM 必須多線經營（Gartner 數據）▼ -->
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <h3 class="font-extrabold text-navy-900 text-base sm:text-lg">為什麼 KAM 必須「多線經營」？三個數據</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">資料來源：Gartner</span>
+            </div>
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-4xl font-black text-navy-900 tracking-tight">6–10 <span class="text-base font-bold">位</span></div>
+                <div class="text-xs font-bold text-amber-700 mt-1">複雜 B2B 採購的決策參與者</div>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">只對接採購或單一窗口，等於放棄其餘 5–9 位影響決策的人。</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-4xl font-black text-navy-900 tracking-tight">17% <span class="text-base font-bold">→ 24%</span></div>
+                <div class="text-xs font-bold text-amber-700 mt-1">買家在採購旅程中與供應商會面的時間占比</div>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">2018 年調查 750 位買家為 17%；Gartner 2021 年更新為 24%。其餘時間買家自己研究、與同事討論。</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-4xl font-black text-navy-900 tracking-tight">5%–8%</div>
+                <div class="text-xs font-bold text-amber-700 mt-1">同時比較 3 家供應商時，每家分到的時間</div>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">17% ÷ 3 ≈ 5.7%；24% ÷ 3 = 8%。你不在場的時間，遠多於你在場的時間。</p>
+              </div>
+            </div>
+            <p class="mt-4 text-sm text-slate-700 leading-relaxed p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+              <strong class="text-amber-900">對 KAM 的啟示：</strong>說服不能只靠業務一人在會議室裡完成。要建立多層級關係，並提供「可被轉述」的證據（量化 ROI 報告、標竿案例、一頁式提案），讓內部擁護者在你不在場時，也能替你向其他決策者說清楚價值。
+            </p>
+            <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">
+              註：這些是跨產業的調查數據，用於說明趨勢，不等於貴公司客戶的實際值，請以自家 CRM 資料校準。
+              來源：<a class="underline hover:text-amber-700" href="https://www.gartner.com/en/sales-service/insights/b2b-buying-journey" target="_blank" rel="noopener">Gartner, The New B2B Buying Journey（6–10 位決策者）</a>；
+              <a class="underline hover:text-amber-700" href="https://www.gartner.com/smarterwithgartner/b2b-sales-reps-maximize-customer-interactions" target="_blank" rel="noopener">Gartner, 2018（750 位買家，17%）</a>；
+              <a class="underline hover:text-amber-700" href="https://www.gartner.com/en/newsroom/press-releases/gartner-says-b2b-sales-leaders-must-rethink-their-go-to-market-s" target="_blank" rel="noopener">Gartner 新聞稿, 2021-12-13（24%）</a>。
+            </p>
+          </div>
+
+          <!-- ▼ v1.0 補強：何時該啟動 KAM（互動自我檢核）▼ -->
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">這個客戶需要 KAM 嗎？六項自我檢核</h3>
+              <span class="text-xs text-amber-300 font-medium">勾選符合的項目，即時判斷經營強度</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <fieldset class="lg:col-span-7 space-y-2.5 text-sm" id="kam-check">
+                <legend class="sr-only">KAM 啟動條件檢核</legend>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">占比顯著：</strong>單一客戶占我方營收或毛利 5% 以上。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">決策複雜：</strong>採購涉及 3 個以上部門，或 6 位以上利害關係人。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">可橫向複製：</strong>客戶有多廠區、多事業體或跨國據點。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">需要客製整合：</strong>方案需與客戶流程或系統整合，導入週期 3 個月以上。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">轉換成本高：</strong>更換供應商需承擔明顯的數據遷移或流程調整代價。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+                  <input type="checkbox" class="mt-1 w-4 h-4 accent-amber-500" />
+                  <span><strong class="text-navy-900">標竿效應：</strong>客戶是產業指標，或其採用結果會影響其他潛在客戶。</span>
+                </label>
+              </fieldset>
+              <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-50 border border-slate-200" aria-live="polite">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">檢核結果</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span id="kam-check-count" class="text-5xl font-black text-navy-900">0</span>
+                  <span class="text-sm font-bold text-slate-400">/ 6 項符合</span>
+                </div>
+                <div id="kam-check-title" class="mt-3 font-extrabold text-navy-900 text-sm">請勾選符合的項目</div>
+                <p id="kam-check-desc" class="mt-1 text-xs text-slate-600 leading-relaxed">0–2 項：以 CRM 標準化經營；3–4 項：列入 A 級重點成長；5–6 項：評估 S 級 KAM 專屬經營。</p>
+                <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">門檻為建議值（如 5%），請依公司規模與產業校準；最終仍以第三章的 7 項評分與守門規則為準。</p>
+              </div>
+            </div>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 2: KAM 4 Core Frameworks -->
+        <!-- ========================================================= -->
+        <section id="ch2" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 02</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Core Operating System</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">關鍵客戶管理（KAM）的四大核心運作框架</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            成功的 KAM 不是「給大客戶更多折扣」或「更勤奮的應酬」，而是一套嚴謹的商業運作體系，由四大核心支柱構成完整閉環。
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Framework 1 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-amber-400/80 transition print-break-inside-avoid">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-lg">1</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Account Selection &amp; Tiering</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-navy-900">客戶篩選與雙維度分級矩陣</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                資源有限，並非所有「目前採購量大」的客戶都是關鍵客戶。透過雙維度評估矩陣進行科學篩選：
+              </p>
+              <div class="mt-4 space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-bold text-navy-900">• 客戶價值與潛力（外部維度，占 60%）：</span>
+                  <span class="text-slate-600">未來 3 年營收潛力、錢包份額擴張空間、產業標竿影響力、利潤率與付款健康度。</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-bold text-navy-900">• 我方競爭優勢與關係（內部維度，占 40%）：</span>
+                  <span class="text-slate-600">方案與痛點契合度、決策鏈覆蓋與高層關係、轉換成本與競爭壁壘。</span>
+                </div>
+                <div class="pt-1 flex flex-wrap gap-2 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">S 戰略核心（雙高・高管掛帥）</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900">A 重點成長（擴張錢包份額）</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">B 標準維護（控管服務成本）</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">C 長尾交易（數位自助）</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Framework 2 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-amber-400/80 transition print-break-inside-avoid">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-lg">2</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Power Mapping</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-navy-900">決策鏈滲透與權力地圖</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                B2B 關鍵客戶的採購決策通常涉及 6 至 10 名利害關係人（Gartner）。KAM 必須繪製組織權力地圖，識別並經營六類關鍵角色，並隨時掃描「阻礙者」：
+              </p>
+              <ul class="mt-4 space-y-2 text-sm text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-xs font-bold shrink-0 mt-0.5">經濟決策者</span>
+                  <span>握有最終預算簽核權（如 CFO、總經理），關注投資報酬、風險與付款條件。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-500 text-navy-950 text-xs font-bold shrink-0 mt-0.5">業務擁有者</span>
+                  <span>提案並對成效負責（如營運副總、事業部總經理），關注 KPI 達成與業務價值。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-navy-700 text-white text-xs font-bold shrink-0 mt-0.5">技術把關者</span>
+                  <span>評估規格、資安、合規與系統相容性（如 CIO、資安主管、研發總監），擁有「一票否決權」。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slate-700 text-white text-xs font-bold shrink-0 mt-0.5">商務把關者</span>
+                  <span>掌管價格、合約條款與供應商資格（採購、法務、財稅），決定「怎麼買」而非「買不買」。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold shrink-0 mt-0.5">內部擁護者</span>
+                  <span>認同我方價值並願意在內部主動推銷的 Champion，是獲取情報與引薦高層的關鍵。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-bold shrink-0 mt-0.5">終端使用者</span>
+                  <span>實際操作的團隊，其使用體驗直接影響續約與擴購。</span>
+                </li>
+              </ul>
+              <p class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed">
+                <strong>另需標記「阻礙者（Blocker）」與「現場影響者」：</strong>前者主動反對或偏好競品，後者（如海外廠長）不在採購鏈上，卻決定上線能否成功。兩者都應有專屬破冰策略，詳見第五章。
+              </p>
+            </div>
+
+            <!-- Framework 3 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-amber-400/80 transition print-break-inside-avoid">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-lg">3</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Joint Business Plan</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-navy-900">聯合商業計畫（JBP）與 QBR</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                JBP 是 KAM 區別於傳統銷售的最重要工具。它不是我方的「銷售目標清單」，而是雙方共同簽署的年度或多年期合作藍圖：
+              </p>
+              <div class="mt-4 space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-bold text-navy-900">• 戰略目標對齊：</span>
+                  <span class="text-slate-600">明確客戶未來 12–36 個月核心商業目標（如降低供應鏈成本 15%），定義我方方案如何支撐。</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-bold text-navy-900">• 雙向資源承諾：</span>
+                  <span class="text-slate-600">客戶承諾採購規模、高層會議頻率或數據共享；我方承諾專屬資源、優先交付或客製開發。</span>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
+                  <span class="font-bold text-amber-900">• 定期商業回顧（QBR 與 EBR）：</span>
+                  <span class="text-slate-700">QBR 每季召開（營運層：KPI、問題與風險）；EBR 每半年至一年召開（高層：戰略對齊、已交付價值、下一階段投資）。兩者都要檢視 JBP 進度並量化已交付價值。</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Framework 4 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-amber-400/80 transition print-break-inside-avoid">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-lg">4</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Land &amp; Expand</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-navy-900">價值共創與錢包份額擴張</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                在關鍵客戶內部建立壁壘的最佳方式，是將我方產品或服務深度嵌入客戶的核心業務流程中，啟動雙軸擴張：
+              </p>
+              <div class="mt-4 grid grid-cols-1 gap-3 text-sm">
+                <div class="p-4 rounded-xl bg-gradient-to-r from-navy-900 to-navy-800 text-white">
+                  <div class="text-amber-400 font-bold text-xs uppercase tracking-wider">Horizontal Expansion</div>
+                  <div class="font-bold text-base mt-0.5">橫向擴張（跨部門與跨廠區複製）</div>
+                  <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">從單一部門或單一總部工廠切入成功後，將可量化的標竿案例快速複製到客戶的其他事業部或海外分公司。</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-navy-700 font-bold text-xs uppercase tracking-wider">Vertical Upgrade</div>
+                  <div class="font-bold text-base text-navy-900 mt-0.5">縱向升級（高階模組與託管服務）</div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">從提供基礎標準產品，升級為提供集團戰情數據分析、顧問諮詢或託管營運，大幅拉高轉換成本。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ▼ v1.0 補強：QBR／EBR、JBP 範本、年度運作節奏 ▼ -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">QBR 與 EBR 差在哪？兩種回顧會議對照</h3>
+              <span class="text-xs text-amber-300 font-medium">QBR 管「做得對不對」，EBR 管「方向對不對」</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3 px-4 font-bold w-28">比較項目</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">QBR（Quarterly Business Review）</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200 bg-amber-50/70 text-navy-900">EBR（Executive Business Review）</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="py-3 px-4 font-bold text-navy-900">層級與頻率</td><td class="py-3 px-4 text-slate-600 border-l border-slate-200">營運／管理層；每季 1 次</td><td class="py-3 px-4 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">高層（VP／C-level）；每半年至一年 1 次</td></tr>
+                  <tr><td class="py-3 px-4 font-bold text-navy-900">我方出席</td><td class="py-3 px-4 text-slate-600 border-l border-slate-200">AR、SR、FR 鐵三角</td><td class="py-3 px-4 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">高管贊助人＋資深客戶總監（鐵三角列席）</td></tr>
+                  <tr><td class="py-3 px-4 font-bold text-navy-900">客戶出席</td><td class="py-3 px-4 text-slate-600 border-l border-slate-200">業務窗口、IT／營運主管、Champion</td><td class="py-3 px-4 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">CIO、營運副總，必要時 CFO／總經理</td></tr>
+                  <tr><td class="py-3 px-4 font-bold text-navy-900">核心議程</td><td class="py-3 px-4 text-slate-600 border-l border-slate-200">KPI 達成、使用率、問題與風險清單、下一季里程碑</td><td class="py-3 px-4 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">戰略對齊、已交付價值（金額化）、下一階段投資與路線圖、關係與風險</td></tr>
+                  <tr><td class="py-3 px-4 font-bold text-navy-900">會後產出</td><td class="py-3 px-4 text-slate-600 border-l border-slate-200">行動清單（負責人＋期限）、風險追蹤表</td><td class="py-3 px-4 text-slate-800 font-medium border-l border-slate-200 bg-amber-50/30">JBP 更新版、雙方資源承諾、下一年度投資決議</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <h3 class="font-extrabold text-navy-900 text-base sm:text-lg">JBP（聯合商業計畫）七大章節範本</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">雙方高層共同簽署・每季更新</span>
+            </div>
+            <ol class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">01</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">客戶戰略摘要</div><p class="text-slate-600 mt-1 leading-relaxed">客戶未來 12–36 個月的核心商業目標與優先順序。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">02</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">痛點與衡量基準</div><p class="text-slate-600 mt-1 leading-relaxed">現況數據（Baseline）與目標值，避免日後沒有比較基準。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">03</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">共同價值主張與路線圖</div><p class="text-slate-600 mt-1 leading-relaxed">我方方案如何支撐客戶目標，分階段導入內容。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">04</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">里程碑與時程</div><p class="text-slate-600 mt-1 leading-relaxed">每個里程碑的完成標準、負責人與雙方依賴事項。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">05</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">雙向資源承諾</div><p class="text-slate-600 mt-1 leading-relaxed">客戶：採購規模、人力、數據、高層會議；我方：專屬團隊、優先交付、客製開發。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-black text-amber-600">06</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">商務條款與投資回收</div><p class="text-slate-600 mt-1 leading-relaxed">價格級距、維護費率、付款條件、預期回收期（連結框架協議）。</p></li>
+              <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 sm:col-span-2"><div class="font-black text-amber-600">07</div><div class="font-extrabold text-navy-900 text-sm mt-0.5">風險、治理與回顧機制</div><p class="text-slate-600 mt-1 leading-relaxed">主要風險與預警訊號、升級路徑（Escalation）、QBR／EBR 時程與 KPI 儀表板、計畫修訂程序。</p></li>
+            </ol>
+            <p class="mt-4 text-xs text-slate-600 leading-relaxed p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <strong class="text-amber-900">JBP 與合約不同：</strong>JBP 是雙方的戰略藍圖與承諾（偏「做什麼、為什麼」），框架協議（Enterprise Agreement, EA）與 SOW 才是具法律效力的商務條款（偏「怎麼買、怎麼付」）。兩者應互相引用，但不要混為一份文件。
+            </p>
+          </div>
+
+          <div class="mt-6 bg-gradient-to-br from-navy-950 to-navy-900 text-white rounded-2xl p-6 border border-amber-500/30 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-base sm:text-lg">KAM 年度運作節奏（Account Rhythm）</h3>
+              <span class="text-xs text-amber-300 font-medium">把方法變成固定的日曆，才不會淪為「想到才做」</span>
+            </div>
+            <ol class="mt-5 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+              <li class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="text-amber-400 font-extrabold">每年 Q4</div><div class="font-bold mt-1 text-sm">全面重評分級</div><p class="text-slate-300 mt-1 leading-relaxed">以 7 項指標與守門規則重新評分，決定下年度 S／A 名單與資源。</p></li>
+              <li class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="text-amber-400 font-extrabold">Q4 ～ 次年 Q1</div><div class="font-bold mt-1 text-sm">共擬並簽署 JBP</div><p class="text-slate-300 mt-1 leading-relaxed">與客戶高層對齊下年度目標、里程碑與雙向承諾。</p></li>
+              <li class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="text-amber-400 font-extrabold">每季</div><div class="font-bold mt-1 text-sm">QBR ＋ 關係盤點更新</div><p class="text-slate-300 mt-1 leading-relaxed">檢視 KPI；更新關鍵人物表（層次、立場、燈號）。</p></li>
+              <li class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="text-amber-400 font-extrabold">每半年</div><div class="font-bold mt-1 text-sm">EBR ＋ 分級微調</div><p class="text-slate-300 mt-1 leading-relaxed">高層回顧價值與方向；符合條件者臨時重評升降級。</p></li>
+              <li class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="text-amber-400 font-extrabold">隨時</div><div class="font-bold mt-1 text-sm">事件觸發檢視</div><p class="text-slate-300 mt-1 leading-relaxed">Champion 異動、競品接觸、組織改組、重大客訴，48 小時內啟動風險檢視。</p></li>
+            </ol>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 3: Scoring Model, Interactive Calculator & Resource Matrix -->
+        <!-- ========================================================= -->
+        <section id="ch3" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 03</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Account Scoring &amp; Tiering</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">B2B 關鍵客戶評估與分級打分模型</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            採用「雙維度矩陣」評估模型，將<strong>「客戶價值與潛力（外部維度，占 60%）」</strong>與<strong>「我方競爭優勢與關係（內部維度，占 40%）」</strong>量化為 100 分制（計算公式：<code class="px-2 py-0.5 rounded bg-slate-200 text-navy-900 text-xs font-mono">總分 = Σ(單項得分 × 權重 × 20)</code>，權重以小數代入，如 25% = 0.25），再加上「守門規則」確保 S 級必為雙高；每年 Q4 全面重評、每半年微調。
+          </p>
+
+          <!-- Scoring Criteria Reference Table -->
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">雙維度 7 項評估指標與 1 / 3 / 5 分評分標準表</h3>
+              <span class="text-xs text-amber-300 font-medium">滿分 100 分（外部 60% ＋ 內部 40%）</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3 px-4 font-bold w-56">評估維度與指標</th>
+                    <th class="py-3 px-3 font-bold text-center w-16">權重</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">1 分（低）</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">3 分（中）</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">5 分（高）</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <!-- Dimension A Header -->
+                  <tr class="bg-navy-900/5">
+                    <td colspan="5" class="py-2.5 px-4 font-extrabold text-navy-900">維度 A：客戶價值與潛力（外部維度・總權重 60%）—— 衡量「值不值得投資」</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">1. 未來 3 年營收潛力<span class="block text-xs font-normal text-slate-500">預估可達成的年度採購額</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-navy-900">25%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">低於公司平均客單價，且年成長率低於 10%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">約為公司平均客單價的 1–3 倍，年成長率 10%–20%</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">超過公司平均客單價 3 倍，或年成長率大於 20%（任一達標）</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">2. 錢包份額擴張空間<span class="block text-xs font-normal text-slate-500">未開發的跨部門/新品類預算</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-navy-900">15%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">預算已飽和，無其他可切入的產品線</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">僅使用 1–2 項核心產品，仍有部分擴購空間</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">剛切入單一部門，多條產品線與子公司可橫向複製</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">3. 產業標竿與影響力<span class="block text-xs font-normal text-slate-500">對其他潛在客戶的示範效應</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-navy-900">10%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">區域型小型企業，無產業話語權</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">區域或細分領域的中型領先企業</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">產業龍頭（Top 5），具強大背書與擴散效應</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">4. 利潤率與付款健康度<span class="block text-xs font-normal text-slate-500">毛利水準與現金流條件</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-navy-900">10%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">價格敏感度極高，毛利低於公司底線，常延遲付款</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">毛利符合平均水準，帳期標準（30–60 天）</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">認可價值定價，高毛利，信用極佳且準時付款</td>
+                  </tr>
+
+                  <!-- Dimension B Header -->
+                  <tr class="bg-amber-500/10">
+                    <td colspan="5" class="py-2.5 px-4 font-extrabold text-navy-900">維度 B：我方競爭優勢與關係（內部維度・總權重 40%）—— 衡量「拿不拿得下、守不守得住」</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">5. 解決方案與痛點契合度<span class="block text-xs font-normal text-slate-500">解決客戶核心業務問題的程度</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-amber-700">15%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">僅提供邊緣輔助工具，可輕易被標準品替代</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">解決特定部門痛點，具備一定技術門檻</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">深度嵌入客戶核心營運流程，高度客製化整合</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">6. 決策鏈覆蓋與高層關係<span class="block text-xs font-normal text-slate-500">與關鍵決策者的信任深度</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-amber-700">15%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">僅與基層採購單點聯繫，未接觸決策層</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">已建立中階主管（Champion）關係，偶爾接觸高層</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">建立多層級網狀對接，與 C-level / VP 定期對話</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">7. 轉換成本與競爭壁壘<span class="block text-xs font-normal text-slate-500">更換供應商的財務與營運代價</span></td>
+                    <td class="py-3.5 px-3 text-center font-extrabold text-amber-700">10%</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">零轉換成本，隨時可能因競品降價而流失</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">具一定數據遷移或流程調整成本</td>
+                    <td class="py-3.5 px-4 text-slate-800 font-medium border-l border-slate-200">系統與業務高度綁定，更換供應商風險極高</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          
+          <!-- ▼ v1.0 補強：評分補充說明、資料來源、作業規範、守門規則 ▼ -->
+          <p class="mt-3 text-xs text-slate-500 leading-relaxed">
+            註：表中只定義 1／3／5 分，<strong>2 分、4 分為相鄰兩個標準之間的中間值</strong>。「客單價 3 倍」「成長率 10%–20%」等門檻為建議值，導入時請以公司歷史資料校準。
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+              <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-200">
+                <h3 class="font-extrabold text-navy-900 text-sm">7 項指標的建議資料來源</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">評分要有證據，不憑感覺</p>
+              </div>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="text-slate-500 border-b border-slate-200"><th class="py-2 px-4 font-bold">指標</th><th class="py-2 px-4 font-bold">建議資料來源</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">1 營收潛力</td><td class="py-2 px-4">CRM／ERP 歷史採購額、客戶年報與擴廠計畫、產業報告、高層訪談</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">2 錢包份額空間</td><td class="py-2 px-4">客戶該品類總預算（訪談或估算）扣除我方現有金額；未導入的廠區、部門清單</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">3 標竿影響力</td><td class="py-2 px-4">產業排名、供應鏈地位、公開報導、同業對其採用結果的關注度</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">4 利潤與付款</td><td class="py-2 px-4">ERP 毛利、應收帳款帳齡與平均收款天數（DSO）、折讓與客製工時紀錄</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">5 痛點契合度</td><td class="py-2 px-4">痛點盤點紀錄、POC 與專案成效、功能使用深度</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">6 高層關係</td><td class="py-2 px-4">關鍵人物表的關係層次（F06）與立場（F05）、會議紀錄</td></tr>
+                  <tr><td class="py-2 px-4 font-bold text-slate-800">7 轉換成本</td><td class="py-2 px-4">整合深度、資料遷移量、合約年限、客製化程度、客戶端使用人數</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-break-inside-avoid">
+              <h3 class="font-extrabold text-navy-900 text-sm">評分作業規範（避免「自己給自己高分」）</h3>
+              <ol class="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed list-decimal pl-5">
+                <li><strong class="text-navy-900">多人評分取中位數：</strong>客戶經理自評，加上主管與 SR／FR 交叉評分；三人分數取中位數。</li>
+                <li><strong class="text-navy-900">每項附一句證據：</strong>例如「高層關係 4 分：CIO 於 11/05 主動回覆並約定下次會議」。沒有證據的分數一律以 3 分以下計。</li>
+                <li><strong class="text-navy-900">差距 ≥ 2 分要校準：</strong>同一項目評分者之間相差 2 分以上，在季度會議中口頭對焦並記錄結論。</li>
+                <li><strong class="text-navy-900">「高層關係」最容易高估：</strong>必須對照關鍵人物表（第五章 Part 3）的實際層次，不能只憑「見過面」。</li>
+                <li><strong class="text-navy-900">版本留存：</strong>每次評分連同日期存檔，才能在 QBR／EBR 時看出趨勢，而不是只看當下一個數字。</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- 守門規則 -->
+          <div class="mt-6 bg-gradient-to-br from-navy-950 to-navy-900 text-white rounded-2xl p-6 border border-amber-500/30 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-base sm:text-lg">守門規則（Gate Rules）：確保 S 級一定是「雙高」</h3>
+              <span class="text-xs text-amber-300 font-medium">單靠加權總分，無法擋住兩種常見的「假 S 級」</span>
+            </div>
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-amber-400 font-extrabold">G1　雙高門檻</div>
+                <p class="text-slate-200 mt-1.5 leading-relaxed">S 級須同時符合：維度 A ≥ 42 分（60 分的 70%）且維度 B ≥ 28 分（40 分的 70%）。</p>
+                <p class="text-slate-400 mt-2 leading-relaxed">例：外部全 5 分、內部僅 3／3／2 分，總分 82 分，但維度 B 只有 22 分，仍只能是 A 級。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-amber-400 font-extrabold">G2　利潤守門</div>
+                <p class="text-slate-200 mt-1.5 leading-relaxed">「利潤率與付款健康度」≤ 2 分者，不得列為 S 級（上限 A 級）。</p>
+                <p class="text-slate-400 mt-2 leading-relaxed">例：營收潛力、標竿、高層關係都很高，但利潤僅 1 分，總分仍可達 87 分；沒有此規則就會被誤列 S 級。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-amber-400 font-extrabold">G3　契合度守門</div>
+                <p class="text-slate-200 mt-1.5 leading-relaxed">「解決方案與痛點契合度」≤ 2 分者，不得列為 S 級（上限 A 級）。</p>
+                <p class="text-slate-400 mt-2 leading-relaxed">我方只是邊緣工具、可被標準品替代時，投入專屬鐵三角無法形成壁壘。</p>
+              </div>
+            </div>
+            <p class="mt-4 text-xs text-slate-300 leading-relaxed">下方計算器已內建這三條規則；可按「載入守門示範」按鈕親自驗證。守門規則只限制 S 級，其餘級別仍依總分判定。</p>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+<!-- INTERACTIVE CALCULATOR WIDGET -->
+          <div id="calculator-anchor" class="mt-8 scroll-mt-24 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-amber-500/30 print-break-inside-avoid">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/15">
+              <div>
+                <div class="inline-flex items-center gap-2 text-amber-400 text-xs font-extrabold uppercase tracking-wider">
+                  <span>⚡ Interactive Assessment Tool</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold mt-1">關鍵客戶即時評估與分級計算器</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">拖曳滑桿（1–5 分），即時試算客戶總分、定級（含守門規則）與建議配置資源。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button type="button" onclick="loadPreset('mfg50')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow transition">
+                  載入案例：50億製造業（68分 A級）
+                </button>
+                <button type="button" onclick="loadPreset('target12')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
+                  載入 12 個月後目標（82分 S級）
+                </button>
+                <button type="button" onclick="loadPreset('strategic')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
+                  載入理想 S 級標竿（90分）
+                </button>
+                <button type="button" onclick="loadPreset('gateProfit')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 text-xs font-semibold border border-rose-300/30 transition">
+                  守門示範①：高營收低利潤（87→A）
+                </button>
+                <button type="button" onclick="loadPreset('gateBalance')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 text-xs font-semibold border border-rose-300/30 transition">
+                  守門示範②：未達雙高（82→A）
+                </button>
+                <button type="button" onclick="loadPreset('reset')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 text-xs font-medium transition">
+                  重設為 3 分
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Sliders Column -->
+              <div class="lg:col-span-7 space-y-5">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-300">維度 A：客戶價值與潛力（60%）</div>
+                
+                <!-- Metric 1 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m1" class="text-sm font-bold text-white">1. 未來 3 年營收潛力 <span class="text-amber-400 text-xs">(25%)</span></label>
+                    <span id="m1-val" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-extrabold text-sm">4 分</span>
+                  </div>
+                  <input id="m1" type="range" min="1" max="5" step="1" value="4" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 成長&lt;10%</span><span>2分</span><span>3分: 10-20%成長</span><span>4分</span><span>5分: &gt;20%或&gt;3倍</span>
+                  </div>
+                </div>
+
+                <!-- Metric 2 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m2" class="text-sm font-bold text-white">2. 錢包份額擴張空間 <span class="text-amber-400 text-xs">(15%)</span></label>
+                    <span id="m2-val" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-extrabold text-sm">5 分</span>
+                  </div>
+                  <input id="m2" type="range" min="1" max="5" step="1" value="5" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 已飽和</span><span>2分</span><span>3分: 部分擴購</span><span>4分</span><span>5分: 多廠/多線空白</span>
+                  </div>
+                </div>
+
+                <!-- Metric 3 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m3" class="text-sm font-bold text-white">3. 產業標竿與影響力 <span class="text-amber-400 text-xs">(10%)</span></label>
+                    <span id="m3-val" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-extrabold text-sm">4 分</span>
+                  </div>
+                  <input id="m3" type="range" min="1" max="5" step="1" value="4" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 區域小廠</span><span>2分</span><span>3分: 細分領先</span><span>4分</span><span>5分: 產業 Top 5 龍頭</span>
+                  </div>
+                </div>
+
+                <!-- Metric 4 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m4" class="text-sm font-bold text-white">4. 利潤率與付款健康度 <span class="text-amber-400 text-xs">(10%)</span></label>
+                    <span id="m4-val" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-extrabold text-sm">3 分</span>
+                  </div>
+                  <input id="m4" type="range" min="1" max="5" step="1" value="3" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 低毛利/拖款</span><span>2分</span><span>3分: 平均毛利/60天</span><span>4分</span><span>5分: 價值定價/高毛利</span>
+                  </div>
+                </div>
+
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-300 pt-2">維度 B：我方競爭優勢與關係（40%）</div>
+
+                <!-- Metric 5 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m5" class="text-sm font-bold text-white">5. 解決方案與痛點契合度 <span class="text-sky-400 text-xs">(15%)</span></label>
+                    <span id="m5-val" class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-extrabold text-sm">3 分</span>
+                  </div>
+                  <input id="m5" type="range" min="1" max="5" step="1" value="3" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 邊緣工具</span><span>2分</span><span>3分: 單點痛點</span><span>4分</span><span>5分: 深度嵌入核心流程</span>
+                  </div>
+                </div>
+
+                <!-- Metric 6 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m6" class="text-sm font-bold text-white">6. 決策鏈覆蓋與高層關係 <span class="text-sky-400 text-xs">(15%)</span></label>
+                    <span id="m6-val" class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-extrabold text-sm">2 分</span>
+                  </div>
+                  <input id="m6" type="range" min="1" max="5" step="1" value="2" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 僅基層採購</span><span>2分</span><span>3分: 中階 Champion</span><span>4分</span><span>5分: C-level 網狀對接</span>
+                  </div>
+                </div>
+
+                <!-- Metric 7 -->
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="m7" class="text-sm font-bold text-white">7. 轉換成本與競爭壁壘 <span class="text-sky-400 text-xs">(10%)</span></label>
+                    <span id="m7-val" class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-extrabold text-sm">2 分</span>
+                  </div>
+                  <input id="m7" type="range" min="1" max="5" step="1" value="2" oninput="updateCalculator()" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>1分: 零轉換成本</span><span>2分</span><span>3分: 中度遷移成本</span><span>4分</span><span>5分: 系統高度綁定</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Result Dashboard Column -->
+              <div class="lg:col-span-5 lg:sticky lg:top-24 bg-white text-slate-800 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">即時評估診斷結果</span>
+                  <span id="calc-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900">A 級・重點成長客戶</span>
+                </div>
+
+                <div class="mt-4 flex items-baseline gap-3">
+                  <div id="calc-total" class="text-5xl sm:text-6xl font-black text-navy-900 tracking-tight">68</div>
+                  <div class="text-sm font-bold text-slate-400">/ 100 分</div>
+                </div>
+
+                <!-- Sub-scores progress bars -->
+                <div class="mt-5 space-y-3">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-slate-600">維度 A：外部客戶價值與潛力（滿分 60）</span>
+                      <span id="calc-dim-a" class="text-navy-900">49 / 60 分</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div id="bar-dim-a" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 81.6%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-slate-600">維度 B：內部競爭優勢與關係（滿分 40）</span>
+                      <span id="calc-dim-b" class="text-navy-900">19 / 40 分</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div id="bar-dim-b" class="h-full bg-navy-800 rounded-full transition-all duration-300" style="width: 47.5%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                                <!-- 守門規則提示（由 JS 填入） -->
+                <div id="calc-gate" class="hidden mt-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed" role="status"></div>
+
+                <!-- 雙維度矩陣圖 -->
+                <div class="mt-5">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1">雙維度矩陣位置</div>
+                  <svg viewBox="0 0 240 214" class="w-full max-w-xs mx-auto" role="img" aria-labelledby="matrix-text">
+                    <title id="matrix-text">維度 B 與維度 A 位置</title>
+                    <rect x="36" y="12" width="190" height="174" fill="#F8FAFC" stroke="#CBD5E1" />
+                    <!-- S 級區：A ≥ 42 且 B ≥ 28 -->
+                    <rect x="169" y="12" width="57" height="52.2" fill="#FEF3C7" stroke="#F59E0B" stroke-dasharray="3 2" />
+                    <text x="197.5" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#92400E">S 區</text>
+                    <line x1="169" y1="12" x2="169" y2="186" stroke="#F59E0B" stroke-dasharray="3 3" stroke-width="0.8" />
+                    <line x1="36" y1="64.2" x2="226" y2="64.2" stroke="#F59E0B" stroke-dasharray="3 3" stroke-width="0.8" />
+                    <!-- 軸 -->
+                    <text x="131" y="204" text-anchor="middle" font-size="9" fill="#64748B">我方競爭優勢與關係（維度 B，0–40）→</text>
+                    <text x="10" y="99" text-anchor="middle" font-size="9" fill="#64748B" transform="rotate(-90 10 99)">客戶價值與潛力（維度 A，0–60）→</text>
+                    <text x="169" y="197" text-anchor="middle" font-size="8" fill="#92400E">28</text>
+                    <text x="31" y="67" text-anchor="end" font-size="8" fill="#92400E">42</text>
+                    <circle id="matrix-dot" r="7" cx="0" cy="0" fill="#13254C" stroke="#FFFFFF" stroke-width="2" style="transform: translate(36px, 186px); transition: transform .35s ease;" />
+                  </svg>
+                  <p class="text-[11px] text-slate-400 text-center leading-relaxed">虛線為 S 級「雙高」門檻（A ≥ 42 且 B ≥ 28）。圓點在 S 區外，即使總分 ≥ 80 也不能列 S 級。</p>
+                </div>
+<!-- Dynamic Diagnosis Box -->
+                <div id="calc-advice-box" class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs sm:text-sm">
+                  <div class="font-extrabold text-navy-900" id="calc-tier-title">A 級：重點成長客戶（65 – 79 分）</div>
+                  <p class="text-slate-600 leading-relaxed" id="calc-tier-desc">
+                    具備極高成長潛力，但目前錢包份額或高層關係尚未完全打開。占總客戶數約 10%–15%（每名 KAM 負責 5–8 家）。
+                  </p>
+                  <div class="pt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                    <div><span class="font-bold text-navy-900">• 團隊配置：</span><span id="calc-team" class="text-slate-600">共享鐵三角團隊（KAM 主導 + 技術與交付資源池支援）</span></div>
+                    <div><span class="font-bold text-navy-900">• 高管介入：</span><span id="calc-exec" class="text-slate-600">業務副總 / 部門總監（關鍵專案或年度續約出面背書）</span></div>
+                    <div><span class="font-bold text-navy-900">• 核心工具：</span><span id="calc-tool" class="text-slate-600">客戶成長作戰地圖（聚焦跨部門擴購 Land &amp; Expand）</span></div>
+                    <div><span class="font-bold text-navy-900">• 服務等級：</span><span id="calc-sla" class="text-slate-600">黃金級 SLA（工作日專屬窗口，重大問題 4 小時內響應）</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- S/A/B/C Resource Allocation Matrix Table -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">S / A / B / C 四級客戶差異化資源配置標準矩陣</h3>
+              <span class="text-xs text-amber-300 font-medium">把最貴的資源集中在最能產生複利的客戶上</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-800">
+                    <th class="py-3.5 px-4 font-bold w-36">資源配置維度</th>
+                    <th class="py-3.5 px-4 font-bold border-l border-slate-200 bg-amber-50 text-amber-950">S 級：戰略核心<br><span class="text-xs font-semibold text-amber-700">80–100 分且雙高（占約 3%–5%）</span></th>
+                    <th class="py-3.5 px-4 font-bold border-l border-slate-200 bg-blue-50/70 text-navy-900">A 級：重點成長<br><span class="text-xs font-semibold text-blue-700">65–79 分（占 10%–15%）</span></th>
+                    <th class="py-3.5 px-4 font-bold border-l border-slate-200">B 級：標準維護<br><span class="text-xs font-semibold text-slate-500">45–64 分（占 30%–40%）</span></th>
+                    <th class="py-3.5 px-4 font-bold border-l border-slate-200">C 級：長尾交易<br><span class="text-xs font-semibold text-slate-500">44 分以下（占 40% 以上）</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">團隊配置模式</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>專屬鐵三角團隊</strong><br>資深客戶總監 + 專屬解決方案架構師 + 專屬交付經理（每人 1–3 家）</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>共享鐵三角團隊</strong><br>KAM 主導 + 技術與交付資源池按專案支援（每人 5–8 家）</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>標準業務與 CSM</strong><br>一對多客戶成功經理負責續約與日常維運</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>自動化與客服中心</strong><br>無專屬業務，由線上客服與數位平台承接</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">高管介入層級</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>CEO / VP 級贊助人</strong><br>每半年進行高層互訪與戰略對齊</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>業務副總 / 部門總監</strong><br>關鍵專案或年度續約時出面背書</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>業務經理</strong><br>僅在重大客訴或續約異常時介入</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>無高管介入</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">商業規劃工具</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>年度聯合商業計畫（JBP）</strong><br>雙向簽署目標、每季執行 QBR 商業回顧</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>客戶成長作戰地圖</strong><br>聚焦跨部門擴購（Land &amp; Expand），每半年檢視</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>標準年度續約計畫</strong><br>專注於產品使用率與滿意度追蹤</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>標準化報價單與合約</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">產品與研發支援</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>最高優先級</strong><br>可參與產品路線圖共創、享有客製化功能開發</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>中高優先級</strong><br>符合多數客戶需求的痛點可排入研發排程</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>標準產品功能</strong><br>不提供單一客戶客製化開發</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>僅限標準化現貨 / SaaS</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">行銷與預算資源</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>專屬聯合行銷基金（MDF）</strong><br>共同舉辦產業峰會、發布標竿案例白皮書</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>專案型行銷支援</strong><br>邀請參加高階閉門研討會、提供免費 POC 測試</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>大眾化行銷活動</strong><br>接收電子報、參加公開線上研討會（Webinar）</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>自動化行銷漏斗</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-bold text-navy-900">SLA 服務等級</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-amber-50/30 font-medium text-slate-800"><strong>白金級 SLA</strong><br>7×24 專屬緊急通道，重大問題 1 小時內響應</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 bg-blue-50/20 text-slate-700"><strong>黃金級 SLA</strong><br>工作日專屬窗口，重大問題 4 小時內響應</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-600"><strong>標準 SLA</strong><br>工單系統排隊，24 小時內響應</td>
+                    <td class="py-3.5 px-4 border-l border-slate-200 text-slate-500"><strong>自助知識庫 / AI 客服</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+                    <p class="mt-3 text-xs text-slate-500 leading-relaxed">
+            註：各級客戶占比僅供參考，<strong>分級以「分數＋守門規則」為準</strong>。若實際分布嚴重偏離（例如 S 級遠超過 5%、或 C 級不到 30%），應先檢視評分是否過寬、門檻是否需要校準，而不是直接增加資源。
+          </p>
+<!-- Pitfall Alerts -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 print-break-inside-avoid">
+            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+              <div class="font-extrabold text-amber-950 text-sm flex items-center gap-2">
+                <span>⚠️ 避坑提醒 1：警惕「高營收、低利潤」的偽戰略客戶</span>
+              </div>
+              <p class="text-xs sm:text-sm text-amber-900/90 mt-2 leading-relaxed">
+                有些大型企業採購量大，但每年要求極端降價、付款週期長達 120 天且頻繁提出無償客製化需求。注意：<strong>光靠「利潤率（10%）」的權重擋不住</strong>——試算顯示，營收潛力、錢包份額、標竿、高層關係皆為 5 分、利潤僅 1 分的客戶，總分仍有 87 分（S 級）。因此必須搭配守門規則 G2：利潤與付款健康度 ≤ 2 分者上限為 A 級，並啟動「調價或降級」改善計畫，避免拖垮研發與交付團隊。
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200">
+              <div class="font-extrabold text-navy-900 text-sm flex items-center gap-2">
+                <span>🔄 避坑提醒 2：嚴格執行「晉級與降級動態機制」</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+                <strong>升級：</strong>A 級客戶連續兩個季度達成擴購目標、高層關係打通，且重新評分通過 S 級守門規則，即可「臨時重評」升級，不必等到年度 Q4。<strong>降級：</strong>S 級客戶連續 4 個季度（或連續兩次 EBR）未達成 JBP 承諾且份額萎縮，先列入觀察名單並啟動 90 天改善計畫；期滿仍未改善，果斷降級以釋放鐵三角與研發資源。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 4: Human Relationships (4 Levels & 4 Types) -->
+        <!-- ========================================================= -->
+        <section id="ch4" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 04</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Human Relationship Dynamics</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">人際關係經營心法：「四層次」與「四同類型」</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            KAM 的本質雖然是嚴謹的商業邏輯，但最終所有決策都必須透過「人」來拍板。將人際心理學的<strong>「關係四層次」</strong>與華人商業社會特有的<strong>「關係四類型（四同關係）」</strong>融入 KAM 經營，能讓團隊有意識地推進關係深度，並精準找到破冰切入點。
+          </p>
+
+          <!-- 4 Progression Levels -->
+          <div class="mt-6">
+            <h3 class="text-lg font-extrabold text-navy-900 mb-4 flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-amber-500"></span>
+              <span>一、 人際關係的四個遞進層次與 KAM 經營心法</span>
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Level 1 -->
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between relative overflow-hidden print-break-inside-avoid">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-slate-300"></div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-400">LEVEL 01</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Recognition</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold text-navy-900 mt-1">1. 認識</h4>
+                  <div class="text-xs font-bold text-amber-700 mt-0.5">建立「專業第一印象」與記憶點</div>
+                  <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                    <strong>關係詮釋：</strong>雙方在資訊層面知道彼此存在，建立基礎身份認知與禮貌接觸，但尚未產生實質交流或情感連結。若無差異化亮點，極易被歸類為「眾多供應商之一」。
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5">
+                  <div class="font-bold text-navy-900">KAM 經營應用：</div>
+                  <p>• <strong>拒絕無效寒暄：</strong>攜帶具備產業洞察的「價值敲門磚」（如同業標竿報告）。</p>
+                  <p>• <strong>關鍵動作：</strong>透過內部 Champion 引薦或高階閉門會同框，建立「跨國多廠管理專家」定位。</p>
+                </div>
+              </div>
+
+              <!-- Level 2 -->
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between relative overflow-hidden print-break-inside-avoid">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-blue-400"></div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-blue-600">LEVEL 02</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Interaction</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold text-navy-900 mt-1">2. 互動</h4>
+                  <div class="text-xs font-bold text-blue-700 mt-0.5">創造「高頻率、有溫度」的雙向交流</div>
+                  <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                    <strong>關係詮釋：</strong>雙方開始有來有往的溝通與業務交集，從單向推銷轉為雙向探討。互動延伸至非正式場合與日常資訊交換，逐步消除防備心。
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5">
+                  <div class="font-bold text-navy-900">KAM 經營應用：</div>
+                  <p>• <strong>公私雙線並進：</strong>公務上透過廠區現勘、技術工作坊交流；私下分享不帶銷售目的的產業動態。</p>
+                  <p>• <strong>關鍵動作：</strong>與海外廠長餐敘交流，傾聽第一線交期與人力苦水，消除「總部監控」戒心。</p>
+                </div>
+              </div>
+
+              <!-- Level 3 -->
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between relative overflow-hidden print-break-inside-avoid">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-amber-500"></div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-600">LEVEL 03</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">Trust</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold text-navy-900 mt-1">3. 信賴</h4>
+                  <div class="text-xs font-bold text-amber-700 mt-0.5">兌現承諾與建立「心理安全感」</div>
+                  <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                    <strong>關係詮釋：</strong>相信你的專業能力（Competence）與品格誠信（Integrity），確信你不會為短期業績欺瞞風險。客戶願意透露內部政治動態與預算底線。
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5">
+                  <div class="font-bold text-navy-900">KAM 經營應用：</div>
+                  <p>• <strong>超預期交付與透明溝通：</strong>試點廠導入不隱瞞技術風險，提前提出預警與備案，說到做到。</p>
+                  <p>• <strong>關鍵動作：</strong>當客戶私下提醒「採購想砍價 15%」或「某副總有疑慮」時，即跨越信賴門檻。</p>
+                </div>
+              </div>
+
+              <!-- Level 4 -->
+              <div class="bg-gradient-to-b from-navy-900 to-navy-950 text-white rounded-2xl p-5 shadow-md border border-amber-400/50 flex flex-col justify-between relative overflow-hidden print-break-inside-avoid">
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 to-yellow-300"></div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-400">LEVEL 04</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Dependence</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold text-white mt-1">4. 依賴</h4>
+                  <div class="text-xs font-bold text-amber-300 mt-0.5">成為「決策大腦」與命運共同體</div>
+                  <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+                    <strong>關係詮釋：</strong>最高層次的夥伴關係。不僅系統與業務流程深度綁定，在個人職涯與商業決策上也產生高度依賴——制定下一階段戰略前會主動找你商量。
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/15 text-xs text-slate-200 space-y-1.5">
+                  <div class="font-bold text-amber-400">KAM 經營應用：</div>
+                  <p>• <strong>升級為「外部智囊」：</strong>深度參與 JBP，協助 CIO 規劃未來三年藍圖與董事會匯報簡報。</p>
+                  <p>• <strong>關鍵動作：</strong>擴建第 6 座海外廠招標前，CIO 先致電諮詢架構規劃，建立終極壁壘。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Relationship Types (四同) -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">二、 開發人際關係的四大「同源類型（四同）」與 KAM 破冰策略</h3>
+              <span class="text-xs text-amber-300 font-medium">縮短「認識 → 互動」破冰週期的天然情感催化劑</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- 同鄉 -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-black flex items-center justify-center text-base shrink-0">同鄉</span>
+                  <div>
+                    <h4 class="font-extrabold text-navy-900 text-base">1. 同鄉（地域與文化認同）</h4>
+                    <span class="text-xs text-slate-500">共同成長背景、方言、飲食習慣與家鄉記憶</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                  <strong>核心情感紐帶：</strong>在異地或高壓商業場合中，共同的鄉音與家鄉記憶能瞬間消弭防備與距離感。
+                </p>
+                <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-navy-900">KAM 實戰開發策略：</strong>在推動東南亞海外廠擴張時，優先指派熟悉當地語言、甚至與台商派駐廠長來自同一縣市（如同為彰化、台南出身）的交付顧問對接，一句家鄉話或聊起家鄉美食，往往比十頁簡報更能卸下海外廠長的戒心。
+                </div>
+              </div>
+
+              <!-- 同學 -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-base shrink-0">同學</span>
+                  <div>
+                    <h4 class="font-extrabold text-navy-900 text-base">2. 同學（學緣與知識體系）</h4>
+                    <span class="text-xs text-slate-500">共同母校榮譽感、師承脈絡、EMBA 同窗情誼</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                  <strong>核心情感紐帶：</strong>共同的學府經歷與 EMBA / 高階研習班網絡，具備天然的平等對話基礎與身份認同。
+                </p>
+                <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-navy-900">KAM 實戰開發策略：</strong>盤點客戶 CIO 與製造副總學歷背景。若我方高管（VP/CTO）與其為同校學長姐或 EMBA 校友，立即由該高管出面以「校友交流」名義邀約咖啡或餐敘，直接繞過基層採購的層層阻隔。
+                </div>
+              </div>
+
+              <!-- 同袍 -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center text-base shrink-0">同袍</span>
+                  <div>
+                    <h4 class="font-extrabold text-navy-900 text-base">3. 同袍（患難與共同作戰）</h4>
+                    <span class="text-xs text-slate-500">高壓環境、兵役生涯、重大專案並肩扛過危機</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                  <strong>核心情感紐帶：</strong>在極限壓力下共同度過難關所淬鍊出的「革命情感」，是信任度最高的連結。
+                </p>
+                <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-navy-900">KAM 實戰開發策略：</strong>除了尋找同軍種話題外，KAM 更應在系統上線前夕通宵測試、突發異常搶修時與客戶團隊一起熬夜排解問題。在戰壕裡一起流過汗的「專案同袍情」，是將關係從「互動」推向「信賴」的最強催化劑。若對方或我方成員沒有兵役背景（如女性或外籍主管），以「共同扛過的專案危機」取代即可。
+                </div>
+              </div>
+
+              <!-- 同事 -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-black flex items-center justify-center text-base shrink-0">同事</span>
+                  <div>
+                    <h4 class="font-extrabold text-navy-900 text-base">4. 同事（組織歸屬與職涯共鳴）</h4>
+                    <span class="text-xs text-slate-500">共同前東家文化、前主管話題與一致專業語言</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                  <strong>核心情感紐帶：</strong>曾在同一家企業或產業標竿大廠任職，擁有共同的組織記憶與專業術語。
+                </p>
+                <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-navy-900">KAM 實戰開發策略：</strong>透過 LinkedIn 與人脈網清查我方團隊中是否有曾在該客戶集團、或其上下游大廠（如台積電、鴻海體系）任職過的成員。共同前東家背景能讓客戶覺得「你懂我們公司的文化與難處，不像外人」。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ▼ v1.0 補強：第五同「同好」、層次躍遷判定標準、合規與倫理 ▼ -->
+          <div class="mt-6 p-5 rounded-2xl bg-white border border-dashed border-amber-400 print-break-inside-avoid">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-base shrink-0">同好</span>
+              <div>
+                <h4 class="font-extrabold text-navy-900 text-base">延伸補充：第五同「同好」（興趣與價值觀）</h4>
+                <span class="text-xs text-slate-500">前四同都找不到交集時的備援路線</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+              <strong>適用情境：</strong>對象是外籍主管、年輕世代主管，或四同背景資料不足時。共同的興趣（如路跑、登山、高爾夫、攝影、茶酒、公益）與價值觀（重視永續、重視人才培育）同樣能縮短破冰週期。
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-navy-900">KAM 實戰開發策略：</strong>以「活動」而非「應酬」切入，例如邀請參加不帶銷售目的的路跑社群、產業讀書會或 ESG 工作坊；讓對方在輕鬆場合看見你的專業與品格，再自然帶回業務議題。
+            </div>
+          </div>
+
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">三、 關係層次躍遷判定標準：什麼叫「到了 L2／L3／L4」？</h3>
+              <span class="text-xs text-amber-300 font-medium">用可觀察的證據，取代「我覺得跟他很熟」</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3 px-4 font-bold w-28">躍遷</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">至少具備 2 項可觀察證據才可升級</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">常見卡關原因</th>
+                    <th class="py-3 px-4 font-bold border-l border-slate-200">破局對策</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="py-3.5 px-4 font-extrabold text-blue-700">L1 → L2<br><span class="text-xs font-semibold text-slate-500">認識 → 互動</span></td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">對方主動回覆訊息或主動約下一次會面；在正式會議以外交流（工作坊、現場勘查、餐敘）；近 90 天有 3 次以上雙向互動（建議值）。</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">只在要簽約時出現；每次見面只談產品。</td>
+                    <td class="py-3.5 px-4 text-slate-700 border-l border-slate-200">帶「價值敲門磚」（同業標竿、趨勢洞察），先給再要。</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-extrabold text-amber-700">L2 → L3<br><span class="text-xs font-semibold text-slate-500">互動 → 信賴</span></td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">對方分享內部資訊（預算範圍、內部政治、競品動向）；願意引薦其主管或同事；在內部會議替我方說話；問題發生時先告訴你而非先投訴。</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">承諾沒兌現、過度承諾；只談公司痛點、不談對方個人的 KPI 與壓力。</td>
+                    <td class="py-3.5 px-4 text-slate-700 border-l border-slate-200">先做小而確定的承諾並準時交付；主動預警風險；寫下並對準對方的個人 KPI（F11）。</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4 font-extrabold text-navy-900">L3 → L4<br><span class="text-xs font-semibold text-slate-500">信賴 → 依賴</span></td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">重大決策前主動來諮詢；邀請參與內部規劃或董事會簡報準備；向其他高層介紹你為「自己人」或外部顧問。</td>
+                    <td class="py-3.5 px-4 text-slate-600 border-l border-slate-200">關係只繫於單一人物，對方一異動就歸零；被視為「好用的供應商」而非顧問。</td>
+                    <td class="py-3.5 px-4 text-slate-700 border-l border-slate-200">升級為「外部智囊」角色；同時向上、向旁擴展第二、第三條關係線。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 leading-relaxed">
+              CRM 欄位 F06「現況關係層次」只有在符合上表證據時才可上調，並於 F13 記錄證據日期。降級同樣適用：對方連續數月不回覆、或 Champion 異動，應如實下調並亮燈預警。
+            </p>
+          </div>
+
+          <div class="mt-6 p-5 rounded-2xl bg-rose-50 border border-rose-200 print-break-inside-avoid">
+            <div class="font-extrabold text-rose-900 text-sm sm:text-base flex items-center gap-2">
+              <span>⚖️ 合規與倫理提醒：關係經營不是利益交換</span>
+            </div>
+            <ul class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm text-rose-950/90 leading-relaxed list-disc pl-5">
+              <li><strong>公司規範優先：</strong>遵守雙方公司的收禮、招待與利益衝突規定。客戶若為公營事業或政府機關，適用更嚴格的公務員收賄規範（如《貪污治罪條例》）。</li>
+              <li><strong>跨國業務：</strong>若客戶或我方受美國 FCPA、英國 Bribery Act 等域外反貪腐法規約束，招待、贊助與顧問費須事先經法遵審查。</li>
+              <li><strong>個資最小化：</strong>「四同」背景只蒐集公開且與業務相關的資訊（公開簡歷、校友名錄、LinkedIn）；不記錄宗教、政治傾向、健康、家庭私事；CRM 設定存取權限，並遵守《個人資料保護法》的目的限定原則。</li>
+              <li><strong>「依賴」≠ 綁架：</strong>L4 指客戶重大決策前會諮詢你，而不是讓客戶失去選擇權。任何帶有條件交換暗示的要求，立即中止並回報主管。</li>
+            </ul>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 5: Case Study (50億製造業客戶實戰演練) -->
+        <!-- ========================================================= -->
+        <section id="ch5" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 05</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Applied Case Study</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">實戰案例演練：年營收 50 億製造業客戶升級與跨國五廠攻堅</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            <strong>背景設定：</strong>某年營收 50 億製造業客戶（<em>案例中的公司、人名與數據皆為教學虛構</em>），目前僅在<strong>台灣總部工廠</strong>採購基礎系統（我方錢包份額約 15%），尚未導入進階模組，5 座海外工廠（含越南平陽廠）也尚未導入；我方僅對接到單廠 IT 主管與採購，尚未觸及集團 CIO 或製造營運副總（VP of Ops），更未接觸最終簽核的 CFO／總經理。
+          </p>
+
+          <!-- Part 1: Diagnosis & 3-Phase Upgrade Roadmap -->
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+              <div>
+                <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">Part 1・分級診斷與 12 個月晉級藍圖</span>
+                <h3 class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1">評估總分 68 分（A 級重點成長客戶）→ 12 個月目標 82 分（S 級戰略核心，且通過雙高守門）</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                  <span class="text-slate-500 block">外部價值與潛力</span>
+                  <strong class="text-amber-900 text-sm">49 / 60 分（高潛力）</strong>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs">
+                  <span class="text-slate-500 block">內部優勢與關係</span>
+                  <strong class="text-rose-800 text-sm">19 / 40 分（低壁壘）</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7 Metrics Breakdown Pills -->
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">1. 3年營收潛力：<strong>4分</strong> (25%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">2. 錢包擴張空間：<strong>5分</strong> (15%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">3. 產業影響力：<strong>4分</strong> (10%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">4. 利潤付款：<strong>3分</strong> (10%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">5. 痛點契合度：<strong>3分</strong> (15%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">6. 高層關係覆蓋：<strong>2分</strong> (15%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">7. 轉換成本壁壘：<strong>2分</strong> (10%)</span>
+            </div>
+
+            <div class="mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-amber-900">82 分如何算出？（12 個月後目標分項）</strong>
+              營收潛力 4、錢包空間 5、產業影響力 4、利潤付款 3 → 維度 A ＝ 49；
+              痛點契合 3→<strong>5</strong>（集團戰情室深度嵌入）、高層關係 2→<strong>4</strong>（與 CIO／VP 定期對話）、轉換成本 2→<strong>3</strong>（試點廠資料與流程綁定）→ 維度 B ＝ 33；
+              合計 <strong>82 分</strong>，且 A ≥ 42、B ≥ 28，通過 S 級雙高門檻。可按計算器的「載入 12 個月後目標」按鈕驗證。
+            </div>
+
+            <!-- 3 Phases Cards -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-extrabold text-navy-700 uppercase">Phase 1・第 1–3 個月</div>
+                <h4 class="font-extrabold text-navy-900 text-base mt-1">打造單廠標竿與量化價值</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-600 leading-relaxed">
+                  <li><strong>1. 建立量化 ROI 報告：</strong>協助台灣廠 IT 主管（Champion）盤點上線成效（示意數據：異常停機時間減少 18%、報表工時縮短 40%），並換算成金額（見下方「價值量化」）。</li>
+                  <li><strong>2. 挖掘跨廠痛點：</strong>透過現有窗口摸清 5 座海外廠數據孤島、良率黑箱與跨時區溝通痛點。</li>
+                </ul>
+              </div>
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-extrabold text-amber-600 uppercase">Phase 2・第 4–6 個月</div>
+                <h4 class="font-extrabold text-navy-900 text-base mt-1">高管對接與方案升級</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-600 leading-relaxed">
+                  <li><strong>1. 發起高層商業回顧（EBR）：</strong>由我方副總出面邀請集團 CIO 與製造副總，呈現《跨國五廠數據中台藍圖》。</li>
+                  <li><strong>2. 切入高壁壘進階模組：</strong>推出「集團戰情室 + 進階分析」，一旦總部採用我方數據標準，五廠即需統一架構。</li>
+                </ul>
+              </div>
+              <div class="p-5 rounded-2xl bg-navy-900 text-white">
+                <div class="text-xs font-extrabold text-amber-400 uppercase">Phase 3・第 7–12 個月</div>
+                <h4 class="font-extrabold text-white text-base mt-1">海外複製與簽署 JBP</h4>
+                <ul class="mt-3 space-y-2 text-xs text-slate-300 leading-relaxed">
+                  <li><strong>1. 標竿海外廠試點（Pilot）：</strong>挑選痛點最急迫的 1 座海外廠（如越南平陽廠）預計 6 週內完成部署，並驗證可複製的標準作業程序（SOP）。</li>
+                  <li><strong>2. 簽署兩年期 JBP＋集團框架協議：</strong>JBP 定義雙方的戰略目標、里程碑與資源承諾；框架協議（EA）則鎖定剩餘 4 廠的階梯批量折扣、維護費率與專屬顧問。客戶承諾分期上線與標竿案例背書。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          
+          <!-- ▼ v1.0 補強：價值量化與投資回收試算 ▼ -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-5 bg-navy-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Value Quantification・價值量化</span>
+                <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">把「停機少 18%」換成財務長看得懂的金額</h3>
+              </div>
+              <span class="text-xs text-amber-300 font-medium">以下數字為教學假設，請替換成客戶實際數據</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 space-y-3 text-xs sm:text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-extrabold text-navy-900">① 異常停機節省</div>
+                  <p class="font-mono text-[11px] sm:text-xs text-slate-700 mt-1.5 leading-relaxed">年運轉時數 × 異常停機占比 × 停機降幅 × 每小時停機損失（貢獻毛利）</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-extrabold text-navy-900">② 報表工時節省</div>
+                  <p class="font-mono text-[11px] sm:text-xs text-slate-700 mt-1.5 leading-relaxed">人數 × 每人每日節省小時 × 年工作日 × 每小時人力成本</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-extrabold text-navy-900">③ 投資回收期（月）</div>
+                  <p class="font-mono text-[11px] sm:text-xs text-slate-700 mt-1.5 leading-relaxed">總投入 ÷［（①＋②）× 廠數］× 12</p>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">只計算「看得見、可驗證」的硬效益；良率提升、客訴減少等軟效益另列，不併入回收期，避免被財務長質疑灌水。</p>
+              </div>
+
+              <div class="lg:col-span-7 p-5 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-900 text-white">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-amber-400 text-xs font-extrabold uppercase tracking-wider">⚡ 投資回收試算器</div>
+                  <button type="button" onclick="resetRoi()" class="no-print px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-slate-200 border border-white/15">還原預設</button>
+                </div>
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                  <label class="block"><span class="text-slate-300">年運轉時數（小時）</span><input id="roi-hrs" type="number" min="0" value="6000" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">異常停機占比（%）</span><input id="roi-dt" type="number" min="0" max="100" step="0.5" value="8" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">停機降幅（%）</span><input id="roi-cut" type="number" min="0" max="100" step="0.5" value="18" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">每小時停機損失（NT$）</span><input id="roi-loss" type="number" min="0" value="50000" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">省工時人數（人）</span><input id="roi-staff" type="number" min="0" value="2" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">每人每日省時（小時）</span><input id="roi-saveh" type="number" min="0" step="0.5" value="2" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">年工作日（天）</span><input id="roi-days" type="number" min="0" value="250" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">每小時人力成本（NT$）</span><input id="roi-rate" type="number" min="0" value="400" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block"><span class="text-slate-300">導入廠數（座）</span><input id="roi-plants" type="number" min="1" value="5" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                  <label class="block col-span-2 sm:col-span-3"><span class="text-slate-300">總投入（NT$ 萬，含授權、導入與首年維護）</span><input id="roi-invest" type="number" min="0" value="3500" oninput="updateRoi()" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-white text-slate-900 font-bold" /></label>
+                </div>
+                <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center" aria-live="polite">
+                  <div class="p-3 rounded-xl bg-white/5 border border-white/10"><div class="text-[11px] text-slate-300">單廠停機節省／年</div><div id="roi-out-dt" class="text-sm font-black text-amber-300 mt-0.5">-</div></div>
+                  <div class="p-3 rounded-xl bg-white/5 border border-white/10"><div class="text-[11px] text-slate-300">單廠報表節省／年</div><div id="roi-out-rep" class="text-sm font-black text-amber-300 mt-0.5">-</div></div>
+                  <div class="p-3 rounded-xl bg-white/5 border border-white/10"><div class="text-[11px] text-slate-300">全部廠區效益／年</div><div id="roi-out-total" class="text-sm font-black text-amber-300 mt-0.5">-</div></div>
+                  <div class="p-3 rounded-xl bg-amber-500 text-navy-950"><div class="text-[11px] font-bold">投資回收期</div><div id="roi-out-pay" class="text-lg font-black mt-0.5">-</div></div>
+                </div>
+                <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">預設值試算：單廠停機節省 NT$ 4,320,000、報表節省 NT$ 400,000；五廠合計每年 NT$ 23,600,000；投入 NT$ 3,500 萬，回收期約 17.8 個月。</p>
+              </div>
+            </div>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+<!-- Part 2: 5 Stakeholders Power Map & Scripts (Interactive Filter) -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-5 bg-navy-900 text-white">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Part 2・跨國五廠擴張專案攻堅指南</span>
+                  <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">六大關鍵利害關係人權力地圖與實戰說服話術</h3>
+                </div>
+                <!-- Role Filter Buttons -->
+                <div class="flex flex-wrap gap-1.5 no-print" id="role-filter-group">
+                  <button type="button" onclick="filterStakeholders('all')" data-role="all" class="role-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-navy-950 transition">全部角色 (6)</button>
+                  <button type="button" onclick="filterStakeholders('cio')" data-role="cio" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">集團 CIO</button>
+                  <button type="button" onclick="filterStakeholders('vp')" data-role="vp" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">製造副總</button>
+                  <button type="button" onclick="filterStakeholders('gm')" data-role="gm" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">海外廠廠長</button>
+                  <button type="button" onclick="filterStakeholders('it')" data-role="it" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">台灣 IT 主管</button>
+                  <button type="button" onclick="filterStakeholders('proc')" data-role="proc" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">集團採購</button>
+                  <button type="button" onclick="filterStakeholders('cfo')" data-role="cfo" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">財務長／總經理</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-5" id="stakeholder-cards">
+              <!-- Card 1: CIO -->
+              <div data-stakeholder="cio" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold">技術把關者（一票否決）</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">1. 集團資訊長（CIO）</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：極高 (5/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold">策略：高管對接（我方 VP/CTO 對口）</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">最怕五座海外工廠各自為政買五套系統，形成「數據孤島」導致天價整合費；同時擔心海外廠缺乏專業 IT 人員，上線後變成總部 IT 的維運噩夢。此外須確保資料跨境傳輸符合當地法規（見下方合規提醒）。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（由我方高管對口）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「張總，隨著貴司在東南亞與海外擴廠，IT 最大的挑戰不是單廠上線，而是『架構失控』。我們在台灣廠驗證過的底層架構，具備多語系與多時區原生支援，能讓您用一套標準模板在 6 週內複製到海外廠，數據直接回傳總部資料倉儲，不僅可對齊集團資安規範（我們會附上資安與資料落地評估），更能讓總部 IT 團隊以現有人力遠端集中維運，不需要在每個海外廠都養一組工程師。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: VP of Ops -->
+              <div data-stakeholder="vp" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-navy-950 text-xs font-extrabold">業務擁有者（預算提案人）</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">2. 製造營運副總（VP of Operations）</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：極高 (5/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 font-bold">策略：商業價值與 OEE 驅動</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">每週花大量時間看各國工廠寄來的 Excel 報表，數據滯後且口徑不一致（各廠對停機與良率定義不同）；海外廠良率異常或交期延誤往往等客訴了才知道。核心 KPI 為 OEE（設備綜合效率＝可用率 × 性能率 × 良率）與訂單達交率。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（由我方資深客戶總監對口）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「李副總，台灣廠導入後，異常停機時間減少了 18%，生管報表從原本人工彙整 2 天變成即時自動產出。如果我們把這套標準拉到集團戰情室，您每天早上打開電腦，就能用完全一致的指標對比台灣與五座海外廠的即時 OEE 與訂單達交率。這不只是買一套系統，而是幫您建立跨國產能調度的即時指揮中心。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Plant GM -->
+              <div data-stakeholder="gm" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">現場影響者 / 潛在阻力</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">3. 海外廠廠長（Plant General Manager）</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：中高 (4/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 font-bold">策略：利益綁定、控管停線風險與報表減負</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">山高皇帝遠，最怕總部強推新系統導致現場人員不會用、產線停擺影響當月出貨獎金；同時對總部透過系統「即時監控」海外廠數據抱有戒心。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（由我方解決方案架構師 SR 對口）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「王廠長，我們非常清楚海外廠第一線人力流動率高、交期壓力大，所以這次導入絕對不走傳統重型系統動輒停線半年的做法。我們採取『雙軌並行、分階段切換』：新舊系統並行，確認數據一致後才切換；介面以現場最少點擊為原則，駐點顧問陪同教育訓練，目標是讓現場人員 1 天內上手（以試點實測為準）。更重要的是，系統上線後，您廠裡的生管和品保每天至少省下 2 小時做報表給總部的時間，有問題系統會先在廠內預警，讓您在問題擴大前就先解決。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Taiwan IT Manager -->
+              <div data-stakeholder="it" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">內部擁護者 Champion</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">4. 台灣總部 IT 主管</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：中 (3/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">策略：賦能造神、提供匯報彈藥</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">台灣廠專案已成功，需要下一個集團級專案來證明戰略價值、爭取晉升或擴大編制；但擔心海外擴張專案太複雜，自己扛不住跨國協調壓力。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（日常緊密協同）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「陳經理，台灣廠的穩定運行已經證明您當初選型非常精準。接下來這份《跨國五廠數位化藍圖》，我們已經幫您把 ROI 效益數據和分階段上線時程都整理好了，下週向 CIO 匯報時，這就是您帶領集團數位轉型的代表作。海外廠的當地部署與多語系測試，我們會指派專屬的跨國交付顧問全程駐點與遠端支援，確保專案穩健落地，並把您團隊的額外負擔降到最低。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 5: Procurement -->
+              <div data-stakeholder="proc" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-xs font-extrabold">商務把關者</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">5. 集團採購主管（Group Procurement）</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：中 (3/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-bold">策略：五廠階梯批量授權打包談判</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">高層決定推五個廠後，採購必須展現議價能力，拿到比當初單廠採購更優惠的價格；同時擔心海外子公司簽約涉及的跨境稅務、匯率與後續維護費漲價風險。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（商務談判階段切入）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「林協理，既然這次是集團五廠的戰略合作，我們不會用單廠零買的牌價來計算。我們為貴司設計了『集團框架協議（Enterprise Agreement）』：只要簽署兩年期五廠分階段導入計畫，除了第一座海外試點廠享有專案補貼外，後續四廠的授權費直接適用集團最高級距折扣，且鎖定未來三年維護費率不調漲。此外，合約可由總部統一簽約、海外子公司分開請款；跨境代扣稅與移轉訂價的安排，我們會與貴司財稅單位逐項確認後定稿。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 6: CFO / CEO（v1.0 新增：原案例缺少最終簽核者） -->
+              <div data-stakeholder="cfo" class="stakeholder-card p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold">經濟決策者（最終簽核）</span>
+                    <h4 class="font-extrabold text-navy-900 text-base">6. 財務長／總經理（CFO / CEO）</h4>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">影響力：極高 (5/5)</span>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold">策略：投資回收與風險情境（我方總經理對口）</span>
+                  </div>
+                </div>
+                <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs sm:text-sm">
+                  <div class="lg:col-span-5">
+                    <div class="font-bold text-navy-900 mb-1">核心痛點與 KPI：</div>
+                    <p class="text-slate-600 leading-relaxed">五廠專案是多年期資本承諾，在意投資回收期、現金流與匯率、跨境稅務；擔心「試點成功後卻不斷追加費用」，以及對單一供應商過度依賴。通常不看功能，只看三個問題：賺多少、多久回本、最壞會怎樣。</p>
+                  </div>
+                  <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200/90">
+                    <div class="font-bold text-amber-700 text-xs uppercase tracking-wider mb-1">實戰說服話術（由我方總經理對口）：</div>
+                    <p class="text-slate-800 italic leading-relaxed">
+                      「吳財務長，這個專案的財務結構是『先試點、再擴張』：第一座海外試點廠的投入控制在整體預算的三成以內（示意比例），驗收通過才啟動其餘四廠。依台灣廠實績推算，五廠合計每年可回收的停機損失與人工成本，我們提供保守、基準、樂觀三種情境，投資回收期以 24 個月內為目標；維護費率鎖定三年，讓您的預算規劃沒有意外。」
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 30-60-90 Day Cadence -->
+            <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 text-xs sm:text-sm text-slate-700">
+              <strong class="text-navy-900">攻堅推進節奏（30-60-90 天，對應藍圖的 Phase 1 與 Phase 2 前期）：</strong>
+              <span class="font-semibold text-navy-800">第 1–30 天</span> 鞏固台灣 IT 主管，產出金額化效益報告並引薦高層 →
+              <span class="font-semibold text-navy-800">第 31–60 天</span> 完成與 CIO、製造副總的首次接觸（校友、前同事破冰＋效益報告 Demo），摸清其決策標準 →
+              <span class="font-semibold text-navy-800">第 61–90 天</span> 取得 Champion 與製造副總對試點範圍的初步共識、排定 EBR 日期，海外試點廠長完成首次現勘；與採購僅做資訊預熱、不談價。
+              <div class="mt-2 text-xs text-slate-500">框架協議與 JBP 的簽署排在第 7–9 個月（Phase 3），不在這 90 天內。</div>
+            </div>
+          </div>
+
+          
+          <!-- ▼ v1.0 補強：試點驗收標準、風險登錄表、跨境資料合規提醒 ▼ -->
+          <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+              <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">Pilot Exit Criteria・試點驗收與擴散條件</span>
+              <h3 class="text-lg font-extrabold text-navy-900 mt-1">試點廠要「驗收什麼」才算成功？</h3>
+              <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-navy-900">技術：</strong>6 週內完成部署；雙軌並行期間無重大停線事故；回傳總部的數據與廠內原始報表一致。</li>
+                <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-navy-900">營運：</strong>廠內報表工時下降（建議目標 ≥ 30%）；異常從發生到通報的時間縮短；關鍵指標（OEE 等）口徑與總部一致。</li>
+                <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-navy-900">人員：</strong>現場使用者在約定天數內完成上手考核；廠長書面簽署驗收。</li>
+                <li class="p-3 rounded-xl bg-amber-50/70 border border-amber-200"><strong class="text-amber-900">擴散決策：</strong>驗收通過 → 簽署集團框架協議並排定其餘 4 廠上線順序；未通過 → 先走改善計畫，不得硬推下一廠。</li>
+              </ul>
+              <p class="mt-3 text-[11px] text-slate-400">數值為建議起點，須在 JBP 中與客戶共同約定，並作為 QBR 的固定議程。</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+              <span class="text-xs font-extrabold text-rose-600 uppercase tracking-wider">Compliance・跨境資料合規提醒</span>
+              <h3 class="text-lg font-extrabold text-navy-900 mt-1">海外廠數據「回傳總部」要先過法遵這一關</h3>
+              <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed list-disc pl-5">
+                <li>越南《資料法》自 <strong>2025-07-01</strong> 生效；《個人資料保護法》（第 91/2025/QH15 號）於 2025-06-26 通過，<strong>2026-01-01</strong> 起施行。</li>
+                <li>個人資料跨境傳輸須準備並提交<strong>影響評估檔案</strong>；跨境傳輸違規的罰款，上限可達<strong>上一年度營收的 5%</strong>。</li>
+                <li>製造數據多屬營運資料，但員工的人事、工時、出勤資料屬個資；「重要資料／核心資料」的跨境處理另有風險自評要求。</li>
+                <li><strong>做法：</strong>專案初期由雙方法務與資安先做資料分類，架構預留「當地儲存＋彙總回傳」選項；其他國家的廠區亦須各別確認。</li>
+              </ul>
+              <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">
+                本段為教學提醒，非法律意見，請以當地法務與最新法規為準。來源：
+                <a class="underline hover:text-amber-700" href="https://cms.law/en/int/legal-updates/demystifying-vietnam-s-new-laws-regulating-data-and-navigating-key-compliance-for-businesses" target="_blank" rel="noopener">CMS Legal</a>、
+                <a class="underline hover:text-amber-700" href="https://www.tilleke.com/insights/vietnams-new-personal-data-protection-law-a-closer-look/37/" target="_blank" rel="noopener">Tilleke &amp; Gibbins</a>。
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">五廠專案風險登錄表（Risk Register）</h3>
+              <span class="text-xs text-amber-300 font-medium">每次 QBR 固定檢視：訊號 → 對策 → 負責人</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3 px-3 font-bold w-40">風險</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200">預警訊號</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200">對策</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200 w-24">負責人</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-600">
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">Champion 異動或離職</td><td class="py-2.5 px-3 border-l border-slate-200">回覆變慢、被調去其他專案、組織改組傳聞</td><td class="py-2.5 px-3 border-l border-slate-200">立即建立第二、第三條關係線；把效益報告交由 CIO 辦公室留存，不只在個人手上</td><td class="py-2.5 px-3 border-l border-slate-200">AR</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">最終簽核者砍預算或延後</td><td class="py-2.5 px-3 border-l border-slate-200">ROI 簡報被要求重做、付款條件反覆、「明年再說」</td><td class="py-2.5 px-3 border-l border-slate-200">提供分階段投資（先試點再擴）與保守／基準／樂觀三種情境；縮小第一階段範圍</td><td class="py-2.5 px-3 border-l border-slate-200">高管贊助人</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">競品或自建方案介入</td><td class="py-2.5 px-3 border-l border-slate-200">採購詢問其他供應商、要求開放介面規格</td><td class="py-2.5 px-3 border-l border-slate-200">強調已驗證的跨廠標準與轉換成本；提供三年 TCO 比較</td><td class="py-2.5 px-3 border-l border-slate-200">AR ＋ SR</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">海外廠長抵制</td><td class="py-2.5 px-3 border-l border-slate-200">現勘一再延期、資料不給、回覆敷衍</td><td class="py-2.5 px-3 border-l border-slate-200">以同鄉／同袍破冰、承諾報表減負；讓廠長成為試點成果的共同署名人</td><td class="py-2.5 px-3 border-l border-slate-200">FR ＋ 贊助人</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">資安或資料合規卡關</td><td class="py-2.5 px-3 border-l border-slate-200">法務／資安要求補件、當地法規待確認</td><td class="py-2.5 px-3 border-l border-slate-200">提早提供資安白皮書與資料落地架構選項；尋求當地法務意見</td><td class="py-2.5 px-3 border-l border-slate-200">SR</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">試點延誤或品質問題</td><td class="py-2.5 px-3 border-l border-slate-200">里程碑落後超過 2 週、使用者抱怨增加</td><td class="py-2.5 px-3 border-l border-slate-200">FR 每週風險回報；預留緩衝；依升級路徑通知高管贊助人</td><td class="py-2.5 px-3 border-l border-slate-200">FR</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+<!-- Part 3: CRM 14-Field Schema & Filled Example Table -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-5 bg-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Part 3・可落地數據追蹤工具</span>
+                <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">KAM 關鍵人物關係盤點與追蹤表（Excel / CRM 14 欄位架構與實戰範例）</h3>
+              </div>
+              <!-- Signal Filter Buttons -->
+              <div class="flex flex-wrap gap-1.5 no-print">
+                <button type="button" onclick="filterSignals('all')" data-sig="all" class="sig-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-navy-950 transition">全部燈號</button>
+                <button type="button" onclick="filterSignals('red')" data-sig="red" class="sig-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">🔴 惡化/阻力</button>
+                <button type="button" onclick="filterSignals('yellow')" data-sig="yellow" class="sig-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">🟡 停滯預警</button>
+                <button type="button" onclick="filterSignals('green')" data-sig="green" class="sig-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">🟢 正常推進</button>
+              </div>
+            </div>
+
+            <!-- Filled Practical Example Table -->
+            <div class="p-6">
+              <div class="text-sm font-extrabold text-navy-900 mb-3">A. 50 億製造業客戶實戰填寫範例表（人名皆為虛構）</div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                      <th class="py-3 px-3 font-bold">廠區 / 人物</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">決策角色 / 影響力</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">態度立場</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">關係層次<br>(現況 → 目標)</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">「四同」破冰切入點與細節</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">我方對口人</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200">下一步關係推進行動 (Next Action)</th>
+                      <th class="py-3 px-3 font-bold border-l border-slate-200 text-center">燈號</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200" id="crm-example-body">
+                    <tr data-signal="yellow" class="crm-row hover:bg-slate-50">
+                      <td class="py-3 px-3 font-bold text-navy-900">台灣總部<br>張志明 (CIO)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">技術把關者<br><span class="text-slate-500">權重: 5</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200">中立觀望 (0)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-amber-700">L1 認識 → L3 信賴<br><span class="text-slate-500 font-normal">（12 個月；長期 L4）</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-navy-900 text-amber-400 font-bold">同學</span> 政大 EMBA 校友（比我方王副總小兩屆）</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">王副總<br><span class="text-slate-500">(高管贊助人)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>12/22 前：</strong>由王副總以政大校友名義寄出破冰信，邀約明年 1 月初咖啡交流，分享跨國數據中台架構。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🟡</td>
+                    </tr>
+                    <tr data-signal="green" class="crm-row hover:bg-slate-50">
+                      <td class="py-3 px-3 font-bold text-navy-900">台灣總部<br>李國華 (製造副總)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">業務擁有者<br><span class="text-slate-500">權重: 5</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-emerald-700 font-medium">友善傾向 (+1)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-blue-700">L2 互動 → L3 信賴<br><span class="text-slate-500 font-normal">（12 個月；長期 L4）</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-navy-950 font-bold">同事</span> 早年曾任職於同一家電子代工大廠（有共同前主管）</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">林總監<br><span class="text-slate-500">(客戶總監)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>12/28 前：</strong>攜帶《台灣廠異常停機降低 18% 效益報告》進行正式拜訪，展示集團即時戰情室 Demo。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🟢</td>
+                    </tr>
+                    <tr data-signal="green" class="crm-row hover:bg-slate-50">
+                      <td class="py-3 px-3 font-bold text-navy-900">台灣總部<br>陳建宏 (IT 經理)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">內部擁護者<br><span class="text-slate-500">權重: 3</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-emerald-700 font-bold">積極支持 (+2)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-emerald-700">L3 信賴 → L4 依賴</td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-navy-900 text-amber-400 font-bold">同袍</span> 去年台灣廠上線曾通宵解決 ERP 介接問題</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">張架構師<br><span class="text-slate-500">(SR)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>每週五：</strong>同步專案進度，協助準備向 CIO 匯報的 ROI 簡報投影片，幫他在高層面前造勢。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🟢</td>
+                    </tr>
+                    <tr data-signal="red" class="crm-row hover:bg-slate-50 bg-rose-50/30">
+                      <td class="py-3 px-3 font-bold text-navy-900">越南平陽廠<br>王大明 (海外廠長)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">現場影響者<br><span class="text-slate-500">權重: 4</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-rose-700 font-bold">心存疑慮 (-1)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-rose-700">L1 認識 → L3 信賴</td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-navy-950 font-bold">同鄉</span> 彰化員林人，駐越 8 年（與我方黃顧問同為彰化人）</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">黃顧問<br><span class="text-slate-500">(FR 交付)</span><br>＋交付副總<br><span class="text-slate-500">(高管贊助人)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>明年 1 月中：</strong>安排黃顧問赴越南現場勘查，以家鄉話拉近距離，並由交付副總同行表達總部重視；承諾「雙軌並行、降低停線風險」，以試點實測驗證可省去每日報表工時。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🔴</td>
+                    </tr>
+                    <tr data-signal="green" class="crm-row hover:bg-slate-50">
+                      <td class="py-3 px-3 font-bold text-navy-900">台灣總部<br>林美玲 (採購協理)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">商務把關者<br><span class="text-slate-500">權重: 3</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200">中立觀望 (0)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-blue-700">L2 互動 → L3 信賴</td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">暫無連結</span> 注重專業數據與合約合規性</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">林總監<br><span class="text-slate-500">(客戶總監)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>明年 3 月（EBR 後）：</strong>待高層確認試點方向後，主動提供「五廠階梯式授權折扣方案」與三年維護費凍漲條款。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🟢</td>
+                    </tr>
+                    <tr data-signal="yellow" class="crm-row hover:bg-slate-50">
+                      <td class="py-3 px-3 font-bold text-navy-900">台灣總部<br>吳明哲 (財務長)</td>
+                      <td class="py-3 px-3 border-l border-slate-200">經濟決策者<br><span class="text-slate-500">權重: 5</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200">中立觀望 (0)</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-bold text-amber-700">L1 認識 → L3 信賴<br><span class="text-slate-500 font-normal">（12 個月）</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200"><span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">暫無連結</span> 待盤點校友、前東家與興趣（同好）</td>
+                      <td class="py-3 px-3 border-l border-slate-200 font-medium">我方總經理<br><span class="text-slate-500">(高管贊助人)</span></td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-slate-700"><strong>明年 3 月（EBR 前）：</strong>待 CIO 與製造副總認可效益後，由我方總經理拜會，提供三年投資回收與分階段付款選項。</td>
+                      <td class="py-3 px-3 border-l border-slate-200 text-center text-base">🟡</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 14 Standard CRM Fields Accordion / Table -->
+              <details class="mt-6 group rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden" open>
+                <summary class="px-5 py-3.5 cursor-pointer font-extrabold text-sm text-navy-900 flex items-center justify-between select-none hover:bg-slate-100 transition">
+                  <span>B. CRM / Excel 系統建置標準：14 個關鍵人物追蹤欄位架構規格書（點擊展開/收合）</span>
+                  <span class="text-xs text-amber-700 font-bold">F01 – F14 完整定義</span>
+                </summary>
+                <div class="p-4 bg-white border-t border-slate-200 overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                        <th class="py-2.5 px-3 font-bold w-16">編號</th>
+                        <th class="py-2.5 px-3 font-bold w-44">欄位名稱</th>
+                        <th class="py-2.5 px-3 font-bold">資料型態 / 下拉選項規範</th>
+                        <th class="py-2.5 px-3 font-bold">設計目的與管理價值</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-600">
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F01</td><td class="py-2 px-3 font-bold text-slate-800">客戶與廠區歸屬</td><td class="py-2 px-3">文字 / 單選（台灣總部、越南廠、泰國廠等）</td><td class="py-2 px-3">區分集團總部決策層與各海外分公司執行層。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F02</td><td class="py-2 px-3 font-bold text-slate-800">關鍵人物姓名與職稱</td><td class="py-2 px-3">文字（如：張志明 / 集團資訊長 CIO）</td><td class="py-2 px-3">明確標註正式職銜與實際管轄範圍。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F03</td><td class="py-2 px-3 font-bold text-slate-800">決策鏈角色定位</td><td class="py-2 px-3">單選：經濟決策者 / 業務擁有者 / 技術把關者 / 商務把關者 / 內部擁護者 / 終端使用者 / 現場影響者 / 阻礙者</td><td class="py-2 px-3">定義該人物在採購與專案推進中的法定權力。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F04</td><td class="py-2 px-3 font-bold text-slate-800">影響力權重 (1-5)</td><td class="py-2 px-3">數值單選：5 (一票決定／否決) · 4 (強烈影響) · 3 (實質參與評估) · 2 (提供意見) · 1 (僅供參考)</td><td class="py-2 px-3">量化其在專案中的話語權，作為資源投入優先級依據。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F05</td><td class="py-2 px-3 font-bold text-slate-800">目前立場態度</td><td class="py-2 px-3">單選：積極支持 (+2) / 友善傾向 (+1) / 中立觀望 (0) / 心存疑慮 (-1) / 強烈反對 (-2)</td><td class="py-2 px-3">追蹤態度變化，識別潛在的專案阻礙者（Blocker）。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F06</td><td class="py-2 px-3 font-bold text-slate-800">現況關係層次</td><td class="py-2 px-3">單選：L1 認識 / L2 互動 / L3 信賴 / L4 依賴</td><td class="py-2 px-3">評估雙方人際連結深度（每季檢視是否向上躍遷）。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F07</td><td class="py-2 px-3 font-bold text-slate-800">目標關係層次</td><td class="py-2 px-3">單選：L2 互動 / L3 信賴 / L4 依賴</td><td class="py-2 px-3">並非所有人都需達 L4：採購達 L3 即可；CIO 與營運副總以 12 個月內達 L3 為目標，L4 屬長期目標。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F08</td><td class="py-2 px-3 font-bold text-slate-800">「四同」背景盤點</td><td class="py-2 px-3">多選標籤：同鄉 / 同學 / 同袍 / 同事 / 暫無連結</td><td class="py-2 px-3">記錄背景調查結果（學歷、籍貫、前東家、兵役或專案經歷）。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F09</td><td class="py-2 px-3 font-bold text-slate-800">「四同」細節備註</td><td class="py-2 px-3">長文字（如：政大 EMBA 108 級、彰化員林人、曾任職鴻海）</td><td class="py-2 px-3">具體寫出連結點，供高管贊助人或團隊尋找破冰話題。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F10</td><td class="py-2 px-3 font-bold text-slate-800">我方對口責任人</td><td class="py-2 px-3">內部人員選單（業務副總、客戶總監、解決方案架構師、交付顧問）</td><td class="py-2 px-3">落實「多層級網狀對接」，指派層級與背景最匹配的人員。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F11</td><td class="py-2 px-3 font-bold text-slate-800">核心痛點與個人 KPI</td><td class="py-2 px-3">長文字（如：怕海外廠數據孤島、追求準時上線零客訴）</td><td class="py-2 px-3">區分「公司痛點」與「個人職涯利益」，確保溝通切中要害。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F12</td><td class="py-2 px-3 font-bold text-slate-800">最近一次互動日期</td><td class="py-2 px-3">日期格式（YYYY-MM-DD）</td><td class="py-2 px-3">設定自動化提醒：S 級關鍵人物超過 30 天未互動即亮黃燈預警。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F13</td><td class="py-2 px-3 font-bold text-slate-800">下一步關係推進行動</td><td class="py-2 px-3">長文字（具體動詞 + 時間點 + 交付物）</td><td class="py-2 px-3">明確寫出如何將關係推向下一層次。</td></tr>
+                      <tr><td class="py-2 px-3 font-mono font-bold text-navy-900">F14</td><td class="py-2 px-3 font-bold text-slate-800">推進狀態與預警燈號</td><td class="py-2 px-3">單選：🟢 正常推進 / 🟡 停滯預警 / 🔴 關係惡化/競品滲透（判定標準見下方燈號規則）</td><td class="py-2 px-3">供主管在週會或 QBR 覆盤時快速掃描風險點。</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
+              
+              <!-- ▼ v1.0 補強：燈號判定規則、選配欄位、資料更新紀律 ▼ -->
+              <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="font-extrabold text-emerald-900">🟢 正常推進</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">近 30 天有有效互動（對方有回覆或會面）；關係層次維持或上升；立場不低於 0 或持續改善。</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="font-extrabold text-amber-900">🟡 停滯預警（符合任一項）</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">S／A 級客戶的關鍵人物超過 30 天未互動（F12）；超過 90 天層次未躍遷；影響力 ≥ 4 但尚未建立首次接觸。</p>
+                </div>
+                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                  <div class="font-extrabold text-rose-900">🔴 關係惡化／競品滲透（符合任一項）</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">立場為 −1 或 −2（F05）；發現競品或自建團隊接觸；Champion 異動或離職；對方連續 2 次拒絕會面。</p>
+                </div>
+              </div>
+
+              <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                <div class="font-extrabold text-navy-900">選配擴充欄位（建議 CRM 導入穩定後再加）</div>
+                <p class="mt-1.5"><strong>F15</strong> 競品關係與偏好（對方與哪家競品往來、為什麼）｜ <strong>F16</strong> 資料來源與蒐集目的（個資合規留存）｜ <strong>F17</strong> 風險與阻礙備註 ｜ <strong>F18</strong> 最後更新者與時間。</p>
+                <p class="mt-1.5"><strong>資料更新紀律：</strong>S 級客戶的關鍵人物每月檢視、A 級每季檢視；人事異動（調職、離職、升遷）48 小時內更新。沒有更新日期的紀錄，視同不可信。</p>
+              </div>
+              <!-- ▲ v1.0 補強結束 ▲ -->
+<!-- 3 Governance Rules -->
+              <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <div class="font-extrabold text-navy-900">1. 「紅黃燈」強制協作機制</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">凡「影響力 ≥ 4 分」且（停留在 L1 或亮 🔴 紅燈）者，客戶經理不得單打獨鬥，必須在雙週會由主管強制指派高管贊助人介入破冰。</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <div class="font-extrabold text-navy-900">2. 內部「四同」人脈庫共享</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">建立公司高管與資深顧問的背景資料庫（學校、前東家、家鄉、服役單位），快速配對最適合的「破冰大使」。</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <div class="font-extrabold text-navy-900">3. 關係躍遷速度（Leading KPI）</div>
+                  <p class="text-slate-600 mt-1 leading-relaxed">考核「每季有多少位高權重關鍵人物從 L1/L2 推進至 L3/L4」，因為關係深度的躍遷才是未來訂單爆發的領先指標。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CHAPTER 6: Organizational Governance & KPIs -->
+        <!-- ========================================================= -->
+        <section id="ch6" class="scroll-mt-24">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-amber-400 text-xs font-extrabold tracking-wider">CHAPTER 06</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Governance &amp; Metrics</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">組織落地機制與核心衡量指標</h2>
+          <p class="mt-3 text-slate-600 leading-relaxed text-base">
+            許多企業導入 KAM 失敗，原因在於「只改了業務職稱，沒改組織運作方式」。要讓 KAM 真正落地，必須建立三項組織支撐機制，並使用對應的戰略數據儀表板衡量成效。
+          </p>
+
+          <!-- 3 Organizational Pillars -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 print-break-inside-avoid">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-black flex items-center justify-center mb-4">01</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">高管贊助人制度<span class="block text-xs font-medium text-slate-400 mt-0.5">Executive Sponsorship</span></h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                為每個 S 級戰略客戶指派一位公司高層（VP 或 C-level）作為對口贊助人。高管不參與日常交易價格談判，而是負責與客戶高層建立戰略信任、處理重大危機，並確保內部研發與交付資源優先調度。
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-amber-400 font-black flex items-center justify-center mb-4">02</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">鐵三角作戰模式<span class="block text-xs font-medium text-slate-400 mt-0.5">AR / SR / FR Triad Model</span></h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                打破部門牆，前線由三大角色組成敏捷作戰單元：<strong>AR（客戶經理，負責客戶關係與商機）</strong>、<strong>SR（解決方案專家，負責技術與方案設計）</strong>、<strong>FR（交付與成功經理，負責專案落地與持續價值實現）</strong>，共同對客戶滿意度與擴購負責。
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-black flex items-center justify-center mb-4">03</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900">薪酬與考核改革<span class="block text-xs font-medium text-slate-400 mt-0.5">Compensation &amp; Incentive</span></h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
+                若仍以「單季簽約額」作為唯一考核指標，客戶經理就會為了衝短期業績而犧牲長期關係。KAM 的獎金結構應納入<strong>客戶淨留存率（NDR）</strong>、<strong>錢包份額提升率</strong>、<strong>高層關係躍遷度</strong>及 <strong>JBP 里程碑達成率</strong>（配置建議見下方）。
+              </p>
+            </div>
+          </div>
+
+          <!-- Metrics Comparison Dashboard -->
+          <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6 print-break-inside-avoid">
+            <!-- CRM Metrics -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Operational Efficiency</span>
+                  <h3 class="text-lg font-extrabold text-navy-900">CRM 營運效率核心指標</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">規模化管理</span>
+              </div>
+              <ul class="mt-4 space-y-3 text-sm">
+                <li class="p-3 rounded-xl bg-slate-50 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-navy-900">銷售漏斗階段轉換率與贏單率（Win Rate）</div>
+                    <p class="text-xs text-slate-500 mt-0.5">階段轉換率用來找出漏斗瓶頸；贏單率＝贏得商機數 ÷ 已結案商機數，衡量整體成交效率。</p>
+                  </div>
+                </li>
+                <li class="p-3 rounded-xl bg-slate-50 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-navy-900">平均成交週期（Sales Cycle Length）</div>
+                    <p class="text-xs text-slate-500 mt-0.5">追蹤標準化產品從首次接觸到簽約回款的平均天數。</p>
+                  </div>
+                </li>
+                <li class="p-3 rounded-xl bg-slate-50 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-navy-900">客戶獲取成本（CAC）與流失率（Churn Rate）</div>
+                    <p class="text-xs text-slate-500 mt-0.5">評估單位獲客行銷銷售支出與整體客群的自然流失控制。</p>
+                  </div>
+                </li>
+                <li class="p-3 rounded-xl bg-slate-50 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-navy-900">客服首次接觸解決率（FCR）</div>
+                    <p class="text-xs text-slate-500 mt-0.5">衡量中長尾客戶透過標準化服務通道獲得即時解決的比例。</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- KAM Metrics -->
+            <div class="bg-gradient-to-br from-navy-950 to-navy-900 text-white rounded-2xl p-6 shadow-md border border-amber-500/30">
+              <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Strategic Account Health</span>
+                  <h3 class="text-lg font-extrabold text-white">KAM 戰略健康度核心指標</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">深度價值共創</span>
+              </div>
+              <ul class="mt-4 space-y-3 text-sm">
+                <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-300">淨收入留存率（NDR / NRR）</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-navy-950">110% 以上為佳・120% 以上卓越</span>
+                  </div>
+                  <p class="text-xs text-slate-300 mt-1">NDR ＝（期初年度經常性收入 ＋ 擴購 − 降級 − 流失）÷ 期初年度經常性收入；衡量現有關鍵客戶扣除流失與降級後，透過增購與跨廠擴張帶來的淨成長。</p>
+                </li>
+                <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="font-bold text-amber-300">錢包份額（Share of Wallet）</div>
+                  <p class="text-xs text-slate-300 mt-1">客戶在該品類的總採購預算中，分配給我方的比例（衡量橫向與縱向滲透深度）。</p>
+                </li>
+                <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="font-bold text-amber-300">高層關係覆蓋度（Executive Coverage）</div>
+                  <p class="text-xs text-slate-300 mt-1">與我方建立定期互動且關係達 L3（信賴）以上的 VP 級以上主管人數，占該客戶 VP 級以上關鍵人物總數的比例。</p>
+                </li>
+                <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div class="font-bold text-amber-300">客戶健康度評分（Customer Health Score）</div>
+                  <p class="text-xs text-slate-300 mt-1">綜合系統使用活躍度、QBR 參與度、客訴處理時效與續約意願的加權預警指標。</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ▼ v1.0 補強：NDR 基準與適用性、Scorecard、薪酬配置、導入路線圖、常見失敗原因 ▼ -->
+          <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <h3 class="font-extrabold text-navy-900 text-base sm:text-lg">NDR 怎麼看？基準與適用條件</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">基準來自 B2B SaaS，製造業需調整</span>
+            </div>
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-navy-900">業界慣用基準</div>
+                <p class="text-slate-600 mt-1.5 leading-relaxed">100% 是底線（客群不萎縮）；110% 以上為佳；120% 以上屬卓越。SaaS Capital 2025 年調查的整體中位數：NDR（NRR）<strong>101%</strong>、毛留存率（GRR）<strong>91%</strong>。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-navy-900">適用前提：有「經常性收入」</div>
+                <p class="text-slate-600 mt-1.5 leading-relaxed">訂閱、年度維護、重複性耗材或框架協議採購較適用。一次性專案或設備銷售，改看「同客戶年度營收成長率」「重複採購率」「框架協議內採購額占比」。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                <div class="font-extrabold text-amber-900">NDR 要搭配毛留存率（GRR）</div>
+                <p class="text-slate-700 mt-1.5 leading-relaxed">GRR ＝（期初收入 − 流失 − 降級）÷ 期初收入，不計擴購。NDR 很高但 GRR 很低，代表少數客戶的擴購遮住了其他客戶的流失。</p>
+              </div>
+            </div>
+            <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">
+              來源：<a class="underline hover:text-amber-700" href="https://www.saas-capital.com/wp-content/uploads/2025/09/RB32WS1-2025-B2B-SaaS-Retention-Benchmarks.pdf" target="_blank" rel="noopener">SaaS Capital, 2025 B2B SaaS Retention Benchmarks</a>；
+              <a class="underline hover:text-amber-700" href="https://www.getaleph.com/answers/net-revenue-retention-saas-2026" target="_blank" rel="noopener">Aleph × Benchmarkit 2026</a>（110% 以上為前四分之一、120% 以上為卓越）。
+            </p>
+          </div>
+
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-inside-avoid">
+            <div class="px-6 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base sm:text-lg">S 級客戶戰略健康度 Scorecard（範例）</h3>
+              <span class="text-xs text-amber-300 font-medium">目標值僅為示例，請依產業與客戶現況設定</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                    <th class="py-3 px-3 font-bold w-40">指標</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200">定義／算式</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200 w-20">頻率</th>
+                    <th class="py-3 px-3 font-bold border-l border-slate-200 w-36">S 級目標（示例）</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-600">
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">淨收入留存率 NDR</td><td class="py-2.5 px-3 border-l border-slate-200">（期初經常性收入 + 擴購 − 降級 − 流失）÷ 期初經常性收入</td><td class="py-2.5 px-3 border-l border-slate-200">季／年</td><td class="py-2.5 px-3 border-l border-slate-200">≥ 110%</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">毛留存率 GRR</td><td class="py-2.5 px-3 border-l border-slate-200">（期初收入 − 流失 − 降級）÷ 期初收入</td><td class="py-2.5 px-3 border-l border-slate-200">年</td><td class="py-2.5 px-3 border-l border-slate-200">≥ 95%</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">錢包份額</td><td class="py-2.5 px-3 border-l border-slate-200">我方金額 ÷ 客戶該品類總採購預算</td><td class="py-2.5 px-3 border-l border-slate-200">半年</td><td class="py-2.5 px-3 border-l border-slate-200">每年提升 5 個百分點</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">高層關係覆蓋度</td><td class="py-2.5 px-3 border-l border-slate-200">達 L3 的 VP 級以上人數 ÷ 客戶 VP 級以上關鍵人物總數</td><td class="py-2.5 px-3 border-l border-slate-200">季</td><td class="py-2.5 px-3 border-l border-slate-200">≥ 70%</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">關係躍遷數</td><td class="py-2.5 px-3 border-l border-slate-200">本季由 L1／L2 升至 L3／L4 的高權重（≥ 4）人物數，須有證據</td><td class="py-2.5 px-3 border-l border-slate-200">季</td><td class="py-2.5 px-3 border-l border-slate-200">每客戶每季 ≥ 1 人</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">JBP 里程碑達成率</td><td class="py-2.5 px-3 border-l border-slate-200">已按期完成里程碑數 ÷ 計畫里程碑數</td><td class="py-2.5 px-3 border-l border-slate-200">季</td><td class="py-2.5 px-3 border-l border-slate-200">≥ 85%</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">客戶貢獻毛利率</td><td class="py-2.5 px-3 border-l border-slate-200">扣除專屬資源（鐵三角、客製開發、折讓）後的毛利 ÷ 營收</td><td class="py-2.5 px-3 border-l border-slate-200">半年</td><td class="py-2.5 px-3 border-l border-slate-200">不低於公司基準</td></tr>
+                  <tr><td class="py-2.5 px-3 font-bold text-slate-800">客戶健康度</td><td class="py-2.5 px-3 border-l border-slate-200">使用活躍度、QBR 參與度、客訴處理時效、續約意願的加權分數</td><td class="py-2.5 px-3 border-l border-slate-200">月</td><td class="py-2.5 px-3 border-l border-slate-200">綠燈客戶 ≥ 80%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-navy-900 text-base sm:text-lg">KAM 獎金結構配置（參考）</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">合計 100%</span>
+            </div>
+            <div class="mt-4 flex w-full h-12 rounded-xl overflow-hidden text-[11px] sm:text-xs font-extrabold text-center" role="img" aria-label="獎金配置：簽約與回款 40%、NDR 與擴購 20%、JBP 里程碑 15%、錢包份額 15%、關係躍遷 10%">
+              <div class="bg-navy-900 text-white flex items-center justify-center" style="width:40%">簽約與回款 40%</div>
+              <div class="bg-navy-700 text-white flex items-center justify-center" style="width:20%">NDR 擴購 20%</div>
+              <div class="bg-amber-500 text-navy-950 flex items-center justify-center" style="width:15%">JBP 15%</div>
+              <div class="bg-amber-400 text-navy-950 flex items-center justify-center" style="width:15%">份額 15%</div>
+              <div class="bg-slate-300 text-slate-800 flex items-center justify-center" style="width:10%">關係 10%</div>
+            </div>
+            <ul class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed list-disc pl-5">
+              <li><strong class="text-navy-900">比例僅供起點：</strong>需與財務、人資共同試算與審議，並先在 S 級小範圍試行一個年度。</li>
+              <li><strong class="text-navy-900">關係躍遷必須有證據：</strong>以 CRM 紀錄（會議、引薦、內部資訊分享）佐證，避免主觀灌水。</li>
+              <li><strong class="text-navy-900">簽約額要扣掉不健康的訂單：</strong>毛利低於底線或帳期超標的簽約，折算後再計獎金。</li>
+              <li><strong class="text-navy-900">團隊共享：</strong>NDR 與 JBP 以鐵三角（AR／SR／FR）共同達成為計算基礎，避免各自為政。</li>
+            </ul>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4 print-break-inside-avoid">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">0–90 天・打地基</div>
+              <ul class="mt-2 space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+                <li>盤點前 20% 客戶，完成 7 項評分與守門規則</li>
+                <li>先選 3–5 家 S 級試行，指派高管贊助人與鐵三角</li>
+                <li>建立關鍵人物表（14 欄），完成首輪「四同」背景盤點</li>
+                <li>在 CRM 設定欄位、燈號與提醒</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">3–6 個月・跑節奏</div>
+              <ul class="mt-2 space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+                <li>簽署首批 JBP，召開第一輪 QBR</li>
+                <li>每雙週紅黃燈會議，強制指派贊助人介入</li>
+                <li>產出第一份金額化價值報告</li>
+                <li>試行 Scorecard，檢查資料品質</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-navy-900 text-white">
+              <div class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">6–12 個月・放大與校準</div>
+              <ul class="mt-2 space-y-1.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+                <li>首輪 EBR；A 級客戶導入作戰地圖</li>
+                <li>Q4 全面重評，校準門檻與占比</li>
+                <li>試行新獎金結構一個年度</li>
+                <li>回顧：哪些客戶升降級、為什麼</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 p-6 rounded-2xl bg-amber-50 border border-amber-200 print-break-inside-avoid">
+            <div class="font-extrabold text-amber-950 text-sm sm:text-base">⚠️ KAM 導入最常見的 6 個失敗原因</div>
+            <ol class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm text-amber-950/90 leading-relaxed list-decimal pl-5">
+              <li><strong>只改職稱，不改運作：</strong>沒有 JBP、沒有 QBR、沒有贊助人。</li>
+              <li><strong>分級靠感覺：</strong>名單隨當季業績漂移，沒有評分與證據。</li>
+              <li><strong>贊助人掛名不出手：</strong>高管只出現在簽約典禮，不參與關係與危機處理。</li>
+              <li><strong>JBP 變成我方的銷售目標清單：</strong>沒有客戶的目標與承諾，就不是「聯合」。</li>
+              <li><strong>資料不更新：</strong>關係地圖與燈號過期，主管開會看到的是假象。</li>
+              <li><strong>考核只看單季簽約額：</strong>逼出短期行為，犧牲長期關係與留存。</li>
+            </ol>
+          </div>
+          <!-- ▲ v1.0 補強結束 ▲ -->
+        </section>
+
+      <!-- ▼ 附錄（v1.0 新增） ▼ -->
+      <section id="appendix" class="scroll-mt-24 mt-16">
+        <div class="mb-6">
+          <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">Appendix</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-navy-900 mt-1">附錄：術語表、安裝 App 與版本紀錄</h2>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-6 py-4 bg-navy-900 text-white font-bold">A. 術語表</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900 w-36">AR／SR／FR</td><td class="py-2.5 px-4">鐵三角：Account Representative（客戶經理，關係與商務）、Solution Representative（解決方案顧問，需求與方案）、Fulfillment Representative（交付顧問，導入與落地）。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">KAM／CRM／CSM</td><td class="py-2.5 px-4">Key Account Management 關鍵客戶管理；Customer Relationship Management 客戶關係管理；Customer Success Manager 客戶成功經理。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">JBP</td><td class="py-2.5 px-4">Joint Business Plan 聯合商業計畫：雙方共同的目標、里程碑、資源承諾與治理機制；不等於合約。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">QBR／EBR</td><td class="py-2.5 px-4">Quarterly Business Review 季度業務檢視（營運層）；Executive Business Review 高階業務檢視（半年至一年一次，高管層）。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">EA／MSA／SOW</td><td class="py-2.5 px-4">Enterprise Agreement 集團框架協議；Master Service Agreement 主服務合約；Statement of Work 工作說明書。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">NDR／NRR／GRR</td><td class="py-2.5 px-4">淨收入留存率（含擴購）／同義詞／毛留存率（不含擴購）。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">OEE</td><td class="py-2.5 px-4">Overall Equipment Effectiveness 設備綜合效率＝可用率 × 性能率 × 良率。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">Champion／Blocker</td><td class="py-2.5 px-4">內部擁護者；實質阻礙者（可能是現場影響者，不一定職位高）。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">錢包份額</td><td class="py-2.5 px-4">我方金額 ÷ 客戶該品類總預算。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">LTV／CAC</td><td class="py-2.5 px-4">客戶終身價值；客戶獲取成本。</td></tr>
+                <tr><td class="py-2.5 px-4 font-bold text-navy-900">SLA／MDF</td><td class="py-2.5 px-4">服務水準協議；Market Development Funds 市場開發基金。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h3 class="font-extrabold text-navy-900">B. 安裝成 App（PWA）</h3>
+            <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed list-disc pl-5">
+              <li><strong>Android／電腦 Chrome、Edge：</strong>點右上角「安裝 App」按鈕，或網址列的安裝圖示。</li>
+              <li><strong>iPhone／iPad（Safari）：</strong>點「分享」→「加入主畫面」。</li>
+              <li>首次載入後即可離線閱讀；有新版時，重新開啟 App 兩次即會更新。</li>
+            </ul>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h3 class="font-extrabold text-navy-900">C. 版本紀錄</h3>
+            <div class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div class="font-bold text-amber-700">crm_kam v1.0（2026-12-15）定版</div>
+              <ul class="mt-1.5 space-y-1 list-disc pl-5">
+                <li>全面校訂：修正計算器 88→90 分標示、案例 82 分拆解、S 級「雙高」與高營收低利潤的守門規則。</li>
+                <li>統一前後章：分級、角色、QBR／EBR、JBP／EA、30-60-90 與 12 個月藍圖。</li>
+                <li>補強：價值量化與投資回收試算、風險登錄表、合規提醒、Scorecard、薪酬配置、導入路線圖。</li>
+                <li>新增 PWA 離線安裝、列印友善、無障礙調整。</li>
+              </ul>
+              <div class="mt-2 text-[11px] text-slate-400">本教材的公司、人名與數據除標註來源者外，皆為教學虛構。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ▲ 附錄結束 ▲ -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-slate-400 border-t border-white/10 py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <strong class="text-white">客戶關係與關鍵客戶管理（CRM &amp; KAM）戰略與實戰白皮書</strong>
+        <span class="block sm:inline sm:ml-2 text-slate-500">crm_kam v1.0　作者：Roger Wang　｜　企業 B2B 大客戶經營方法論、評估模型與作戰工具集</span>
+      </div>
+      <div class="flex items-center gap-4 no-print">
+        <a href="#" class="text-amber-400 hover:text-amber-300 font-semibold transition">↑ 回到頂部</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Logic -->
+  <script>
+    // 1. Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+    }
+
+    // 2. Scrollspy Highlight for Desktop Sidebar & Top Nav
+    const sections = ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'appendix'];
+    function updateActiveNav() {
+      const scrollPos = window.scrollY + 140;
+      let currentId = 'ch1';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          currentId = id;
+        }
+      }
+
+      document.querySelectorAll('.side-link').forEach(link => {
+        if (link.dataset.nav === currentId) {
+          link.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+          link.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          link.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
+          link.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.nav === currentId) {
+          link.classList.add('bg-amber-500/20', 'text-amber-300');
+          link.classList.remove('text-slate-300');
+        } else {
+          link.classList.remove('bg-amber-500/20', 'text-amber-300');
+          link.classList.add('text-slate-300');
+        }
+      });
+    }
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    window.addEventListener('load', updateActiveNav);
+
+    // 3. Interactive KAM Account Scoring Calculator（v1.0：加入守門規則與矩陣圖）
+    // 權重（小數）：維度 A = 指標 1–4；維度 B = 指標 5–7。總分 = Σ(單項得分 × 權重 × 20)
+    const KAM_WEIGHTS = [0.25, 0.15, 0.10, 0.10, 0.15, 0.15, 0.10];
+    const KAM_GATE = { dimA: 42, dimB: 28 };           // S 級「雙高」門檻（各 70%）
+    const KAM_RANK = { S: 3, A: 2, B: 1, C: 0 };
+    const KAM_RANK_TO_TIER = ['C', 'B', 'A', 'S'];
+
+    function kamTierByScore(total) {
+      if (total >= 80) return 'S';
+      if (total >= 65) return 'A';
+      if (total >= 45) return 'B';
+      return 'C';
+    }
+
+    // 純函式（不碰 DOM），方便單元測試
+    function kamEvaluate(v) {
+      const w = KAM_WEIGHTS;
+      const a = Math.round((v[0] * w[0] + v[1] * w[1] + v[2] * w[2] + v[3] * w[3]) * 20);
+      const b = Math.round((v[4] * w[4] + v[5] * w[5] + v[6] * w[6]) * 20);
+      const total = a + b;
+      const rawTier = kamTierByScore(total);
+      const rules = [];
+      // 守門規則：只限制「S 級」，上限為 A 級
+      if (a < KAM_GATE.dimA || b < KAM_GATE.dimB) {
+        rules.push({ id: 'G1', text: `未達「雙高」門檻（維度 A 須 ≥ ${KAM_GATE.dimA}、維度 B 須 ≥ ${KAM_GATE.dimB}；目前 ${a} / ${b}）` });
+      }
+      if (v[3] <= 2) {
+        rules.push({ id: 'G2', text: `利潤率與付款健康度僅 ${v[3]} 分（≤ 2 分），不得列為 S 級` });
+      }
+      if (v[4] <= 2) {
+        rules.push({ id: 'G3', text: `解決方案與痛點契合度僅 ${v[4]} 分（≤ 2 分），不得列為 S 級` });
+      }
+      let finalTier = rawTier;
+      let capped = false;
+      if (rawTier === 'S' && rules.length > 0) { finalTier = 'A'; capped = true; }
+      return { a, b, total, rawTier, finalTier, capped, rules };
+    }
+
+    const KAM_TIER_VIEW = {
+      S: {
+        badge: 'S 級・戰略核心客戶', cls: 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-navy-950',
+        title: 'S 級：戰略核心客戶（80 – 100 分且雙高）',
+        desc: '高潛力、高契合、高壁壘，決定公司未來 3 年營收基本盤。建議控制在總客戶數 3%–5%（每名資深 KAM 最多負責 1–3 家）。',
+        team: '專屬鐵三角團隊（資深客戶總監 + 專屬解決方案架構師 + 專屬交付經理）',
+        exec: 'CEO / VP 級贊助人（每半年進行高層互訪與戰略對齊）',
+        tool: '年度聯合商業計畫（JBP）＋ 每季執行 QBR、每半年 EBR',
+        sla: '白金級 SLA（7×24 專屬緊急通道，重大問題 1 小時內響應）'
+      },
+      A: {
+        badge: 'A 級・重點成長客戶', cls: 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900',
+        title: 'A 級：重點成長客戶（65 – 79 分）',
+        desc: '具備極高成長潛力，但目前錢包份額或高層關係尚未完全打開；或為成熟現金牛。占總客戶數約 10%–15%（每名 KAM 負責 5–8 家）。',
+        team: '共享鐵三角團隊（KAM 主導 + 技術與交付資源池按專案支援）',
+        exec: '業務副總 / 部門總監（關鍵專案或年度續約時出面背書）',
+        tool: '客戶成長作戰地圖（聚焦跨部門擴購 Land & Expand，每半年檢視）',
+        sla: '黃金級 SLA（工作日專屬窗口，重大問題 4 小時內響應）'
+      },
+      B: {
+        badge: 'B 級・標準維護客戶', cls: 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800',
+        title: 'B 級：標準維護客戶（45 – 64 分）',
+        desc: '需求穩定、標準化程度高，無須過度客製化即可維持合理利潤。占總客戶數 30%–40%，交由一般業務或客戶成功團隊（CSM）管理。',
+        team: '標準業務與 CSM（一對多客戶成功經理負責續約與日常維運）',
+        exec: '業務經理（僅在重大客訴或續約異常時介入）',
+        tool: '標準年度續約計畫（專注於產品使用率與滿意度追蹤）',
+        sla: '標準 SLA（工單系統排隊，24 小時內響應）'
+      },
+      C: {
+        badge: 'C 級・長尾交易客戶', cls: 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800',
+        title: 'C 級：長尾交易客戶（44 分以下）',
+        desc: '低利潤、高服務成本或一次性採購客戶。占總客戶數 40% 以上，應全面轉向數位化自助服務或標準通路採購以控管服務成本。',
+        team: '自動化與客服中心（無專屬業務，由線上客服與數位平台承接）',
+        exec: '無高管介入',
+        tool: '標準化報價單與制式合約',
+        sla: '自助知識庫 / AI 線上客服'
+      }
+    };
+
+    // 矩陣圖座標：x = 維度 B（0–40）、y = 維度 A（0–60）
+    function kamMatrixPos(a, b) {
+      return { x: 36 + (b / 40) * 190, y: 186 - (a / 60) * 174 };
+    }
+
+    function updateCalculator() {
+      const v = [];
+      for (let i = 1; i <= 7; i++) {
+        const val = parseInt(document.getElementById('m' + i).value, 10);
+        v.push(val);
+        document.getElementById('m' + i + '-val').textContent = `${val} 分`;
+      }
+      const r = kamEvaluate(v);
+
+      document.getElementById('calc-total').textContent = r.total;
+      document.getElementById('calc-dim-a').textContent = `${r.a} / 60 分`;
+      document.getElementById('calc-dim-b').textContent = `${r.b} / 40 分`;
+      document.getElementById('bar-dim-a').style.width = `${(r.a / 60) * 100}%`;
+      document.getElementById('bar-dim-b').style.width = `${(r.b / 40) * 100}%`;
+
+      const view = KAM_TIER_VIEW[r.finalTier];
+      document.getElementById('calc-badge').textContent = view.badge;
+      document.getElementById('calc-badge').className = view.cls;
+      document.getElementById('calc-tier-title').textContent = view.title;
+      document.getElementById('calc-tier-desc').textContent = view.desc;
+      document.getElementById('calc-team').textContent = view.team;
+      document.getElementById('calc-exec').textContent = view.exec;
+      document.getElementById('calc-tool').textContent = view.tool;
+      document.getElementById('calc-sla').textContent = view.sla;
+
+      // 守門規則提示
+      const gate = document.getElementById('calc-gate');
+      if (r.capped) {
+        gate.classList.remove('hidden');
+        gate.innerHTML = `<div class="font-extrabold">⚠ 分數達 ${r.total} 分（S 級），但被守門規則降為 A 級</div><ul class="mt-1 list-disc pl-4 space-y-0.5">${r.rules.map(x => `<li>${x.id}：${x.text}</li>`).join('')}</ul>`;
+        gate.classList.remove('gate-fail'); void gate.offsetWidth; gate.classList.add('gate-fail');
+      } else {
+        gate.classList.add('hidden');
+        gate.innerHTML = '';
+      }
+
+      // 矩陣圖
+      const pos = kamMatrixPos(r.a, r.b);
+      const dot = document.getElementById('matrix-dot');
+      if (dot) {
+        dot.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+        dot.setAttribute('fill', r.finalTier === 'S' ? '#F59E0B' : (r.capped ? '#E11D48' : '#13254C'));
+      }
+      const mt = document.getElementById('matrix-text');
+      if (mt) mt.textContent = `維度 B ${r.b}／40，維度 A ${r.a}／60，評為 ${r.finalTier} 級`;
+    }
+
+    function loadPreset(type) {
+      const presets = {
+        mfg50:       [4, 5, 4, 3, 3, 2, 2],  // 68 分 → A 級（50 億製造業案例現況）
+        target12:    [4, 5, 4, 3, 5, 4, 3],  // 82 分 → S 級（12 個月後目標；A=49, B=33）
+        strategic:   [5, 4, 5, 4, 5, 4, 4],  // 90 分 → S 級（A=55, B=35）
+        gateProfit:  [5, 5, 5, 1, 4, 5, 4],  // 87 分，但利潤付款 1 分 → 守門降為 A 級
+        gateBalance: [5, 5, 5, 5, 3, 3, 2],  // 82 分，但維度 B 僅 22 → 未達雙高，降為 A 級
+        reset:       [3, 3, 3, 3, 3, 3, 3]   // 60 分 → B 級
+      };
+      const vals = presets[type] || presets.mfg50;
+      vals.forEach((val, idx) => {
+        document.getElementById(`m${idx + 1}`).value = val;
+      });
+      updateCalculator();
+    }
+    // 4. Stakeholder Role Filter
+    function filterStakeholders(role) {
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        if (btn.dataset.role === role) {
+          btn.classList.add('bg-amber-500', 'text-navy-950', 'font-bold');
+          btn.classList.remove('bg-white/10', 'text-slate-200', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-navy-950', 'font-bold');
+          btn.classList.add('bg-white/10', 'text-slate-200', 'font-semibold');
+        }
+      });
+
+      syncPressed('.role-btn','role',role);
+      document.querySelectorAll('.stakeholder-card').forEach(card => {
+        if (role === 'all' || card.dataset.stakeholder === role) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // 5. CRM Example Signal Filter
+    function filterSignals(signal) {
+      document.querySelectorAll('.sig-btn').forEach(btn => {
+        if (btn.dataset.sig === signal) {
+          btn.classList.add('bg-amber-500', 'text-navy-950', 'font-bold');
+          btn.classList.remove('bg-white/10', 'text-slate-200', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-navy-950', 'font-bold');
+          btn.classList.add('bg-white/10', 'text-slate-200', 'font-semibold');
+        }
+      });
+
+      syncPressed('.sig-btn','sig',signal);
+      document.querySelectorAll('.crm-row').forEach(row => {
+        if (signal === 'all' || row.dataset.signal === signal) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    // Initialize calculator on load
+    window.addEventListener('DOMContentLoaded', updateCalculator);
+
+    // 6. ROI 試算
+    function roiNum(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)&&v>=0?v:0; }
+    function fmtNT(n){ return 'NT$ '+Math.round(n).toLocaleString('en-US'); }
+    var ROI_DEFAULT={'roi-hrs':6000,'roi-dt':8,'roi-cut':18,'roi-loss':50000,'roi-staff':2,'roi-saveh':2,'roi-days':250,'roi-rate':400,'roi-plants':5,'roi-invest':3500};
+    function roiCalc(o){
+      var dt=o.hrs*(o.dt/100)*(o.cut/100)*o.loss;
+      var rep=o.staff*o.saveh*o.days*o.rate;
+      var total=(dt+rep)*o.plants;
+      var pay=total>0?(o.invest*10000)/total*12:null;
+      return {dt:dt,rep:rep,total:total,pay:pay};
+    }
+    function updateRoi(){
+      if(!document.getElementById('roi-hrs')) return;
+      var r=roiCalc({hrs:roiNum('roi-hrs'),dt:roiNum('roi-dt'),cut:roiNum('roi-cut'),loss:roiNum('roi-loss'),staff:roiNum('roi-staff'),saveh:roiNum('roi-saveh'),days:roiNum('roi-days'),rate:roiNum('roi-rate'),plants:Math.max(1,roiNum('roi-plants')),invest:roiNum('roi-invest')});
+      document.getElementById('roi-out-dt').textContent=fmtNT(r.dt);
+      document.getElementById('roi-out-rep').textContent=fmtNT(r.rep);
+      document.getElementById('roi-out-total').textContent=fmtNT(r.total);
+      document.getElementById('roi-out-pay').textContent=r.pay===null?'—':r.pay.toFixed(1)+' 個月';
+    }
+    function resetRoi(){ for(var k in ROI_DEFAULT){ var e=document.getElementById(k); if(e) e.value=ROI_DEFAULT[k]; } updateRoi(); }
+
+    // 7. 是否需要 KAM 自我檢核
+    function updateKamCheck(){
+      var boxes=document.querySelectorAll('#kam-check input[type=checkbox]');
+      var n=0; boxes.forEach(function(b){ if(b.checked) n++; });
+      var c=document.getElementById('kam-check-count'), t=document.getElementById('kam-check-title'), d=document.getElementById('kam-check-desc');
+      if(!c||!t||!d) return;
+      c.textContent=n+' / '+boxes.length;
+      if(n<=2){ t.textContent='維持標準 CRM 即可'; d.textContent='符合條件不多，以標準化服務與自動化觸達為主。'; }
+      else if(n<=4){ t.textContent='建議列為 A 級（重點成長）'; d.textContent='指派專責客戶經理，建立關鍵人物表與季度檢視。'; }
+      else { t.textContent='評估列為 S 級（戰略核心）'; d.textContent='導入鐵三角、高管贊助人與 JBP，並用評分器確認是否通過雙高門檻。'; }
+    }
+    document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&e.target.closest('#kam-check')) updateKamCheck(); });
+
+    // 8. 篩選按鈕的無障礙狀態
+    function syncPressed(sel,attr,val){ document.querySelectorAll(sel).forEach(function(b){ b.setAttribute('aria-pressed', b.dataset[attr]===val?'true':'false'); }); }
+
+    // 9. PWA：安裝按鈕與 Service Worker
+    var deferredPrompt=null;
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault(); deferredPrompt=e;
+      var b=document.getElementById('install-btn'); if(b) b.classList.remove('hidden');
+    });
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('#install-btn');
+      if(!b||!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function(){ deferredPrompt=null; b.classList.add('hidden'); });
+    });
+    window.addEventListener('appinstalled',function(){ var b=document.getElementById('install-btn'); if(b) b.classList.add('hidden'); });
+    if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}
+    window.addEventListener('DOMContentLoaded',function(){ updateRoi(); updateKamCheck(); });
+
+  </script>
+</body>
+</html>
