@@ -1,7 +1,7 @@
 # crm_kam 會員系統設定（一次性，約 15 分鐘）
 
 目標：第一層公開；第二層（第 2～4 章）需登入且經核准；第三層（第 5、6 章、附錄）僅管理員／進階會員。
-管理員 = 以 `roger.jy.wang@gmail.com` 登入且 Email 已驗證。
+管理員 = 以 `rogerwang@wiseshare.com.tw` 登入且 Email 已驗證。
 
 ## 1. 建立 Firebase 專案
 1. 開啟 https://console.firebase.google.com ，建立專案（名稱自訂，例如 wiseshare-members；Analytics 可關閉）。

@@ -8,7 +8,7 @@ service cloud.firestore {
     }
     // 管理員：以已驗證的 Email 判定
     function isAdmin() {
-      return signedIn() && request.auth.token.email == 'roger.jy.wang@gmail.com';
+      return signedIn() && request.auth.token.email == 'rogerwang@wiseshare.com.tw';
     }
     function profilePath() {
       return /databases/$(database)/documents/users/$(request.auth.uid);

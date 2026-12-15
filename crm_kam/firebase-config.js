@@ -8,4 +8,4 @@ window.CRM_FIREBASE_CONFIG = {
   messagingSenderId: 'YOUR_SENDER_ID',
   appId: 'YOUR_APP_ID'
 };
-window.CRM_ADMIN_EMAIL = 'roger.jy.wang@gmail.com';
+window.CRM_ADMIN_EMAIL = 'rogerwang@wiseshare.com.tw';
