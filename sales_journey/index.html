@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>銷售旅程 v1.0</title>
+<meta name="app-version" content="1.0">
+<meta name="claude:search" content="互動式網頁，說明企業如何把策略轉成業務日常行動的六階段銷售成長方法。可點選循環圖查看各階段、切換 8 週或 12 週試點節奏，並查看 20 家銷售培訓網站的十大主題重複度長條圖。類似方法論簡報或培訓服務提案頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：單欄長頁，章節以細線分隔；循環圖與說明並排，手機改為上下堆疊 */
+  --bg:#f5f7fa;--surface:#ffffff;--ink:#16263d;--muted:#5a6b82;--line:#d6dde8;
+  --accent:#0f7f86;--accent-soft:#dff1f2;--signal:#c9650f;--signal-soft:#fbe9d6;
+  --font-display:"Noto Serif TC","Songti TC",serif;--font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1826;--surface:#17233a;--ink:#e8eef7;--muted:#9fb0c8;--line:#2a3a57;
+  --accent:#4cc3c9;--accent-soft:#16363f;--signal:#f0a35a;--signal-soft:#3a2a18;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1826;--surface:#17233a;--ink:#e8eef7;--muted:#9fb0c8;--line:#2a3a57;
+  --accent:#4cc3c9;--accent-soft:#16363f;--signal:#f0a35a;--signal-soft:#3a2a18;color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.75;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:14px;letter-spacing:.12em;color:var(--accent);font-weight:700;margin:0 0 10px}
+h1{font-family:var(--font-display);font-size:clamp(32px,6vw,52px);line-height:1.2;margin:0 0 16px;text-wrap:balance}
+.lead{max-width:44em;color:var(--muted);font-size:18px;margin:0 0 24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.chips b{color:var(--accent);font-variant-numeric:tabular-nums}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.navsch{margin-left:auto;display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.navsch button{border:0;background:var(--surface);color:var(--ink);padding:5px 12px;font-size:14px;cursor:pointer}
+.navsch button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.heroscheme{margin:20px 0 0;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:12px;max-width:46em}
+.heroscheme b{color:var(--signal)}
+@keyframes fadein{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+.panel.fx,.mantra.fx{animation:fadein .3s}
+nav.toc a{white-space:nowrap;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:15px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent-soft);color:var(--ink);outline:none}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font-family:var(--font-display);font-size:clamp(24px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 28px;max-width:46em}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">企業銷售成長方法　｜　銷售旅程 v1.0</p>
+  <h1>銷售轉型旅程</h1>
+  <p class="lead">核心不是再加一門技巧課，而是讓企業把策略轉成業務的日常行動，由主管持續教練，再用數據檢視效果。</p>
+  <ul class="chips">
+    <li><b>1＋3</b> 組模型（基礎＋命名方案）</li><li><b>6</b> 個階段的循環</li>
+    <li><b>8–12</b> 週小型試點</li>
+    <li><b>20</b> 家網站的課程樣本</li>
+  </ul>
+  <p class="heroscheme" id="heroScheme" aria-live="polite"></p>
+</div></header>
+
+<nav class="toc" aria-label="章節"><div class="wrap">
+  <a href="#cycle">六階段循環</a><a href="#philosophy">命名哲學</a><a href="#proposal">提案文稿</a><a href="#interview">訪談大綱</a><a href="#onepager">一頁式提案</a><a href="#diff">與一般課程的差異</a><a href="#pilot">試點計畫</a><a href="#market">市場樣本</a><a href="#next">下一步</a>
+  <span class="sch navsch" role="group" aria-label="切換命名方案"><button type="button" data-k="base" aria-pressed="false">基礎</button><button type="button" data-k="growth" aria-pressed="true">GROWTH</button><button type="button" data-k="ascend" aria-pressed="false">ASCEND</button><button type="button" data-k="closed" aria-pressed="false">CLOSED</button></span>
+</div></nav>
+
+<main>
+<section id="cycle"><div class="wrap">
+  <h2 id="cycTitle">銷售策略落地循環</h2>
+  <p class="sub" id="cycSub">「基礎模型」是原本的「定向—設計—演練—帶教—檢核—調整」，擴寫成四字階段名與英文字詞，作為其他三種命名方案變化的基礎。切換模型後，點選循環圖上的階段，查看顧問價值、要解決的問題與產出。</p>
+  <div class="seg sch" role="group" aria-label="命名方案">
+    <button type="button" data-k="base" aria-pressed="false">基礎模型</button><button type="button" data-k="growth" aria-pressed="true">方案一　GROWTH</button>
+    <button type="button" data-k="ascend" aria-pressed="false">方案二　ASCEND</button>
+    <button type="button" data-k="closed" aria-pressed="false">方案三　CLOSED</button>
+  </div>
+  <style>
+  .cycle{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:32px;align-items:center}
+  @media (max-width:760px){.cycle{grid-template-columns:1fr}}
+  .ring{width:100%;max-width:420px;margin:0 auto;display:block}
+  .ring .node{cursor:pointer}
+  .ring .node circle{fill:var(--surface);stroke:var(--line);stroke-width:2;transition:fill .2s,stroke .2s}
+  .ring .node text{fill:var(--ink);font-family:var(--font-body);text-anchor:middle;pointer-events:none}
+  .ring .node .num{font-size:13px;fill:var(--muted)}
+  .ring .node .nm{font-size:15px;font-weight:700}
+  .ring .node .num{font-weight:700;font-size:14px}
+  .ring .node:hover circle{stroke:var(--accent)}
+  .ring .node.on circle{fill:var(--accent);stroke:var(--accent)}
+  .ring .node.on text{fill:#fff}
+  .ring .arc{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 6}
+  .ring .ctr{fill:var(--muted);font-size:14px;text-anchor:middle;font-family:var(--font-body)}
+  .ring .ctr b{fill:var(--ink)}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;min-height:420px}
+  .panel .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;padding:2px 12px;border-radius:999px;margin-bottom:10px}
+  .panel h3{font-family:var(--font-display);font-size:28px;margin:0 0 12px}
+  .panel dt{font-size:14px;font-weight:700;color:var(--signal);margin-top:14px}
+  .panel dd{margin:4px 0 0}
+  .ctrl{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+  .mantra{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .mantra div{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px}
+  .mantra b{display:block;font-size:13px;color:var(--signal);margin-bottom:2px}
+  .mantra p{margin:0}
+  .panel .en{font-size:15px;color:var(--muted);margin:-8px 0 8px}
+  .panel .en b{color:var(--accent);font-size:20px}
+  .btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 16px;font-size:15px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .btn[disabled]{opacity:.4;cursor:default}
+  </style>
+  <div class="cycle">
+    <svg class="ring" id="ring" viewBox="0 0 360 360" role="group" aria-label="六階段循環圖"></svg>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+  <div class="mantra" id="mantra"></div>
+</div></section>
+
+<section id="philosophy"><div class="wrap">
+  <h2 id="phTitle">命名哲學</h2>
+  <p class="sub">跳脫字首縮寫，從單字本身的語源、商業哲學與管理隱喻，看三個名稱各自代表的銷售世界觀與治理邏輯。</p>
+  <div class="seg sch" role="group" aria-label="命名哲學版本">
+    <button type="button" data-k="base" aria-pressed="false">基礎模型　銷售策略落地</button><button type="button" data-k="growth" aria-pressed="true">GROWTH　成長</button>
+    <button type="button" data-k="ascend" aria-pressed="false">ASCEND　躍升</button>
+    <button type="button" data-k="closed" aria-pressed="false">CLOSED　閉環</button>
+  </div>
+  <style>
+  .ph{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media (max-width:820px){.ph{grid-template-columns:1fr}}
+  .ph .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .ph h3{font-family:var(--font-display);font-size:22px;margin:0 0 6px}
+  .ph .ety{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .ph h4{font-size:16px;margin:16px 0 4px;color:var(--accent)}
+  .ph p{margin:0 0 8px}
+  .manifesto{background:var(--ink);color:var(--bg);border-radius:14px;padding:clamp(20px,4vw,32px);position:relative}
+  .manifesto small{display:block;font-size:13px;opacity:.75;margin-bottom:10px;letter-spacing:.06em}
+  .manifesto p{font-family:var(--font-display);font-size:clamp(17px,2.2vw,20px);line-height:1.95;margin:0}
+  .manifesto .aud{margin-top:14px;font-family:var(--font-body);font-size:14px;opacity:.8}
+  .cmp{overflow-x:auto;margin-top:20px}
+  .cmp table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;background:var(--surface)}
+  .cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  .cmp th{background:var(--bg);white-space:nowrap}
+  .cmp tr.on td{background:var(--accent-soft)}
+  </style>
+  <div class="ph" id="ph"></div>
+  <div class="cmp" id="phCmp"></div>
+  <p class="note" id="phTip"></p>
+  <div class="copybar"><button type="button" class="btn" id="phCopy">複製命名哲學與開場宣言（Markdown）</button><span class="small" id="phMsg" aria-live="polite"></span></div>
+  <div id="phFb" style="display:none;margin-top:10px"><textarea id="phTa" readonly aria-label="命名哲學"></textarea></div>
+</div></section>
+
+<section id="proposal"><div class="wrap">
+  <h2 id="propTitle">培訓提案文稿</h2>
+  <p class="sub" id="propAud"></p>
+  <div class="seg sch" role="group" aria-label="提案文稿版本">
+    <button type="button" data-k="base" aria-pressed="false">版本零　基礎模型</button><button type="button" data-k="growth" aria-pressed="true">版本一　GROWTH</button>
+    <button type="button" data-k="ascend" aria-pressed="false">版本二　ASCEND</button>
+    <button type="button" data-k="closed" aria-pressed="false">版本三　CLOSED</button>
+  </div>
+  <style>
+  .doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,36px);max-width:900px}
+  .doc h3{font-family:var(--font-display);font-size:22px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent-soft)}
+  .doc h3:first-child{margin-top:0}
+  .doc p{margin:0 0 12px}
+  .doc .quote{border-left:4px solid var(--signal);background:var(--signal-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:15px}
+  .doc .opp{background:var(--accent-soft);border-radius:12px;padding:14px 18px}
+  .doc .tw{overflow-x:auto;margin:12px 0}
+  .doc table{border-collapse:collapse;min-width:640px;width:100%;font-size:14.5px}
+  .doc th,.doc td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.6}
+  .doc th{background:var(--bg);white-space:nowrap}
+  .doc td .en{display:block;color:var(--muted);font-size:13px}
+  .doc td .en b{color:var(--accent)}
+  .doc a{color:var(--accent)}
+  .doc ul,.doc ol{margin:0 0 12px;padding-left:1.4em}
+  .doc li{margin-bottom:6px}
+  .copybar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+  .copybar .btn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  #copyTa,#ivTa,#opTa,#phTa{display:block;width:100%;height:160px;font-family:var(--font-body);font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+  </style>
+  <div class="doc" id="prop"></div>
+  <div class="copybar"><button type="button" class="btn" id="copyBtn">複製完整文稿（Markdown）</button><span class="small" id="copyMsg" aria-live="polite"></span></div>
+  <div id="copyFallback" style="display:none;margin-top:10px"><textarea id="copyTa" readonly aria-label="完整文稿"></textarea></div>
+</div></section>
+
+<section id="interview"><div class="wrap">
+  <h2 id="ivTitle">企業決策者產品驗證訪談大綱</h2>
+  <p class="sub" id="ivSub"></p>
+  <div class="seg sch" role="group" aria-label="訪談大綱版本">
+    <button type="button" data-k="base" aria-pressed="false">基礎模型</button><button type="button" data-k="growth" aria-pressed="true">GROWTH 版</button>
+    <button type="button" data-k="ascend" aria-pressed="false">ASCEND 版</button>
+    <button type="button" data-k="closed" aria-pressed="false">CLOSED 版</button>
+  </div>
+  <style>
+  .iv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:6px}
+  .iv-meta div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+  .iv-meta b{display:block;color:var(--signal);font-size:13px}
+  .say{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 16px;border-radius:0 10px 10px 0;margin:10px 0 4px}
+  .say b{display:block;font-size:13px;color:var(--accent)}
+  .grp{margin:22px 0 4px}
+  .grp h4{margin:0 0 8px;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .grp h4 span{font-size:13px;font-weight:400;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 10px}
+  .qs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .qs li{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0}
+  .qs .qn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .qs input{display:none}
+  .qs li.done{opacity:.5}
+  .qs li{cursor:pointer}
+  </style>
+  <div class="doc" id="iv"></div>
+  <div class="copybar"><button type="button" class="btn" id="ivCopy">複製訪談大綱（Markdown）</button><span class="small" id="ivMsg" aria-live="polite">點題目可標示已問過。</span></div>
+  <div id="ivFb" style="display:none;margin-top:10px"><textarea id="ivTa" readonly aria-label="訪談大綱"></textarea></div>
+</div></section>
+
+<section id="onepager"><div class="wrap">
+  <h2 id="opTitle">一頁式商業提案簡介</h2>
+  <p class="sub" id="opSub"></p>
+  <div class="seg sch" role="group" aria-label="一頁式提案版本">
+    <button type="button" data-k="base" aria-pressed="false">基礎模型</button><button type="button" data-k="growth" aria-pressed="true">GROWTH 版</button>
+    <button type="button" data-k="ascend" aria-pressed="false">ASCEND 版</button>
+    <button type="button" data-k="closed" aria-pressed="false">CLOSED 版</button>
+  </div>
+  <style>
+  .op{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:14px;padding:clamp(20px,4vw,40px);max-width:900px}
+  .op h3.ttl{font-family:var(--font-display);font-size:clamp(24px,4vw,32px);line-height:1.35;margin:0 0 8px;text-wrap:balance}
+  .op .tag2{font-weight:700;color:var(--signal);margin:0 0 20px}
+  .op h4{margin:24px 0 8px;font-size:18px;color:var(--accent)}
+  .op p{margin:0 0 10px}
+  .op .st6{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0}
+  .op .st6 div{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+  .op .st6 .L{flex:none;width:36px;height:36px;border-radius:8px;background:var(--accent);color:#fff;font-family:var(--font-display);font-size:20px;display:flex;align-items:center;justify-content:center}
+  .op .st6 b{display:block;line-height:1.4}
+  .op .st6 span{font-size:14.5px;color:var(--muted)}
+  .op ul{margin:0;padding-left:1.3em}.op li{margin-bottom:6px}
+  .op .pil{background:var(--signal-soft);border-radius:12px;padding:14px 18px}
+  </style>
+  <div class="op" id="op"></div>
+  <div class="copybar"><button type="button" class="btn" id="opCopy">複製一頁式提案（Markdown）</button><span class="small" id="opMsg" aria-live="polite"></span></div>
+  <div id="opFb" style="display:none;margin-top:10px"><textarea id="opTa" readonly aria-label="一頁式提案"></textarea></div>
+</div></section>
+
+<section id="diff"><div class="wrap">
+  <h2>和一般銷售課程的差異</h2>
+  <p class="sub">提案文稿第三部分。四個差異，點開卡片看原因；內容隨上方選擇的版本變更。</p>
+  <style>
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;text-align:left}
+  .card button{all:unset;display:block;box-sizing:border-box;width:100%;padding:20px;cursor:pointer}
+  .card button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .card .k{font-size:13px;color:var(--signal);font-weight:700}
+  .card h3{margin:4px 0 0;font-size:19px;line-height:1.5}
+  .card .more{display:none;padding:0 20px 20px;color:var(--muted)}
+  .card.open .more{display:block}
+  .card .tog{float:right;color:var(--accent);font-size:22px;line-height:1}
+  </style>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section id="pilot"><div class="wrap">
+  <h2>建議先從小型試點開始</h2>
+  <p class="sub">提案文稿第四部分。選一個銷售團隊或一條產品線，跑一輪試點；步驟與切入組合隨所選版本變更。切換週數，查看每兩週回看一次的檢視點；勾選步驟追蹤進度。</p>
+  <style>
+  .seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px}
+  .seg button{border:0;background:var(--surface);color:var(--ink);padding:8px 20px;font-size:15px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .pilot{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media (max-width:760px){.pilot{grid-template-columns:1fr}}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .steps label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+  .steps input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+  .steps input:checked + span{color:var(--muted);text-decoration:line-through}
+  .prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .small{font-size:14px;color:var(--muted)}
+  .tl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .tl h3{margin:0 0 4px;font-size:18px}
+  .tl .big{font-family:var(--font-display);font-size:40px;color:var(--signal);line-height:1.2;font-variant-numeric:tabular-nums}
+  .weeks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0}
+  .weeks div{height:46px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;line-height:1.2}
+  .weeks div.rv{background:var(--signal-soft);border-color:var(--signal);color:var(--ink);font-weight:700}
+  .weeks div.off{opacity:.25}
+  </style>
+  <div class="seg" role="group" aria-label="試點週數">
+    <button type="button" data-w="8" aria-pressed="false">8 週</button>
+    <button type="button" data-w="12" aria-pressed="true">12 週</button>
+  </div>
+  <div class="pilot">
+    <div>
+      <ol class="steps" id="steps"></ol>
+      <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+      <div class="small" id="ptxt"></div>
+    </div>
+    <div class="tl">
+      <h3>每兩週回看行為指標與真實商機</h3>
+      <div><span class="big" id="rvn">6</span> <span>次檢視點</span></div>
+      <div class="weeks" id="weeks" aria-label="週次時間軸"></div>
+      <p class="small" style="margin:0">橘色格為檢視週。試點結束後，比較前後數據、訪談使用者，再決定是否擴大。</p>
+    </div>
+  </div>
+  <p id="combo" style="margin-top:24px;background:var(--accent-soft);border-radius:12px;padding:16px 18px"></p>
+</div></section>
+
+<section id="market"><div class="wrap">
+  <h2>20 家網站重複教授的內容</h2>
+  <p class="sub">依 20 家網站的公開課程與服務頁，把有明確提到或設有相關課程的主題合併計數，由高到低排列。這是人工整理的樣本，不是業界統計。</p>
+  <style>
+  .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .filter button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 16px;font-size:15px;cursor:pointer}
+  .filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .bars{display:grid;gap:10px}
+  .bar{display:grid;grid-template-columns:30px minmax(120px,300px) 1fr 74px;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:opacity .25s}
+  .bar.dim{opacity:.3}
+  .bar .rk{font-family:var(--font-display);font-size:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar .nm b{display:block;font-size:16px;line-height:1.4}
+  .bar .nm span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+  .bar .tr{height:16px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar .tr i{display:block;height:100%;border-radius:99px;background:var(--accent);width:0;transition:width .7s}
+  .bar.gap .tr i{background:var(--signal)}
+  .bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .bar .v small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  @media (max-width:640px){.bar{grid-template-columns:26px 1fr 64px}.bar .tr{grid-column:1/-1;order:5}}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .stat .n{font-family:var(--font-display);font-size:38px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .stat.a .n{color:var(--accent)}.stat.b .n{color:var(--signal)}
+  .stat p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .note{margin-top:20px;color:var(--muted);font-size:14px;border-left:3px solid var(--line);padding-left:14px}
+  </style>
+  <div class="filter" id="filter" role="group" aria-label="篩選主題類型">
+    <button type="button" data-f="all" aria-pressed="true">全部</button>
+    <button type="button" data-f="front" aria-pressed="false">第一線業務能力（前五名）</button>
+    <button type="button" data-f="gap" aria-pressed="false">策略、主管與管線（差異化空間）</button>
+  </div>
+  <div class="bars" id="bars"></div>
+  <div class="stats">
+    <div class="stat a"><div class="n">79%</div><p>前五名主題平均被提及的比例（約 15.8 家 ÷ 20 家）</p></div>
+    <div class="stat b"><div class="n">43%</div><p>銷售教練、策略規劃、管線預測三項平均（約 8.7 家 ÷ 20 家）</p></div>
+    <div class="stat"><div class="n">100%</div><p>「銷售流程與核心銷售技巧」20 家全數提及</p></div>
+  </div>
+  <p class="note">最普遍的核心是「如何有效完成銷售對話與銷售流程」。以公開課程頁為例，RAIN Group 列出開發、顧問式銷售、談判、關鍵客戶與管理教練；CPC 列有業務開發、銷售計畫、顧問式銷售和談判；黎明管理顧問把客戶開發、顧問式成交、談判和銷售管理列在課程體系中。「約幾家」是依 20 家樣本與公開資訊估算的分類結果，不宜解讀為精確的市場普及率；「銷售技巧」等寬泛名稱也可能涵蓋多個細項。百分比為本頁依家數換算。</p>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <h2>下一步：先驗證假設</h2>
+  <p class="sub">前五名多是第一線業務能力；策略規劃、主管教練及管線預測的提及較少。這與初步的市場假設一致：差異化空間可能在於把策略、主管帶教與第一線執行接起來，而不是再增加一門單點銷售技巧課。</p>
+  <style>
+  .verify{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .verify div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--signal);border-radius:12px;padding:18px}
+  .verify b{display:block;margin-bottom:4px}
+  .verify p{margin:0;color:var(--muted);font-size:15px}
+  </style>
+  <div class="verify">
+    <div><b>誰有預算</b><p>訪談幾家企業，確認購買決策者與預算來源。</p></div>
+    <div><b>願意為哪個瓶頸付費</b><p>新客開發、商機轉換或既有客戶擴張，哪一項最急。</p></div>
+    <div><b>能否取得前後資料</b><p>確認能拿到試點前後的銷售資料，才能比較成效。</p></div>
+  </div>
+  <p class="note">目前此方法論仍處於待驗證的產品假設階段。在投入大規模課程開發前，建議優先訪談 3 至 5 家目標企業的決策者（如業務副總、創辦人或 HRD），聚焦確認三件事：① 誰掌握這筆預算？ ② 他們最願意為哪一個業績瓶頸付費？ ③ 企業內部是否願意開放試點前後的銷售數據供成效追蹤？</p>
+</div></section>
+</main>
+<footer style="padding:28px 0 56px"><div class="wrap small">銷售旅程 v1.0　作者：Roger Wang　｜　資料來源：20 家銷售培訓機構網站公開課程與服務頁之人工整理（含 RAIN Group、CPC、黎明管理顧問）。</div></footer>
+
+<script>
+(function(){
+var base=[
+ {n:"定向",q:"公司要成長，但不知道卡在市場、流程、主管還是業務技巧。",o:"訪談負責人、主管和業務；檢視客群、銷售流程與現有指標，形成優先改善清單。"},
+ {n:"設計",q:"有目標，卻沒有清楚的客戶選擇與銷售打法。",o:"定義目標客群、客戶價值主張、銷售流程、關鍵行為，以及必要的管線與客戶管理規則。"},
+ {n:"演練",q:"業務知道方向，但在客戶對話中做不出來。",o:"以企業真實商機設計開發、提問、提案、異議處理和談判練習；每位學員完成可帶回工作現場的商機行動計畫。"},
+ {n:"帶教",q:"課後回到工作現場，主管沒有時間或工具延續訓練。",o:"建立主管一對一教練、商機檢視和會議流程；提供觀察表、提問框架與回饋指引。"},
+ {n:"檢核",q:"只看營收，無法知道訓練有沒有發揮作用。",o:"同時追蹤領先指標（客戶接觸、合格商機、提案品質等）與結果指標（轉換率、成交週期、客戶成長等）。"},
+ {n:"調整",q:"每季重複同樣問題，經驗留在個別業務身上。",o:"定期回顧指標與商機案例，調整流程、工具和訓練；把有效做法整理成團隊可複製的銷售手冊。"}
+];
+var schemes={
+ base:{id:"基礎模型",title:"基礎模型",tag:"三種命名方案共同的骨架，由「定向—設計—演練—帶教—檢核—調整」擴寫而成",
+  mantra:"診斷定向 → 策略設計 → 實戰演練 → 主管帶教 → 指標檢核 → 複盤調整",slogan:"The Base Sales Execution Loop（基礎銷售策略落地循環）",
+  fit:"內部對齊方法論，或尚未決定對外命名時使用；確定受眾後，再切換成 GROWTH、ASCEND 或 CLOSED。",
+  st:[["診斷定向","Orient","找出業績卡點，確認先改善哪一個瓶頸。"],
+      ["策略設計","Design","決定怎麼贏：目標客群、價值主張、銷售流程與關鍵行為。"],
+      ["實戰演練","Drill","用真實商機把打法變成客戶對話中做得出來的能力。"],
+      ["主管帶教","Coach","讓主管接手，把課後行為持續強化下去。"],
+      ["指標檢核","Check","用領先與結果指標，確認行為是否改變。"],
+      ["複盤調整","Adjust","把有效做法擴大，並沉澱成團隊可複製的銷售手冊。"]]},
+ growth:{id:"GROWTH",title:"GROWTH 成長循環模型",tag:"最具商業共鳴與說服力",
+  mantra:"局勢診斷 → 路徑藍圖 → 實戰賦能 → 帶教深耕 → 數據追蹤 → 規模複製",slogan:"The GROWTH Sales Execution Loop（GROWTH 銷售執行循環）",
+  fit:"提案對象是 CEO、總經理或董事會：老闆最在乎「成長」與「規模複製」。",
+  st:[["局勢診斷","Gap Analysis","盤點現況與目標的落差（Gap），找出真正的業績卡點。"],
+      ["路徑藍圖","Roadmap Design","規劃目標客群（ICP）、價值主張與標準銷售路徑（Roadmap）。"],
+      ["實戰賦能","Operationalize","將策略轉化為業務可執行的日常動作（Operationalize），透過真實商機演練內化。"],
+      ["帶教深耕","Workplace Coaching","在工作現場（Workplace）建立主管教練節奏，強化日常管線檢視。"],
+      ["數據追蹤","Track Metrics","雙軌追蹤領先行為指標與滯後營收指標（Metrics），精準歸因。"],
+      ["規模複製","Harvest & Scale","收割成功經驗（Harvest），沉澱為標準手冊並全團隊規模化複製（Scale）。"]]},
+ ascend:{id:"ASCEND",title:"ASCEND 躍升循環模型",tag:"強調從策略到業績的階梯式突破",
+  mantra:"戰略對焦 → 體系建構 → 情境演練 → 教練賦能 → 指標導航 → 標竿擴散",slogan:"The ASCEND Revenue Cycle（ASCEND 營收躍升循環）",
+  fit:"提案對象是外商、科技業或重視現代管理體系的企業：用詞最洗練（戰略對焦、體系建構、標竿擴散）。",
+  st:[["戰略對焦","Align","診斷瓶頸並與高層對焦（Align）成長目標與優先順序。"],
+      ["體系建構","Structure","建構（Structure）清晰的客群策略、銷售流程與管理規則。"],
+      ["情境演練","Condition","透過真實商機進行高強度實戰鍛鍊（Condition），將打法轉為肌肉記憶。"],
+      ["教練賦能","Empower","賦能（Empower）一線主管掌握教練工具，承接課後行為強化。"],
+      ["指標導航","Navigate","透過領先與結果指標導航（Navigate），及早發現並修正執行偏差。"],
+      ["標竿擴散","Deploy","萃取最佳實務，在全組織內部署（Deploy）可複製的銷售手冊。"]]},
+ closed:{id:"CLOSED",title:"CLOSED 成交閉環模型",tag:"銷售領域最經典的雙關語",
+  mantra:"卡點釐清 → 打法設計 → 商機實戰 → 主管督導 → 成效評估 → 動態迭代",slogan:"The CLOSED Execution Loop（CLOSED 銷售執行閉環）",
+  fit:"提案對象是業務副總（VP of Sales）或實戰派銷售團隊：既有「成交」的直覺共鳴，又帶有「管理閉環」的專業度。",
+  st:[["卡點釐清","Clarify","透過高層與一線訪談，釐清（Clarify）真正阻礙成長的核心瓶頸。"],
+      ["打法設計","Layout","規劃（Layout）目標客群選擇、價值主張與關鍵銷售行為藍圖。"],
+      ["商機實戰","Operate","導入真實商機進行實戰演練，讓策略在日常對話中運作（Operate）。"],
+      ["主管督導","Supervise","建立主管教練與商機檢視機制，持續督導（Supervise）與回饋。"],
+      ["成效評估","Evaluate","評估（Evaluate）行為改變幅度與業績轉換指標的連動關係。"],
+      ["動態迭代","Develop","持續發展（Develop）並優化銷售手冊，將成功模式複製到全團隊。"]]}
+};
+var key="base",cur=0,svg=document.getElementById('ring'),panel=document.getElementById('panel'),NS="http://www.w3.org/2000/svg";
+var cx=180,cy=180,R=122,pos=[],nodes=[];
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+for(var i=0;i<6;i++){var ang=(-90+i*60)*Math.PI/180;pos.push([cx+R*Math.cos(ang),cy+R*Math.sin(ang)])}
+function buildRing(){
+ svg.innerHTML='';nodes=[];var sc=schemes[key],m=40;
+ for(var i=0;i<6;i++){var a=pos[i],b=pos[(i+1)%6];
+  var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;
+  el('path',{d:'M'+(a[0]+ux*m)+' '+(a[1]+uy*m)+' L'+(b[0]-ux*m)+' '+(b[1]-uy*m),class:'arc'},svg);
+  var ex=b[0]-ux*m,ey=b[1]-uy*m;
+  el('path',{d:'M'+(ex-ux*8-uy*5)+' '+(ey-uy*8+ux*5)+' L'+ex+' '+ey+' L'+(ex-ux*8+uy*5)+' '+(ey-uy*8-ux*5),fill:'none',stroke:'var(--muted)','stroke-width':2},svg)}
+ var c=el('text',{class:'ctr',x:cx,y:cy-6},svg);
+ c.innerHTML='<tspan x="'+cx+'" dy="0" style="fill:var(--ink);font-size:22px;font-weight:700;letter-spacing:.06em">'+sc.id+'</tspan><tspan x="'+cx+'" dy="24">六階段循環</tspan><tspan x="'+cx+'" dy="20">每季回到起點</tspan>';
+ sc.st.forEach(function(s,i){
+  var g=el('g',{class:'node',tabindex:0,role:'button','aria-label':'階段'+(i+1)+'：'+s[0]},svg);
+  el('circle',{cx:pos[i][0],cy:pos[i][1],r:38},g);
+  var t1=el('text',{x:pos[i][0],y:pos[i][1]-8,class:'num'},g);t1.textContent=s[1].charAt(0);
+  var t2=el('text',{x:pos[i][0],y:pos[i][1]+14,class:'nm'},g);t2.textContent=s[0];
+  g.addEventListener('click',function(){go(i)});
+  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(i)}});
+  nodes.push(g)});
+ document.getElementById('cycTitle').textContent='銷售策略落地循環：'+sc.title;
+ document.getElementById('mantra').innerHTML='<div><b>中文口訣</b><p>'+sc.mantra+'</p></div><div><b>英文口號</b><p>'+sc.slogan+'</p></div><div><b>顧問選型建議</b><p>'+sc.fit+'</p></div>';
+ document.querySelectorAll('.sch button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.k===key))});
+ document.getElementById('heroScheme').innerHTML='<b>目前方案：'+sc.title+'</b>　'+sc.tag+'<br>'+sc.mantra;
+ try{localStorage.setItem('journeyScheme',key)}catch(e){}
+ renderAll()}
+function go(i){cur=i;
+ nodes.forEach(function(g,k){g.classList.toggle('on',k===i)});
+ var sc=schemes[key],s=sc.st[i],b=base[i],e=s[1];
+ panel.innerHTML='<span class="tag">階段 '+(i+1)+' / 6　原階段：'+b.n+'</span><h3>'+s[0]+'</h3><p class="en"><b>'+e.charAt(0)+'</b>'+e.slice(1)+'</p><dl><dt>核心顧問價值</dt><dd>'+s[2]+'</dd><dt>要解決的問題</dt><dd>'+X[key].pain[i]+'</dd><dt>主要工作與產出</dt><dd>'+X[key].out[i]+'</dd></dl><div class="ctrl"><button class="btn" id="pv"'+(i===0?' disabled':'')+'>上一階段</button><button class="btn" id="nx">'+(i===5?'回到階段 1':'下一階段')+'</button></div>';
+ document.getElementById('pv').onclick=function(){go(cur-1)};
+ document.getElementById('nx').onclick=function(){go((cur+1)%6)}}
+function fx(){[panel,document.getElementById('mantra')].forEach(function(n){n.classList.remove('fx');void n.offsetWidth;n.classList.add('fx')})}
+document.querySelectorAll('.sch button').forEach(function(x){x.onclick=function(){setKey(x.dataset.k)}});
+try{var sv=localStorage.getItem('journeyScheme');if(sv&&schemes[sv])key=sv}catch(e){}
+
+
+var O2="定義理想客戶輪廓（ICP）、價值主張、標準銷售階段、關鍵銷售行為，並建立《管線（Pipeline）與客戶管理規範》。";
+var O3="導入企業真實商機進行開發、提問、提案、異議處理與談判實戰演練；每位學員產出可立即帶回現場執行的《商機行動計畫》。";
+var O4="建立主管一對一教練、商機檢視與週會節奏；提供《行為觀察表》、《提問框架》與《回饋指引》。";
+var O5="同步追蹤領先指標（有效接觸數、合格商機數、提案品質）與結果指標（階段轉換率、成交週期、客單價成長）。";
+var O1="訪談高層、主管與一線業務；全面檢視目標客群、現有銷售流程與數據指標，產出《業績瓶頸診斷與優先改善清單》。";
+var X={
+ base:{ver:"基礎模型：銷售策略落地循環",aud:"三種命名模型的共同基礎，適合內部對齊或尚未選定對外命名時使用",
+  mkT:"從「單點技巧」走向「策略落地」",gap:"策略規劃、主管帶教與管線管理",
+  opp:"我們的定位不是再增加一門單點技巧課，而是讓企業把策略轉成業務的日常行動，讓主管持續教練，再用數據檢視效果，提供一套「從策略到業績」的銷售成長方法。",
+  mi:"透過「診斷定向—策略設計—實戰演練—主管帶教—指標檢核—複盤調整」六大階段，把策略轉成業務的日常行動：",
+  pain:["公司要成長，但不知道卡在市場、流程、主管還是業務技巧。","有目標，卻沒有清楚的客戶選擇與銷售打法。","業務知道方向，但在客戶對話中做不出來。","課後回到工作現場，主管沒有時間或工具延續訓練。","只看營收，無法知道訓練有沒有發揮作用。","每季重複同樣問題，經驗留在個別業務身上。"],
+  out:["訪談負責人、主管和業務；檢視客群、銷售流程與現有指標，形成優先改善清單。","定義目標客群、客戶價值主張、銷售流程、關鍵行為，以及必要的管線與客戶管理規則。","以企業真實商機設計開發、提問、提案、異議處理和談判練習；每位學員完成可帶回工作現場的商機行動計畫。","建立主管一對一教練、商機檢視和會議流程；提供觀察表、提問框架與回饋指引。","同時追蹤領先指標（客戶接觸、合格商機、提案品質等）與結果指標（轉換率、成交週期、客戶成長等）。","定期回顧指標與商機案例，調整流程、工具和訓練；把有效做法整理成團隊可複製的銷售手冊。"],
+  diffs:[["先診斷，再安排訓練","不是所有業績問題都能靠「提升成交技巧」解決；卡點也可能在目標客群、產品價值、銷售流程或主管管理。"],["同一套方法教業務，也教主管","業務練習銷售行為，主管練習如何觀察、提問和帶教，避免課程結束後沒人延續。"],["練真實商機，而非通用案例","使用企業目前的客戶、產品與競爭情境，讓學員能直接把練習轉成下一步行動。"],["量測行為與結果","營收是重要結果，但通常出現得較晚；先看關鍵行為有沒有改變，才能及早修正。"]],
+  combo:"主管帶教 ＋ 商機管理 ＋ 真實銷售演練",goal:"業績",
+  s3:["設計導入方案","設計對應的銷售流程、實戰訓練與主管帶教節奏。"],s5:["評估與擴大","試點結束後比較前後數據、訪談使用者，再決定是否擴大。"]},
+ growth:{ver:"版本一：GROWTH 銷售成長循環",aud:"適合提案給 CEO、總經理或重視規模化成長的企業",
+  mkT:"從「單點技巧」走向「策略落地」",gap:"策略規劃、主管帶教與管線管理",
+  opp:"企業真正面臨的成長瓶頸，往往不是「業務不懂技巧」，而是「公司策略無法轉化為日常銷售行為」。因此，我們的定位不是再增加一門單點技巧課，而是填補這個市場斷層，提供一套「從策略到業績」的銷售成長方法論——協助企業將商業策略拆解為業務的日常動作，賦能主管持續教練，並透過數據驗證規模化成長。",
+  mi:"透過 GROWTH（局勢診斷—路徑藍圖—實戰賦能—帶教深耕—數據追蹤—規模複製）六大階段，確保訓練成果真正轉化為組織的長期競爭力：",
+  pain:["企業渴望成長，卻無法釐清現況與目標的落差（Gap）究竟出在市場、流程、主管還是技巧。","有業績目標，卻缺乏清晰的客戶選擇標準與標準化贏單路徑。","業務理解策略方向，但在真實客戶對話中卻執行不出來（無法落地運作）。","課程結束回到工作現場（Workplace）後，主管缺乏時間或工具延續訓練成效。","僅追蹤落後的營收數字，無法即時判斷訓練是否發揮作用。","每季重複面臨相同問題，成功經驗僅停留在少數頂尖業務身上，無法規模化。"],
+  out:[O1,O2,O3,"建立主管一對一教練（1-on-1 Coaching）、商機檢視與週會節奏；提供《行為觀察表》、《提問框架》與《回饋指引》。",O5,"定期複盤數據指標與商機成敗案例，收割成功經驗並微調流程；將驗證有效的打法沉澱為團隊可複製的《標準銷售手冊（Playbook）》。"],
+  diffs:[["先診斷落差，再精準介入","並非所有業績問題都能靠「提升成交技巧」解決。我們在開課前先透過局勢診斷釐清卡點在客群、產品價值、流程還是管理，對症下藥。"],["業務與主管「雙軌賦能」","採用同一套語言與框架，業務練習標準銷售動作，主管則練習如何在工作現場觀察、提問與帶教，徹底解決「課後無人延續」的痛點。"],["演練真實商機，拒絕空泛案例","直接拿企業眼前的真實客戶、產品線與競爭情境作為演練素材，讓課堂產出直接轉化為業務隔天的拜訪行動。"],["兼顧「行為指標」與「業績結果」","營收是滯後指標，等看到業績下滑往往為時已晚；我們透過追蹤關鍵銷售行為的改變，協助企業提早預判並修正航道。"]],
+  combo:"主管帶教 ＋ 商機管理 ＋ 真實銷售演練",goal:"業績",
+  s3:["設計導入方案","客製化對應的銷售路徑、實戰工作坊與主管帶教節奏。"],s5:["評估與規模化","試點結束後對比前後數據、訪談一線使用者，驗證投資報酬率（ROI）後再全面推廣至全公司。"]},
+ ascend:{ver:"版本二：ASCEND 營收躍升循環",aud:"適合提案給外商、科技業或重視現代管理體系的企業",
+  mkT:"從「單點技巧」走向「系統躍升」",gap:"策略對焦、主管賦能與管線管理",
+  opp:"現代 B2B 組織真正面臨的挑戰，往往不是「業務不懂技巧」，而是「組織戰略無法有效傳導為一線的日常執行」。因此，我們的定位不是再增加一門單點技巧課，而是填補這個市場斷層，提供一套「從戰略到營收」的組織躍升方法論——協助企業對焦商業目標、建構標準化作戰體系、賦能主管教練，並透過數據導航實現業績躍升。",
+  mi:"透過 ASCEND（戰略對焦—體系建構—情境演練—教練賦能—指標導航—標竿擴散）六大階段，驅動銷售組織的階梯式成長：",
+  pain:["企業渴望成長，卻無法釐清瓶頸究竟出在市場、流程、管理還是執行端，上下目標未對焦。","有業績目標，卻缺乏結構化的客戶選擇標準與標準化銷售體系。","業務理解戰略方向，但在高壓的真實客戶對話中卻無法條件反射般地執行。","課程結束回到工作現場後，一線主管缺乏時間或工具承接與強化團隊行為。","僅追蹤落後的營收數字，無法在執行過程中即時導航與修正偏差。","每季重複面臨相同問題，最佳實務僅停留在少數頂尖業務身上，無法在組織內擴散。"],
+  out:["訪談高層、主管與一線業務；診斷瓶頸並與高層對焦（Align）成長優先順序，產出《業績瓶頸診斷與優先改善清單》。","定義理想客戶輪廓（ICP）、價值主張、標準銷售階段、關鍵銷售行為，並建構《管線（Pipeline）與客戶管理規範》。","導入企業真實商機進行開發、提問、提案、異議處理與談判高強度鍛鍊（Condition）；每位學員產出《商機行動計畫》。","賦能（Empower）主管建立一對一教練、商機檢視與週會節奏；提供《行為觀察表》、《提問框架》與《回饋指引》。",O5,"定期複盤數據與成敗案例，動態優化體系；將驗證有效的標竿打法部署（Deploy）為全團隊可複製的《標準銷售手冊（Playbook）》。"],
+  diffs:[["先戰略對焦，再精準介入","並非所有業績問題都能靠「提升成交技巧」解決。我們在開課前先釐清卡點究竟在客群定位、產品價值、流程斷點還是管理盲區，對症下藥。"],["業務與主管「雙軌賦能」","採用同一套管理語言與框架，業務練習標準銷售動作，主管則練習如何觀察、提問與帶教，徹底解決「課後無人延續」的痛點。"],["演練真實商機，拒絕空泛案例","直接拿企業眼前的真實客戶、產品線與競爭情境作為鍛鍊素材，讓課堂產出直接轉化為業務隔天的拜訪行動。"],["兼顧「領先指標」與「營收結果」","營收是滯後指標，等看到業績下滑往往為時已晚；我們透過追蹤關鍵銷售行為的改變，協助企業提早預判並導航修正。"]],
+  combo:"教練賦能 ＋ 商機管理 ＋ 真實情境演練",goal:"業績",
+  s3:["建構導入方案","客製化對應的銷售體系、實戰工作坊與主管教練節奏。"],s5:["評估與擴散","試點結束後對比前後數據、訪談一線使用者，驗證投資報酬率（ROI）後再全面部署至全組織。"]},
+ closed:{ver:"版本三：CLOSED 成交閉環",aud:"適合提案給業務副總、業務總監或實戰派銷售團隊",
+  mkT:"從「單點技巧」走向「成交閉環」",gap:"前端策略規劃、中端主管督導與後端管線閉環",
+  opp:"業務團隊真正面臨的痛點，往往不是「上課時聽不懂技巧」，而是「課後回到第一線，缺乏管理閉環讓打法真正轉化為成交（Closed-Won）」。因此，我們的定位不是再增加一門單點技巧課，而是填補這個市場斷層，提供一套「從策略到成交」的銷售閉環方法論——協助團隊對準打法、實戰演練、強化主管督導，並透過數據評估持續迭代。",
+  mi:"透過 CLOSED（卡點釐清—打法設計—商機實戰—主管督導—成效評估—動態迭代）六大階段，打造「可執行、可追蹤、可複製」的成交閉環：",
+  pain:["團隊渴望提升成交率，卻無法釐清（Clarify）真正卡在市場、流程、主管還是業務技巧。","有業績目標，卻缺乏清晰的客戶選擇標準與標準化贏單布局（Layout）。","業務知道方向，但在真實客戶對話中卻運作（Operate）不出來，無法推進成交。","課程結束回到工作現場後，主管缺乏時間或工具進行日常督導（Supervise）與帶教。","僅看最終成交營收，無法在過程中即時評估（Evaluate）訓練是否改變了業務行為。","每季重複面臨相同問題，成功經驗僅停留在少數王牌業務身上，團隊無法持續進化（Develop）。"],
+  out:[O1,O2,O3,O4,O5,"定期複盤數據指標與商機成敗案例，動態微調打法與訓練；將驗證有效的經驗沉澱為團隊可複製的《標準銷售手冊（Playbook）》。"],
+  diffs:[["先釐清卡點，再精準介入","並非所有業績問題都能靠「提升成交技巧」解決。我們在開課前先診斷瓶頸究竟在客群定位、產品價值、流程斷點還是管理盲區，對症下藥。"],["業務與主管「雙軌賦能」","採用同一套實戰語言與框架，業務練習標準銷售動作，主管則練習如何觀察、提問與督導，徹底解決「課後無人延續」的痛點。"],["演練真實商機，拒絕空泛案例","直接拿企業眼前的真實客戶、產品線與競爭情境作為演練素材，讓課堂產出直接轉化為業務隔天的拜訪行動。"],["兼顧「行為指標」與「成交結果」","營收是滯後指標，等看到業績下滑往往為時已晚；我們透過追蹤關鍵銷售行為的改變，協助團隊提早預判並修正航道。"]],
+  combo:"主管督導 ＋ 商機管理 ＋ 真實銷售演練",goal:"成交率",
+  s3:["設計導入方案","客製化對應的銷售打法、實戰工作坊與主管督導節奏。"],s5:["評估與迭代","試點結束後對比前後數據、訪談一線使用者，驗證投資報酬率（ROI）後再全面推廣至全團隊。"]}
+};
+function steps5(k){var x=X[k];return [["盤點基準","釐清現有銷售流程與基準數據（Baseline）。"],["鎖定單一瓶頸","聚焦解決一個最迫切的問題（如：新客開發效率低、商機轉換卡關，或既有客戶擴張不足）。"],x.s3,["雙週敏捷覆盤","每兩週檢視一次行為指標與真實商機推進狀況，即時微調做法。"],x.s5]}
+function comboText(k){var x=X[k];return "在產品定位上，「"+x.combo+"」是最具差異化的切入組合。相較於隨處可見的單純技巧課，能協助"+(k==='closed'?'團隊':'企業')+"「讓新行為持續發生，並驗證行為與"+x.goal+"連動性」的服務，才具備高溢價與不可替代性。"}
+var cw=document.getElementById('cards');
+function renderDiffs(){cw.innerHTML='';
+ X[key].diffs.forEach(function(d,i){
+  var c=document.createElement('div');c.className='card';
+  c.innerHTML='<button type="button" aria-expanded="false"><span class="tog">＋</span><span class="k">差異 '+(i+1)+'</span><h3>'+d[0]+'</h3></button><div class="more">'+d[1]+'</div>';
+  var b=c.querySelector('button');
+  b.onclick=function(){var o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);c.querySelector('.tog').textContent=o?'－':'＋'};
+  cw.appendChild(c)})}
+var sl=document.getElementById('steps'),checked=[false,false,false,false,false];
+function prog(){var n=0;checked.forEach(function(v){if(v)n++});
+ document.getElementById('pbar').style.width=(n/5*100)+'%';
+ document.getElementById('ptxt').textContent='已完成 '+n+' / 5 步'}
+function renderPilot(){sl.innerHTML='';
+ steps5(key).forEach(function(t,i){var li=document.createElement('li');
+  li.innerHTML='<label><input type="checkbox"'+(checked[i]?' checked':'')+'><span><b>'+(i+1)+'．'+t[0]+'：</b>'+t[1]+'</span></label>';
+  li.querySelector('input').onchange=function(e){checked[i]=e.target.checked;prog()};
+  sl.appendChild(li)});
+ prog();
+ document.getElementById('combo').innerHTML='<b>優先切入點：</b>'+comboText(key)}
+var wk=document.getElementById('weeks');
+function weeks(w){wk.innerHTML='';var cnt=0;
+ for(var i=1;i<=12;i++){var d=document.createElement('div');
+  if(i>w){d.className='off';d.textContent='—'}
+  else if(i%2===0){d.className='rv';d.textContent='第'+i+'週';cnt++}
+  else d.textContent='第'+i+'週';
+  wk.appendChild(d)}
+ document.getElementById('rvn').textContent=cnt;
+ document.querySelectorAll('.seg button[data-w]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.w===w))})}
+document.querySelectorAll('.seg button[data-w]').forEach(function(b){b.onclick=function(){weeks(+b.dataset.w)}});
+wk.style.gridTemplateColumns='repeat(6,1fr)';weeks(12);
+function cnt(t){return t[2]===20?'20 家':'約 '+t[2]+' 家'}
+function renderProposal(){var x=X[key],sc=schemes[key],h='';
+ document.getElementById('propTitle').textContent='培訓提案文稿｜'+x.ver.replace('：','　');
+ document.getElementById('propAud').textContent=x.aud+'。依你提供的文稿整理，切換版本時全文隨之變更。';
+ h+='<h3>一、市場現況與切入點：'+x.mkT+'</h3>';
+ h+='<p>根據對 20 家國內外培訓機構公開課程的盤點，目前市場上的銷售培訓高度集中於<b>第一線業務的單點執行技巧</b>，而針對「'+x.gap+'」的著墨相對較少。十大培訓主題的提及家數見下方「<a href="#market">20 家網站重複教授的內容</a>」。</p>';
+ h+='<p class="quote"><b>觀察與註記：</b>整體而言，市場主流仍聚焦於「如何完成單次銷售對話與成交」（例如 RAIN Group、CPC、黎明管理顧問等機構皆以此為核心體系）。上述家數為基於 20 家樣本公開資訊之人工歸納估算，僅供趨勢參考，非精確市場普及率統計。</p>';
+ h+='<p class="opp"><b>我們的市場機會：</b>'+x.opp+'</p>';
+ h+='<h3>二、核心方法論：'+sc.title.replace(/ .*/,'')+' '+x.ver.split('：')[1].replace(/^\S+\s/,'')+'</h3>';
+ h+='<p>這套方法論定位為完整的「企業培訓與顧問整合服務」，'+x.mi+'</p>';
+ h+='<div class="tw"><table><thead><tr><th>階段</th><th>顧問命名與英文</th><th>解決的核心痛點</th><th>主要工作與關鍵產出</th></tr></thead><tbody>';
+ sc.st.forEach(function(r,i){h+='<tr><td><b>'+(i+1)+'</b></td><td><b>'+r[0]+'</b><span class="en"><b>'+r[1].charAt(0)+'</b>'+r[1].slice(1)+'</span></td><td>'+x.pain[i]+'</td><td>'+x.out[i]+'</td></tr>'});
+ h+='</tbody></table></div>';
+ h+='<h3>三、與傳統銷售課程的四大差異</h3><ul>';
+ x.diffs.forEach(function(d){h+='<li><b>'+d[0]+'：</b>'+d[1]+'</li>'});
+ h+='</ul><h3>四、商業驗證與導入建議：從小型試點（Pilot）切入</h3><p>'+comboText(key)+'</p>';
+ h+='<p><b>落地推行五步驟（8–12 週試點模型）：</b>建議客戶先選定單一銷售團隊或特定產品線，進行為期 8 至 12 週的敏捷試點，降低導入阻力：</p><ol>';
+ steps5(key).forEach(function(t){h+='<li><b>'+t[0]+'：</b>'+t[1]+'</li>'});
+ h+='</ol><p class="quote"><b>下一步行動建議（產品驗證階段）：</b>目前此方法論仍處於待驗證的產品假設階段。在投入大規模課程開發前，建議優先訪談 3 至 5 家目標企業的決策者（如業務副總、創辦人或 HRD），聚焦確認三件事：① 誰掌握這筆預算？ ② 他們最願意為哪一個業績瓶頸付費？ ③ 企業內部是否願意開放試點前後的銷售數據供成效追蹤？</p>';
+ document.getElementById('prop').innerHTML=h;
+ document.getElementById('copyMsg').textContent='';document.getElementById('copyFallback').style.display='none'}
+function mdFor(k){var x=X[k],sc=schemes[k],m='# '+x.ver+'（'+x.aud+'）\n\n### 一、市場現況與切入點：'+x.mkT+'\n\n根據對 20 家國內外培訓機構公開課程的盤點，目前市場上的銷售培訓高度集中於**第一線業務的單點執行技巧**，而針對「'+x.gap+'」的著墨相對較少：\n\n| 排名 | 市場常見培訓主題 | 提及機構數（樣本 20 家） |\n| --- | --- | --- |\n';
+ topics.forEach(function(t,i){m+='| '+(i+1)+' | **'+t[0]+'**'+(t[1]?'：'+t[1]:'')+' | '+cnt(t)+' |\n'});
+ m+='\n> **觀察與註記：** 整體而言，市場主流仍聚焦於「如何完成單次銷售對話與成交」（例如 RAIN Group、CPC、黎明管理顧問等機構皆以此為核心體系）。（註：上述家數為基於 20 家樣本公開資訊之人工歸納估算，僅供趨勢參考，非精確市場普及率統計。）\n\n**我們的市場機會：** '+x.opp+'\n\n### 二、核心方法論：'+x.ver.split('：')[1]+'\n\n這套方法論定位為完整的「企業培訓與顧問整合服務」，'+x.mi+'\n\n| 階段 | 顧問命名與英文 | 解決的核心痛點 | 主要工作與關鍵產出 |\n| --- | --- | --- | --- |\n';
+ sc.st.forEach(function(r,i){m+='| '+(i+1)+' | **'+r[0]+'**（'+r[1]+'） | '+x.pain[i]+' | '+x.out[i]+' |\n'});
+ m+='\n### 三、與傳統銷售課程的四大差異\n\n';x.diffs.forEach(function(d){m+='* **'+d[0]+'：** '+d[1]+'\n'});
+ m+='\n### 四、商業驗證與導入建議：從小型試點（Pilot）切入\n\n'+comboText(k)+'\n\n**落地推行五步驟（8–12 週試點模型）：**\n';
+ steps5(k).forEach(function(t,i){m+=(i+1)+'. **'+t[0]+'：** '+t[1]+'\n'});
+ m+='\n> **下一步行動建議（產品驗證階段）：** 目前此方法論仍處於待驗證的產品假設階段。在投入大規模課程開發前，建議優先訪談 3 至 5 家目標企業的決策者（如業務副總、創辦人或 HRD），聚焦確認三件事：① 誰掌握這筆預算？ ② 他們最願意為哪一個業績瓶頸付費？ ③ 企業內部是否願意開放試點前後的銷售數據供成效追蹤？\n';
+ return m}
+document.getElementById('copyBtn').onclick=function(){
+ var t=mdFor(key),msg=document.getElementById('copyMsg'),fb=document.getElementById('copyFallback'),ta=document.getElementById('copyTa');
+ function manual(){ta.value=t;fb.style.display='block';ta.focus();ta.select();msg.textContent='瀏覽器未允許自動複製，請按 Ctrl+C（Mac 為 ⌘+C）複製下方文字。'}
+ try{navigator.clipboard.writeText(t).then(function(){msg.textContent='已複製「'+X[key].ver+'」全文。'},manual)}catch(e){manual()}};
+var Y={
+ growth:{aud:"CEO、總經理、創辦人、事業群總經理（重視營收規模化、組織可複製性與投資報酬率）",goal:"驗證企業對「策略轉化為可複製成長引擎」的痛點強度、預算歸屬及試點數據取得意願。",
+  open:"感謝您撥冗交流。我們正在研發一套協助企業將成長策略落地為銷售團隊日常行為的顧問服務，今天不推銷任何課程，純粹想請教您對目前業務團隊規模化成長的真實觀察。",
+  g:[["一、成長瓶頸與策略落地痛點","10 分鐘",["在推動今年的業績成長目標時，您覺得公司策略往下傳達到一線業務時，最容易在哪個環節「斷鏈」？","過去公司如果辦過銷售培訓，通常上完課 1～3 個月後，業務的日常行為有真正改變嗎？如果沒有，您認為卡關的原因是什麼？","目前團隊的業績是高度依賴少數幾位超級業務（Top Sales），還是已經有一套新人進來就能快速複製的標準打法（Playbook）？"]],
+     ["二、預算歸屬與付費意願","8 分鐘",["如果有一套服務不是只教銷售技巧，而是「先診斷卡點、幫團隊建立標準打法、陪跑業務主管做日常帶教，並用數據追蹤成效」，在貴公司這類預算通常會從哪裡出？（例如：HR 教育訓練預算、業務部門的營運／顧問專案預算，還是老闆的特別預算？）","在「新客開發倍增」、「商機轉換率提升」、「既有客戶擴張（Upsell/Cross-sell）」這三個成長瓶頸中，哪一個是您現階段最願意花錢優先解決的？"]],
+     ["三、試點合作（Pilot）與數據可行性","10 分鐘",["如果我們針對單一產品線或一組團隊，進行為期 8～12 週的小型試點，您認為內部推動最大的阻力會是什麼？（例如：主管太忙沒時間帶教、業務排斥改變、還是跨部門配合度？）","要證明這套方法有效，我們需要比對試點前後的數據（如：有效拜訪數、合格商機數、階段轉換率）。以貴公司的管理現況，這些數據容易從 CRM 或現有報表中調閱出來嗎？"]]],
+  close:"如果我們根據今天聊到的痛點設計出一份 8 週試點方案，您會願意成為我們的早期種子合作夥伴，或推薦一位負責此業務的主管跟我們進一步深聊嗎？",
+  op:{h:"GROWTH 銷售成長循環：讓企業策略轉化為可複製的業績引擎",tag:"告別「上課很熱血、下課沒改變」的單點技巧培訓，打造從策略到業績的完整執行閉環",
+   wh:"為什麼多數銷售培訓無法帶來業績成長？",
+   why:"盤點市場上 20 家主流銷售培訓機構，銷售流程、顧問式銷售、客戶開發、談判與關鍵客戶管理這五大第一線業務主題，平均約有 79% 的機構提及；策略規劃、主管教練與管線預測三項平均僅約 43%。企業成長卡關的真正原因往往不是業務不懂話術，而是「公司策略沒有轉化為日常動作」、「主管缺乏帶教工具」，以及「成功經驗只留在少數王牌身上」。",
+   sol:"GROWTH 六大階段銷售執行循環",si:"我們提供「診斷 ＋ 培訓 ＋ 陪跑」的顧問整合服務，透過六個步驟建立團隊的規模化成長能力：",
+   st:["訪談高層與一線，盤點客群與流程，產出《業績瓶頸診斷與優先改善清單》。","定義理想客戶（ICP）、價值主張與關鍵行為，建立《管線與客戶管理規範》。","導入企業真實商機進行提問、提案與談判演練，產出《商機行動計畫》。","建立主管 1-on-1 教練與商機檢視節奏，提供《行為觀察表》與《回饋指引》。","雙軌監控「領先行為指標」與「滯後營收結果」，提早預判並修正執行偏差。","複盤成敗案例，將驗證有效的打法沉澱為全團隊可複製的《標準銷售手冊》。"],
+   df:[["先診斷再介入","對症下藥，解決市場、流程或管理斷點，而非盲目上技巧課。"],["業務與主管雙軌賦能","同一套語言教業務打仗、教主管帶兵，確保課後行為持續發生。"],["只練真實商機","拿眼前的真實客戶與競爭情境演練，上完課隔天就能直接執行。"],["行為與業績雙指標驗證","不只看落後的營收，更追蹤關鍵銷售行為的改變幅度。"]],
+   pil:"無需一次全面更動組織。建議選定單一銷售團隊或特定產品線，聚焦解決一個核心瓶頸（如新客開發或轉換率提升），透過雙週敏捷覆盤驗證投資報酬率（ROI）後，再全面推廣至全公司。"}},
+ ascend:{aud:"外商／科技業高層、營運長（COO）、人資長（HRD）、業務賦能主管（Sales Enablement）（重視現代管理體系、組織對焦與數據化賦能）",goal:"驗證企業在「跨層級戰略對焦」、「主管教練賦能」及「建立系統化銷售體系」的需求強度與導入條件。",
+  open:"感謝您撥冗交流。我們正在建構一套結合『銷售賦能（Sales Enablement）』與『主管教練機制』的組織躍升方案，想借重您的管理經驗，了解目前公司在提升銷售團隊戰力時面臨的真實挑戰。",
+  g:[["一、組織對焦與體系痛點","10 分鐘",["當公司調整產品定位或聚焦新的目標客群（ICP）時，您觀察業務團隊需要多久才能真正調整好打法並反映在管線（Pipeline）上？","在貴公司的管理體系中，一線業務主管（Frontline Sales Managers）目前花多少比例的時間在「追數字／救火」，又有多少時間在「系統化教練（Coaching）」？他們缺少什麼工具？","目前公司在訓練新進業務或推廣新打法時，是否有標準化的銷售手冊（Playbook）與行為觀察標準？"]],
+     ["二、預算歸屬與價值評估","8 分鐘",["過去採購外部銷售培訓或顧問服務時，內部評估是否成功的關鍵指標（KPI）通常是什麼？","如果有一套方案能將「高層戰略對焦、一線實戰演練、主管教練賦能」整合在同一個 8～12 週的專案中，在貴公司這會歸屬於 HR／L&D 的人才發展預算，還是業務部門的 Sales Enablement／營運預算？"]],
+     ["三、試點合作（Pilot）與數據可行性","10 分鐘",["若我們選定一個 BU 或產品線進行 8～12 週的敏捷試點，包含每兩週一次的數據與商機覆盤，您認為在主管與業務的時間投入上，什麼樣的節奏是組織最能接受的？","在追蹤試點成效時，貴公司目前的 CRM 系統或業務報表，能否支援追蹤階段轉換率、合格商機數等領先指標（Leading Indicators）？"]]],
+  close:"非常感謝您的洞察。如果我們整理出一份針對貴司情境的 ASCEND 敏捷試點架構，是否方便邀請您與業務部門負責人一起花 20 分鐘檢視可行性？",
+  op:{h:"ASCEND 營收躍升循環：建構高績效銷售組織的系統化賦能架構",tag:"打通「高層戰略 → 主管教練 → 一線執行」的傳導斷點，實現組織能力的階梯式躍升",
+   wh:"現代 B2B 銷售組織面臨的隱形斷層",
+   why:"根據對 20 家主流培訓機構的盤點，市場資源高度集中於單點銷售技巧，卻嚴重缺乏「戰略對焦、主管教練與管線預測」的系統整合。這導致企業常陷入「戰略方向清晰，但一線執行走樣；業務上過許多課，但主管不知如何日常帶教」的組織內耗。",
+   sol:"ASCEND 六大階段營收躍升循環",si:"我們提供系統化的「銷售賦能與顧問整合服務」，透過六個步驟驅動組織戰力全面升級：",
+   st:["訪談高層與一線，診斷瓶頸並對焦成長優先順序，產出《業績瓶頸診斷與優先改善清單》。","定義理想客戶輪廓（ICP）、價值主張與標準銷售階段，建構《管線與客戶管理規範》。","導入企業真實商機進行高強度實戰鍛鍊，產出可直接執行的《商機行動計畫》。","賦能一線主管建立 1-on-1 教練與週會節奏，提供《行為觀察表》、《提問框架》與《回饋指引》。","同步追蹤「領先行為指標」與「滯後營收指標」，在執行過程中即時導航修正偏差。","複盤成敗案例，將驗證有效的最佳實務部署為全組織可複製的《標準銷售手冊》。"],
+   df:[["先戰略對焦，再精準介入","釐清卡點在客群定位、價值主張或管理盲區，確保資源投在刀口上。"],["業務與主管雙軌賦能","統一組織作戰語言，賦能主管承接課後行為強化，消除培訓折舊率。"],["真實商機高強度鍛鍊","拒絕紙上談兵，以真實客戶與競爭情境演練，直接推進眼前商機。"],["領先指標即時導航","透過行為數據變化預判營收趨勢，讓管理從「事後檢討」轉向「事前預警」。"]],
+   pil:"建議選定單一事業部（BU）或特定產品線，鎖定單一核心瓶頸（如商機轉換或新客開發）進行 8–12 週試點。透過雙週敏捷覆盤驗證 ROI 與組織適配度後，再規模化部署至全團隊。"}},
+ closed:{aud:"業務副總（VP of Sales）、業務總監、業務部協理（重視實戰成交率、商機推進速度、管線管理與團隊執行力）",goal:"驗證業務主管對「真實商機推進卡關」、「課後督導落地」及「提升階段轉換率」的迫切需求與付費意願。",
+  open:"感謝您撥冗交流。我們正在設計一套專門幫業務團隊打通『從打法到成交閉環』的實戰陪跑方案，今天想直接請教您在帶團隊衝業績時，最真實的現場痛點。",
+  g:[["一、商機推進與督導痛點","10 分鐘",["看著團隊目前的銷售管線（Pipeline），商機最常卡在哪一個階段動彈不得？（例如：約不到關鍵決策者、提案後石沉大海，還是最後議價階段被砍價？）","您在帶底下的業務經理或組長時，他們在開週會或做 1-on-1 商機檢視（Deal Review）時，最常遇到的問題是什麼？（例如：只會問「這單什麼時候會簽」，卻給不出具體的推進建議？）","過去派業務去上銷售技巧課，您覺得最常出現的「學用落差」是什麼？"]],
+     ["二、預算歸屬與付費意願","8 分鐘",["如果有一套實戰專案，直接拿你們手上的「真實大單」在課堂上拆解演練，並給業務主管一套「商機檢視與督導工具」，幫團隊把轉換率拉起來，您會願意動用業務部門的預算來推動嗎？還是需要跟 HR 一起申請？","「陌生開發進單量不足」、「商機推進太慢／掉單率高」、「舊客加購／續約率低」，這三個問題哪一個最讓您頭痛？"]],
+     ["三、試點合作（Pilot）與數據可行性","10 分鐘",["如果我們挑一組 6～10 人的業務團隊，用 8～12 週的時間集中火力解決上述那個痛點，每兩週檢視一次商機推進進度，您覺得業務團隊最需要克服的執行阻力是什麼？","試點期間我們需要追蹤業務的關鍵動作（如有效拜訪、提案數）與階段轉換率，目前團隊的商機進度表（CRM 或 Excel）記錄的完整度如何？是否方便用於前後對比？"]]],
+  close:"謝謝您這麼直接的回饋！我們會根據這些實戰需求微調方案，下週整理出一份 8 週試點作戰計畫後，方便再跟您請教 15 分鐘嗎？",
+  op:{h:"CLOSED 成交閉環：讓業務打法在第一線真正轉化為業績成交",tag:"拒絕紙上談兵的技巧課！透過「真實商機演練 ＋ 主管督導閉環」，直接拉升團隊轉換率",
+   wh:"為什麼業務上了很多課，商機還是卡在半路？",
+   why:"盤點 20 家主流培訓機構，市場上充滿了教溝通、教談判的單點技巧課。但業務主管最清楚：「上課聽得懂，回到客戶面前卻做不出來；課後主管沒時間盯，兩週後大家又回到舊習慣。」缺乏管理閉環，再好的策略與技巧都無法轉化為最終的 Closed-Won（成交）。",
+   sol:"CLOSED 六大階段成交閉環",si:"我們提供「實戰演練 ＋ 主管陪跑」的顧問整合服務，透過六個步驟打造可執行、可追蹤的成交閉環：",
+   st:["訪談高層與一線，診斷瓶頸究竟在客群、流程還是技巧，產出《業績瓶頸診斷與優先改善清單》。","定義理想客戶（ICP）、價值主張與標準推進步驟，建立《管線（Pipeline）與客戶管理規範》。","直接拿團隊手上的「真實商機」進行開發、提問、提案與談判演練，產出《商機行動計畫》。","建立主管 1-on-1 教練與商機檢視節奏，提供《行為觀察表》、《提問框架》與《回饋指引》。","雙軌追蹤「領先行為指標」與「階段轉換率／成交週期」，即時驗證訓練成效。","定期複盤成敗商機，微調打法並將王牌經驗沉澱為全團隊可複製的《標準銷售手冊》。"],
+   df:[["先釐清卡點，再精準介入","找準掉單與卡關的真正原因，對症下藥，不浪費時間上無效課程。"],["業務與主管雙軌賦能","教業務如何推進商機，同時教主管如何做高品質的 Deal Review 與督導。"],["100% 演練真實商機","不練虛擬案例，直接拆解業務眼前的真實客戶，課堂產出隔天直接上戰場。"],["緊盯行為與轉換率","不只等月底看業績，每週追蹤關鍵推進動作，提早救回可能流失的商機。"]],
+   pil:"建議先挑選一組業務團隊或單一產品線，鎖定最痛的單一瓶頸（如商機轉換率低或新客開發卡關）進行 8–12 週實戰試點。透過雙週敏捷覆盤看見轉換率提升後，再全面複製到全公司。"}}
+};
+var ivDone={};
+function setKey(k){key=k;buildRing();go(cur);fx()}
+function baseNote(id,what){document.getElementById(id).innerHTML='<p>基礎模型是三種命名方案共同的骨架，'+what+'依目標受眾而不同，請選擇一個版本查看：</p><p><button type="button" class="btn" data-pick="growth">GROWTH 版</button> <button type="button" class="btn" data-pick="ascend">ASCEND 版</button> <button type="button" class="btn" data-pick="closed">CLOSED 版</button></p>';
+ document.querySelectorAll('#'+id+' [data-pick]').forEach(function(b){b.onclick=function(){setKey(b.dataset.pick)}})}
+var BASENOTE='（基礎模型是共同骨架。訪談大綱與一頁式提案依受眾而不同，請切換到 GROWTH、ASCEND 或 CLOSED 版本再複製。）';
+function renderInterview(){if(key==='base'){document.getElementById('ivTitle').textContent='企業決策者產品驗證訪談大綱｜基礎模型';document.getElementById('ivSub').textContent='';baseNote('iv','訪談大綱的提問切角');return}
+ var y=Y[key],h='',n=0;
+ document.getElementById('ivTitle').textContent='企業決策者產品驗證訪談大綱｜'+schemes[key].id+' 版';
+ document.getElementById('ivSub').textContent='目標受眾：'+y.aud;
+ h+='<div class="iv-meta"><div><b>訪談目標</b>'+y.goal+'</div><div><b>建議時間</b>約 30 分鐘（破冰 2 ＋ 三大主題 10／8／10 ＋ 結尾 2）</div></div>';
+ h+='<div class="say"><b>開場破冰（2 分鐘）</b>「'+y.open+'」</div>';
+ y.g.forEach(function(g){h+='<div class="grp"><h4>'+g[0]+'<span>'+g[1]+'</span></h4><ul class="qs">';
+  g[2].forEach(function(q){n++;var id=key+n;h+='<li data-id="'+id+'" class="'+(ivDone[id]?'done':'')+'" tabindex="0" role="checkbox" aria-checked="'+(!!ivDone[id])+'"><span class="qn">'+n+'</span><span>'+q+'</span></li>'});
+  h+='</ul></div>'});
+ h+='<div class="say" style="margin-top:22px"><b>結尾確認（2 分鐘）</b>「'+y.close+'」</div>';
+ var box=document.getElementById('iv');box.innerHTML=h;
+ box.querySelectorAll('.qs li').forEach(function(li){
+  function t(){var id=li.dataset.id;ivDone[id]=!ivDone[id];li.classList.toggle('done',!!ivDone[id]);li.setAttribute('aria-checked',String(!!ivDone[id]))}
+  li.onclick=t;li.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+ document.getElementById('ivFb').style.display='none'}
+function renderOne(){if(key==='base'){document.getElementById('opTitle').textContent='一頁式商業提案簡介｜基礎模型';document.getElementById('opSub').textContent='';baseNote('op','一頁式提案的商業文案');return}
+ var o=Y[key].op,sc=schemes[key],h='';
+ document.getElementById('opTitle').textContent='一頁式商業提案簡介｜'+sc.id+' 版';
+ document.getElementById('opSub').textContent='目標受眾：'+Y[key].aud;
+ h+='<h3 class="ttl">'+o.h+'</h3><p class="tag2">'+o.tag+'</p><h4>'+o.wh+'</h4><p>'+o.why+'</p><h4>我們的解方：'+o.sol+'</h4><p>'+o.si+'</p><div class="st6">';
+ sc.st.forEach(function(r,i){h+='<div><span class="L">'+r[1].charAt(0)+'</span><p style="margin:0"><b>'+r[0]+'（'+r[1]+'）</b><span>'+o.st[i]+'</span></p></div>'});
+ h+='</div><h4>我們與傳統培訓的四大差異</h4><ul>';
+ o.df.forEach(function(d){h+='<li><b>'+d[0]+'：</b>'+d[1]+'</li>'});
+ h+='</ul><h4>敏捷導入模式：8–12 週小型試點（Pilot）</h4><p class="pil">'+o.pil+'</p>';
+ document.getElementById('op').innerHTML=h;document.getElementById('opFb').style.display='none';document.getElementById('opMsg').textContent=''}
+function mdIv(k){if(k==='base')return BASENOTE;var y=Y[k],m='# '+schemes[k].id+' 版：企業決策者產品驗證訪談大綱\n\n> **目標受眾：** '+y.aud+'\n\n**訪談目標：** '+y.goal+'\n\n**開場破冰（2 分鐘）**\n\n「'+y.open+'」\n\n',n=0;
+ y.g.forEach(function(g){m+='**'+g[0]+'（'+g[1]+'）**\n\n';g[2].forEach(function(q){n++;m+=n+'. '+q+'\n'});m+='\n'});
+ return m+'**結尾確認（2 分鐘）**\n\n「'+y.close+'」\n'}
+function mdOne(k){if(k==='base')return BASENOTE;var o=Y[k].op,sc=schemes[k],m='# '+o.h+'\n\n**'+o.tag+'**\n\n#### '+o.wh+'\n\n'+o.why+'\n\n#### 我們的解方：'+o.sol+'\n\n'+o.si+'\n\n';
+ sc.st.forEach(function(r,i){m+=(i+1)+'. **'+r[1].charAt(0)+'｜'+r[0]+'（'+r[1]+'）：** '+o.st[i]+'\n'});
+ m+='\n#### 我們與傳統培訓的四大差異\n\n';o.df.forEach(function(d){m+='* **'+d[0]+'：** '+d[1]+'\n'});
+ return m+'\n#### 敏捷導入模式：8–12 週小型試點（Pilot）\n\n'+o.pil+'\n'}
+function bindCopy(btn,msgId,fbId,taId,fn,label){document.getElementById(btn).onclick=function(){
+ var t=fn(key),msg=document.getElementById(msgId),fb=document.getElementById(fbId),ta=document.getElementById(taId);
+ function manual(){ta.value=t;fb.style.display='block';ta.focus();ta.select();msg.textContent='瀏覽器未允許自動複製，請按 Ctrl+C（Mac 為 ⌘+C）複製下方文字。'}
+ try{navigator.clipboard.writeText(t).then(function(){msg.textContent='已複製 '+schemes[key].id+' 版'+label+'。'},manual)}catch(e){manual()}}}
+bindCopy('ivCopy','ivMsg','ivFb','ivTa',mdIv,'訪談大綱');
+bindCopy('opCopy','opMsg','opFb','opTa',mdOne,'一頁式提案');
+var Z={
+ growth:{ttl:"「有機演進與複利擴張」的生態系思維",ety:"Growth 源自古英語 grōwan，本意是「植物在土壤中生根、發芽、茁壯」。它強調的不是機械式的組裝，而是「有機體的自然生長」。",
+  imp:[["拒絕「打雞血式」的短期業績","傳統銷售培訓像是在給植物「噴葉面肥」（教話術、教逼單技巧），當下看起來很綠，但根系沒長出來，風一吹就倒。選擇 GROWTH 的企業，本質上是在「改良土壤（流程與管理環境）」，讓業績成為行為改變後的自然副產品。"],["從「個人英雄」走向「組織複利」","植物的生長有季節循環（播種 → 灌溉 → 修剪 → 收割）。這代表企業不再迷信單一超級業務（Top Sales）的爆發力，而是追求一種可預測、可複製的「複利引擎」——今年長出的經驗（Playbook），會成為明年全團隊繼續往上長的養分。"]],
+  fit:"正處於規模化擴張期（Scale-up），或希望擺脫「業績看天吃飯、高度依賴少數王牌」的企業。",
+  mf:"多數銷售培訓像是在給植物噴葉面肥，上完課業務很熱血，但只要根系沒長出來，風一吹業績就倒。我們將這套方法命名為 GROWTH，因為我們相信真正的業績成長，來自健康的組織土壤，而非單點話術的刺激。透過『局勢診斷』改良體質、以『路徑藍圖』與『帶教深耕』持續灌溉，我們協助企業擺脫對少數超級業務的依賴，把個人經驗轉化為全團隊可複製的組織複利引擎。",
+  mfa:"適合面向 CEO、創辦人或重視長期規模化擴張的企業"},
+ ascend:{ttl:"「克服重力與結構升級」的工程學思維",ety:"Ascend 源自拉丁語 ascendere（ad- 向上 + scandere 攀爬），意指「抗衡地心引力、沿著階梯或軌道穩步攀升」。它帶有強烈的「位階轉換（Level-up）」與「動力學」色彩。",
+  imp:[["銷售是一場「抗拒組織慣性」的工程","任何銷售團隊都有向下的「地心引力」——也就是業務的舊習慣、舒適圈與慣性惰性（例如只敢找熟客、習慣直接報價）。ASCEND 承認人性有惰性，因此必須透過嚴密的「推進系統（戰略對焦、體系建構、教練賦能）」，提供持續的向上推力，才能讓組織脫離原本的軌道，進入下一個營收量級。"],["重視「結構高度」而非單純「速度」","攀升講究的是「步步為營、建立基地營（Base Camp）」。這意味著企業看重的是管理體系的成熟度——高層、中階主管與一線業務必須在同一條垂直軸線上對齊（Align），確保每一層的力氣都往同一個方向使。"]],
+  fit:"正面臨轉型陣痛期（例如：從賣單一產品轉向賣解決方案、從中小企業市場轉攻大型企業客戶），需要全面升級作戰體系的組織。",
+  mf:"銷售團隊的轉型，本質上是一場抗衡地心引力的工程——這股引力，就是業務根深蒂固的舊習慣與舒適圈。我們將這套方法命名為 ASCEND（躍升），因為組織要突破營收天花板，不能只靠一線業務單打獨鬥，而需要一套精密的推進系統。從高層的『戰略對焦』、中階主管的『教練賦能』，到一線的『情境演練』，我們為組織建立穩固的階梯，讓每一次能力的升級，都精準轉化為下一個營收量級的結構性躍遷。",
+  mfa:"適合面向外商、科技業或正在經歷轉型陣痛的企業"},
+ closed:{ttl:"「因果鎖定與零漏損」的控管思維",ety:"Closed 源自拉丁語 claudere（關閉、封存）。在商業與銷售領域，它具備極為罕見的雙重神聖意涵：第一層是銷售的終極勝利「Closed-Won（贏單成交）」；第二層是控制論中的「Closed-Loop（閉環系統）」。",
+  imp:[["消滅「有動作、無結果」的組織漏損","許多企業的銷售管理是「開環（Open-loop）」的——策略發出去了、課也上了，但後面沒有回饋機制，導致商機在管線中無聲無息地流失。CLOSED 代表企業對「執行紀律與確定性」的極致追求：從前端開發到後端督導，每一個環節都必須首尾相連、嚴絲合縫，不允許出現「只開花不結果」的執行黑洞。"],["一切管理動作都必須為「成交」服務","選擇這個字，代表企業極度務實且結果導向。不管是診斷、設計還是主管督導，都不是為了做漂亮的管理報表，而是為了直接推進眼前的真實商機，把不確定性降到最低，將潛在價值牢牢鎖進合約裡。"]],
+  fit:"面臨激烈市場競爭、管線轉換率低落、或業務執行力渙散，急需在短期內整頓紀律、拉高成交確定性的實戰型企業。",
+  mf:"多數企業的銷售管理是『開環』的：策略往下發了、技巧課也上了，但後面缺乏監督與回饋，導致商機在管線中無聲流失。我們將這套方法命名為 CLOSED，它代表銷售領域最神聖的兩個詞——『Closed-Loop（管理閉環）』與『Closed-Won（贏單成交）』。我們拒絕紙上談兵，從『卡點釐清』到『主管督導』，將每一個管理動作首尾相連，消滅執行黑洞，讓團隊的每一次努力都精準鎖定最終的成交確定性。",
+  mfa:"適合面向業務副總、業務總監或追求高執行紀律的實戰團隊"}
+};
+var ZT=[["growth","GROWTH","生態系（農場）","業績是健康土壤與標準流程的自然果實。","長期複利（從 1 到 N 的規模複製）"],["ascend","ASCEND","動力學（火箭）","必須用嚴密體系與教練推力，克服團隊的舊習慣慣性。","結構升級（跨層級對焦與能力躍遷）"],["closed","CLOSED","控制論（精密儀器）","杜絕管理黑洞，讓每一個銷售動作都精準鎖定最終成交。","紀律與轉換（消除漏損、提升贏單率）"]];
+function mapTable(){var t='<table><thead><tr><th>階段</th><th>基礎模型</th><th>GROWTH</th><th>ASCEND</th><th>CLOSED</th></tr></thead><tbody>';
+ for(var i=0;i<6;i++){t+='<tr><td><b>'+(i+1)+'</b></td>';['base','growth','ascend','closed'].forEach(function(k){var r=schemes[k].st[i];t+='<td><b>'+r[0]+'</b><br><span style="color:var(--muted);font-size:13px">'+r[1]+'</span></td>'});t+='</tr>'}
+ return t+'</tbody></table>'}
+function renderPhil(){if(key==='base'){document.getElementById('phTitle').textContent='命名哲學｜基礎模型';
+ document.getElementById('ph').innerHTML='<div class="box" style="grid-column:1/-1"><h3>基礎模型　共同的骨架</h3><p class="ety">「定向—設計—演練—帶教—檢核—調整」六個階段保持不變，三種命名方案只改變名稱與隱喻：GROWTH 偏長期複利、ASCEND 偏結構升級、CLOSED 偏紀律與轉換。</p></div>';
+ document.getElementById('phCmp').innerHTML=mapTable();
+ document.getElementById('phTip').textContent='選擇上方任一命名方案，可查看該單字的語源、隱喻與簡報開場哲學宣言。';
+ document.getElementById('phFb').style.display='none';document.getElementById('phMsg').textContent='';return}
+ var z=Z[key],id=schemes[key].id,h='';
+ document.getElementById('phTitle').textContent='命名哲學｜'+id;
+ h+='<div class="box"><h3>'+id+'　'+z.ttl+'</h3><p class="ety">'+z.ety+'</p><h4>對企業銷售的深層意涵</h4>';
+ z.imp.forEach(function(i){h+='<p><b>'+i[0]+'：</b>'+i[1]+'</p>'});
+ h+='<h4>適合的企業狀態</h4><p>'+z.fit+'</p></div>';
+ h+='<div class="manifesto"><small>簡報開場哲學宣言（'+z.mfa+'）</small><p>「'+z.mf+'」</p></div>';
+ document.getElementById('ph').innerHTML=h;
+ var t='<table><thead><tr><th>核心單字</th><th>隱喻原型</th><th>企業對銷售的核心信仰</th><th>管理重心偏向</th></tr></thead><tbody>';
+ ZT.forEach(function(r){t+='<tr'+(r[0]===key?' class="on"':'')+'><td><b>'+r[1]+'</b></td><td><b>'+r[2]+'</b></td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>'});
+ document.getElementById('phCmp').innerHTML=t+'</tbody></table>';
+ document.getElementById('phTip').textContent='運用建議：與企業決策者對話時，可把這層字義解析當成破冰金句。例如對重視轉型的 CEO 說：「我們之所以把這套方法命名為 ASCEND，是因為銷售轉型就像抗衡地心引力……」，讓對話從賣課程拉升到組織治理的高度。';
+ document.getElementById('phFb').style.display='none';document.getElementById('phMsg').textContent=''}
+function mdPh(k){if(k==='base'){var q='# 基礎模型與三種命名對照\n\n| 階段 | 基礎模型 | GROWTH | ASCEND | CLOSED |\n| --- | --- | --- | --- | --- |\n';for(var i=0;i<6;i++){q+='| '+(i+1)+' |';['base','growth','ascend','closed'].forEach(function(c){var r=schemes[c].st[i];q+=' '+r[0]+'（'+r[1]+'） |'});q+='\n'}return q}
+ var z=Z[k],id=schemes[k].id,m='# 命名哲學：'+id+'　'+z.ttl+'\n\n'+z.ety+'\n\n**對企業銷售的深層意涵：**\n\n';
+ z.imp.forEach(function(i){m+='* **'+i[0]+'：** '+i[1]+'\n'});
+ m+='\n**適合的企業狀態：** '+z.fit+'\n\n## 簡報開場哲學宣言（'+z.mfa+'）\n\n> 「'+z.mf+'」\n\n## 三種字義背後的企業治理哲學\n\n| 核心單字 | 隱喻原型 | 企業對銷售的核心信仰 | 管理重心偏向 |\n| --- | --- | --- | --- |\n';
+ ZT.forEach(function(r){m+='| **'+r[1]+'** | **'+r[2]+'** | '+r[3]+' | '+r[4]+' |\n'});return m}
+bindCopy('phCopy','phMsg','phFb','phTa',mdPh,'命名哲學與開場宣言');
+function renderAll(){renderDiffs();renderPilot();renderPhil();renderProposal();renderInterview();renderOne()}
+var topics=[
+ ["銷售流程與核心銷售技巧","建立銷售步驟、依循方法與基本功",20,"front"],
+ ["顧問式／需求導向銷售","理解客戶需求、以價值或解決方案銷售",17,"front"],
+ ["客戶開發與商機開拓","陌生開發、尋找潛在客戶、建立商機",15,"front"],
+ ["談判、異議處理與促成交易","",14,"front"],
+ ["客戶關係與關鍵客戶管理","維繫客戶、續購、深耕或擴大既有客戶",13,"front"],
+ ["銷售主管管理與團隊績效","目標、激勵、績效或團隊管理",12,"mid"],
+ ["銷售教練與人員培育","主管如何帶教、回饋和強化業務能力",10,"gap"],
+ ["銷售計畫與策略規劃","銷售計畫、區域規劃、客戶或商機策略",9,"gap"],
+ ["簡報、提案與價值溝通","",8,"mid"],
+ ["銷售管線、商機追蹤與預測管理","",7,"gap"]
+];
+var bw=document.getElementById('bars');
+topics.forEach(function(t,i){var d=document.createElement('div');d.className='bar'+(t[3]==='gap'?' gap':'');d.dataset.g=t[3];
+ var pct=Math.round(t[2]/20*100);
+ d.innerHTML='<div class="rk">'+(i+1)+'</div><div class="nm"><b>'+t[0]+'</b>'+(t[1]?'<span>'+t[1]+'</span>':'')+'</div><div class="tr" role="img" aria-label="'+t[2]+' 家，占 20 家的 '+pct+'%"><i data-w="'+pct+'"></i></div><div class="v">'+(t[2]===20?'20':'約 '+t[2])+' 家<small>'+pct+'%</small></div>';
+ bw.appendChild(d)});
+requestAnimationFrame(function(){setTimeout(function(){bw.querySelectorAll('i').forEach(function(x){x.style.width=x.dataset.w+'%'})},60)});
+document.querySelectorAll('#filter button').forEach(function(b){b.onclick=function(){
+ var f=b.dataset.f;
+ document.querySelectorAll('#filter button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+ bw.querySelectorAll('.bar').forEach(function(r){var g=r.dataset.g;r.classList.toggle('dim',f==='front'?g!=='front':f==='gap'?g!=='gap':false)})}});
+buildRing();go(0);
+})();
+</script>
+</body>
+</html>
