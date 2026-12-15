@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>銷售旅程 v1.0</title>
-<meta name="app-version" content="1.0">
+<title>銷售旅程 v1.1</title>
+<meta name="app-version" content="1.1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f7f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="銷售旅程">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="互動式網頁，說明企業如何把策略轉成業務日常行動的六階段銷售成長方法。可點選循環圖查看各階段、切換 8 週或 12 週試點節奏，並查看 20 家銷售培訓網站的十大主題重複度長條圖。類似方法論簡報或培訓服務提案頁。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +65,7 @@ button{font-family:inherit}
 </style>
 
 <header class="hero"><div class="wrap">
-  <p class="eyebrow">企業銷售成長方法　｜　銷售旅程 v1.0</p>
+  <p class="eyebrow">企業銷售成長方法　｜　銷售旅程 v1.1</p>
   <h1>銷售轉型旅程</h1>
   <p class="lead">核心不是再加一門技巧課，而是讓企業把策略轉成業務的日常行動，由主管持續教練，再用數據檢視效果。</p>
   <ul class="chips">
@@ -362,7 +369,7 @@ button{font-family:inherit}
   <p class="note">目前此方法論仍處於待驗證的產品假設階段。在投入大規模課程開發前，建議優先訪談 3 至 5 家目標企業的決策者（如業務副總、創辦人或 HRD），聚焦確認三件事：① 誰掌握這筆預算？ ② 他們最願意為哪一個業績瓶頸付費？ ③ 企業內部是否願意開放試點前後的銷售數據供成效追蹤？</p>
 </div></section>
 </main>
-<footer style="padding:28px 0 56px"><div class="wrap small">銷售旅程 v1.0　作者：Roger Wang　｜　資料來源：20 家銷售培訓機構網站公開課程與服務頁之人工整理（含 RAIN Group、CPC、黎明管理顧問）。</div></footer>
+<footer style="padding:28px 0 56px"><div class="wrap small">銷售旅程 v1.1　作者：Roger Wang　｜　資料來源：20 家銷售培訓機構網站公開課程與服務頁之人工整理（含 RAIN Group、CPC、黎明管理顧問）。</div></footer>
 
 <script>
 (function(){
@@ -713,5 +720,6 @@ document.querySelectorAll('#filter button').forEach(function(b){b.onclick=functi
 buildRing();go(0);
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>

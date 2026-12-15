@@ -3,7 +3,12 @@
 網址：https://www.wiseshare.com.tw/sales_journey
 
 版本號規則：`主版本.次版本`。新增功能或內容調整升次版本（v1.1、v1.2），大改版升主版本（v2.0）；只修版面或錯誤時加修正號（v1.0.1）。
-每次更新請同步修改 `index.html` 內三處版本標示（`<title>`、頁首標籤、頁尾）與 `<meta name="app-version">`，並在此檔最上方新增一筆紀錄。
+每次更新請同步修改 `index.html` 內三處版本標示（`<title>`、頁首標籤、頁尾）、`<meta name="app-version">`、`sw.js` 的 `VERSION`，並在此檔最上方新增一筆紀錄。
+
+## v1.1（2026-12-15）
+
+- 新增 PWA 安裝版：加入 `manifest.webmanifest`、`sw.js` 與圖示（192、512、maskable 512、apple-touch-icon），可加入手機主畫面或電腦安裝，離線時可開啟已瀏覽過的內容。
+- 頁面為先連線取得最新版、離線改用快取；更新版本時 `sw.js` 的 `VERSION` 會讓舊快取自動清除。
 
 ## v1.0（2026-12-15）
 
