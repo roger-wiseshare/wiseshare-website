@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>客戶關係與關鍵客戶管理（CRM &amp; KAM）戰略與實戰白皮書 crm_kam v1.0</title>
-  <meta name="app-version" content="1.0" />
+  <title>客戶關係與關鍵客戶管理（CRM &amp; KAM）戰略與實戰白皮書 crm_kam v1.1</title>
+  <meta name="app-version" content="1.1" />
   <meta name="author" content="Roger Wang" />
-  <meta name="description" content="B2B 大客戶經營完整方法論：CRM 與 KAM 差異、客戶分級計算器、決策鏈權力地圖、人際關係四層次與四同心法、製造業跨國五廠實戰、組織與指標。crm_kam v1.0" />
+  <meta name="description" content="B2B 大客戶經營完整方法論：CRM 與 KAM 差異、客戶分級計算器、決策鏈權力地圖、人際關係四層次與四同心法、製造業跨國五廠實戰、組織與指標。crm_kam v1.1" />
   <meta name="theme-color" content="#0B1733" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="CRM·KAM" />
@@ -19,6 +20,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    /* 在畫面繪製前套用已儲存的設定，避免閃爍；預設：深色、標準字級 */
+    (function(){
+      var t='dark', f='1';
+      try { var s=JSON.parse(localStorage.getItem('crm_kam_settings')||'{}');
+        if(['dark','light','sepia'].indexOf(s.theme)>-1) t=s.theme;
+        if(['0','1','2','3'].indexOf(String(s.fs))>-1) f=String(s.fs); } catch(e){}
+      var r=document.documentElement; r.setAttribute('data-theme',t); r.setAttribute('data-fs',f);
+    })();
+  </script>
   <style>
     body {
       font-family: 'Noto Sans TC', 'Inter', 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
@@ -72,6 +83,70 @@
     @keyframes gateflash { 0% { background-color: #fecdd3; } 100% { background-color: transparent; } }
     @media (prefers-reduced-motion: reduce) { .gate-fail { animation: none; } html { scroll-behavior: auto !important; } }
     /* Print Friendly Rules */
+    /* ===== v1.1 主題與字級 ===== */
+    html { font-size: 16px; }
+    html[data-fs="0"] { font-size: 14px; }
+    html[data-fs="2"] { font-size: 18px; }
+    html[data-fs="3"] { font-size: 20px; }
+    .text-\[11px\] { font-size: 0.6875rem; }
+    .text-\[10px\] { font-size: 0.625rem; }
+    body, header, footer, .bg-white, input { transition: background-color .2s, color .2s; }
+    .set-opt { display:flex; align-items:center; justify-content:center; gap:.4rem; padding:.45rem .3rem; border-radius:.6rem; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#E2E8F0; font-weight:600; font-size:.8rem; cursor:pointer; }
+    .set-opt:hover { background:rgba(255,255,255,.14); }
+    .set-opt[aria-pressed="true"] { background:#F59E0B; color:#070E1E; border-color:#F59E0B; font-weight:800; }
+    .set-sw { width:.9rem; height:.9rem; border-radius:999px; border:2px solid; display:inline-block; }
+
+    /* 深色 */
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="dark"] body { background-color:#060C1B; color:#CBD5E1; }
+    html[data-theme="dark"] .bg-white { background-color:#0F1A33; }
+    html[data-theme="dark"] .bg-slate-50, html[data-theme="dark"] .bg-slate-50\/80 { background-color:#0C1630; }
+    html[data-theme="dark"] .bg-slate-100 { background-color:#16233F; }
+    html[data-theme="dark"] .bg-slate-200 { background-color:#22335A; }
+    html[data-theme="dark"] .bg-slate-300 { background-color:#33466F; }
+    html[data-theme="dark"] .bg-amber-50, html[data-theme="dark"] .bg-amber-50\/30, html[data-theme="dark"] .bg-amber-50\/60, html[data-theme="dark"] .bg-amber-50\/70 { background-color:rgba(245,158,11,.10); }
+    html[data-theme="dark"] .bg-amber-100 { background-color:rgba(245,158,11,.20); }
+    html[data-theme="dark"] .bg-rose-50, html[data-theme="dark"] .bg-rose-50\/30 { background-color:rgba(244,63,94,.10); }
+    html[data-theme="dark"] .bg-rose-100 { background-color:rgba(244,63,94,.20); }
+    html[data-theme="dark"] .bg-blue-50, html[data-theme="dark"] .bg-blue-50\/20, html[data-theme="dark"] .bg-blue-50\/70 { background-color:rgba(59,130,246,.10); }
+    html[data-theme="dark"] .bg-blue-100 { background-color:rgba(59,130,246,.20); }
+    html[data-theme="dark"] .bg-emerald-50 { background-color:rgba(16,185,129,.10); }
+    html[data-theme="dark"] .bg-emerald-100 { background-color:rgba(16,185,129,.20); }
+    html[data-theme="dark"] .border-slate-100, html[data-theme="dark"] .border-slate-200, html[data-theme="dark"] .border-slate-200\/80, html[data-theme="dark"] .border-slate-200\/90, html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), html[data-theme="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color:#22335A; }
+    html[data-theme="dark"] .border-amber-200, html[data-theme="dark"] .border-amber-200\/70 { border-color:rgba(245,158,11,.35); }
+    html[data-theme="dark"] .border-rose-200 { border-color:rgba(244,63,94,.35); }
+    html[data-theme="dark"] .border-blue-200 { border-color:rgba(59,130,246,.35); }
+    html[data-theme="dark"] .border-emerald-200 { border-color:rgba(16,185,129,.35); }
+    html[data-theme="dark"] .text-navy-900, html[data-theme="dark"] .text-navy-800, html[data-theme="dark"] .text-navy-700 { color:#F1F5F9; }
+    html[data-theme="dark"] .text-slate-900, html[data-theme="dark"] .text-slate-800, html[data-theme="dark"] .text-slate-700 { color:#E2E8F0; }
+    html[data-theme="dark"] .text-slate-600 { color:#CBD5E1; }
+    html[data-theme="dark"] .text-slate-500, html[data-theme="dark"] .text-slate-400 { color:#94A3B8; }
+    html[data-theme="dark"] .text-amber-600, html[data-theme="dark"] .text-amber-700 { color:#FBBF24; }
+    html[data-theme="dark"] .text-amber-800, html[data-theme="dark"] .text-amber-900, html[data-theme="dark"] .text-amber-950, html[data-theme="dark"] .text-amber-950\/90, html[data-theme="dark"] .text-amber-900\/90 { color:#FDE68A; }
+    html[data-theme="dark"] .text-blue-600, html[data-theme="dark"] .text-blue-700, html[data-theme="dark"] .text-blue-900 { color:#93C5FD; }
+    html[data-theme="dark"] .text-rose-600, html[data-theme="dark"] .text-rose-700, html[data-theme="dark"] .text-rose-800, html[data-theme="dark"] .text-rose-900, html[data-theme="dark"] .text-rose-950\/90 { color:#FDA4AF; }
+    html[data-theme="dark"] .text-emerald-700, html[data-theme="dark"] .text-emerald-900 { color:#6EE7B7; }
+    html[data-theme="dark"] ::selection { background:rgba(251,191,36,.35); color:#fff; }
+    html[data-theme="dark"] ::-webkit-scrollbar-track { background:#0A1226; }
+
+    /* 護眼（暖色紙張） */
+    html[data-theme="sepia"] body { background-color:#F4EBD6; color:#3B3224; }
+    html[data-theme="sepia"] .bg-white { background-color:#FBF5E4; }
+    html[data-theme="sepia"] .bg-slate-50, html[data-theme="sepia"] .bg-slate-50\/80 { background-color:#F3E9D0; }
+    html[data-theme="sepia"] .bg-slate-100 { background-color:#EDE0C2; }
+    html[data-theme="sepia"] .bg-slate-200 { background-color:#E3D3AE; }
+    html[data-theme="sepia"] .border-slate-100, html[data-theme="sepia"] .border-slate-200, html[data-theme="sepia"] .border-slate-200\/80, html[data-theme="sepia"] .border-slate-200\/90, html[data-theme="sepia"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), html[data-theme="sepia"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color:#DCCBA3; }
+    html[data-theme="sepia"] main .text-slate-500 { color:#6B5E48; }
+    html[data-theme="sepia"] .text-slate-600, html[data-theme="sepia"] .text-slate-700 { color:#4A3F2D; }
+
+    /* 淺色／護眼：加深原本偏淡的小字（深色底的區塊不受影響） */
+    html[data-theme="light"] main .text-slate-400:not(.bg-navy-900 *, .bg-navy-950 *, [class*="from-navy"] *),
+    html[data-theme="sepia"] main .text-slate-400:not(.bg-navy-900 *, .bg-navy-950 *, [class*="from-navy"] *) { color:#5B6B82; }
+    html[data-theme="light"] main .text-amber-600:not(.bg-navy-900 *, .bg-navy-950 *, [class*="from-navy"] *),
+    html[data-theme="sepia"] main .text-amber-600:not(.bg-navy-900 *, .bg-navy-950 *, [class*="from-navy"] *),
+    html[data-theme="light"] main a.hover\:text-amber-700, html[data-theme="sepia"] main a.hover\:text-amber-700 { color:#B45309; }
+    html[data-theme="light"] .bg-white .text-slate-400, html[data-theme="sepia"] .bg-white .text-slate-400 { color:#5B6B82; }
+
     @media print {
       .no-print {
         display: none !important;
@@ -104,8 +179,8 @@
           KAM
         </div>
         <div class="truncate">
-          <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold block">Enterprise Advisory Whitepaper ・ crm_kam v1.0</span>
-          <span class="text-sm sm:text-base font-bold truncate block">客戶關係與關鍵客戶管理實戰白皮書</span>
+          <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold block">Enterprise Advisory Whitepaper ・ crm_kam v1.1</span>
+          <span class="text-sm sm:text-base font-bold truncate block">客戶關係與關鍵客戶管理實戰白皮書<span class="hidden md:inline text-xs font-medium text-slate-300 ml-2">作者：Roger Wang</span></span>
         </div>
       </div>
 
@@ -121,9 +196,35 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="install-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs sm:text-sm font-extrabold transition" title="安裝成手機或電腦 App">
-          <span>⬇ 安裝 App</span>
-        </button>
+        <div class="relative no-print" id="settings-wrap">
+          <button id="settings-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs sm:text-sm font-extrabold transition" title="設定主題顏色與字型大小">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>設定</span>
+          </button>
+          <div id="settings-panel" role="dialog" aria-label="顯示設定" class="hidden fixed left-4 right-4 top-[4.25rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[19rem] rounded-2xl bg-navy-900 border border-white/15 shadow-2xl p-4 text-left text-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-white">顯示設定</span>
+              <button type="button" id="settings-close" class="text-slate-400 hover:text-white text-lg leading-none" aria-label="關閉設定">×</button>
+            </div>
+            <div class="mt-3 text-xs font-bold text-amber-400">主題顏色</div>
+            <div class="mt-1.5 grid grid-cols-3 gap-2" role="group" aria-label="主題顏色">
+              <button type="button" class="set-opt" data-theme-opt="dark" aria-pressed="false"><span class="set-sw" style="background:#0A1226;border-color:#334155"></span>深色</button>
+              <button type="button" class="set-opt" data-theme-opt="light" aria-pressed="false"><span class="set-sw" style="background:#F8FAFC;border-color:#CBD5E1"></span>淺色</button>
+              <button type="button" class="set-opt" data-theme-opt="sepia" aria-pressed="false"><span class="set-sw" style="background:#F5ECD9;border-color:#D9C9A3"></span>護眼</button>
+            </div>
+            <div class="mt-4 text-xs font-bold text-amber-400">字型大小</div>
+            <div class="mt-1.5 grid grid-cols-4 gap-2" role="group" aria-label="字型大小">
+              <button type="button" class="set-opt" data-font-opt="0" aria-pressed="false" style="font-size:12px">小</button>
+              <button type="button" class="set-opt" data-font-opt="1" aria-pressed="false" style="font-size:14px">標準</button>
+              <button type="button" class="set-opt" data-font-opt="2" aria-pressed="false" style="font-size:16px">大</button>
+              <button type="button" class="set-opt" data-font-opt="3" aria-pressed="false" style="font-size:18px">特大</button>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-2">
+              <button type="button" id="settings-reset" class="text-xs text-slate-300 hover:text-white underline">還原預設（深色・標準）</button>
+              <button id="install-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20">⬇ 安裝 App</button>
+            </div>
+          </div>
+        </div>
         <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white border border-white/15 transition" title="列印或另存為 PDF">
           <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
@@ -161,7 +262,7 @@
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        B2B 企業戰略客戶經營完整架構・方法論・工具與實戰演練　｜　crm_kam v1.0
+        B2B 企業戰略客戶經營完整架構・方法論・工具與實戰演練　｜　crm_kam v1.1　｜　作者：Roger Wang
       </div>
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight max-w-4xl">
         客戶關係與關鍵客戶管理
@@ -2190,6 +2291,12 @@
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h3 class="font-extrabold text-navy-900">C. 版本紀錄</h3>
             <div class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            <div class="font-bold text-amber-700">crm_kam v1.1（2026-12-15）</div>
+              <ul class="mt-1.5 mb-3 space-y-1 list-disc pl-5">
+                <li>預設改為深色模式；新增「設定」按鈕，可切換主題顏色（深色、淺色、護眼）與字型大小（小、標準、大、特大），設定會記在本機。</li>
+                <li>「安裝 App」移入設定面板。列印與匯出 PDF 一律使用淺色。</li>
+                <li>頁首與頁尾標示作者：Roger Wang。</li>
+              </ul>
               <div class="font-bold text-amber-700">crm_kam v1.0（2026-12-15）定版</div>
               <ul class="mt-1.5 space-y-1 list-disc pl-5">
                 <li>全面校訂：修正計算器 88→90 分標示、案例 82 分拆解、S 級「雙高」與高營收低利潤的守門規則。</li>
@@ -2212,7 +2319,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div>
         <strong class="text-white">客戶關係與關鍵客戶管理（CRM &amp; KAM）戰略與實戰白皮書</strong>
-        <span class="block sm:inline sm:ml-2 text-slate-500">crm_kam v1.0　作者：Roger Wang　｜　企業 B2B 大客戶經營方法論、評估模型與作戰工具集</span>
+        <span class="block sm:inline sm:ml-2 text-slate-500">crm_kam v1.1　作者：Roger Wang　｜　企業 B2B 大客戶經營方法論、評估模型與作戰工具集</span>
       </div>
       <div class="flex items-center gap-4 no-print">
         <a href="#" class="text-amber-400 hover:text-amber-300 font-semibold transition">↑ 回到頂部</a>
@@ -2512,6 +2619,41 @@
     window.addEventListener('appinstalled',function(){ var b=document.getElementById('install-btn'); if(b) b.classList.add('hidden'); });
     if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}
     window.addEventListener('DOMContentLoaded',function(){ updateRoi(); updateKamCheck(); });
+
+    // 10. 設定：主題顏色與字型大小（v1.1）
+    (function(){
+      var KEY='crm_kam_settings', root=document.documentElement;
+      function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+      function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+      function cur(){ return { theme: root.getAttribute('data-theme')||'dark', fs: root.getAttribute('data-fs')||'1' }; }
+      function paint(){
+        var c=cur();
+        document.querySelectorAll('[data-theme-opt]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.themeOpt===c.theme?'true':'false'); });
+        document.querySelectorAll('[data-font-opt]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.fontOpt===c.fs?'true':'false'); });
+      }
+      function apply(theme, fs){
+        if(theme) root.setAttribute('data-theme', theme);
+        if(fs!==undefined) root.setAttribute('data-fs', String(fs));
+        save(cur()); paint();
+      }
+      document.querySelectorAll('[data-theme-opt]').forEach(function(b){ b.addEventListener('click', function(){ apply(b.dataset.themeOpt); }); });
+      document.querySelectorAll('[data-font-opt]').forEach(function(b){ b.addEventListener('click', function(){ apply(null, b.dataset.fontOpt); }); });
+      var reset=document.getElementById('settings-reset'); if(reset) reset.addEventListener('click', function(){ apply('dark','1'); });
+      var btn=document.getElementById('settings-btn'), panel=document.getElementById('settings-panel'), wrap=document.getElementById('settings-wrap');
+      function setOpen(o){ if(!panel) return; panel.classList.toggle('hidden', !o); btn.setAttribute('aria-expanded', o?'true':'false'); }
+      if(btn&&panel){
+        btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(panel.classList.contains('hidden')); });
+        var cl=document.getElementById('settings-close'); if(cl) cl.addEventListener('click', function(){ setOpen(false); btn.focus(); });
+        document.addEventListener('click', function(e){ if(wrap && !wrap.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !panel.classList.contains('hidden')){ setOpen(false); btn.focus(); } });
+      }
+      // 列印一律用淺色與標準字級，結束後還原
+      var saved=null;
+      window.addEventListener('beforeprint', function(){ saved=cur(); root.setAttribute('data-theme','light'); root.setAttribute('data-fs','1'); });
+      window.addEventListener('afterprint', function(){ if(saved){ root.setAttribute('data-theme',saved.theme); root.setAttribute('data-fs',saved.fs); saved=null; } });
+      paint();
+    })();
+
 
   </script>
 </body>

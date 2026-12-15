@@ -1,5 +1,5 @@
 // CRM & KAM 白皮書 Service Worker。更新版本時請同步修改 VERSION。
-const VERSION = '1.0';
+const VERSION = '1.1';
 const CACHE = 'crm-kam-' + VERSION;
 const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
