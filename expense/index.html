@@ -121,7 +121,7 @@ h3{font-size:15px;margin:16px 0 6px}
 <section><h2>明細</h2><p class="sub">點一筆可以修改或刪除</p><div id="list"></div></section>
 
 <p class="hint" id="store"></p>
-<footer>作者：Roger Wang｜v1.1</footer>
+<footer>作者：Roger Wang｜v1.1.1</footer>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -149,7 +149,7 @@ const PHONE=navigator.userAgentData?.mobile===true||/iPhone|iPod|Windows Phone|I
 if(!PHONE){
   document.querySelector('main').hidden=true;$('sheet').remove();
   const b=document.createElement('div');b.className='desk';
-  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1</footer>';
+  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1.1</footer>';
   document.body.prepend(b);
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   sc.onload=()=>{try{new QRCode($('qr'),{text:'https://www.wiseshare.com.tw/expense/',width:180,height:180})}catch(e){}};
@@ -340,20 +340,36 @@ $('impFile').onchange=async e=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   $('mic').hidden=false;
-  let rec=null,listening=false,fin='';
+  let rec=null,listening=false,fin='',ok=false,guard=0,cap=0;
   const idle='例如：「十二月八日管理費兩萬七千九百三十九元」';
   const fallback=()=>{$('mic').hidden=true;$('micHint').hidden=false;$('micState').textContent=idle};
+  /* 把舊的辨識物件整個拆掉，避免 iOS 上殘留的物件卡住下一次 */
+  const kill=()=>{if(!rec)return;const r=rec;rec=null;r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}};
+  const ui=on=>{listening=on;$('mic').classList.toggle('on',on);$('micState').textContent=on?'正在聽，說完會自動解析，或再按一次結束':idle};
+  const finish=()=>{clearTimeout(guard);clearTimeout(cap);kill();ui(false);const t=$('q').value.trim();if(t)$('qform').requestSubmit()};
+  const start=()=>{
+    kill();fin='';$('q').value='';
+    const r=new SR();rec=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{if(rec===r)ui(true)};
+    r.onresult=e=>{if(rec!==r)return;let tmp='',done=false;for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){fin+=t;done=true}else tmp+=t}$('q').value=(fin+tmp).trim();ok=true;
+      /* 有完整的一句就主動結束，不等 iOS 自己送 onend（它有時不送） */
+      if(done){clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},800);try{r.stop()}catch(e){}}};
+    r.onerror=e=>{if(rec!==r)return;
+      if(e.error==='not-allowed'&&!ok){toast('麥克風沒有開放，改用鍵盤麥克風輸入');kill();ui(false);fallback();return}
+      if(e.error!=='no-speech'&&e.error!=='aborted')toast('沒聽清楚，請再按一次麥克風');
+      clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},500)};
+    r.onend=()=>{if(rec===r)finish()};
+    ui(true);
+    r.start();
+    cap=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}guard=setTimeout(()=>{if(rec===r)finish()},800)}},15000);
+  };
   $('mic').onclick=()=>{
-    if(listening){rec&&rec.stop();return}
-    try{
-      rec=new SR();rec.lang='zh-TW';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-      fin='';$('q').value='';
-      rec.onstart=()=>{listening=true;$('mic').classList.add('on');$('micState').textContent='正在聽，說完會自動解析'};
-      rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}$('q').value=(fin+tmp).trim()};
-      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('麥克風沒有開放，改用鍵盤麥克風輸入');fallback()}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('沒聽清楚，請再按一次')};
-      rec.onend=()=>{listening=false;$('mic').classList.remove('on');$('micState').textContent=idle;const t=$('q').value.trim();if(t)$('qform').requestSubmit()};
-      rec.start();
-    }catch(err){fallback()}
+    if(listening&&rec){const r=rec;try{r.stop()}catch(e){}clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},800);return}
+    try{start()}catch(err){
+      /* iOS 上一個物件還沒釋放時會丟錯：拆掉後再試一次，不再把麥克風藏起來 */
+      kill();ui(false);
+      try{start()}catch(e2){kill();ui(false);toast('麥克風忙碌中，請稍等一下再按')}
+    }
   };
 }else $('micHint').hidden=false;
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
