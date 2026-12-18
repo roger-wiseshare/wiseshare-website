@@ -72,6 +72,7 @@ label input,label select{margin-top:4px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10}
 #toast[hidden]{display:none}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
+.desk{max-width:520px;margin:12vh auto;padding:28px 24px;background:var(--panel);border-radius:20px;text-align:center}.desk h1{font-size:32px}.desk p{margin:10px 0}.desk .url{font-weight:600;font-size:18px}#qr{display:flex;justify-content:center;margin:18px 0}#qr img,#qr canvas{background:#fff;padding:8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -127,6 +128,17 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 <script>
 {
 const $=i=>document.getElementById(i);
+const UA=navigator.userAgent||'';
+const PHONE=navigator.userAgentData?.mobile===true||/iPhone|iPod|Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(UA)||(/Android/i.test(UA)&&/Mobile/i.test(UA));
+if(!PHONE){
+  document.querySelector('main').hidden=true;$('sheet').remove();
+  const b=document.createElement('div');b.className='desk';
+  b.innerHTML='<h1>請用手機開啟</h1><p>費用收入管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang</footer>';
+  document.body.prepend(b);
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  sc.onload=()=>{try{new QRCode($('qr'),{text:'https://www.wiseshare.com.tw/expense/',width:180,height:180})}catch(e){}};
+  document.head.appendChild(sc);
+}else{
 const KEY='ledger-cache-v1';
 let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){rows=[]}
 let db=null,col=null,uid=null,live=false;
@@ -316,7 +328,7 @@ if(SR){
 $('store').textContent='資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，請先匯出 CSV。';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 render();
-}
+}}
 </script>
 </body>
 </html>
