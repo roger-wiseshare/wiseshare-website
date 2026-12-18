@@ -83,6 +83,7 @@ h3{font-size:15px;margin:16px 0 6px}
 .pair{display:grid;gap:3px}.pair i,.legend i{display:block;height:8px;border-radius:4px}
 .ib{background:var(--green)}.eb{background:var(--red)}
 .legend{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px;margin-top:8px}.legend i{width:14px;display:inline-block}
+#micOff{min-height:36px;font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -108,6 +109,7 @@ h3{font-size:15px;margin:16px 0 6px}
   </div>
   <form class="qrow" id="qform"><input id="q" placeholder="說或打：今天午餐225元" autocomplete="off" enterkeyhint="done"><button class="pri" type="submit">解析</button></form>
   <p class="hint" id="micDiag"></p>
+  <button type="button" id="micOff" hidden>停止聆聽（關掉麥克風）</button>
   <p class="hint" id="micHint" hidden>這個瀏覽器不能直接收音。點上面的輸入框，用手機鍵盤上的麥克風說出來，再按「解析」就好。</p>
   <div class="tools"><button id="addBtn">＋ 手動新增</button><button id="csvBtn">匯出 CSV</button><button id="impBtn">匯入 CSV</button><input type="file" id="impFile" accept=".csv,text/csv" hidden></div>
 </section>
@@ -122,7 +124,7 @@ h3{font-size:15px;margin:16px 0 6px}
 <section><h2>明細</h2><p class="sub">點一筆可以修改或刪除</p><div id="list"></div></section>
 
 <p class="hint" id="store"></p>
-<footer>作者：Roger Wang｜v1.1.4</footer>
+<footer>作者：Roger Wang｜v1.1.5</footer>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -150,7 +152,7 @@ const PHONE=navigator.userAgentData?.mobile===true||/iPhone|iPod|Windows Phone|I
 if(!PHONE){
   document.querySelector('main').hidden=true;$('sheet').remove();
   const b=document.createElement('div');b.className='desk';
-  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1.4</footer>';
+  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1.5</footer>';
   document.body.prepend(b);
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   sc.onload=()=>{try{new QRCode($('qr'),{text:'https://www.wiseshare.com.tw/expense/',width:180,height:180})}catch(e){}};
@@ -344,11 +346,36 @@ $('impFile').onchange=async e=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* iPhone／iPad 的網頁語音辨識在同一個分頁只能用一次（重新整理也一樣），所以改用鍵盤上的語音輸入，每次都能用 */
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
-if(IOS){
+if(IOS&&SR){
+  /* iPhone：第一次按麥克風就開一個「持續聆聽」的語音辨識，之後不關掉；
+     每按一次麥克風只是「開始收這一筆」，收到一句就解析。因為 iPhone 第二次重新啟動語音會收不到字，所以讓它一直開著。 */
   $('mic').hidden=false;$('micHint').hidden=true;
-  const tip='按鍵盤上的麥克風說話，說完按「完成」就會解析';
-  $('mic').onclick=()=>{$('q').value='';$('q').focus();$('micState').textContent=tip;$('micDiag').textContent=''};
-  $('q').addEventListener('blur',()=>{setTimeout(()=>{$('micState').textContent='例如：「十二月八日管理費兩萬七千九百三十九元」'},300)});
+  const idle='例如：「十二月八日管理費兩萬七千九百三十九元」';
+  let rec=null,alive=false,armed=false,taken=0,stuck=0,log=[];
+  const note=t=>{log.push(t);log=log.slice(-4);$('micDiag').textContent='語音狀態：'+log.join(' → ')};
+  const ui=()=>{$('mic').classList.toggle('on',armed);$('micState').textContent=armed?'正在聽這一筆，說完會自動解析':(alive?'麥克風待命中，按一下就記下一筆':idle);$('micOff').hidden=!alive};
+  function open(){
+    const r=new SR();rec=r;r.lang='zh-TW';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;taken=0;
+    r.onstart=()=>{if(rec!==r)return;alive=true;note('開始');ui()};
+    r.onresult=e=>{if(rec!==r)return;
+      let tmp='',fin='';
+      for(let i=e.resultIndex;i<e.results.length;i++){if(i<taken)continue;const t=e.results[i][0].transcript;if(e.results[i].isFinal){fin+=t;taken=i+1}else tmp+=t}
+      if(!armed)return;
+      clearTimeout(stuck);
+      if(fin.trim()){armed=false;note('聽到');$('q').value=fin.trim();ui();$('qform').requestSubmit()}
+      else if(tmp.trim())$('q').value=tmp.trim()};
+    r.onerror=e=>{if(rec!==r)return;note('錯誤 '+e.error);if(e.error==='not-allowed'){toast('麥克風沒有開放，改用鍵盤麥克風輸入');$('micHint').hidden=false}};
+    r.onend=()=>{if(rec!==r)return;note('結束');alive=false;armed=false;rec=null;ui()};
+    r.start();
+  }
+  $('mic').onclick=()=>{
+    if(armed){armed=false;clearTimeout(stuck);ui();const t=$('q').value.trim();if(t)$('qform').requestSubmit();return}
+    $('q').value='';armed=true;
+    if(!alive||!rec){try{open()}catch(e){note('啟動錯誤');armed=false}}
+    ui();
+    clearTimeout(stuck);stuck=setTimeout(()=>{if(armed&&!$('q').value.trim()){armed=false;ui();note('收不到字');toast('這次沒收到聲音。如果一直這樣，請關掉這個分頁重新打開，或用鍵盤麥克風')}},10000);
+  };
+  $('micOff').onclick=()=>{armed=false;const r=rec;rec=null;alive=false;if(r){try{r.abort()}catch(e){}}note('已關閉');ui()};
 }else if(SR){
   $('mic').hidden=false;
   const idle='例如：「十二月八日管理費兩萬七千九百三十九元」';

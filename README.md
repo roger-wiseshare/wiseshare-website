@@ -27,4 +27,4 @@ python3 _build/build.py
 ## 工具
 
 - `sales_nego/` AI 雙人議價模擬器（B2B 業務心法＋6-4-2 ROI 價值論述）。AI 連線透過 Google Apps Script，設定方式見 `sales_nego/_gas/README.md`。
-- `expense/` 收支管理報表 v1.1（語音記帳、收入／支出分類、月收支總結、CSV 匯入匯出；只限手機；資料只存在使用者瀏覽器的 localStorage，可安裝為 PWA）。
+- `expense/` 收支管理報表 v1.1.5（iPhone 語音採持續聆聽、語音記帳、收入／支出分類、月收支總結、CSV 匯入匯出；只限手機；資料只存在使用者瀏覽器的 localStorage，可安裝為 PWA）。
