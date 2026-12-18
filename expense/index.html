@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>費用收入管理報表</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="記帳">
+<meta name="description" content="用說的記帳：記下每筆費用與收入，依月份看收支與結餘。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0b0c0d,#f2f4f5);--mute:light-dark(#4b5560,#a3adb7);--line:light-dark(#b9c1c8,#2f353b);--red:#e8251a;--green:light-dark(#11764a,#4cc98a);--chip:light-dark(#e9edf0,#2a2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+h1,h2,.num{font-family:"Inter Tight","Noto Sans TC",sans-serif}
+h1{font-size:30px;line-height:1.1;margin:4px 0 2px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:0}
+.sub{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.danger{color:var(--red);border-color:var(--red)}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 10px;width:100%}
+section{background:var(--panel);border-radius:18px;padding:16px;margin-top:14px}
+.month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.month b{font-family:"Inter Tight","Noto Sans TC";font-size:20px}
+.month button{width:44px;padding:0;font-size:20px}
+.big{background:var(--ink);color:var(--bg);border-radius:18px;padding:18px 16px;margin-top:12px}
+.big .lbl{font-size:13px;opacity:.75}
+.big .num{font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);padding-top:12px}
+.trio .num{font-size:22px}
+.exp{color:#ff6a5f}.inc{color:#5fe0a0}
+.voice{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+#mic{width:72px;height:72px;border-radius:50%;background:var(--red);color:#fff;border:0;display:grid;place-items:center}
+#mic svg{width:30px;height:30px}
+#mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--red) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none;outline:4px solid var(--ink)}}
+.qrow{display:flex;gap:8px;margin-top:10px}
+.qrow input{flex:1}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--red)}
+.bars span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day{font-size:13px;color:var(--mute);margin:14px 0 4px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row .num{font-size:17px;font-weight:600}
+.row .num.e{color:var(--ink)}.row .num.i{color:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{color:var(--mute);padding:14px 0}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+.card{background:var(--panel);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+label input,label select{margin-top:4px;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.act button{flex:1}
+#heard{font-size:14px;background:var(--chip);border-radius:10px;padding:8px 10px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10}
+#toast[hidden]{display:none}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<p class="sub">費用收入管理報表</p>
+<h1 id="title">本月收支</h1>
+<div class="month"><button id="prev" aria-label="上個月">‹</button><b id="ym"></b><button id="next" aria-label="下個月">›</button></div>
+
+<div class="big">
+  <div class="lbl">本月費用合計</div>
+  <div class="num" id="tExp">0</div>
+  <div class="trio">
+    <div><div class="lbl">收入合計</div><div class="num inc" id="tInc">0</div></div>
+    <div><div class="lbl">結餘</div><div class="num" id="tBal">0</div></div>
+  </div>
+</div>
+
+<section>
+  <div class="voice">
+    <button id="mic" aria-label="按下說話記帳" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div id="vtxt"><h2 style="margin:0">說一句就記好</h2><p class="sub" id="micState">例如：「十二月八日管理費兩萬七千九百三十九元」</p></div>
+  </div>
+  <form class="qrow" id="qform"><input id="q" placeholder="說或打：今天午餐225元" autocomplete="off" enterkeyhint="done"><button class="pri" type="submit">解析</button></form>
+  <p class="hint" id="micHint" hidden>這個瀏覽器不能直接收音。點上面的輸入框，用手機鍵盤上的麥克風說出來，再按「解析」就好。</p>
+  <div class="tools"><button id="addBtn">＋ 手動新增</button><button id="csvBtn">匯出 CSV</button><button id="impBtn">匯入 CSV</button><input type="file" id="impFile" accept=".csv,text/csv" hidden></div>
+</section>
+
+<section id="topSec"><h2>費用用途排行</h2><div class="bars" id="bars"></div></section>
+
+<section><h2>明細</h2><p class="sub">點一筆可以修改或刪除</p><div id="list"></div></section>
+
+<p class="hint" id="store"></p>
+<footer>作者：Roger Wang</footer>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <form class="card" id="form">
+    <h2 id="shTitle">新增一筆</h2>
+    <p id="heard" hidden></p>
+    <div class="seg" role="group" aria-label="類別"><button type="button" id="tE" aria-pressed="true">費用</button><button type="button" id="tI" aria-pressed="false">收入</button></div>
+    <div class="grid" style="margin-top:10px">
+      <label>日期<input type="date" id="fDate" required></label>
+      <label>金額（元）<input type="number" id="fAmt" inputmode="numeric" min="0" step="1" required></label>
+    </div>
+    <label style="margin-top:10px">用途<input id="fPurpose" required placeholder="例如：管理費"></label>
+    <label style="margin-top:10px">備註<input id="fNote" placeholder="可留空"></label>
+    <div class="act"><button type="button" id="cancel">取消</button><button type="submit" class="pri" id="save">存入</button></div>
+    <div class="act"><button type="button" class="danger" id="del" hidden>刪除這筆</button></div>
+  </form>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='ledger-cache-v1';
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){rows=[]}
+let db=null,col=null,uid=null,live=false;
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let view={y:now.getFullYear(),m:now.getMonth()+1};
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+function cache(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+
+function render(){
+  $('ym').textContent=view.y+' 年 '+view.m+' 月';
+  $('title').textContent=view.m+' 月收支';
+  const pre=view.y+'-'+pad(view.m)+'-';
+  const mine=rows.filter(r=>String(r.date).startsWith(pre)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
+  let inc=0,exp=0;const by={};
+  for(const r of mine){const a=+r.amount||0;if(r.type==='income')inc+=a;else{exp+=a;by[r.purpose]=(by[r.purpose]||0)+a}}
+  $('tExp').textContent=fmt(exp)+' 元';$('tInc').textContent=fmt(inc)+' 元';
+  $('tBal').textContent=(inc-exp<0?'−':'')+fmt(Math.abs(inc-exp))+' 元';
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=top[0]?.[1]||1;
+  $('topSec').hidden=!top.length;
+  $('bars').innerHTML=top.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><span class="num">${fmt(v)}</span></div>`).join('');
+  if(!mine.length){$('list').innerHTML='<p class="empty">這個月還沒有紀錄。</p>';return}
+  let html='',last='';
+  for(const r of mine){
+    if(r.date!==last){last=r.date;const d=new Date(r.date+'T00:00');html+=`<div class="day">${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）</div>`}
+    html+=`<button class="row" data-id="${esc(r.id)}"><span>${esc(r.purpose)}<small>${r.type==='income'?'收入':'費用'}${r.note?'・'+esc(r.note):''}</small></span><span class="num ${r.type==='income'?'i':'e'}">${r.type==='income'?'+':''}${fmt(r.amount)}</span></button>`;
+  }
+  $('list').innerHTML=html;
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openSheet(rows.find(r=>r.id===b.dataset.id))});
+$('prev').onclick=()=>{view.m--;if(!view.m){view.m=12;view.y--}render()};
+$('next').onclick=()=>{view.m++;if(view.m>12){view.m=1;view.y++}render()};
+
+/* ---- 中文口語解析 ---- */
+const CN={'零':0,'〇':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+const UN={'十':10,'百':100,'千':1000};
+function sec(s){
+  if(!s)return 0;
+  if(/^\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  let t=0,n=null,last=1;
+  for(const c of s){
+    if(c in CN||/\d/.test(c)){n=(n||0)*10+(c in CN?CN[c]:+c)}
+    else if(c in UN){t+=(n==null?1:n)*UN[c];last=UN[c];n=null}
+  }
+  if(n!=null)t+=(last>10&&!s.includes('零')&&!s.includes('〇')&&n<10&&!/\d/.test(s))?n*last/10:n;
+  return t;
+}
+function cnum(s){
+  s=String(s).replace(/[,，]/g,'');
+  let total=0;
+  const y=s.split('億');if(y.length>1){total+=sec(y[0]||'一')*1e8;s=y[1]}
+  const w=s.split('萬');
+  if(w.length>1){total+=parseFloat(String(sec(w[0]||'一')))*1e4;const r=w[1];total+=(/^[一二兩三四五六七八九]$/.test(r))?sec(r)*1000:sec(r)}
+  else total+=sec(s);
+  return Math.round(total);
+}
+function norm(s){
+  return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/万/g,'萬').replace(/亿/g,'億').replace(/两/g,'兩').replace(/块/g,'塊').replace(/号/g,'號').replace(/费/g,'費').replace(/电/g,'電').replace(/车/g,'車').replace(/贷/g,'貸').replace(/资/g,'資').replace(/进/g,'進').replace(/账/g,'帳').replace(/还/g,'還').replace(/记/g,'記').replace(/台币/g,'台幣');
+}
+const INC=/收入|收到|進帳|入帳|入款|薪水|薪資|獎金|退款|退費|利息|股利|匯入|顧問費收入|講師費/;
+function parseOne(seg){
+  let s=norm(seg).trim();if(!s)return null;
+  let date=null;
+  let m=s.match(/(?:(\d{4})年)?([0-9一二三四五六七八九十]{1,3})月([0-9一二三四五六七八九十]{1,3})(?:日|號)?/);
+  if(m){const y=m[1]?+m[1]:now.getFullYear();const mo=cnum(m[2]),d=cnum(m[3]);if(mo>=1&&mo<=12&&d>=1&&d<=31)date=y+'-'+pad(mo)+'-'+pad(d);s=s.replace(m[0],' ')}
+  else if((m=s.match(/(\d{1,2})[\/／](\d{1,2})/))){date=now.getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2]);s=s.replace(m[0],' ')}
+  else if((m=s.match(/(\d{1,2})號/))){date=view.y+'-'+pad(view.m)+'-'+pad(+m[1]);s=s.replace(m[0],' ')}
+  else if((m=s.match(/今天|昨天|前天/))){const d=new Date();d.setDate(d.getDate()-({'今天':0,'昨天':1,'前天':2}[m[0]]));date=iso(d);s=s.replace(m[0],' ')}
+  const toks=[...s.matchAll(/[0-9.,零〇一二兩三四五六七八九十百千萬億]+(?:\s*(元|塊|塊錢|圓))?/g)]
+    .map(x=>({raw:x[0],v:cnum(x[0].replace(/\s*(元|塊錢|塊|圓)$/,'')),unit:!!x[1]}))
+    .filter(t=>t.v>0&&/[0-9一二兩三四五六七八九十]/.test(t.raw));
+  if(!toks.length)return null;
+  const pick=toks.filter(t=>t.unit).pop()||toks.sort((a,b)=>b.v-a.v)[0];
+  s=s.replace(pick.raw,' ');
+  const type=INC.test(s)?'income':'expense';
+  let purpose=s.replace(/新?台幣|塊錢|花了|花費|付了|繳了|支付|付款|記一筆|記帳|幫我記|一筆|收到|進帳|入帳|入款|元|塊|[，。、,.!！?？:：\s]/g,'').trim();
+  if(type==='income')purpose=purpose.replace(/^收入|收入$/,'')||'收入';
+  return {date,amount:pick.v,purpose:purpose||'未填用途',type,note:''};
+}
+function parse(text){let d=null;return norm(text).split(/還有|另外|然後|[；;。\n]/).map(parseOne).filter(Boolean).map(r=>{r.date=r.date||d||iso(now);d=r.date;return r})}
+
+/* ---- 表單 ---- */
+let queue=[],editing=null,type='expense';
+function setType(t){type=t;$('tE').setAttribute('aria-pressed',t==='expense');$('tI').setAttribute('aria-pressed',t==='income')}
+$('tE').onclick=()=>setType('expense');$('tI').onclick=()=>setType('income');
+function openSheet(r,heard){
+  editing=r&&r.id?r:null;
+  const d=r||{date:iso(now),amount:'',purpose:'',note:'',type:'expense'};
+  $('shTitle').textContent=editing?'修改這筆':(queue.length>1?`確認第 1 筆（共 ${queue.length} 筆）`:'確認後存入');
+  if(!r)$('shTitle').textContent='新增一筆';
+  $('heard').hidden=!heard;$('heard').textContent=heard?'聽到：「'+heard+'」':'';
+  $('fDate').value=d.date;$('fAmt').value=d.amount;$('fPurpose').value=d.purpose;$('fNote').value=d.note||'';setType(d.type||'expense');
+  $('del').hidden=!editing;$('del').textContent='刪除這筆';$('del').dataset.arm='';
+  $('sheet').hidden=false;setTimeout(()=>$(editing?'fAmt':'fPurpose').focus(),50);
+}
+function closeSheet(){$('sheet').hidden=true;queue=[];editing=null}
+$('cancel').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('addBtn').onclick=()=>{queue=[];openSheet(null)};
+
+async function put(r){
+  const i=rows.findIndex(x=>x.id===r.id);if(i>=0)rows[i]=r;else rows.push(r);cache();render();
+  if(col){try{const{id,...data}=r;await db.doc(col+'/'+id).set(data)}catch(e){toast('雲端沒存到，稍後再試')}}
+}
+async function remove(id){
+  rows=rows.filter(r=>r.id!==id);cache();render();
+  if(col){try{await db.doc(col+'/'+id).delete()}catch(e){toast('雲端沒刪到，稍後再試')}}
+}
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const amt=Math.round(+$('fAmt').value);if(!(amt>0)){$('fAmt').focus();return}
+  const r={id:editing?editing.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:$('fDate').value,amount:amt,purpose:$('fPurpose').value.trim()||'未填用途',note:$('fNote').value.trim(),type,createdAt:editing?.createdAt||Date.now()};
+  const [y,m]=r.date.split('-');view={y:+y,m:+m};
+  await put(r);toast((r.type==='income'?'收入':'費用')+' '+fmt(r.amount)+' 元已存入');
+  if(!editing&&queue.length>1){queue.shift();const n=queue[0];openSheet(n);$('shTitle').textContent=`確認下一筆（還有 ${queue.length} 筆）`}else closeSheet();
+});
+$('del').onclick=async()=>{
+  if(!$('del').dataset.arm){$('del').dataset.arm='1';$('del').textContent='再按一次確定刪除';return}
+  const id=editing.id;closeSheet();await remove(id);toast('已刪除');
+};
+$('qform').addEventListener('submit',e=>{
+  e.preventDefault();const t=$('q').value.trim();if(!t)return;
+  const list=parse(t);
+  if(!list.length){toast('沒聽出金額，請再說一次或手動新增');return}
+  queue=list;openSheet(list[0],t);$('q').value='';
+});
+
+/* ---- CSV ---- */
+function csv(){
+  const pre=view.y+'-'+pad(view.m)+'-';
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const mine=rows.filter(r=>r.date.startsWith(pre)).sort((a,b)=>a.date<b.date?-1:1);
+  return '\ufeff'+['日期,類別,金額,用途,備註',...mine.map(r=>[r.date,r.type==='income'?'收入':'費用',r.amount,q(r.purpose),q(r.note)].join(','))].join('\r\n');
+}
+$('csvBtn').onclick=()=>{
+  const blob=new Blob([csv()],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`收支_${view.y}-${pad(view.m)}.csv`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+function splitCsv(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(s=>s.trim())}
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const lines=(await f.text()).replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){toast('檔案裡沒有資料');return}
+  const h=splitCsv(lines[0]);const col=k=>h.findIndex(x=>x.includes(k));
+  const iD=col('日期'),iA=col('金額'),iP=col('用途'),iT=col('類別'),iN=col('備註');
+  if(iD<0||iA<0){toast('找不到「日期」和「金額」欄位');return}
+  const key=r=>r.date+'|'+r.amount+'|'+r.purpose+'|'+r.type;
+  const have=new Set(rows.map(key));let add=0,skip=0,n=0;
+  for(const l of lines.slice(1)){
+    const c=splitCsv(l);let d=(c[iD]||'').replace(/\//g,'-');const m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const amt=Math.round(+String(c[iA]||'').replace(/[,，元\s]/g,''));
+    if(!m||!(amt>0)){skip++;continue}
+    const r={id:'r'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,5),date:m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]),amount:amt,purpose:(iP>=0&&c[iP])||'未填用途',note:iN>=0?(c[iN]||''):'',type:iT>=0&&/收入/.test(c[iT])?'income':'expense',createdAt:Date.now()+n};
+    if(have.has(key(r))){skip++;continue}
+    have.add(key(r));rows.push(r);add++;
+  }
+  cache();render();toast(`匯入 ${add} 筆`+(skip?`，略過 ${skip} 筆（重複或格式不對）`:''));
+};
+
+/* ---- 語音（Web Speech API） ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  $('mic').hidden=false;
+  let rec=null,listening=false,fin='';
+  const idle='例如：「十二月八日管理費兩萬七千九百三十九元」';
+  const fallback=()=>{$('mic').hidden=true;$('micHint').hidden=false;$('micState').textContent=idle};
+  $('mic').onclick=()=>{
+    if(listening){rec&&rec.stop();return}
+    try{
+      rec=new SR();rec.lang='zh-TW';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+      fin='';$('q').value='';
+      rec.onstart=()=>{listening=true;$('mic').classList.add('on');$('micState').textContent='正在聽，說完會自動解析'};
+      rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}$('q').value=(fin+tmp).trim()};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('麥克風沒有開放，改用鍵盤麥克風輸入');fallback()}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('沒聽清楚，請再按一次')};
+      rec.onend=()=>{listening=false;$('mic').classList.remove('on');$('micState').textContent=idle;const t=$('q').value.trim();if(t)$('qform').requestSubmit()};
+      rec.start();
+    }catch(err){fallback()}
+  };
+}else $('micHint').hidden=false;
+$('store').textContent='資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，請先匯出 CSV。';
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+render();
+}
+</script>
+</body>
+</html>
