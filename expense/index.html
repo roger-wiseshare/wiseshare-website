@@ -92,11 +92,11 @@ h3{font-size:15px;margin:16px 0 6px}
 <div class="month"><button id="prev" aria-label="上個月">‹</button><b id="ym"></b><button id="next" aria-label="下個月">›</button></div>
 
 <div class="big">
-  <div class="lbl">本月支出合計</div>
-  <div class="num" id="tExp">0</div>
+  <div class="lbl" id="balLbl">本月結餘</div>
+  <div class="num" id="tBal">0</div>
   <div class="trio">
-    <div><div class="lbl">收入</div><div class="num inc" id="tInc">0</div></div>
-    <div><div class="lbl">結餘</div><div class="num" id="tBal">0</div></div>
+    <div><div class="lbl">本月收入合計</div><div class="num inc" id="tInc">0</div></div>
+    <div><div class="lbl">本月支出合計</div><div class="num exp" id="tExp">0</div></div>
   </div>
   <p class="cmp" id="tCmp"></p>
 </div>
@@ -184,7 +184,7 @@ function render(){
   const cur=sums(view.y,view.m);const py=view.m===1?view.y-1:view.y,pm=view.m===1?12:view.m-1;const prv=sums(py,pm);
   const bal=cur.inc-cur.exp;
   $('tInc').textContent=fmt(cur.inc)+' 元';$('tExp').textContent=fmt(cur.exp)+' 元';
-  $('tBal').textContent=sgn(bal)+' 元';$('tBal').className='num '+(bal<0?'exp':'');
+  $('tBal').textContent=sgn(bal)+' 元';$('tBal').className='num'+(bal<0?' exp':'');$('balLbl').textContent=bal<0?'本月結餘（支出超過收入）':'本月結餘';
   $('tCmp').textContent=(prv.inc||prv.exp)?`比 ${pm} 月：收入 ${cur.inc-prv.inc>=0?'+':'−'}${fmt(Math.abs(cur.inc-prv.inc))}，支出 ${cur.exp-prv.exp>=0?'+':'−'}${fmt(Math.abs(cur.exp-prv.exp))}`:'';
   $('sumTitle').textContent=view.m+' 月收支總結';
   const rate=cur.inc?Math.round(bal/cur.inc*100):null;
