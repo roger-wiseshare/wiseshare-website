@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>費用收入管理報表</title>
+<title>收支管理報表</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#16191c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16191c">
 <meta name="apple-mobile-web-app-title" content="記帳">
-<meta name="description" content="用說的記帳：記下每筆費用與收入，依月份看收支與結餘。">
+<meta name="description" content="用說的記帳：記下每筆支出與收入，依月份看收支與結餘。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -73,26 +73,32 @@ label input,label select{margin-top:4px;color:var(--ink)}
 #toast[hidden]{display:none}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 .desk{max-width:520px;margin:12vh auto;padding:28px 24px;background:var(--panel);border-radius:20px;text-align:center}.desk h1{font-size:32px}.desk p{margin:10px 0}.desk .url{font-weight:600;font-size:18px}#qr{display:flex;justify-content:center;margin:18px 0}#qr img,#qr canvas{background:#fff;padding:8px;border-radius:8px}
-#calBar{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:12;max-width:560px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-#calBar[hidden]{display:none}#calBar p{margin:0 0 8px;font-size:14px}
-.cb{display:flex;gap:8px}.cb .btnlink{flex:1}
-.btnlink{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;padding:0 14px;flex:1}
-.btnlink[hidden]{display:none}.btnlink.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.exp{color:#ff6a5f}.cmp{margin:10px 0 0;font-size:13px;opacity:.8}
+h3{font-size:15px;margin:16px 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpis div{background:var(--chip);border-radius:12px;padding:10px}.kpis span{display:block;font-size:12px;color:var(--mute)}.kpis b{font-size:18px}
+.bars.inc i{background:var(--green)}
+.six .mrow{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.six .mrow .num{text-align:end}.six .neg{color:var(--red)}
+.pair{display:grid;gap:3px}.pair i,.legend i{display:block;height:8px;border-radius:4px}
+.ib{background:var(--green)}.eb{background:var(--red)}
+.legend{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px;margin-top:8px}.legend i{width:14px;display:inline-block}
 </style>
 </head>
 <body>
 <main>
-<p class="sub">費用收入管理報表</p>
+<p class="sub">收支管理報表</p>
 <h1 id="title">本月收支</h1>
 <div class="month"><button id="prev" aria-label="上個月">‹</button><b id="ym"></b><button id="next" aria-label="下個月">›</button></div>
 
 <div class="big">
-  <div class="lbl">本月費用合計</div>
+  <div class="lbl">本月支出合計</div>
   <div class="num" id="tExp">0</div>
   <div class="trio">
-    <div><div class="lbl">收入合計</div><div class="num inc" id="tInc">0</div></div>
+    <div><div class="lbl">收入</div><div class="num inc" id="tInc">0</div></div>
     <div><div class="lbl">結餘</div><div class="num" id="tBal">0</div></div>
   </div>
+  <p class="cmp" id="tCmp"></p>
 </div>
 
 <section>
@@ -105,19 +111,24 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
   <div class="tools"><button id="addBtn">＋ 手動新增</button><button id="csvBtn">匯出 CSV</button><button id="impBtn">匯入 CSV</button><input type="file" id="impFile" accept=".csv,text/csv" hidden></div>
 </section>
 
-<section id="topSec"><h2>費用用途排行</h2><div class="bars" id="bars"></div></section>
+<section id="sumSec"><h2 id="sumTitle">月收支總結</h2>
+  <div class="kpis" id="kpis"></div>
+  <h3>收入來源</h3><div class="bars inc" id="incBars"></div>
+  <h3>支出用途</h3><div class="bars" id="bars"></div>
+  <h3>近 6 個月</h3><div class="six" id="six"></div>
+</section>
 
 <section><h2>明細</h2><p class="sub">點一筆可以修改或刪除</p><div id="list"></div></section>
 
 <p class="hint" id="store"></p>
-<footer>作者：Roger Wang｜v1.0</footer>
+<footer>作者：Roger Wang｜v1.1</footer>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
   <form class="card" id="form">
     <h2 id="shTitle">新增一筆</h2>
     <p id="heard" hidden></p>
-    <div class="seg" role="group" aria-label="類別"><button type="button" id="tE" aria-pressed="true">費用</button><button type="button" id="tI" aria-pressed="false">收入</button></div>
+    <div class="seg" role="group" aria-label="類別"><button type="button" id="tE" aria-pressed="true">支出</button><button type="button" id="tI" aria-pressed="false">收入</button></div>
     <div class="grid" style="margin-top:10px">
       <label>日期<input type="date" id="fDate" required></label>
       <label>金額（元）<input type="number" id="fAmt" inputmode="numeric" min="0" step="1" required></label>
@@ -125,13 +136,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
     <label style="margin-top:10px">用途<input id="fPurpose" required placeholder="例如：管理費"></label>
     <label style="margin-top:10px">備註<input id="fNote" placeholder="可留空"></label>
     <div class="act"><button type="button" id="cancel">取消</button><button type="submit" class="pri" id="save">存入</button></div>
-    <div class="act"><a id="calLink" class="btnlink ghost" target="_blank" rel="noopener" hidden>加入 Google 行事曆</a></div>
     <div class="act"><button type="button" class="danger" id="del" hidden>刪除這筆</button></div>
   </form>
-</div>
-<div id="calBar" role="status" hidden>
-  <p id="calTxt"></p>
-  <div class="cb"><a id="calGo" class="btnlink" target="_blank" rel="noopener">加入 Google 行事曆</a><button type="button" id="calX" aria-label="關閉">不用</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
 
@@ -143,7 +149,7 @@ const PHONE=navigator.userAgentData?.mobile===true||/iPhone|iPod|Windows Phone|I
 if(!PHONE){
   document.querySelector('main').hidden=true;$('sheet').remove();
   const b=document.createElement('div');b.className='desk';
-  b.innerHTML='<h1>請用手機開啟</h1><p>費用收入管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.0</footer>';
+  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1</footer>';
   document.body.prepend(b);
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   sc.onload=()=>{try{new QRCode($('qr'),{text:'https://www.wiseshare.com.tw/expense/',width:180,height:180})}catch(e){}};
@@ -162,23 +168,37 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function cache(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
 
+function sums(y,m){
+  const pre=y+'-'+pad(m)+'-';let inc=0,exp=0;const bi={},be={};
+  for(const r of rows){if(!String(r.date).startsWith(pre))continue;const a=+r.amount||0;if(r.type==='income'){inc+=a;bi[r.purpose]=(bi[r.purpose]||0)+a}else{exp+=a;be[r.purpose]=(be[r.purpose]||0)+a}}
+  return {inc,exp,bi,be};
+}
+const sgn=n=>(n<0?'−':'')+fmt(Math.abs(n));
+function barsHtml(obj){const top=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=top[0]?.[1]||1;
+  return top.length?top.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><span class="num">${fmt(v)}</span></div>`).join(''):'<p class="empty">沒有紀錄</p>'}
 function render(){
   $('ym').textContent=view.y+' 年 '+view.m+' 月';
   $('title').textContent=view.m+' 月收支';
   const pre=view.y+'-'+pad(view.m)+'-';
   const mine=rows.filter(r=>String(r.date).startsWith(pre)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
-  let inc=0,exp=0;const by={};
-  for(const r of mine){const a=+r.amount||0;if(r.type==='income')inc+=a;else{exp+=a;by[r.purpose]=(by[r.purpose]||0)+a}}
-  $('tExp').textContent=fmt(exp)+' 元';$('tInc').textContent=fmt(inc)+' 元';
-  $('tBal').textContent=(inc-exp<0?'−':'')+fmt(Math.abs(inc-exp))+' 元';
-  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=top[0]?.[1]||1;
-  $('topSec').hidden=!top.length;
-  $('bars').innerHTML=top.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${Math.max(2,v/max*100)}%"></i><span class="num">${fmt(v)}</span></div>`).join('');
+  const cur=sums(view.y,view.m);const py=view.m===1?view.y-1:view.y,pm=view.m===1?12:view.m-1;const prv=sums(py,pm);
+  const bal=cur.inc-cur.exp;
+  $('tInc').textContent=fmt(cur.inc)+' 元';$('tExp').textContent=fmt(cur.exp)+' 元';
+  $('tBal').textContent=sgn(bal)+' 元';$('tBal').className='num '+(bal<0?'exp':'');
+  $('tCmp').textContent=(prv.inc||prv.exp)?`比 ${pm} 月：收入 ${cur.inc-prv.inc>=0?'+':'−'}${fmt(Math.abs(cur.inc-prv.inc))}，支出 ${cur.exp-prv.exp>=0?'+':'−'}${fmt(Math.abs(cur.exp-prv.exp))}`:'';
+  $('sumTitle').textContent=view.m+' 月收支總結';
+  const rate=cur.inc?Math.round(bal/cur.inc*100):null;
+  const kp=[['收入筆數',mine.filter(r=>r.type==='income').length+' 筆'],['支出筆數',mine.filter(r=>r.type!=='income').length+' 筆'],['支出佔收入',cur.inc?Math.round(cur.exp/cur.inc*100)+'%':'本月無收入'],['儲蓄率',rate==null?'—':rate+'%']];
+  $('kpis').innerHTML=kp.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join('');
+  $('incBars').innerHTML=barsHtml(cur.bi);$('bars').innerHTML=barsHtml(cur.be);
+  const months=[];for(let i=5;i>=0;i--){let y=view.y,m=view.m-i;while(m<1){m+=12;y--}months.push([y,m,sums(y,m)])}
+  const mx=Math.max(1,...months.map(x=>Math.max(x[2].inc,x[2].exp)));
+  $('six').innerHTML=months.map(([y,m,t])=>`<div class="mrow"><span>${m} 月</span><div class="pair"><i class="ib" style="width:${t.inc/mx*100}%"></i><i class="eb" style="width:${t.exp/mx*100}%"></i></div><span class="num ${t.inc-t.exp<0?'neg':''}">${sgn(t.inc-t.exp)}</span></div>`).join('')+'<p class="legend"><i class="ib"></i>收入　<i class="eb"></i>支出　右邊數字是結餘</p>';
   if(!mine.length){$('list').innerHTML='<p class="empty">這個月還沒有紀錄。</p>';return}
   let html='',last='';
   for(const r of mine){
     if(r.date!==last){last=r.date;const d=new Date(r.date+'T00:00');html+=`<div class="day">${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）</div>`}
-    html+=`<button class="row" data-id="${esc(r.id)}"><span>${esc(r.purpose)}<small>${r.type==='income'?'收入':'費用'}${r.note?'・'+esc(r.note):''}</small></span><span class="num ${r.type==='income'?'i':'e'}">${r.type==='income'?'+':''}${fmt(r.amount)}</span></button>`;
+    html+=`<button class="row" data-id="${esc(r.id)}"><span>${esc(r.purpose)}<small>${r.type==='income'?'收入':'支出'}${r.note?'・'+esc(r.note):''}</small></span><span class="num ${r.type==='income'?'i':'e'}">${r.type==='income'?'+':'−'}${fmt(r.amount)}</span></button>`;
   }
   $('list').innerHTML=html;
 }
@@ -187,20 +207,6 @@ $('prev').onclick=()=>{view.m--;if(!view.m){view.m=12;view.y--}render()};
 $('next').onclick=()=>{view.m++;if(view.m>12){view.m=1;view.y++}render()};
 
 
-/* ---- 加入 Google 行事曆 ---- */
-function calUrl(r){
-  const nx=new Date(r.date+'T00:00');nx.setDate(nx.getDate()+1);
-  const a=r.date.replace(/-/g,''),b=iso(nx).replace(/-/g,'');
-  const title=(r.type==='income'?'收入 ':'')+r.purpose+' '+fmt(r.amount)+' 元';
-  const det=(r.type==='income'?'收入':'費用')+' '+fmt(r.amount)+' 元'+(r.note?'\n備註：'+r.note:'')+'\n（由記帳網頁加入）';
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(det);
-}
-function showCal(r){
-  $('calTxt').textContent='已存入：'+r.date.slice(5).replace('-','/')+' '+r.purpose+' '+fmt(r.amount)+' 元。要記到 Google 行事曆嗎？';
-  $('calGo').href=calUrl(r);$('calBar').hidden=false;
-}
-$('calGo').addEventListener('click',()=>setTimeout(()=>{$('calBar').hidden=true},300));
-$('calX').onclick=()=>{$('calBar').hidden=true};
 /* ---- 中文口語解析 ---- */
 const CN={'零':0,'〇':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
 const UN={'十':10,'百':100,'千':1000};
@@ -260,7 +266,7 @@ function openSheet(r,heard){
   if(!r)$('shTitle').textContent='新增一筆';
   $('heard').hidden=!heard;$('heard').textContent=heard?'聽到：「'+heard+'」':'';
   $('fDate').value=d.date;$('fAmt').value=d.amount;$('fPurpose').value=d.purpose;$('fNote').value=d.note||'';setType(d.type||'expense');
-  $('del').hidden=!editing;$('calLink').hidden=!editing;if(editing)$('calLink').href=calUrl(editing);$('del').textContent='刪除這筆';$('del').dataset.arm='';
+  $('del').hidden=!editing;$('del').textContent='刪除這筆';$('del').dataset.arm='';
   $('sheet').hidden=false;setTimeout(()=>$(editing?'fAmt':'fPurpose').focus(),50);
 }
 function closeSheet(){$('sheet').hidden=true;queue=[];editing=null}
@@ -282,7 +288,7 @@ $('form').addEventListener('submit',async e=>{
   const amt=Math.round(+$('fAmt').value);if(!(amt>0)){$('fAmt').focus();return}
   const r={id:editing?editing.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:$('fDate').value,amount:amt,purpose:$('fPurpose').value.trim()||'未填用途',note:$('fNote').value.trim(),type,createdAt:editing?.createdAt||Date.now()};
   const [y,m]=r.date.split('-');view={y:+y,m:+m};
-  await put(r);if(!editing)showCal(r);else toast('已更新');
+  await put(r);toast(editing?'已更新':(r.type==='income'?'收入':'支出')+' '+fmt(r.amount)+' 元已存入');
   if(!editing&&queue.length>1){queue.shift();const n=queue[0];openSheet(n);$('shTitle').textContent=`確認下一筆（還有 ${queue.length} 筆）`}else closeSheet();
 });
 $('del').onclick=async()=>{
@@ -301,7 +307,7 @@ function csv(){
   const pre=view.y+'-'+pad(view.m)+'-';
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const mine=rows.filter(r=>r.date.startsWith(pre)).sort((a,b)=>a.date<b.date?-1:1);
-  return '\ufeff'+['日期,類別,金額,用途,備註',...mine.map(r=>[r.date,r.type==='income'?'收入':'費用',r.amount,q(r.purpose),q(r.note)].join(','))].join('\r\n');
+  return '\ufeff'+['日期,類別,金額,用途,備註',...mine.map(r=>[r.date,r.type==='income'?'收入':'支出',r.amount,q(r.purpose),q(r.note)].join(','))].join('\r\n');
 }
 $('csvBtn').onclick=()=>{
   const blob=new Blob([csv()],{type:'text/csv;charset=utf-8'});
@@ -350,8 +356,9 @@ if(SR){
     }catch(err){fallback()}
   };
 }else $('micHint').hidden=false;
-$('store').textContent='資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，請先匯出 CSV。';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+$('store').textContent='資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，請先匯出 CSV。';
+
 
 try{localStorage.removeItem('expense-lock-v2');localStorage.removeItem('expense-lock-v1')}catch(e){}
 render();

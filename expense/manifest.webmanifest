@@ -1,7 +1,7 @@
 {
-  "name": "費用收入管理報表",
+  "name": "收支管理報表",
   "short_name": "記帳",
-  "description": "用說的記帳：記下每筆費用與收入，依月份看收支與結餘",
+  "description": "用說的記帳：記下每筆收入與支出，依月份看收支與結餘",
   "id": "/expense/",
   "start_url": "/expense/?source=pwa",
   "scope": "/expense/",
