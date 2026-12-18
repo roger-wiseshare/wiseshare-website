@@ -77,7 +77,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 .lk{max-width:420px;width:100%;margin:0 auto;background:var(--panel);border-radius:20px;padding:24px 20px;display:grid;gap:12px;text-align:center}
 .lk form{display:grid;gap:10px;text-align:start}.lk h1{margin:0}
 .lkicon{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:0 auto}.lkicon svg{width:26px;height:26px}
-#unlockBox,#bioOffer{display:grid;gap:10px}#unlockBox[hidden],#bioOffer[hidden]{display:none}
+#forgotBox{display:grid;gap:10px}#forgotBox[hidden]{display:none}
 .link{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px}
 .err{color:var(--red);font-size:14px;min-height:1em;margin:0}
 </style>
@@ -88,23 +88,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
     <div class="lkicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
     <h1 id="lkTitle">記帳已上鎖</h1>
     <p class="sub" id="lkMsg"></p>
-    <form id="setForm" hidden>
-      <label>設定密碼（至少 4 個字）<input type="password" id="pw1" autocomplete="new-password" minlength="4" required></label>
-      <label>再輸入一次<input type="password" id="pw2" autocomplete="new-password" minlength="4" required></label>
-      <button class="pri" type="submit">設定密碼</button>
-    </form>
-    <div id="bioOffer" hidden>
-      <button class="pri" id="bioOn" type="button">啟用 Face ID／指紋</button>
-      <button id="bioSkip" type="button">先不用</button>
-    </div>
-    <div id="unlockBox" hidden>
-      <button class="pri" id="bioGo" type="button" hidden>用 Face ID／指紋解鎖</button>
-      <form id="pwForm"><label>或輸入密碼<input type="password" id="pw" autocomplete="current-password" required></label><button type="submit">用密碼解鎖</button></form>
-      <button class="link" id="forgot" type="button">忘記密碼</button>
-      <div id="forgotBox" hidden>
-        <p class="sub">密碼只存在這支手機裡，沒有人能幫你找回。唯一的辦法是清除這支手機上這個網頁的全部紀錄，再重新設定密碼。清除後無法復原，若有之前匯出的 CSV，可以再匯入。</p>
-        <button class="danger" id="wipe" type="button">清除全部紀錄並重設</button>
-      </div>
+    <button class="pri" id="bioSet" type="button" hidden>啟用 Face ID／指紋</button>
+    <button class="pri" id="bioGo" type="button" hidden>用 Face ID／指紋解鎖</button>
+    <button class="link" id="forgot" type="button">無法解鎖？</button>
+    <div id="forgotBox" hidden>
+      <p class="sub">解鎖用的 Face ID／指紋只綁在這支手機的這個網頁上。如果一直無法解鎖，唯一的辦法是清除這支手機上這個網頁的全部紀錄，再重新啟用。清除後無法復原，若有之前匯出的 CSV，可以再匯入。</p>
+      <button class="danger" id="wipe" type="button">清除全部紀錄並重新設定</button>
     </div>
     <p class="err" id="lkErr" role="alert"></p>
   </div>
@@ -363,45 +352,38 @@ if(SR){
 $('store').textContent='資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，請先匯出 CSV。';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 
-/* ---- 開啟前解鎖（只存在這支手機） ---- */
-const LK='expense-lock-v1';
+/* ---- 開啟前解鎖：只用 Face ID／指紋（本機 passkey） ---- */
+const LK='expense-lock-v2';
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const getLock=()=>{try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}};
 const setLock=o=>{try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
-async function derive(pw,salt,iter){
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},k,256));
-}
-const canBio=()=>!!(window.PublicKeyCredential&&navigator.credentials&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable);
+try{localStorage.removeItem('expense-lock-v1')}catch(e){}
 let hiddenAt=0;
 function err(t){$('lkErr').textContent=t||''}
-function showLock(){
-  const L=getLock();
+async function bioReady(){
+  try{return !!(window.PublicKeyCredential&&navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}
+}
+async function showLock(){
   $('lock').hidden=false;document.querySelector('main').hidden=true;err('');
-  for(const id of['setForm','bioOffer','unlockBox','forgotBox'])$(id).hidden=true;
-  if(!L){$('lkTitle').textContent='先設定一組密碼';$('lkMsg').textContent='密碼只存在這支手機裡，之後打開記帳要先解鎖。';$('setForm').hidden=false;setTimeout(()=>$('pw1').focus(),50);return}
-  $('lkTitle').textContent='記帳已上鎖';$('lkMsg').textContent='';$('unlockBox').hidden=false;$('pw').value='';
-  $('bioGo').hidden=!L.cred;
+  $('bioSet').hidden=true;$('bioGo').hidden=true;$('forgotBox').hidden=true;
+  const L=getLock();
+  $('forgot').hidden=!L;
+  if(!(await bioReady())){
+    $('lkTitle').textContent='需要 Face ID 或指紋';
+    $('lkMsg').textContent='這支手機或瀏覽器目前不能用 Face ID／指紋解鎖。請到手機設定開啟 Face ID 或指紋，並用 Safari 或 Chrome 打開這個網頁。';
+    return;
+  }
+  if(!L){
+    $('lkTitle').textContent='先啟用 Face ID／指紋';
+    $('lkMsg').textContent='啟用後，每次打開記帳都要先刷臉或按指紋。解鎖資料只存在這支手機裡。';
+    $('bioSet').hidden=false;return;
+  }
+  $('lkTitle').textContent='記帳已上鎖';$('lkMsg').textContent='';$('bioGo').hidden=false;
 }
-function unlock(){$('lock').hidden=true;document.querySelector('main').hidden=false;$('pw').value='';err('');render()}
-function offerBio(){
-  if(!canBio()){unlock();return}
-  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{
-    if(!ok){unlock();return}
-    for(const id of['setForm','unlockBox'])$(id).hidden=true;
-    $('lkTitle').textContent='要用 Face ID 或指紋解鎖嗎？';$('lkMsg').textContent='啟用後，打開記帳時用臉或指紋就能解鎖，密碼仍可備用。';$('bioOffer').hidden=false;
-  }).catch(()=>unlock());
-}
-$('setForm').addEventListener('submit',async e=>{
-  e.preventDefault();const a=$('pw1').value,b=$('pw2').value;
-  if(a.length<4){err('密碼至少 4 個字');return}
-  if(a!==b){err('兩次輸入的密碼不一樣');return}
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iter=210000;
-  setLock({salt:b64(salt),iter,hash:await derive(a,salt,iter)});
-  $('pw1').value='';$('pw2').value='';err('');offerBio();
-});
-$('bioOn').onclick=async()=>{
+function unlock(){$('lock').hidden=true;document.querySelector('main').hidden=false;err('');render()}
+$('bioSet').onclick=async()=>{
+  err('');
   try{
     const c=await navigator.credentials.create({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
@@ -410,27 +392,21 @@ $('bioOn').onclick=async()=>{
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},
       timeout:60000,attestation:'none'}});
-    const L=getLock();L.cred=b64(c.rawId);setLock(L);toast('已啟用 Face ID／指紋解鎖');unlock();
-  }catch(e){err('沒有啟用成功，之後可以用密碼解鎖');setTimeout(unlock,1200)}
+    setLock({cred:b64(c.rawId),at:Date.now()});toast('已啟用 Face ID／指紋解鎖');unlock();
+  }catch(e){err('沒有啟用成功，請再按一次')}
 };
-$('bioSkip').onclick=unlock;
 $('bioGo').onclick=async()=>{
   const L=getLock();if(!L?.cred)return;err('');
   try{
     const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(L.cred)}],userVerification:'required',timeout:60000}});
-    if(a&&b64(a.rawId)===L.cred)unlock();else err('沒有通過驗證，請再試一次或用密碼');
-  }catch(e){err('沒有通過驗證，請再試一次或用密碼')}
+    if(a&&b64(a.rawId)===L.cred)unlock();else err('沒有通過驗證，請再試一次');
+  }catch(e){err('沒有通過驗證，請再試一次')}
 };
-$('pwForm').addEventListener('submit',async e=>{
-  e.preventDefault();const L=getLock();if(!L)return;
-  const h=await derive($('pw').value,unb64(L.salt),L.iter);
-  if(h===L.hash)unlock();else{err('密碼不對');$('pw').value='';$('pw').focus()}
-});
-$('forgot').onclick=()=>{$('forgotBox').hidden=!$('forgotBox').hidden;$('wipe').dataset.arm='';$('wipe').textContent='清除全部紀錄並重設'};
+$('forgot').onclick=()=>{$('forgotBox').hidden=!$('forgotBox').hidden;$('wipe').dataset.arm='';$('wipe').textContent='清除全部紀錄並重新設定'};
 $('wipe').onclick=()=>{
   if(!$('wipe').dataset.arm){$('wipe').dataset.arm='1';$('wipe').textContent='再按一次，確定清除全部紀錄';return}
   try{localStorage.removeItem(LK);localStorage.removeItem(KEY)}catch(e){}
-  rows=[];showLock();toast('已清除，請重新設定密碼');
+  rows=[];showLock();toast('已清除，請重新啟用 Face ID／指紋');
 };
 $('lockNow').onclick=showLock;
 document.addEventListener('visibilitychange',()=>{
