@@ -107,6 +107,7 @@ h3{font-size:15px;margin:16px 0 6px}
     <div id="vtxt"><h2 style="margin:0">說一句就記好</h2><p class="sub" id="micState">例如：「十二月八日管理費兩萬七千九百三十九元」</p></div>
   </div>
   <form class="qrow" id="qform"><input id="q" placeholder="說或打：今天午餐225元" autocomplete="off" enterkeyhint="done"><button class="pri" type="submit">解析</button></form>
+  <p class="hint" id="micDiag"></p>
   <p class="hint" id="micHint" hidden>這個瀏覽器不能直接收音。點上面的輸入框，用手機鍵盤上的麥克風說出來，再按「解析」就好。</p>
   <div class="tools"><button id="addBtn">＋ 手動新增</button><button id="csvBtn">匯出 CSV</button><button id="impBtn">匯入 CSV</button><input type="file" id="impFile" accept=".csv,text/csv" hidden></div>
 </section>
@@ -121,7 +122,7 @@ h3{font-size:15px;margin:16px 0 6px}
 <section><h2>明細</h2><p class="sub">點一筆可以修改或刪除</p><div id="list"></div></section>
 
 <p class="hint" id="store"></p>
-<footer>作者：Roger Wang｜v1.1.1</footer>
+<footer>作者：Roger Wang｜v1.1.2</footer>
 </main>
 
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -149,7 +150,7 @@ const PHONE=navigator.userAgentData?.mobile===true||/iPhone|iPod|Windows Phone|I
 if(!PHONE){
   document.querySelector('main').hidden=true;$('sheet').remove();
   const b=document.createElement('div');b.className='desk';
-  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1.1</footer>';
+  b.innerHTML='<h1>請用手機開啟</h1><p>收支管理報表只能在手機上使用。請用手機瀏覽器打開下面的網址，或掃描 QR Code。</p><p class="url">www.wiseshare.com.tw/expense</p><div id="qr"></div><footer>作者：Roger Wang｜v1.1.2</footer>';
   document.body.prepend(b);
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   sc.onload=()=>{try{new QRCode($('qr'),{text:'https://www.wiseshare.com.tw/expense/',width:180,height:180})}catch(e){}};
@@ -267,7 +268,7 @@ function openSheet(r,heard){
   $('heard').hidden=!heard;$('heard').textContent=heard?'聽到：「'+heard+'」':'';
   $('fDate').value=d.date;$('fAmt').value=d.amount;$('fPurpose').value=d.purpose;$('fNote').value=d.note||'';setType(d.type||'expense');
   $('del').hidden=!editing;$('del').textContent='刪除這筆';$('del').dataset.arm='';
-  $('sheet').hidden=false;setTimeout(()=>$(editing?'fAmt':'fPurpose').focus(),50);
+  $('sheet').hidden=false;if(!heard)setTimeout(()=>$(editing?'fAmt':'fPurpose').focus(),50);
 }
 function closeSheet(){$('sheet').hidden=true;queue=[];editing=null}
 $('cancel').onclick=closeSheet;
@@ -340,36 +341,48 @@ $('impFile').onchange=async e=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   $('mic').hidden=false;
-  let rec=null,listening=false,fin='',ok=false,guard=0,cap=0;
   const idle='例如：「十二月八日管理費兩萬七千九百三十九元」';
+  let rec=null,needFresh=false,listening=false,fin='',ok=false,started=false,guard=0,cap=0,watch=0,tries=0,log=[];
+  const note=t=>{log.push(t);log=log.slice(-4);$('micDiag').textContent='語音狀態：'+log.join(' → ')};
   const fallback=()=>{$('mic').hidden=true;$('micHint').hidden=false;$('micState').textContent=idle};
-  /* 把舊的辨識物件整個拆掉，避免 iOS 上殘留的物件卡住下一次 */
-  const kill=()=>{if(!rec)return;const r=rec;rec=null;r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}};
   const ui=on=>{listening=on;$('mic').classList.toggle('on',on);$('micState').textContent=on?'正在聽，說完會自動解析，或再按一次結束':idle};
-  const finish=()=>{clearTimeout(guard);clearTimeout(cap);kill();ui(false);const t=$('q').value.trim();if(t)$('qform').requestSubmit()};
-  const start=()=>{
-    kill();fin='';$('q').value='';
-    const r=new SR();rec=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-    r.onstart=()=>{if(rec===r)ui(true)};
-    r.onresult=e=>{if(rec!==r)return;let tmp='',done=false;for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){fin+=t;done=true}else tmp+=t}$('q').value=(fin+tmp).trim();ok=true;
-      /* 有完整的一句就主動結束，不等 iOS 自己送 onend（它有時不送） */
-      if(done){clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},800);try{r.stop()}catch(e){}}};
-    r.onerror=e=>{if(rec!==r)return;
-      if(e.error==='not-allowed'&&!ok){toast('麥克風沒有開放，改用鍵盤麥克風輸入');kill();ui(false);fallback();return}
+  const detach=r=>{r.onstart=r.onaudiostart=r.onresult=r.onerror=r.onend=null};
+  const clearT=()=>{clearTimeout(guard);clearTimeout(cap);clearTimeout(watch)};
+  function finish(){
+    clearT();ui(false);started=false;
+    const t=$('q').value.trim();if(t){needFresh=false;note('完成');$('qform').requestSubmit()}else{needFresh=true;note('沒聽到聲音');toast('沒有聽到聲音，請再按一次麥克風')}
+  }
+  function make(){
+    const r=new SR();r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{if(rec!==r)return;started=true;clearTimeout(watch);note('開始');ui(true)};
+    r.onaudiostart=()=>{if(rec===r)note('收音中')};
+    r.onresult=e=>{if(rec!==r)return;let tmp='',done=false;
+      for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){fin+=t;done=true}else tmp+=t}
+      $('q').value=(fin+tmp).trim();ok=true;
+      if(done){note('聽到');clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},900);try{r.stop()}catch(e){}}};
+    r.onerror=e=>{if(rec!==r)return;note('錯誤 '+e.error);
+      if(e.error==='not-allowed'&&!ok){toast('麥克風沒有開放，改用鍵盤麥克風輸入');ui(false);fallback();return}
       if(e.error!=='no-speech'&&e.error!=='aborted')toast('沒聽清楚，請再按一次麥克風');
-      clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},500)};
-    r.onend=()=>{if(rec===r)finish()};
+      clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},400)};
+    r.onend=()=>{if(rec!==r)return;note('結束');finish()};
+    return r;
+  }
+  function begin(fresh){
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    if(fresh||!rec){if(rec){detach(rec);try{rec.abort()}catch(e){}}rec=make()}
+    fin='';$('q').value='';started=false;
+    rec.start();
     ui(true);
-    r.start();
-    cap=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}guard=setTimeout(()=>{if(rec===r)finish()},800)}},15000);
-  };
+    /* 1.2 秒內沒有開始，就換一個新的辨識物件再試一次（iOS 第二次常卡在這裡） */
+    const r=rec;
+    watch=setTimeout(()=>{if(rec===r&&!started){note('沒反應，重試');if(tries++<1){try{begin(true)}catch(e){note('重試失敗');ui(false)}}else{ui(false);toast('語音沒有回應，請改用鍵盤麥克風');$('micHint').hidden=false}}},1200);
+    cap=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}guard=setTimeout(()=>{if(rec===r)finish()},900)}},15000);
+  }
   $('mic').onclick=()=>{
-    if(listening&&rec){const r=rec;try{r.stop()}catch(e){}clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},800);return}
-    try{start()}catch(err){
-      /* iOS 上一個物件還沒釋放時會丟錯：拆掉後再試一次，不再把麥克風藏起來 */
-      kill();ui(false);
-      try{start()}catch(e2){kill();ui(false);toast('麥克風忙碌中，請稍等一下再按')}
-    }
+    if(listening&&started&&rec){const r=rec;try{r.stop()}catch(e){}clearTimeout(guard);guard=setTimeout(()=>{if(rec===r)finish()},900);return}
+    clearT();tries=0;
+    /* 先用同一個辨識物件；丟錯就換新的再試 */
+    try{begin(needFresh)}catch(err){note('啟動錯誤，換新的');try{begin(true)}catch(e2){note('仍無法啟動');ui(false);toast('麥克風忙碌中，請稍等一下再按')}}
   };
 }else $('micHint').hidden=false;
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
