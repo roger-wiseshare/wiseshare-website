@@ -80,6 +80,11 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 #forgotBox{display:grid;gap:10px}#forgotBox[hidden]{display:none}
 .link{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px}
 .err{color:var(--red);font-size:14px;min-height:1em;margin:0}
+#calBar{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:12;max-width:560px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#calBar[hidden]{display:none}#calBar p{margin:0 0 8px;font-size:14px}
+.cb{display:flex;gap:8px}.cb .btnlink{flex:1}
+.btnlink{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;padding:0 14px;flex:1}
+.btnlink[hidden]{display:none}.btnlink.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -143,8 +148,13 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
     <label style="margin-top:10px">用途<input id="fPurpose" required placeholder="例如：管理費"></label>
     <label style="margin-top:10px">備註<input id="fNote" placeholder="可留空"></label>
     <div class="act"><button type="button" id="cancel">取消</button><button type="submit" class="pri" id="save">存入</button></div>
+    <div class="act"><a id="calLink" class="btnlink ghost" target="_blank" rel="noopener" hidden>加入 Google 行事曆</a></div>
     <div class="act"><button type="button" class="danger" id="del" hidden>刪除這筆</button></div>
   </form>
+</div>
+<div id="calBar" role="status" hidden>
+  <p id="calTxt"></p>
+  <div class="cb"><a id="calGo" class="btnlink" target="_blank" rel="noopener">加入 Google 行事曆</a><button type="button" id="calX" aria-label="關閉">不用</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
 
@@ -200,6 +210,21 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)ope
 $('prev').onclick=()=>{view.m--;if(!view.m){view.m=12;view.y--}render()};
 $('next').onclick=()=>{view.m++;if(view.m>12){view.m=1;view.y++}render()};
 
+
+/* ---- 加入 Google 行事曆 ---- */
+function calUrl(r){
+  const nx=new Date(r.date+'T00:00');nx.setDate(nx.getDate()+1);
+  const a=r.date.replace(/-/g,''),b=iso(nx).replace(/-/g,'');
+  const title=(r.type==='income'?'收入 ':'')+r.purpose+' '+fmt(r.amount)+' 元';
+  const det=(r.type==='income'?'收入':'費用')+' '+fmt(r.amount)+' 元'+(r.note?'\n備註：'+r.note:'')+'\n（由記帳網頁加入）';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(det);
+}
+function showCal(r){
+  $('calTxt').textContent='已存入：'+r.date.slice(5).replace('-','/')+' '+r.purpose+' '+fmt(r.amount)+' 元。要記到 Google 行事曆嗎？';
+  $('calGo').href=calUrl(r);$('calBar').hidden=false;
+}
+$('calGo').addEventListener('click',()=>setTimeout(()=>{$('calBar').hidden=true},300));
+$('calX').onclick=()=>{$('calBar').hidden=true};
 /* ---- 中文口語解析 ---- */
 const CN={'零':0,'〇':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
 const UN={'十':10,'百':100,'千':1000};
@@ -259,7 +284,7 @@ function openSheet(r,heard){
   if(!r)$('shTitle').textContent='新增一筆';
   $('heard').hidden=!heard;$('heard').textContent=heard?'聽到：「'+heard+'」':'';
   $('fDate').value=d.date;$('fAmt').value=d.amount;$('fPurpose').value=d.purpose;$('fNote').value=d.note||'';setType(d.type||'expense');
-  $('del').hidden=!editing;$('del').textContent='刪除這筆';$('del').dataset.arm='';
+  $('del').hidden=!editing;$('calLink').hidden=!editing;if(editing)$('calLink').href=calUrl(editing);$('del').textContent='刪除這筆';$('del').dataset.arm='';
   $('sheet').hidden=false;setTimeout(()=>$(editing?'fAmt':'fPurpose').focus(),50);
 }
 function closeSheet(){$('sheet').hidden=true;queue=[];editing=null}
@@ -281,7 +306,7 @@ $('form').addEventListener('submit',async e=>{
   const amt=Math.round(+$('fAmt').value);if(!(amt>0)){$('fAmt').focus();return}
   const r={id:editing?editing.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:$('fDate').value,amount:amt,purpose:$('fPurpose').value.trim()||'未填用途',note:$('fNote').value.trim(),type,createdAt:editing?.createdAt||Date.now()};
   const [y,m]=r.date.split('-');view={y:+y,m:+m};
-  await put(r);toast((r.type==='income'?'收入':'費用')+' '+fmt(r.amount)+' 元已存入');
+  await put(r);if(!editing)showCal(r);else toast('已更新');
   if(!editing&&queue.length>1){queue.shift();const n=queue[0];openSheet(n);$('shTitle').textContent=`確認下一筆（還有 ${queue.length} 筆）`}else closeSheet();
 });
 $('del').onclick=async()=>{
@@ -365,7 +390,7 @@ async function bioReady(){
   try{return !!(window.PublicKeyCredential&&navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}
 }
 async function showLock(){
-  $('lock').hidden=false;document.querySelector('main').hidden=true;err('');
+  $('lock').hidden=false;document.querySelector('main').hidden=true;$('calBar').hidden=true;err('');
   $('bioSet').hidden=true;$('bioGo').hidden=true;$('forgotBox').hidden=true;
   const L=getLock();
   $('forgot').hidden=!L;
