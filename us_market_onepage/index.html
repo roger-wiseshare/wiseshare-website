@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>美股市場一頁式看板</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美股市場">
+<style>
+:root{color-scheme:dark;--color-fg:#e8e8e8;--color-fg-muted:#9a9a9a;--color-bg:#121212;--color-panel:#1e1e1e;--color-border-line:#2c2c2c;--color-ok:#1f9d63;--color-warn:#e0953a;--color-bad:#d4403a;--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--font-anthropic-serif:Georgia,"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;--font-sans:var(--font-anthropic-sans);--cds-font-size-title:28px;--cds-font-weight-medium:500;--cds-gap-sm:10px;--cds-gap-md:16px;--cds-pad-lg:16px;--cds-radius:12px;--cds-text-secondary:#9a9a9a;--cds-chart-axis:#8a8a8a}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-text-size-adjust:100%}
+body{padding:12px 12px 8px}
+.sm{max-width:1100px;margin:14px auto 6px;text-align:right;font-size:13px;color:#cc6600;font-weight:300}
+</style>
+</head><body>
+<div id="dash-root">
+<style>
+.ub{max-width:1100px;margin:0 auto;padding:16px;background:#121212;border-radius:16px;color:#e8e8e8;font-family:var(--font-sans,sans-serif)}
+.ub h1{font-size:22px;font-weight:500;margin:0 0 4px;color:#f2f2f2}
+.ub .sub{font-size:14px;color:#9a9a9a;margin:0 0 12px}
+.ub h2{font-size:16px;font-weight:500;margin:22px 0 10px;color:#f2f2f2}
+.ub .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ub .tile{background:#1e1e1e;border:1px solid #2c2c2c;border-radius:16px;padding:14px 16px}
+.ub .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ub .cd{font-weight:500;font-size:20px;color:#f2f2f2}
+.ub .nm{font-size:14px;color:#8a8a8a}
+.ub .pr{font-size:34px;font-weight:500;line-height:1.25;margin:2px 0 6px}
+.ub .rw{display:flex;justify-content:space-between;font-size:15px;color:#8a8a8a;line-height:1.9}
+.ub .rw b{font-weight:500;color:#f2f2f2}
+.ub .up{color:#43a047}.ub .dn{color:#c96a6a}
+.ub .note{font-size:12px;color:#8a8a8a;margin:16px 0 0;line-height:1.7}
+</style>
+<div class="ub" id="us-board">
+<h1 id="title">美股市場一頁式看板</h1>
+<p class="sub" id="sub">12/19（六）07:27 至 07:35 讀取自富途牛牛自選清單，共 24 個標的，美股 12/18 已收盤；ETF 與個股顯示 12/18 正式收盤價，名稱旁另標盤後價與盤後漲跌。</p>
+<h2 id="h-fut">指數與ETF</h2>
+<div class="grid" data-draw="g1" data-source="market">—</div>
+<h2 id="h-etf">總經指標</h2>
+<div class="grid" data-draw="g2" data-source="market">—</div>
+<h2 id="h-stk">個股</h2>
+<div class="grid" data-draw="g3" data-source="market">—</div>
+<p class="note" id="note1">配色依富途牛牛：綠色為上漲、紅色為下跌，與台股相反。漲跌相對前一日收盤；富途清單對 ETF 與個股顯示的是盤後價與盤後漲跌，正式收盤價由「盤後價 − 盤後漲跌額」推回，前一日收盤取自 12/19 03:09 那次讀取的價格減漲跌額，指數與總經指標直接取清單數字。60 日漲幅取自清單，只到小數點後一位。盤後報價仍在變動，各列讀取時間略有先後。指數的量比 0.00 為富途的顯示。</p>
+<p class="note" id="note2">資料整理，不是投資建議。</p>
+</div>
+
+
+</div>
+<div class="sm">作者：Roger Wang</div>
+<script src="d3.min.js"></script>
+<script>window.__DATA__={"market":[{"group":"指數與ETF","code":".DJI","name":"道瓊指數","price":49574.63,"chg":600.84,"pct":1.23,"ratio":0.0,"pe":null,"d60":-3.4,"note":""},{"group":"指數與ETF","code":".SPX","name":"標普500","price":7301.33,"chg":104.73,"pct":1.46,"ratio":0.0,"pe":null,"d60":-5.2,"note":""},{"group":"指數與ETF","code":".IXIC","name":"納斯達克","price":24888.18,"chg":468.0,"pct":1.92,"ratio":0.0,"pe":null,"d60":-7.6,"note":""},{"group":"指數與ETF","code":".SOX","name":"費城半導體","price":10194.41,"chg":14.38,"pct":0.14,"ratio":0.0,"pe":null,"d60":-18.4,"note":""},{"group":"指數與ETF","code":"QQQ","name":"納指 100 ETF","price":677.9,"chg":10.51,"pct":1.57,"ratio":1.26,"pe":null,"d60":-8.5,"note":"盤後 678.23（+0.05%）"},{"group":"指數與ETF","code":"VTI","name":"整體股市 ETF","price":359.8,"chg":5.09,"pct":1.43,"ratio":0.84,"pe":null,"d60":-4.5,"note":"盤後 360.01（+0.06%）"},{"group":"總經指標","code":".VIX","name":"恐慌指數","price":17.39,"chg":-2.99,"pct":-14.67,"ratio":0.0,"pe":null,"d60":16.9,"note":""},{"group":"總經指標","code":"USDindex","name":"美元指數","price":106.445,"chg":0.378,"pct":0.36,"ratio":0.0,"pe":null,"d60":5.3,"note":""},{"group":"總經指標","code":"BZmain","name":"布蘭特原油","price":88.23,"chg":0.52,"pct":0.59,"ratio":0.0,"pe":null,"d60":-12.2,"note":""},{"group":"總經指標","code":"US2Y","name":"美 2 年期殖利率","price":4.82,"chg":-0.006,"pct":-0.12,"ratio":0.0,"pe":null,"d60":-0.9,"note":""},{"group":"總經指標","code":"US10Y","name":"美 10 年期殖利率","price":4.977,"chg":-0.018,"pct":-0.36,"ratio":0.0,"pe":null,"d60":-3.6,"note":""},{"group":"總經指標","code":"GLD","name":"黃金 ETF","price":333.99,"chg":-5.2,"pct":-1.53,"ratio":1.3,"pe":null,"d60":-14.7,"note":"盤後 335.15（+0.35%）"},{"group":"個股","code":"TSM","name":"台積電 ADR","price":355.06,"chg":-2.01,"pct":-0.56,"ratio":1.0,"pe":24.13,"d60":-21.0,"note":"盤後 356.20（+0.32%）"},{"group":"個股","code":"NVDA","name":"輝達","price":141.22,"chg":3.45,"pct":2.5,"ratio":1.25,"pe":15.17,"d60":-37.0,"note":"盤後 141.22（0.00%）"},{"group":"個股","code":"AMD","name":"超微","price":512.84,"chg":5.66,"pct":1.12,"ratio":1.31,"pe":111.25,"d60":-18.5,"note":"盤後 513.21（+0.07%）"},{"group":"個股","code":"GOOG","name":"Alphabet","price":278.61,"chg":3.32,"pct":1.21,"ratio":2.03,"pe":14.55,"d60":-17.7,"note":"盤後 279.56（+0.34%）"},{"group":"個股","code":"ORCL","name":"甲骨文","price":120.46,"chg":0.45,"pct":0.37,"ratio":0.73,"pe":20.56,"d60":-13.3,"note":"盤後 120.66（+0.17%）"},{"group":"個股","code":"ANT","name":"ANT","price":155.07,"chg":17.57,"pct":12.78,"ratio":2.91,"pe":"虧損","d60":86.8,"note":"盤後 153.84（-0.79%）"},{"group":"個股","code":"SPCX","name":"SPCX","price":154.0,"chg":1.59,"pct":1.04,"ratio":2.83,"pe":"虧損","d60":4.0,"note":"盤後 154.36（+0.23%）"},{"group":"個股","code":"TSLA","name":"特斯拉","price":393.33,"chg":17.3,"pct":4.6,"ratio":1.76,"pe":432.23,"d60":4.0,"note":"盤後 393.06（-0.07%）"},{"group":"個股","code":"IBM","name":"IBM","price":276.58,"chg":5.76,"pct":2.13,"ratio":2.46,"pe":23.54,"d60":22.6,"note":"盤後 277.84（+0.46%）"},{"group":"個股","code":"AAPL","name":"蘋果","price":337.76,"chg":9.03,"pct":2.75,"ratio":2.94,"pe":37.61,"d60":0.6,"note":"盤後 337.77（0.00%）"},{"group":"個股","code":"MU","name":"美光","price":806.37,"chg":-53.44,"pct":-6.22,"ratio":1.55,"pe":7.27,"d60":-25.3,"note":"盤後 803.00（-0.42%）"},{"group":"個股","code":"AVGO","name":"博通","price":391.051,"chg":2.001,"pct":0.51,"ratio":2.35,"pe":42.0,"d60":11.6,"note":"盤後 390.33（-0.18%）"}]};</script>
+<script>
+(function(){
+var D=window.__DATA__||{};
+window.dash={
+ data:function(id){var r=D[id];return r===undefined?{status:'missing',data:null}:{status:'ok',data:r};},
+ draw:function(id,fn){var els=document.querySelectorAll('[data-draw="'+id+'"]');for(var i=0;i<els.length;i++){try{fn(els[i]);}catch(e){els[i].textContent='—';if(window.console)console.error(id,e);}}},
+ colors:['#4e8fd8','#e0953a','#8e7cc3','#3aa88a','#cc6677','#999999']
+};
+})();
+</script>
+<script>
+(function(){
+var DP={'.DJI':2,'.SPX':2,'.IXIC':2,'.VIX':2,'.SOX':2,'USDindex':3,'BZmain':2,'US10Y':3};
+function dp(c){return DP.hasOwnProperty(c)?DP[c]:3}
+function f(v,c){return v.toLocaleString('en-US',{minimumFractionDigits:dp(c),maximumFractionDigits:dp(c)})}
+function sg(v,c){return (v>0?'+':'')+f(v,c)}
+function sp(v){return (v>0?'+':'')+v.toFixed(2)+'%'}
+function sp1(v){return (v>0?'+':'')+v.toFixed(1)+'%'}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function mark(e,code,field){e.setAttribute('data-source','market');e.setAttribute('data-field',field);e.setAttribute('data-where','code='+code);return e}
+function row(label){var r=mk('div','rw');r.appendChild(mk('span','',label));var b=mk('b');r.appendChild(b);return {r:r,b:b}}
+function draw(name,group){
+dash.draw(name,function(el){
+var d=dash.data('market');
+if(d.status!=='ok'){el.textContent='—';return}
+el.replaceChildren();
+d.data.filter(function(x){return x.group===group}).forEach(function(x){
+var c=x.chg>0?'up':'dn';
+var t=mk('div','tile');
+var h=mk('div','th');
+h.appendChild(mk('span','cd',x.code));
+h.appendChild(mk('span','nm',x.name+(x.note?'・'+x.note:'')));
+t.appendChild(h);
+t.appendChild(mark(mk('div','pr '+c,f(x.price,x.code)),x.code,'price'));
+var r1=row('漲跌額／幅');
+r1.b.appendChild(mark(mk('span','',sg(x.chg,x.code)),x.code,'chg'));
+r1.b.appendChild(document.createTextNode('／'));
+r1.b.appendChild(mark(mk('span','',sp(x.pct)),x.code,'pct'));
+t.appendChild(r1.r);
+var r2=row('量比');r2.b.textContent=x.ratio===null?'–':x.ratio.toFixed(2);mark(r2.b,x.code,'ratio');t.appendChild(r2.r);
+var r3=row('市盈率 TTM');r3.b.textContent=x.pe===null?'–':(typeof x.pe==='number'?x.pe.toFixed(2):String(x.pe));mark(r3.b,x.code,'pe');t.appendChild(r3.r);
+var r4=row('60 日漲幅');r4.b.textContent=sp1(x.d60);mark(r4.b,x.code,'d60');t.appendChild(r4.r);
+el.appendChild(t);
+});
+});
+}
+draw('g1','指數與ETF');draw('g2','總經指標');draw('g3','個股');
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
+</body></html>

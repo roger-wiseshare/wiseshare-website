@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>台灣經濟指標一頁式看板</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="台灣經濟">
+<style>
+:root{color-scheme:dark;--color-fg:#e8e8e8;--color-fg-muted:#9a9a9a;--color-bg:#121212;--color-panel:#1e1e1e;--color-border-line:#2c2c2c;--color-ok:#1f9d63;--color-warn:#e0953a;--color-bad:#d4403a;--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--font-anthropic-serif:Georgia,"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;--font-sans:var(--font-anthropic-sans);--cds-font-size-title:28px;--cds-font-weight-medium:500;--cds-gap-sm:10px;--cds-gap-md:16px;--cds-pad-lg:16px;--cds-radius:12px;--cds-text-secondary:#9a9a9a;--cds-chart-axis:#8a8a8a}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-text-size-adjust:100%}
+body{padding:12px 12px 8px}
+.sm{max-width:1100px;margin:14px auto 6px;text-align:right;font-size:13px;color:#cc6600;font-weight:300}
+</style>
+</head><body>
+<div id="dash-root">
+<style>
+.eb{max-width:1100px;margin:0 auto;padding:16px;background:#121212;border-radius:16px;color:#e8e8e8;font-family:var(--font-sans,sans-serif)}
+.eb h1{font-size:22px;font-weight:500;margin:0 0 4px;color:#f2f2f2}
+.eb .sub{font-size:14px;color:#9a9a9a;margin:0 0 12px;line-height:1.7}
+.eb h2{font-size:16px;font-weight:500;margin:22px 0 4px;color:#f2f2f2}
+.eb .mean{font-size:13px;color:#8a8a8a;margin:0 0 10px}
+.eb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.eb .tile{background:#1e1e1e;border:1px solid #2c2c2c;border-radius:16px;padding:14px 16px}
+.eb .gt{display:flex;flex-direction:column;gap:4px;position:relative}
+.eb .tr{position:absolute;top:14px;right:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.eb .tr.up{color:#e0524f}.eb .tr.dn{color:#43a047}.eb .tr.fl{color:#fff}
+.eb .tr .ic{font-size:16px;line-height:1}
+.eb .tr .dash{display:inline-block;width:14px;height:3px;background:#fff;border-radius:2px}
+.eb .bs{font-size:12px;color:#8a8a8a;line-height:1.6;margin-top:4px}
+.eb .gt .ty{font-size:16px;font-weight:500;color:#f2f2f2}
+.eb .gt .big{font-size:34px;font-weight:500;line-height:1.2}
+.eb .gt .lb{font-size:13px;color:#8a8a8a}
+.eb .nm{font-size:15px;font-weight:500;color:#f2f2f2;line-height:1.5}
+.eb .pd{font-size:13px;color:#8a8a8a;margin:2px 0 6px}
+.eb .pr{font-size:30px;font-weight:500;line-height:1.25;margin:2px 0 6px;color:#f2f2f2}
+.eb .pr small{font-size:14px;color:#8a8a8a;font-weight:400;margin-left:4px}
+.eb .rw{display:flex;justify-content:space-between;font-size:14px;color:#8a8a8a;line-height:1.9}
+.eb .rw b{font-weight:500;color:#f2f2f2}
+.eb .sc{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+.eb .sc .lab{font-size:14px;color:#8a8a8a}
+.eb .bar{flex:1;height:8px;background:#2c2c2c;border-radius:4px;overflow:hidden}
+.eb .bar i{display:block;height:100%;background:#5b8def;border-radius:4px}
+.eb .sc b{font-size:18px;font-weight:500;color:#f2f2f2}
+.eb .ef{font-size:13px;color:#b8b8b8;line-height:1.7;margin:4px 0 0}
+.eb .note{font-size:12px;color:#8a8a8a;margin:14px 0 0;line-height:1.7}
+</style>
+<div class="eb" id="eco-board">
+<h1 id="title">台灣經濟指標一頁式看板</h1>
+<p class="sub" id="sub">資料讀取自 XQ全球贏家「臺灣-精選經濟指標」頁面，12/19（六）17:31，共 12 項。各項的資料期別不同，已逐項標示。領先、同時、落後的分類與影響分數是 Claude 的判斷，不是 XQ 的資料。</p>
+<h2 id="h-sum">四類指標一覽</h2>
+<p class="mean" id="m-sum">影響分數 1 到 5，5 代表對台股影響最大；平均是該類各項分數的平均；右上角是該類指標與前期相比的方向（紅色向上箭頭轉強、綠色向下箭頭轉弱、白色短線持平）。</p>
+<div class="grid" data-draw="gsum" data-source="groups">—</div>
+<h2 id="h-lead">領先指標</h2>
+<p class="mean" id="m-lead">先於景氣轉折，用來預判方向。</p>
+<div class="grid" data-draw="g1" data-source="ind">—</div>
+<h2 id="h-co">同時指標</h2>
+<p class="mean" id="m-co">反映景氣當下，用來確認強弱。</p>
+<div class="grid" data-draw="g2" data-source="ind">—</div>
+<h2 id="h-lag">落後指標</h2>
+<p class="mean" id="m-lag">景氣轉折之後才反映，用來確認趨勢與政策壓力。</p>
+<div class="grid" data-draw="g3" data-source="ind">—</div>
+<p class="note" id="note1">「與前期」「與去年同期」是 XQ 顯示的差值：百分比指標是百分點的差，工業生產是指數點的差。躉售物價指數的期別是 2022/12，資料過舊，判讀時不計入。XQ 的臺灣頁面沒有政策利率（央行重貼現率）項目，所以沒有「政策」一類。</p>
+<p class="note" id="note2">分類依一般經濟學慣例，部分指標（例如服務業 PMI、M1B）學界仍有不同歸類；影響分數是 Claude 依其對利率預期、企業獲利與估值的傳導強度所做的判斷。資料整理與情境觀察，不是投資建議。</p>
+</div>
+
+</div>
+<div class="sm">作者：Roger Wang</div>
+<script src="d3.min.js"></script>
+<script>window.__DATA__={"groups":[{"type":"領先","count":4,"avg":3.0,"meaning":"先於景氣轉折，用來預判方向","trend":"轉弱","basis":"製造業 PMI 前期 -3.9（仍高於 50）、服務業 PMI -0.1、M1B -0.12，三項同步回落；躉售物價資料過舊，不計。"},{"type":"同時","count":5,"avg":3.4,"meaning":"反映景氣當下，用來確認強弱","trend":"轉弱","basis":"較新的月資料走弱：出口 -14.11、進口 -15.26、工業生產 -0.67；GDP 季增 +0.53、年增 +1.08 為第 3 季較舊的資料，較新的月資料權重較高。"},{"type":"落後","count":3,"avg":2.0,"meaning":"景氣轉折之後才反映，用來確認趨勢與政策壓力","trend":"持平","basis":"CPI +0.18、失業率 -0.01、勞動參與率 +0.04，變動都很小。"}],"ind":[{"order":1,"type":"領先","cat":"產業","name":"製造業採購經理人指數","period":"2026/11","value":58.6,"unit":"%","vs_prev":-3.9,"vs_yoy":7.2,"score":4,"effect":"58.6% 高於 50 榮枯線，較去年同期 +7.2，但較前期 -3.9 明顯回落。台灣以出口製造為主，PMI 早於產出反映訂單與庫存循環，電子與半導體相關股最敏感。"},{"order":2,"type":"領先","cat":"產業","name":"服務業採購經理人指數","period":"2026/11","value":55.3,"unit":"%","vs_prev":-0.1,"vs_yoy":-0.5,"score":2,"effect":"55.3% 高於 50，前期 -0.1、較去年同期 -0.5。台股指數以出口科技股為主，服務業景氣的影響相對間接。"},{"order":3,"type":"領先","cat":"金融","name":"M1B貨幣供給年增率","period":"2026/10","value":7.08,"unit":"%","vs_prev":-0.12,"vs_yoy":2.24,"score":4,"effect":"年增 7.08%，較去年同期 +2.24，但較前期 -0.12。M1B 反映活存等可立即動用的資金，市場常用來觀察資金動能，增速放緩要留意行情的資金支撐。"},{"order":4,"type":"領先","cat":"物價","name":"躉售物價指數年增率","period":"2022/12","value":7.02,"unit":"%","vs_prev":-2.07,"vs_yoy":-5.62,"score":2,"effect":"XQ 顯示的期別是 2022/12，資料過舊，不宜拿來判讀現況。"},{"order":5,"type":"同時","cat":"景氣","name":"年經濟成長率","period":"2026第3季","value":14.39,"unit":"%","vs_prev":1.08,"vs_yoy":5.6,"score":3,"effect":"年增 14.39%，較前期 +1.08、較去年同期 +5.6，成長強勁。GDP 公布較晚，市場多半已提前反映。"},{"order":6,"type":"同時","cat":"景氣","name":"季經濟成長率","period":"2026第3季","value":2.86,"unit":"%","vs_prev":0.53,"vs_yoy":1.22,"score":3,"effect":"季增 2.86%，較前期 +0.53，確認第 3 季景氣仍在擴張。"},{"order":7,"type":"同時","cat":"貿易","name":"海關出口金額年增率","period":"2026/11","value":44.8,"unit":"%","vs_prev":-14.11,"vs_yoy":-11.15,"score":5,"effect":"年增 44.8%，仍屬高檔，但較前期 -14.11、較去年同期 -11.15，增速明顯放緩。出口直接連動電子與科技權值股的營收與獲利預期。"},{"order":8,"type":"同時","cat":"貿易","name":"海關進口金額年增率","period":"2026/11","value":59.87,"unit":"%","vs_prev":-15.26,"vs_yoy":14.63,"score":3,"effect":"年增 59.87%，較前期 -15.26、較去年同期 +14.63。進口常反映原料與設備需求，增速仍高但較前期回落。"},{"order":9,"type":"同時","cat":"產業","name":"工業生產年增率","period":"2026/10","value":84.24,"unit":"Index","vs_prev":-0.67,"vs_yoy":1.22,"score":3,"effect":"XQ 名稱為「年增率」，單位卻顯示 Index（84.24），口徑無法從畫面確認；較前期 -0.67、較去年同期 +1.22，製造產出小幅回落。"},{"order":10,"type":"落後","cat":"物價","name":"消費者物價指數年增率","period":"2026/11","value":2.53,"unit":"%","vs_prev":0.18,"vs_yoy":1.32,"score":3,"effect":"年增 2.53%，較前期 +0.18、較去年同期 +1.32，通膨小幅升溫，會影響市場對央行利率的預期。"},{"order":11,"type":"落後","cat":"就業","name":"失業率","period":"2026/10","value":3.35,"unit":"%","vs_prev":-0.01,"vs_yoy":-0.01,"score":2,"effect":"失業率 3.35%，與前期幾乎持平，就業穩定，對股市影響小。"},{"order":12,"type":"落後","cat":"就業","name":"勞動參與率","period":"2026/10","value":59.63,"unit":"%","vs_prev":0.04,"vs_yoy":0.09,"score":1,"effect":"勞動參與率 59.63%，較前期 +0.04，變動極小，對股市的影響很有限。"}]};</script>
+<script>
+(function(){
+var D=window.__DATA__||{};
+window.dash={
+ data:function(id){var r=D[id];return r===undefined?{status:'missing',data:null}:{status:'ok',data:r};},
+ draw:function(id,fn){var els=document.querySelectorAll('[data-draw="'+id+'"]');for(var i=0;i<els.length;i++){try{fn(els[i]);}catch(e){els[i].textContent='—';if(window.console)console.error(id,e);}}},
+ colors:['#4e8fd8','#e0953a','#8e7cc3','#3aa88a','#cc6677','#999999']
+};
+})();
+</script>
+<script>
+(function(){
+function sg(v){return (v>0?'+':'')+String(Math.round(v*100)/100)}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function mark(e,src,name,field,key){e.setAttribute('data-source',src);e.setAttribute('data-field',field);e.setAttribute('data-where',key+'='+name);return e}
+function row(label){var r=mk('div','rw');r.appendChild(mk('span','',label));var b=mk('b');r.appendChild(b);return {r:r,b:b}}
+dash.draw('gsum',function(el){
+var d=dash.data('groups');
+if(d.status!=='ok'){el.textContent='—';return}
+el.replaceChildren();
+d.data.forEach(function(x){
+var t=mk('div','tile gt');
+var cls=x.trend==='轉強'?'up':(x.trend==='轉弱'?'dn':'fl');
+var tr=mk('div','tr '+cls);
+var ic=mk('span','ic');ic.setAttribute('aria-hidden','true');
+if(cls==='fl'){ic.appendChild(mk('span','dash'));}else{ic.textContent=cls==='up'?'\u25B2':'\u25BC';}
+tr.appendChild(ic);
+tr.appendChild(mark(mk('span','',x.trend),'groups',x.type,'trend','type'));
+t.appendChild(tr);
+t.appendChild(mark(mk('span','ty',x.type),'groups',x.type,'type','type'));
+var c=mk('div','big');
+c.appendChild(mark(mk('span','',String(x.count)),'groups',x.type,'count','type'));
+c.appendChild(mk('small',''," 項"));
+t.appendChild(c);
+var a=mk('div','lb','平均影響分數 ');
+a.appendChild(mark(mk('b','',x.avg.toFixed(1)),'groups',x.type,'avg','type'));
+t.appendChild(a);
+t.appendChild(mark(mk('div','lb',x.meaning),'groups',x.type,'meaning','type'));
+t.appendChild(mark(mk('div','bs','判斷依據：'+x.basis),'groups',x.type,'basis','type'));
+el.appendChild(t);
+});
+});
+function draw(name,type){
+dash.draw(name,function(el){
+var d=dash.data('ind');
+if(d.status!=='ok'){el.textContent='—';return}
+el.replaceChildren();
+d.data.filter(function(x){return x.type===type}).forEach(function(x){
+var t=mk('div','tile');
+t.appendChild(mark(mk('div','nm',x.name),'ind',x.name,'name','name'));
+var p=mk('div','pd','資料期別 ');
+p.appendChild(mark(mk('span','',x.period),'ind',x.name,'period','name'));
+t.appendChild(p);
+var v=mk('div','pr');
+v.appendChild(mark(mk('span','',String(x.value)),'ind',x.name,'value','name'));
+v.appendChild(mk('small','',x.unit));
+t.appendChild(v);
+var r1=row('與前期');r1.b.appendChild(mark(mk('span','',sg(x.vs_prev)),'ind',x.name,'vs_prev','name'));t.appendChild(r1.r);
+var r2=row('與去年同期');r2.b.appendChild(mark(mk('span','',sg(x.vs_yoy)),'ind',x.name,'vs_yoy','name'));t.appendChild(r2.r);
+var s=mk('div','sc');
+s.appendChild(mk('span','lab','影響台股'));
+var bar=mk('div','bar');var i=mk('i');i.style.width=(x.score*20)+'%';bar.appendChild(i);s.appendChild(bar);
+var sb=mk('b');sb.appendChild(mark(mk('span','',String(x.score)),'ind',x.name,'score','name'));sb.appendChild(document.createTextNode(' / 5'));
+s.appendChild(sb);
+t.appendChild(s);
+t.appendChild(mark(mk('p','ef',x.effect),'ind',x.name,'effect','name'));
+el.appendChild(t);
+});
+});
+}
+draw('g1','領先');draw('g2','同時');draw('g3','落後');
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
+</body></html>

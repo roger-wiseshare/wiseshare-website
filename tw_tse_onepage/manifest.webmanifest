@@ -1,0 +1,33 @@
+{
+  "name": "加權指數 一頁式大盤看板",
+  "short_name": "加權指數",
+  "description": "加權指數 一頁式大盤看板（羅傑股海江湖）",
+  "id": "/tw_tse_onepage/",
+  "start_url": "/tw_tse_onepage/?source=pwa",
+  "scope": "/tw_tse_onepage/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

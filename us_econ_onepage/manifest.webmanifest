@@ -1,0 +1,33 @@
+{
+  "name": "美國經濟指標一頁式看板",
+  "short_name": "美國經濟",
+  "description": "美國經濟指標一頁式看板（羅傑股海江湖）",
+  "id": "/us_econ_onepage/",
+  "start_url": "/us_econ_onepage/?source=pwa",
+  "scope": "/us_econ_onepage/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "美股市場一頁式看板",
+  "short_name": "美股市場",
+  "description": "美股市場一頁式看板（羅傑股海江湖）",
+  "id": "/us_market_onepage/",
+  "start_url": "/us_market_onepage/?source=pwa",
+  "scope": "/us_market_onepage/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "zh-TW",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

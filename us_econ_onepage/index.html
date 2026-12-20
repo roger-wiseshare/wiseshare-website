@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>美國經濟指標一頁式看板</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美國經濟">
+<style>
+:root{color-scheme:dark;--color-fg:#e8e8e8;--color-fg-muted:#9a9a9a;--color-bg:#121212;--color-panel:#1e1e1e;--color-border-line:#2c2c2c;--color-ok:#1f9d63;--color-warn:#e0953a;--color-bad:#d4403a;--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--font-anthropic-serif:Georgia,"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;--font-sans:var(--font-anthropic-sans);--cds-font-size-title:28px;--cds-font-weight-medium:500;--cds-gap-sm:10px;--cds-gap-md:16px;--cds-pad-lg:16px;--cds-radius:12px;--cds-text-secondary:#9a9a9a;--cds-chart-axis:#8a8a8a}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-text-size-adjust:100%}
+body{padding:12px 12px 8px}
+.sm{max-width:1100px;margin:14px auto 6px;text-align:right;font-size:13px;color:#cc6600;font-weight:300}
+</style>
+</head><body>
+<div id="dash-root">
+<style>
+.eb{max-width:1100px;margin:0 auto;padding:16px;background:#121212;border-radius:16px;color:#e8e8e8;font-family:var(--font-sans,sans-serif)}
+.eb h1{font-size:22px;font-weight:500;margin:0 0 4px;color:#f2f2f2}
+.eb .sub{font-size:14px;color:#9a9a9a;margin:0 0 12px;line-height:1.7}
+.eb h2{font-size:16px;font-weight:500;margin:22px 0 4px;color:#f2f2f2}
+.eb .mean{font-size:13px;color:#8a8a8a;margin:0 0 10px}
+.eb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.eb .tile{background:#1e1e1e;border:1px solid #2c2c2c;border-radius:16px;padding:14px 16px}
+.eb .gt{display:flex;flex-direction:column;gap:4px;position:relative}
+.eb .tr{position:absolute;top:14px;right:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.eb .tr.up{color:#e0524f}.eb .tr.dn{color:#43a047}.eb .tr.fl{color:#fff}
+.eb .tr .ic{font-size:16px;line-height:1}
+.eb .tr .dash{display:inline-block;width:14px;height:3px;background:#fff;border-radius:2px}
+.eb .bs{font-size:12px;color:#8a8a8a;line-height:1.6;margin-top:4px}
+.eb .gt .ty{font-size:16px;font-weight:500;color:#f2f2f2}
+.eb .gt .big{font-size:34px;font-weight:500;line-height:1.2}
+.eb .gt .lb{font-size:13px;color:#8a8a8a}
+.eb .nm{font-size:15px;font-weight:500;color:#f2f2f2;line-height:1.5}
+.eb .pd{font-size:13px;color:#8a8a8a;margin:2px 0 6px}
+.eb .pr{font-size:30px;font-weight:500;line-height:1.25;margin:2px 0 6px;color:#f2f2f2}
+.eb .pr small{font-size:14px;color:#8a8a8a;font-weight:400;margin-left:4px}
+.eb .rw{display:flex;justify-content:space-between;font-size:14px;color:#8a8a8a;line-height:1.9}
+.eb .rw b{font-weight:500;color:#f2f2f2}
+.eb .sc{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+.eb .sc .lab{font-size:14px;color:#8a8a8a}
+.eb .bar{flex:1;height:8px;background:#2c2c2c;border-radius:4px;overflow:hidden}
+.eb .bar i{display:block;height:100%;background:#5b8def;border-radius:4px}
+.eb .sc b{font-size:18px;font-weight:500;color:#f2f2f2}
+.eb .ef{font-size:13px;color:#b8b8b8;line-height:1.7;margin:4px 0 0}
+.eb .note{font-size:12px;color:#8a8a8a;margin:14px 0 0;line-height:1.7}
+</style>
+<div class="eb" id="eco-board">
+<h1 id="title">美國經濟指標一頁式看板</h1>
+<p class="sub" id="sub">資料讀取自 XQ全球贏家「美國-精選經濟指標」頁面，12/19（六）17:13，共 15 項。各項的資料期別不同，已逐項標示。領先、同時、落後的分類與影響分數是 Claude 的判斷，不是 XQ 的資料。</p>
+<h2 id="h-sum">四類指標一覽</h2>
+<p class="mean" id="m-sum">影響分數 1 到 5，5 代表對美股影響最大；平均是該類各項分數的平均；右上角是該類指標與前期相比的方向（紅色向上箭頭轉強、綠色向下箭頭轉弱、白色短線持平）。</p>
+<div class="grid" data-draw="gsum" data-source="groups">—</div>
+<h2 id="h-lead">領先指標</h2>
+<p class="mean" id="m-lead">先於景氣轉折，用來預判方向。</p>
+<div class="grid" data-draw="g1" data-source="ind">—</div>
+<h2 id="h-co">同時指標</h2>
+<p class="mean" id="m-co">反映景氣當下，用來確認強弱。</p>
+<div class="grid" data-draw="g2" data-source="ind">—</div>
+<h2 id="h-lag">落後指標</h2>
+<p class="mean" id="m-lag">景氣轉折之後才反映，用來確認趨勢與政策壓力。</p>
+<div class="grid" data-draw="g3" data-source="ind">—</div>
+<h2 id="h-pol">政策利率</h2>
+<p class="mean" id="m-pol">由央行直接決定，影響資金成本與估值，不屬於景氣循環的領先或落後。</p>
+<div class="grid" data-draw="g4" data-source="ind">—</div>
+<p class="note" id="note1">「與前期」「與去年同期」是 XQ 顯示的差值：百分比指標是百分點的差，工業生產是指數點的差。芝加哥製造業 PMI 的期別是 2025/01、ISM 服務業 PMI 是 2026/06，資料較舊，判讀時要打折。</p>
+<p class="note" id="note2">分類依一般經濟學慣例，部分指標（例如 PPI、ISM 服務業）學界仍有不同歸類；影響分數是 Claude 依其對利率預期、企業獲利與估值的傳導強度所做的判斷。資料整理與情境觀察，不是投資建議。</p>
+</div>
+
+</div>
+<div class="sm">作者：Roger Wang</div>
+<script src="d3.min.js"></script>
+<script>window.__DATA__={"groups":[{"type":"領先","count":4,"avg":3.3,"meaning":"先於景氣轉折，用來預判方向","trend":"持平","basis":"ISM 製造業 PMI 前期 -0.2、PPI 前期 -0.4（成本壓力減輕），方向互相抵銷；ISM 服務業與芝加哥 PMI 資料過舊，不計。"},{"type":"同時","count":6,"avg":2.5,"meaning":"反映景氣當下，用來確認強弱","trend":"持平","basis":"GDP 季增 +0.5、年增 +0.1 轉好，但工業生產 -0.12、零售銷售 -0.12、出口 -0.2 小幅走弱；進口數字異常，不計。"},{"type":"落後","count":3,"avg":3.7,"meaning":"景氣轉折之後才反映，用來確認趨勢與政策壓力","trend":"持平","basis":"CPI 與前期持平（3.7%）、失業率 -0.1、房價 -0.03，變動都很小。"},{"type":"政策","count":2,"avg":5.0,"meaning":"央行直接決定，影響資金成本與估值","trend":"持平","basis":"有效基金利率與央行利率決議都與前期持平，利率維持高檔。"}],"ind":[{"order":1,"type":"領先","cat":"產業","name":"ISM製造業採購經理人指數","period":"2026/11","value":55.4,"unit":"%","vs_prev":-0.2,"vs_yoy":7.2,"score":4,"effect":"高於 50 榮枯線、較去年同期 +7.2，顯示製造業在擴張。採購經理人調查早於產出與獲利反映景氣轉折，景氣循環股與工業股最敏感。"},{"order":2,"type":"領先","cat":"產業","name":"ISM服務業採購經理人指數","period":"2026/06","value":54,"unit":"%","vs_prev":-0.5,"vs_yoy":3.2,"score":4,"effect":"高於 50 榮枯線。服務業占美國經濟比重大，走向會影響市場對成長的判斷。"},{"order":3,"type":"領先","cat":"產業","name":"芝加哥製造業採購經理人指數","period":"2025/01","value":39.5,"unit":"%","vs_prev":2.6,"vs_yoy":-6.5,"score":2,"effect":"低於 50，但 XQ 顯示的期別是 2025/01，資料過舊，不宜拿來判讀現況。"},{"order":4,"type":"領先","cat":"物價","name":"生產者物價指數年增率","period":"2026/11","value":5.92,"unit":"%","vs_prev":-0.4,"vs_yoy":2.95,"score":3,"effect":"上游成本年增 5.92%，較去年同期 +2.95。成本壓力若傳導到消費端，會推升 CPI 並壓縮企業毛利，通常早於 CPI 反映。"},{"order":5,"type":"同時","cat":"景氣","name":"季經濟成長率","period":"2026第3季","value":1.05,"unit":"%","vs_prev":0.5,"vs_yoy":-0.02,"score":3,"effect":"季增 1.05%，較前期 +0.5。GDP 確認景氣當下的強弱，但公布較晚，市場多半早已反映。"},{"order":6,"type":"同時","cat":"景氣","name":"年經濟成長率","period":"2026第3季","value":2.3,"unit":"%","vs_prev":0.1,"vs_yoy":0,"score":3,"effect":"年增 2.3%，與去年同期持平，成長溫和，支撐獲利預期但不算強勁。"},{"order":7,"type":"同時","cat":"產業","name":"工業生產指數","period":"2026/11","value":102.29,"unit":"Index","vs_prev":-0.12,"vs_yoy":0.91,"score":2,"effect":"指數 102.29，較前期 -0.12、較去年同期 +0.91，產出小幅回落但年增為正，對股市的影響有限。"},{"order":8,"type":"同時","cat":"消費","name":"零售銷售年增率","period":"2026/10","value":5.99,"unit":"%","vs_prev":-0.12,"vs_yoy":0.74,"score":3,"effect":"年增 5.99%，消費動能仍強。消費是美國經濟最大支柱，攸關零售與消費類企業營收。"},{"order":9,"type":"同時","cat":"貿易","name":"海關出口金額年增率","period":"2026/10","value":11.65,"unit":"%","vs_prev":-0.2,"vs_yoy":-3.25,"score":2,"effect":"年增 11.65%，較去年同期 -3.25。外需尚可，影響跨國企業的海外營收。"},{"order":10,"type":"同時","cat":"貿易","name":"海關進口金額年增率","period":"2026/10","value":44.93,"unit":"%","vs_prev":14.77,"vs_yoy":50.84,"score":2,"effect":"年增 44.93%，較前期 +14.77，幅度異常大，XQ 畫面看不出口徑與原因，解讀要保守。"},{"order":11,"type":"落後","cat":"物價","name":"消費者物價指數年增率","period":"2026/11","value":3.7,"unit":"%","vs_prev":0,"vs_yoy":1,"score":5,"effect":"年增 3.7%，較去年同期 +1，高於聯準會 2% 的目標。通膨偏高會限縮降息空間、壓抑估值，成長股與科技股最敏感。"},{"order":12,"type":"落後","cat":"就業","name":"失業率","period":"2026/11","value":4,"unit":"%","vs_prev":-0.1,"vs_yoy":-0.6,"score":4,"effect":"失業率 4%，較前期 -0.1、較去年同期 -0.6，就業穩健支撐消費；若過熱，也可能讓降息更晚到來。"},{"order":13,"type":"落後","cat":"地產","name":"標普房價指數年增率","period":"2026/09","value":2.06,"unit":"%","vs_prev":-0.03,"vs_yoy":0.75,"score":2,"effect":"年增 2.06%，成長溫和。對股市是間接影響，透過家庭財富與房貸利率傳導。"},{"order":14,"type":"政策","cat":"利率","name":"有效基金利率","period":"2026/12/16","value":4.14,"unit":"%","vs_prev":0,"vs_yoy":0.5,"score":5,"effect":"利率比去年同期高 0.5 個百分點，前期持平。政策利率決定折現率與資金成本，是影響估值最直接的因素。"},{"order":15,"type":"政策","cat":"利率","name":"央行利率決議","period":"2026/12/18","value":4.25,"unit":"%","vs_prev":0,"vs_yoy":0.5,"score":5,"effect":"12/18 決議為 4.25%，與前期持平。XQ 顯示它與有效基金利率的數字不同（4.25 與 4.14），口徑可能不同，畫面上無法確認。"}]};</script>
+<script>
+(function(){
+var D=window.__DATA__||{};
+window.dash={
+ data:function(id){var r=D[id];return r===undefined?{status:'missing',data:null}:{status:'ok',data:r};},
+ draw:function(id,fn){var els=document.querySelectorAll('[data-draw="'+id+'"]');for(var i=0;i<els.length;i++){try{fn(els[i]);}catch(e){els[i].textContent='—';if(window.console)console.error(id,e);}}},
+ colors:['#4e8fd8','#e0953a','#8e7cc3','#3aa88a','#cc6677','#999999']
+};
+})();
+</script>
+<script>
+(function(){
+function sg(v){return (v>0?'+':'')+String(Math.round(v*100)/100)}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function mark(e,src,name,field,key){e.setAttribute('data-source',src);e.setAttribute('data-field',field);e.setAttribute('data-where',key+'='+name);return e}
+function row(label){var r=mk('div','rw');r.appendChild(mk('span','',label));var b=mk('b');r.appendChild(b);return {r:r,b:b}}
+dash.draw('gsum',function(el){
+var d=dash.data('groups');
+if(d.status!=='ok'){el.textContent='—';return}
+el.replaceChildren();
+d.data.forEach(function(x){
+var t=mk('div','tile gt');
+var cls=x.trend==='轉強'?'up':(x.trend==='轉弱'?'dn':'fl');
+var tr=mk('div','tr '+cls);
+var ic=mk('span','ic');ic.setAttribute('aria-hidden','true');
+if(cls==='fl'){ic.appendChild(mk('span','dash'));}else{ic.textContent=cls==='up'?'\u25B2':'\u25BC';}
+tr.appendChild(ic);
+tr.appendChild(mark(mk('span','',x.trend),'groups',x.type,'trend','type'));
+t.appendChild(tr);
+t.appendChild(mark(mk('span','ty',x.type),'groups',x.type,'type','type'));
+var c=mk('div','big');
+c.appendChild(mark(mk('span','',String(x.count)),'groups',x.type,'count','type'));
+c.appendChild(mk('small',''," 項"));
+t.appendChild(c);
+var a=mk('div','lb','平均影響分數 ');
+a.appendChild(mark(mk('b','',x.avg.toFixed(1)),'groups',x.type,'avg','type'));
+t.appendChild(a);
+t.appendChild(mark(mk('div','lb',x.meaning),'groups',x.type,'meaning','type'));
+t.appendChild(mark(mk('div','bs','判斷依據：'+x.basis),'groups',x.type,'basis','type'));
+el.appendChild(t);
+});
+});
+function draw(name,type){
+dash.draw(name,function(el){
+var d=dash.data('ind');
+if(d.status!=='ok'){el.textContent='—';return}
+el.replaceChildren();
+d.data.filter(function(x){return x.type===type}).forEach(function(x){
+var t=mk('div','tile');
+t.appendChild(mark(mk('div','nm',x.name),'ind',x.name,'name','name'));
+var p=mk('div','pd','資料期別 ');
+p.appendChild(mark(mk('span','',x.period),'ind',x.name,'period','name'));
+t.appendChild(p);
+var v=mk('div','pr');
+v.appendChild(mark(mk('span','',String(x.value)),'ind',x.name,'value','name'));
+v.appendChild(mk('small','',x.unit));
+t.appendChild(v);
+var r1=row('與前期');r1.b.appendChild(mark(mk('span','',sg(x.vs_prev)),'ind',x.name,'vs_prev','name'));t.appendChild(r1.r);
+var r2=row('與去年同期');r2.b.appendChild(mark(mk('span','',sg(x.vs_yoy)),'ind',x.name,'vs_yoy','name'));t.appendChild(r2.r);
+var s=mk('div','sc');
+s.appendChild(mk('span','lab','影響美股'));
+var bar=mk('div','bar');var i=mk('i');i.style.width=(x.score*20)+'%';bar.appendChild(i);s.appendChild(bar);
+var sb=mk('b');sb.appendChild(mark(mk('span','',String(x.score)),'ind',x.name,'score','name'));sb.appendChild(document.createTextNode(' / 5'));
+s.appendChild(sb);
+t.appendChild(s);
+t.appendChild(mark(mk('p','ef',x.effect),'ind',x.name,'effect','name'));
+el.appendChild(t);
+});
+});
+}
+draw('g1','領先');draw('g2','同時');draw('g3','落後');draw('g4','政策');
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
+</body></html>
