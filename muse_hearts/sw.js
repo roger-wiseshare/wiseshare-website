@@ -1,5 +1,5 @@
-const CACHE = 'muse-hearts-v1';
-const PRECACHE = ['./', 'manifest.webmanifest', 'icon.svg', '../hearts/icon-192.png'];
+const CACHE = 'muse-hearts-v2';
+const PRECACHE = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
