@@ -65,6 +65,7 @@
       html, body { height: 100%; }
       body {
         margin: 0;
+        overflow-x: clip;
         background: var(--bg);
         color: var(--text);
         font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
@@ -107,27 +108,42 @@
         background: radial-gradient(circle at 35% 30%, #ffffff, #d8cdb2 75%);
       }
 
-      .hint-bar {
+      /* The hint text used to sit in a bar above the board. It now lives in
+         a scrollable panel to the board's left; this spacer keeps the exact
+         height that bar occupied so the board's size and position are
+         unchanged. On narrow screens the spacer holds the panel toggle. */
+      .hint-spacer {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        min-height: 2.5rem;
-        border-radius: 0.75rem;
-        border: 1px solid var(--border);
-        padding: 0.35rem 0.75rem;
-        font-size: 0.9375rem;
-        font-weight: 700;
-        line-height: 1.35;
-        background: var(--hint-none-bg);
-        color: var(--hint-none-text);
+        height: 2.5rem;
+        flex-shrink: 0;
       }
-      .hint-bar.red { background: var(--hint-red-bg); color: var(--hint-red-text); border-color: currentColor; }
-      .hint-bar.orange { background: var(--hint-orange-bg); color: var(--hint-orange-text); border-color: currentColor; }
-      .hint-bar.yellow { background: var(--hint-yellow-bg); color: var(--hint-yellow-text); border-color: currentColor; }
-      .hint-bar.green { background: var(--hint-green-bg); color: var(--hint-green-text); border-color: currentColor; }
-      .hint-bar[hidden] { display: none; }
+      .hint-toggle {
+        display: none;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 2.25rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 0 0.8rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+      .hint-dot {
+        width: 0.65rem; height: 0.65rem;
+        border-radius: 9999px;
+        background: #9a9a92;
+        flex-shrink: 0;
+      }
+      .hint-dot.red { background: #d43d2a; }
+      .hint-dot.orange { background: #e07b1f; }
+      .hint-dot.yellow { background: #c99300; }
+      .hint-dot.green { background: #1e9e4a; }
 
       .board-wrap {
+        position: relative;
         flex: 1 1 auto;
         min-height: 0;
         display: flex;
@@ -135,6 +151,132 @@
         justify-content: center;
         container-type: size;
         padding: 0.5rem 0;
+      }
+
+      /* Scrollable threat-hint panel, absolutely positioned in the empty
+         space left of the board so it never pushes or shrinks the board.
+         Its height uses the same formula as the board's size, so the two
+         are exactly the same height and vertically aligned. The board is
+         centred in the viewport, so the space to its left is
+         50vw - board/2; the panel width is capped to fit inside it. */
+      .hint-panel {
+        position: absolute;
+        z-index: 5;
+        top: 50%;
+        transform: translateY(-50%);
+        right: calc(50% + min(50cqw, 50cqh, 310px) + 0.75rem);
+        width: min(16.5rem, calc(50vw - min(50cqw, 50cqh, 310px) - 1.5rem));
+        height: min(100cqw, 100cqh, 620px);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        background: var(--surface);
+        color: var(--text);
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(60, 35, 10, 0.18);
+      }
+      .hint-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .hint-panel-title { margin: 0; font-size: 1rem; font-weight: 700; }
+      .hint-close {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem; height: 2rem;
+        min-height: 2rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 1rem;
+        font-weight: 700;
+        padding: 0;
+      }
+      .hint-log {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        scrollbar-width: thin;
+      }
+      .hint-log[hidden] { display: none; }
+      .hint-entry {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 0.55rem 0.65rem;
+        background: var(--hint-none-bg);
+        color: var(--hint-none-text);
+      }
+      .hint-entry.red { background: var(--hint-red-bg); color: var(--hint-red-text); }
+      .hint-entry.orange { background: var(--hint-orange-bg); color: var(--hint-orange-text); }
+      .hint-entry.yellow { background: var(--hint-yellow-bg); color: var(--hint-yellow-text); }
+      .hint-entry.green { background: var(--hint-green-bg); color: var(--hint-green-text); }
+      .hint-entry.latest { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+      .hint-entry-meta { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 700; opacity: 0.85; }
+      .hint-entry-text { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.45; }
+      .hint-closed {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1rem;
+        color: var(--dim);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        line-height: 1.6;
+      }
+      .hint-closed[hidden] { display: none; }
+      .hint-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.55rem;
+        padding: 0.6rem 0.75rem;
+        border-top: 1px solid var(--border);
+        color: var(--dim);
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .hint-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+      /* Narrow screens have no room left of the board, so the panel becomes
+         a collapsible overlay opened from the toggle above the board; when
+         closed it covers nothing and the board is untouched. */
+      @media (max-width: 1023px) {
+        .hint-toggle { display: inline-flex; }
+        .hint-close { display: inline-flex; }
+        .hint-panel {
+          display: none;
+          right: auto;
+          left: 0;
+          width: min(19rem, calc(100vw - 1.5rem));
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+        .hint-panel.open {
+          display: flex;
+          animation: hint-panel-in 220ms ease;
+        }
+      }
+      @keyframes hint-panel-in {
+        from { transform: translateY(-50%) translateX(calc(-100% - 1rem)); }
+        to { transform: translateY(-50%) translateX(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hint-panel.open { animation: none; }
       }
       .board {
         position: relative;
@@ -272,9 +414,31 @@
         <p class="counts" id="counts"></p>
       </div>
 
-      <div class="hint-bar" id="hintBar" role="status" aria-live="polite"></div>
+      <div class="hint-spacer">
+        <button
+          type="button"
+          class="hint-toggle"
+          id="hintToggle"
+          aria-expanded="false"
+          aria-controls="hintPanel"
+        ><span class="hint-dot" id="hintToggleDot" aria-hidden="true"></span>威脅提示<span aria-hidden="true">›</span></button>
+      </div>
 
       <div class="board-wrap">
+        <section class="hint-panel" id="hintPanel" aria-label="威脅提示">
+          <div class="hint-panel-head">
+            <h2 class="hint-panel-title">威脅提示</h2>
+            <button type="button" class="hint-close" id="hintClose" aria-label="收合威脅提示">✕</button>
+          </div>
+          <div class="hint-log" id="hintLog" role="log" aria-live="polite" aria-label="威脅提示紀錄，可上下捲動"></div>
+          <div class="hint-closed" id="hintClosed" hidden>威脅提示已關閉<br />按下方「提示關」可重新開啟</div>
+          <div class="hint-legend" aria-hidden="true">
+            <span><span class="hint-dot red"></span>必擋</span>
+            <span><span class="hint-dot orange"></span>活三／雙三</span>
+            <span><span class="hint-dot yellow"></span>眠三</span>
+            <span><span class="hint-dot green"></span>必勝</span>
+          </div>
+        </section>
         <div
           class="board"
           id="board"
@@ -701,6 +865,13 @@
       };
       var thinking = false;
       var hover = null;
+      // Threat-hint log shown in the panel left of the board. Entries are
+      // appended once per player turn (deduped by key, since render() runs
+      // on hover too) and the log auto-scrolls to the newest entry. It is
+      // session-only; the saved game/stats format is unchanged.
+      var hintLogGameId = null;
+      var lastHintKey = null;
+      var hintPanelOpen = false;
       var cursor = { x: 7, y: 7 };
       var boardFocused = false;
       var aiTimer = null;
@@ -817,7 +988,12 @@
       var boardEl = document.getElementById("board");
       var statusEl = document.getElementById("statusText");
       var countsEl = document.getElementById("counts");
-      var hintBarEl = document.getElementById("hintBar");
+      var hintPanelEl = document.getElementById("hintPanel");
+      var hintLogEl = document.getElementById("hintLog");
+      var hintClosedEl = document.getElementById("hintClosed");
+      var hintToggleEl = document.getElementById("hintToggle");
+      var hintToggleDotEl = document.getElementById("hintToggleDot");
+      var hintCloseEl = document.getElementById("hintClose");
       var noticeEl = document.getElementById("notice");
       var undoBtn = document.getElementById("undoBtn");
       var restartBtn = document.getElementById("restartBtn");
@@ -976,6 +1152,33 @@
         return s;
       }
 
+      function appendHintEntry(key, severity, meta, message) {
+        if (key === lastHintKey) return;
+        lastHintKey = key;
+        var previous = hintLogEl.querySelector(".hint-entry.latest");
+        if (previous) previous.classList.remove("latest");
+        var entry = document.createElement("div");
+        entry.className = "hint-entry latest" +
+          (severity === "none" ? "" : " " + severity);
+        var metaEl = document.createElement("p");
+        metaEl.className = "hint-entry-meta";
+        metaEl.textContent = meta;
+        var textEl = document.createElement("p");
+        textEl.className = "hint-entry-text";
+        textEl.textContent = message;
+        entry.appendChild(metaEl);
+        entry.appendChild(textEl);
+        hintLogEl.appendChild(entry);
+        hintLogEl.scrollTop = hintLogEl.scrollHeight;
+      }
+
+      function setHintPanelOpen(open) {
+        hintPanelOpen = open;
+        hintPanelEl.classList.toggle("open", open);
+        hintToggleEl.setAttribute("aria-expanded", String(open));
+        if (open) hintLogEl.scrollTop = hintLogEl.scrollHeight;
+      }
+
       function render() {
         var game = state.game;
         var board = boardFromMoves(game.moves);
@@ -1006,22 +1209,51 @@
           '　<span class="stone-dot white"></span> ' + (game.moves.length - blackCount) +
           "　第 " + game.moves.length + " 手";
 
+        // Threat-hint panel (left of the board): one entry per player turn,
+        // accumulated in a scrollable log. A new game starts a fresh log.
+        if (hintLogGameId !== game.id) {
+          hintLogGameId = game.id;
+          lastHintKey = null;
+          hintLogEl.innerHTML = "";
+        }
+        var hintSeverity = "none";
         if (!state.hint) {
-          hintBarEl.hidden = true;
+          hintLogEl.hidden = true;
+          hintClosedEl.hidden = false;
         } else {
-          hintBarEl.hidden = false;
+          hintLogEl.hidden = false;
+          hintClosedEl.hidden = true;
           if (game.status !== "playing") {
-            hintBarEl.className = "hint-bar";
-            hintBarEl.textContent = "對局結束，按「再來一局」繼續。";
-          } else if (thinking || !isPlayerTurn()) {
-            hintBarEl.className = "hint-bar";
-            hintBarEl.textContent = "AI 思考中…";
+            hintSeverity = game.status === "won" ? "green"
+              : game.status === "draw" ? "none" : "red";
+            appendHintEntry(
+              game.id + ":end:" + game.status + ":" + game.moves.length,
+              hintSeverity,
+              "第 " + game.moves.length + " 手 · 對局結束",
+              statusText + "。按「再來一局」繼續。"
+            );
           } else if (analysis) {
-            hintBarEl.className = "hint-bar" +
-              (analysis.severity === "none" ? "" : " " + analysis.severity);
-            hintBarEl.textContent = analysis.message;
+            hintSeverity = analysis.severity;
+            appendHintEntry(
+              game.id + ":" + game.moves.length + ":" +
+                analysis.severity + ":" + analysis.message,
+              analysis.severity,
+              "第 " + game.moves.length + " 手 · 輪到你",
+              analysis.message
+            );
+          } else {
+            // AI is thinking: keep the previous entry as the latest one,
+            // and keep its severity on the narrow-screen toggle dot.
+            var latestEntry = hintLogEl.querySelector(".hint-entry.latest");
+            if (latestEntry) {
+              ["red", "orange", "yellow", "green"].forEach(function (name) {
+                if (latestEntry.classList.contains(name)) hintSeverity = name;
+              });
+            }
           }
         }
+        hintToggleDotEl.className = "hint-dot" +
+          (hintSeverity === "none" ? "" : " " + hintSeverity);
 
         var canUndo = game.status === "playing" &&
           game.moves.some(function (m) { return m.color === game.playerColor; });
@@ -1149,6 +1381,7 @@
       });
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !backdropEl.hidden) closeDialog();
+        else if (event.key === "Escape" && hintPanelOpen) setHintPanelOpen(false);
       });
 
       function showRules() {
@@ -1254,6 +1487,14 @@
         state.hint = !state.hint;
         save();
         render();
+        if (state.hint) hintLogEl.scrollTop = hintLogEl.scrollHeight;
+      });
+
+      hintToggleEl.addEventListener("click", function () {
+        setHintPanelOpen(!hintPanelOpen);
+      });
+      hintCloseEl.addEventListener("click", function () {
+        setHintPanelOpen(false);
       });
 
       soundBtn.addEventListener("click", function () {
