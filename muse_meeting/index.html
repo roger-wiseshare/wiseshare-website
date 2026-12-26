@@ -2121,5 +2121,176 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
-  </body>
+  <style>
+.neg-lib{margin-top:2.5rem}
+.neg-lib h2,.neg-case h2{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.3rem;font-weight:900;line-height:1.3;color:var(--text)}
+.neg-lib .neg-lede,.neg-case .neg-lede{color:var(--dim);line-height:1.75;margin-top:.5rem;max-width:52rem}
+.neg-matrix{display:grid;gap:.6rem;margin-top:1rem}
+.neg-mrow{display:grid;grid-template-columns:8.5rem repeat(3,minmax(0,1fr));gap:.6rem}
+.neg-mhead{font-weight:800;font-size:.92rem;display:flex;align-items:center;gap:.45rem;color:var(--text)}
+.neg-mhead .sub{color:var(--dim);font-weight:600;font-size:.8rem}
+.neg-stage{font-family:"Noto Serif TC",Songti TC,serif;font-weight:900;line-height:1.45;color:var(--text);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem .7rem;display:flex;align-items:center}
+.neg-cell{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:.65rem .7rem;min-width:0}
+.neg-cell .neg-lv{display:none;font-weight:800;font-size:.85rem;margin-bottom:.45rem;align-items:center;gap:.4rem;color:var(--text)}
+.neg-dot{width:.65rem;height:.65rem;border-radius:50%;flex:0 0 auto;display:inline-block}
+.neg-dot.lv0{background:#2e9e5b}.neg-dot.lv1{background:#d9a514}.neg-dot.lv2{background:#c0392b}
+.neg-methods{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.neg-methods li{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--text);line-height:1.35;min-width:0}
+.neg-num{flex:0 0 auto;min-width:1.7rem;height:1.7rem;padding:0 .3rem;border-radius:.5rem;background:var(--navy);color:#f7f5f0;display:inline-grid;place-items:center;font-size:.8rem;font-weight:900;font-variant-numeric:tabular-nums}
+.neg-points{margin-top:1.1rem;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1rem 1.1rem}
+.neg-points h3,.neg-case h3{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.05rem;font-weight:900;color:var(--text)}
+.neg-points ul{margin:.55rem 0 0;padding-left:1.15rem;list-style:disc;display:grid;gap:.45rem;color:var(--dim);line-height:1.7}
+.neg-points b{color:var(--text)}
+.neg-case{margin-top:2.2rem;border-top:2px solid var(--gold-bright);padding-top:1.2rem}
+.neg-case .neg-count{display:inline-block;margin-top:.55rem;border:1px solid var(--border);background:var(--surface-alt);border-radius:999px;padding:.25rem .75rem;font-size:.85rem;font-weight:800;color:var(--text)}
+.neg-stage-group{margin-top:1.05rem}
+.neg-stage-group h3{font-size:1rem}
+.neg-rows{margin-top:.5rem;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.neg-row{display:grid;grid-template-columns:2.2rem 11rem minmax(0,1fr);gap:.7rem;align-items:center;padding:.6rem .8rem}
+.neg-row+.neg-row{border-top:1px solid var(--border)}
+.neg-row .neg-name{font-weight:800;color:var(--text);line-height:1.4}
+.neg-row .neg-meta{display:flex;align-items:center;gap:.35rem;color:var(--dim);font-size:.8rem;font-weight:700;margin-top:.15rem}
+.neg-row .neg-ev{color:var(--dim);line-height:1.65;min-width:0}
+.neg-unused{margin-top:1.1rem;border:1px dashed var(--gold-bright);border-radius:var(--radius);padding:.9rem 1rem;background:var(--surface)}
+.neg-unused ul{margin:.5rem 0 0;padding:0;list-style:none;display:grid;gap:.45rem;color:var(--dim);line-height:1.65}
+.neg-unused b{color:var(--text)}
+.neg-note{margin-top:.8rem;color:var(--dim);line-height:1.75}
+.neg-card-chip{border:1px solid #2c3d5c;border-radius:999px;padding:.25rem .625rem;color:#eef0f4}
+@media(max-width:39.99rem){
+ .neg-mrow{grid-template-columns:minmax(0,1fr)}
+ .neg-mrow.neg-headrow{display:none}
+ .neg-cell .neg-lv{display:flex}
+ .neg-stage{padding:.6rem .7rem}
+ .neg-row{grid-template-columns:2.2rem minmax(0,1fr)}
+ .neg-row .neg-ev{grid-column:2}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var DATA={"matrix": [{"stage": "一、賽前準備與情報", "cells": [[[4, "找痛點"], [6, "定區間"], [7, "列清單"], [8, "做沙盤"]], [[1, "查底牌"], [9, "控主場"], [10, "備籌碼"], [12, "管預期"]], [[2, "算BATNA"], [3, "分人與事"], [5, "換窗口"], [11, "看文化"]]]}, {"stage": "二、開局定錨與控場", "cells": [[[15, "先共識後數字"], [16, "用問題帶路"], [21, "亮客觀標準"], [24, "立記錄"]], [[13, "後發先至"], [14, "高錨定錨"], [17, "善用沉默"], [20, "試水溫"]], [[18, "框定比較"], [19, "分拆議題"], [22, "示弱借力"], [23, "控節奏"]]]}, {"stage": "三、中場攻防與拆招", "cells": [[[26, "捆綁搭售"], [29, "反問確認"], [30, "延後處理"], [34, "防情緒勒索"]], [[25, "拼圖交易"], [27, "切香腸拆解"], [31, "引入競品壓力"], [33, "抓矛盾點"]], [[28, "白臉黑臉"], [32, "改計價單位"], [35, "轉移視角"], [36, "適度離席"]]]}, {"stage": "四、讓步與底線管理", "cells": [[[37, "階梯式讓步"], [38, "有給必有收"], [42, "附帶前提"], [48, "寫明例外"]], [[39, "先小後大"], [40, "設上限授權"], [43, "拒假讓步"], [46, "算淨值"]], [[41, "拉長交換期"], [44, "守紅線"], [45, "留面子"], [47, "防最後一秒變卦"]]]}, {"stage": "五、收尾、簽約與盤點", "cells": [[[49, "總結成交"], [52, "對齊定義"], [53, "確認簽核鏈"], [56, "交接完整"]], [[50, "設臨門一腳"], [51, "查隱藏成本"], [54, "避免急就章"], [59, "追蹤履約"]], [[55, "保留彈性"], [57, "維繫關係"], [58, "複盤紀錄"], [60, "建立範本"]]]}], "cases": {"erp": {"items": [[4, "找痛點", "入門", "賽前", "會議先攤開營運痛點，再談投資"], [7, "列清單", "入門", "賽前", "證據缺口清單：感覺型主張被退回並指出缺什麼證據"], [8, "做沙盤", "入門", "賽前", "ROI 儀表板即時試算：投資、年運維、效益實現率、折現率、延誤超支情境"], [12, "管預期", "進階", "賽前", "回收期 4.78 年、效益實現率假設先講明，避免高估"], [15, "先共識後數字", "入門", "開局", "先對齊戰略與評估標準，再進財務數字"], [16, "用問題帶路", "入門", "開局", "CEO/CFO/CIO 各以提問推進六輪會議"], [21, "亮客觀標準", "入門", "開局", "ROI +3.75%、NPV −682 萬（8%）等客觀門檻攤在桌上"], [24, "立記錄", "入門", "開局", "決策總結與進度/歷史保存"], [19, "分拆議題", "專家", "開局", "全案拆成分階段導入＋階段門，不一次全押"], [33, "抓矛盾點", "進階", "中場", "CFO 質疑效益與成本口徑，逼出假設矛盾"], [37, "階梯式讓步", "入門", "讓步", "分期投資（首期 2,600 萬）取代一次到位"], [42, "附帶前提", "入門", "讓步", "條件式核准：達階段門指標才進下一期"], [46, "算淨值", "進階", "讓步", "NPV 由 −682 萬轉 +318 萬的淨值計算決定結局"], [51, "查隱藏成本", "進階", "收尾", "5 年 TCO 6,000 萬含運維，不只看建置費"], [54, "避免急就章", "進階", "收尾", "不因會議氣氛直接全案核准，先分期驗證"], [55, "保留彈性", "專家", "收尾", "階段門保留喊停/調整權"], [49, "總結成交", "入門", "收尾", "結尾決策總結：階段門、負責人、指標"], [53, "確認簽核鏈", "入門", "收尾", "決策總結載明 owners 與核准路徑"], [58, "複盤紀錄", "專家", "收尾", "四維評分（戰略/財務紀律/可行性/風險）與歷史紀錄"]], "unused": [[2, "算BATNA", "不導入 ERP 的替代方案未量化"], [31, "引入競品壓力", "供應商競價未入局"]], "note": ""}, "sales": {"items": [[1, "查底牌", "進階", "賽前", "OBTAINS 七維審核每案弱項，先摸清商機真實狀態"], [4, "找痛點", "入門", "賽前", "報告須講客戶痛點與證據，不報拜訪次數"], [7, "列清單", "入門", "賽前", "每週待辦清單（負責人/任務/期限/驗證證據）"], [9, "控主場", "進階", "賽前", "主管＋主席掌握議程 A→B→C→D"], [12, "管預期", "進階", "賽前", "達成率與缺額（58.9%、缺 493 萬）先攤明"], [16, "用問題帶路", "入門", "開局", "主管追問引用該案 OBTAINS 弱項與上週承諾"], [21, "亮客觀標準", "入門", "開局", "OBTAINS 評分與 Forecast 定義為共同標準"], [23, "控節奏", "專家", "開局", "逐案檢核佇列：判斷完按 OK 才進下一案"], [24, "立記錄", "入門", "開局", "會議紀錄保存，作為下週檢核依據"], [29, "反問確認", "入門", "中場", "感覺型回答被反問退回，要求證據"], [33, "抓矛盾點", "進階", "中場", "本週報告對照上週承諾，抓落差"], [38, "有給必有收", "入門", "讓步", "主管給資源/支援，換業務具名承諾與日期"], [42, "附帶前提", "入門", "讓步", "升階/Forecast 調整附證據前提"], [46, "算淨值", "進階", "讓步", "加權金額與達成率即時計算決策淨效果"], [49, "總結成交", "入門", "收尾", "C 段決議與工作安排收尾"], [52, "對齊定義", "入門", "收尾", "確認/有望/潛在與 Forecast 口徑對齊"], [53, "確認簽核鏈", "入門", "收尾", "每項待辦具名負責人與期限"], [56, "交接完整", "入門", "收尾", "本週紀錄交接為下週 A 段檢核輸入"], [58, "複盤紀錄", "專家", "收尾", "逐案進步判斷與分數變化寫入紀錄"], [59, "追蹤履約", "進階", "收尾", "A 段上週待辦逐項檢核完成/部分/未完成"], [60, "建立範本", "專家", "收尾", "週會 A/B/C/D 固定議程成為可重用範本"]], "unused": [[17, "善用沉默", "主管追問節奏未留白"], [45, "留面子", "公開檢核時如何不傷業務士氣未設計"]], "note": ""}, "case3": {"items": [[1, "查底牌", "進階", "賽前", "第1輪先探稅率、SKU、銷美數量、毛利壓縮（但清單過長，見檢討）"], [4, "找痛點", "入門", "賽前", "鎖定 XYZ 通路毛利 21%→13% 的真痛點"], [10, "備籌碼", "進階", "賽前", "包裝/出貨整併降本作為降價以外的籌碼"], [12, "管預期", "進階", "賽前", "先承諾 4/25 前給方案，管理對方時間預期"], [13, "後發先至", "進階", "開局", "先探底不表態，讓對方先亮數字再出手"], [15, "先共識後數字", "入門", "開局", "先確認「等值效益」框架，再談 5% 數字"], [16, "用問題帶路", "入門", "開局", "以提問取得 58% 銷美、到岸成本 +9% 等關鍵數字"], [18, "框定比較", "專家", "開局", "用對方數字算出整體影響約 5.2%，框定「全產品降 5% 會超過關稅影響」"], [19, "分拆議題", "專家", "開局", "拆成銷美/非銷美、主力 SKU/其他、分階段三個議題"], [21, "亮客觀標準", "入門", "開局", "第二階段以實際關稅稅率為唯一衡量標準"], [24, "立記錄", "入門", "開局", "第5輪複誦五點共識請對方確認"], [25, "拼圖交易", "進階", "中場", "降價＋降本＋份額保障拼成整包交換"], [32, "改計價單位", "專家", "中場", "計算基礎由全部採購額改為銷美主力 SKU 採購額——本案勝負手"], [35, "轉移視角", "專家", "中場", "從「降價 5%」轉為「等值效益 5%」視角"], [37, "階梯式讓步", "入門", "讓步", "5/1 先降 2.5%，8月檢討再補足"], [38, "有給必有收", "入門", "讓步", "無條件補足換下半年份額保障至年底"], [39, "先小後大", "進階", "讓步", "第一階段小步、第二階段補足"], [40, "設上限授權", "進階", "讓步", "5% 鎖為目標兼上限、不中途加碼"], [41, "拉長交換期", "專家", "讓步", "份額保障拉長至年底，換取讓利確定性"], [42, "附帶前提", "入門", "讓步", "份額保障附效益達標＋品質交期不變前提"], [45, "留面子", "專家", "讓步", "讓對方讓步看起來是校正計算基礎，而非退縮"], [47, "防最後一秒變卦", "專家", "讓步", "上限與不加碼先鎖定，防後段加碼"], [49, "總結成交", "入門", "收尾", "收尾複誦共識並取得對方確認"], [52, "對齊定義", "入門", "收尾", "「等值效益」定義、基礎、衡量方式對齊"], [55, "保留彈性", "專家", "收尾", "關稅回落同步回復價格條款"], [57, "維繫關係", "專家", "收尾", "以長期合作與份額保障收尾，不撕破臉"], [58, "複盤紀錄", "專家", "收尾", "底牌檢討＋82 分評分＋漏問清單"]], "unused": [[2, "算BATNA", "未探泰國廠替代方案可信度"], [53, "確認簽核鏈", "未問核准權與上級 3.5% 底線"], [51, "查隱藏成本", "未用付款 60→90 天、返利等低成本交換替代部分降價"], [43, "拒假讓步", "接受足額 5% 前未驗證 5% 是否硬性"]], "note": "結論：框架贏了（18.框定比較／19.分拆議題／32.改計價單位／40.設上限授權），價格讓多了（漏 2.算BATNA／43.拒假讓步／53.確認簽核鏈）。"}}};
+var LEVELS=[["入門層","打底與防禦"],["進階層","控場與交換"],["專家層","破局與系統化"]];
+var STAGES=["一、賽前準備與情報","二、開局定錨與控場","三、中場攻防與拆招","四、讓步與底線管理","五、收尾、簽約與盤點"];
+var STAGE_SHORT=["賽前","開局","中場","讓步","收尾"];
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dot(li){return '<span class="neg-dot lv'+li+'" aria-hidden="true"></span>'}
+function libraryHTML(){
+ var head='<div class="neg-mrow neg-headrow"><div class="neg-mhead">階段</div>'
+  +LEVELS.map(function(l,i){return '<div class="neg-mhead">'+dot(i)+esc(l[0])+'<span class="sub">（'+esc(l[1])+'）</span></div>'}).join("")+'</div>';
+ var rows=DATA.matrix.map(function(r){
+  return '<div class="neg-mrow"><div class="neg-stage">'+esc(r.stage)+'</div>'
+   +r.cells.map(function(cell,li){
+     return '<div class="neg-cell"><div class="neg-lv">'+dot(li)+esc(LEVELS[li][0])+'（'+esc(LEVELS[li][1])+'）</div>'
+      +'<ul class="neg-methods">'+cell.map(function(m){return '<li><span class="neg-num">'+m[0]+'</span>'+esc(m[1])+'</li>'}).join("")+'</ul></div>';
+    }).join("")+'</div>';
+ }).join("");
+ return '<h2>3×5 商戰談判 60 法</h2>'
+  +'<p class="neg-lede">五個階段（賽前→開局→中場→讓步→收尾）× 三個層級（入門打底、進階控場、專家破局），共 15 格、每格 4 法。下方三個案例各引用了其中一部分，案例頁逐項列出對應證據與未用到的關鍵方法。</p>'
+  +'<div class="neg-matrix" role="table" aria-label="3×5 商戰談判 60 法矩陣">'+head+rows+'</div>'
+  +'<div class="neg-points"><h3>框架分析重點</h3><ul>'
+  +'<li><b>縱軸是時間</b>：賽前情報、開局定錨、中場拆招、讓步交換、收尾鎖定，階段有先後；跳階段是常見失敗原因，例如未查底牌就先讓步。</li>'
+  +'<li><b>橫軸是難度與主動權</b>：入門層求「不輸」（打底、防禦、留紀錄），進階層求「控場」（主場、節奏、交換），專家層求「改局」（改計價單位、換窗口、系統化複盤）。</li>'
+  +'<li><b>編號不是順序</b>：60 法是工具箱而非流程，真正的流程是階段，選法看局勢。</li>'
+  +'<li><b>與 OBTAINS／TRUSTED 的關係</b>：OBTAINS 偏賽前情報與中場審核，TRUSTED 偏開局到收尾的推進；3×5 補上「讓步與底線管理」整段，正是 CASE-003 的主戰場。</li>'
+  +'<li><b>使用原則</b>：每場先標階段，再從該階段三層各挑 1–2 法主攻；檢討時對照「用了哪幾法、漏了哪幾法」，漏法往往就是代價所在。</li>'
+  +'<li><b>三案共同主幹</b>：21.亮客觀標準、24.立記錄、49.總結成交、58.複盤紀錄——先有標準、過程留痕、結尾鎖定、事後複盤。</li>'
+  +'</ul></div>';
+}
+function caseHTML(key){
+ var c=DATA.cases[key];
+ var counts=[0,0,0];
+ c.items.forEach(function(it){counts[["入門","進階","專家"].indexOf(it[2])]++});
+ var groups=STAGE_SHORT.map(function(short,si){
+  var items=c.items.filter(function(it){return it[3]===short});
+  if(!items.length)return "";
+  return '<div class="neg-stage-group"><h3>'+esc(STAGES[si])+'</h3><div class="neg-rows">'
+   +items.map(function(it){
+     var li=["入門","進階","專家"].indexOf(it[2]);
+     return '<div class="neg-row"><span class="neg-num">'+it[0]+'</span>'
+      +'<div><div class="neg-name">'+esc(it[1])+'</div><div class="neg-meta">'+dot(li)+esc(it[2])+'層 · '+esc(short)+'</div></div>'
+      +'<div class="neg-ev">'+esc(it[4])+'</div></div>';
+    }).join("")+'</div></div>';
+ }).join("");
+ var unused='<div class="neg-unused"><h3>未用到的關鍵方法</h3><ul>'
+  +c.unused.map(function(u){return '<li><b>'+u[0]+'.'+esc(u[1])+'</b>——'+esc(u[2])+'</li>'}).join("")
+  +'</ul>'+(c.note?'<p class="neg-note">'+esc(c.note)+'</p>':"")+'</div>';
+ return '<h2>談判方法引用（3×5 商戰談判）</h2>'
+  +'<span class="neg-count">共引用 '+c.items.length+' 法 · 入門 '+counts[0]+' · 進階 '+counts[1]+' · 專家 '+counts[2]+'</span>'
+  +groups+unused;
+}
+function makeSection(cls,attr,val,html){
+ var s=document.createElement("section");
+ s.className=cls;s.setAttribute(attr,val);s.innerHTML=html;return s;
+}
+function injectLibrary(){
+ var list=document.querySelector('section[aria-label="案例列表"]');
+ var existing=document.querySelector("[data-neg-library]");
+ if(!list){if(existing)existing.remove();return}
+ if(existing)return;
+ list.parentElement.insertBefore(makeSection("neg-lib","data-neg-library","1",libraryHTML()),list.nextSibling);
+}
+function injectCardChips(){
+ var map={"ERP 引進 ROI 會議模擬":["erp",19],"銷售週會模擬":["sales",21],"CASE-003 關稅降價談判":["case3",27]};
+ var heads=document.querySelectorAll('section[aria-label="案例列表"] h3');
+ for(var i=0;i<heads.length;i++){
+  var info=map[heads[i].textContent.trim()];
+  if(!info)continue;
+  var art=heads[i].closest("article");
+  var chipRow=art?art.querySelector(":scope > div > div"):heads[i].previousElementSibling;
+  if(!chipRow||chipRow.querySelector("[data-neg-chip]"))continue;
+  var chip=document.createElement("span");
+  chip.className="neg-card-chip";chip.setAttribute("data-neg-chip",info[0]);
+  chip.textContent="談判方法引用 "+info[1]+" 法";
+  chipRow.appendChild(chip);
+ }
+}
+function injectErp(){
+ var h1s=document.querySelectorAll("h1"),target=null;
+ for(var i=0;i<h1s.length;i++){if(h1s[i].textContent.trim()==="一張效益表，三種決策語言"){target=h1s[i];break}}
+ var existing=document.querySelector('[data-neg-case="erp"]');
+ if(!target){if(existing)existing.remove();return}
+ if(existing)return;
+ var main=target.closest("main")||target.parentElement;
+ main.appendChild(makeSection("neg-case","data-neg-case","erp",caseHTML("erp")));
+}
+function injectSales(){
+ var root=document.getElementById("dyn-root");
+ if(!root||!root.classList.contains("open"))return;
+ var main=root.querySelector(".dyn-main");
+ if(!main||main.querySelector('[data-neg-case="sales"]'))return;
+ var h1=main.querySelector("h1");
+ if(!h1||h1.textContent.trim()!=="銷售週會模擬"||!main.querySelector("[data-dyn-coach]"))return;
+ main.appendChild(makeSection("neg-case","data-neg-case","sales",caseHTML("sales")));
+}
+function injectCase3(){
+ var root=document.getElementById("case3-root");
+ if(!root)return;
+ var main=root.querySelector(".c3-main");
+ if(!main||main.querySelector('[data-neg-case="case3"]'))return;
+ var sec=makeSection("neg-case","data-neg-case","case3",caseHTML("case3"));
+ var backRow=main.querySelector(":scope > .c3-row:last-of-type");
+ if(backRow)main.insertBefore(sec,backRow);else main.appendChild(sec);
+}
+function injectAll(){
+ try{injectLibrary()}catch(e){}
+ try{injectCardChips()}catch(e){}
+ try{injectErp()}catch(e){}
+ try{injectSales()}catch(e){}
+ try{injectCase3()}catch(e){}
+}
+var queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;injectAll()});
+}
+function init(){
+ injectAll();
+ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+ setTimeout(injectAll,300);setTimeout(injectAll,1000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+</body>
 </html>
