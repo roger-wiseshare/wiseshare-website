@@ -1869,5 +1869,257 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<style>
+#case3-root{position:fixed;inset:0;z-index:80;overflow-y:auto;background:var(--bg);color:var(--text);display:none}
+#case3-root.open{display:block}
+#case3-root .c3-main{max-width:72rem;margin:0 auto;padding:1rem 1rem 4.5rem}
+@media(min-width:40rem){#case3-root .c3-main{padding:1.25rem 1.5rem 4.5rem}}
+#case3-root h1{font-family:"Noto Serif TC",Songti TC,serif;font-size:clamp(1.65rem,4vw,2.4rem);font-weight:900;line-height:1.25}
+#case3-root h2{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.3rem;font-weight:800;margin-top:2rem}
+#case3-root h3{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.1rem;font-weight:800}
+.c3-btn{border-radius:.65rem;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.45rem .85rem;font-size:.88rem;font-weight:700;cursor:pointer;min-height:2.25rem}
+.c3-btn:hover{border-color:var(--gold-bright)}
+.c3-btn.primary{background:var(--navy);color:#f7f5f0;border-color:var(--navy)}
+.c3-btn.gold{background:var(--gold-bright);color:#16233a;border-color:var(--gold-bright)}
+.c3-btn:disabled{opacity:.45;cursor:not-allowed}
+#case3-root .c3-topbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#case3-root .c3-crumb{color:var(--dim);font-size:.88rem}
+#case3-root .c3-kicker{color:var(--gold);font-weight:700;font-size:.9rem;margin-top:1.1rem}
+#case3-root .c3-lede{color:var(--dim);line-height:1.8;margin-top:.6rem;max-width:50rem}
+#case3-root .c3-grid{display:grid;gap:.8rem;margin-top:1rem}
+@media(min-width:40rem){#case3-root .c3-grid.cols3{grid-template-columns:repeat(3,1fr)}#case3-root .c3-grid.cols2{grid-template-columns:repeat(2,1fr)}}
+#case3-root .c3-card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1rem}
+#case3-root .c3-card .t{font-weight:800;line-height:1.5}
+#case3-root .c3-card .s{color:var(--dim);font-size:.9rem;line-height:1.7;margin-top:.35rem}
+#case3-root .c3-letter{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.1rem 1.2rem;line-height:1.9;margin-top:1rem;white-space:pre-line}
+#case3-root .c3-note{border:1px solid var(--border);background:var(--surface-alt);border-radius:.8rem;padding:.8rem .95rem;line-height:1.75;font-size:.92rem;margin-top:.8rem}
+#case3-root .c3-note b{color:var(--gold)}
+#case3-root .c3-round{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.1rem;margin-top:1rem}
+#case3-root .c3-round-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#case3-root .c3-chip{font-size:.78rem;line-height:1.4;border:1px solid var(--border);background:var(--surface-alt);border-radius:999px;padding:.22rem .65rem;font-weight:700}
+#case3-root .c3-chip b{color:var(--gold)}
+#case3-root .c3-line{display:flex;gap:.7rem;align-items:flex-start;border:1px solid var(--border);border-radius:.9rem;padding:.85rem .95rem;line-height:1.85;margin-top:.8rem;background:var(--bg)}
+#case3-root .c3-ava{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.78rem;font-weight:800}
+#case3-root .c3-who{font-weight:800;font-size:.9rem}
+#case3-root .c3-tag{font-size:.75rem;font-weight:700;color:var(--dim);margin-left:.4rem}
+#case3-root .c3-txt{margin-top:.2rem;white-space:pre-line}
+#case3-root ul.c3-list{margin:.5rem 0 0 1.2rem;line-height:1.8;list-style:disc}
+#case3-root .c3-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.1rem}
+#case3-root .c3-progress{color:var(--dim);font-size:.9rem;font-weight:700}
+#case3-root .c3-score{font-family:"Noto Serif TC",Songti TC,serif;font-size:2.6rem;font-weight:900;line-height:1.1}
+#case3-root .c3-table{width:100%;border-collapse:collapse;margin-top:.7rem;font-size:.94rem}
+#case3-root .c3-table th,#case3-root .c3-table td{border-bottom:1px solid var(--border);padding:.6rem .5rem;text-align:left;vertical-align:top;line-height:1.65}
+#case3-root .c3-table th{white-space:nowrap;color:var(--dim);font-weight:800;width:9rem}
+@media(max-width:39.99rem){#case3-root .c3-table th{width:6.5rem;white-space:normal}}
+</style>
+<div id="case3-root" role="region" aria-label="CASE-003 關稅降價談判"></div>
+<script>
+(function(){
+"use strict";
+var ROUNDS=[
+{title:"第 1 輪",director:"A 先探底",attitude:"提出條件",
+ yuanLabel:"芋圓 · ABC 業務副總（原文）",
+ yuan:"小秘您好，謝謝您正式來信。ABC 重視與 XYZ 多年的合作，關稅對美國市場到岸成本的衝擊，我們願意一起面對，也會在 4 月 25 日前提出方案。在評估 5% 之前，我需要先把影響算清楚，避免用一個概括比例處理不同產品。請您提供：這次關稅調漲前後的稅率與課稅基礎、受影響的 SKU 清單、這些 SKU 銷往美國的數量與占比，以及通路毛利實際被壓縮的幅度。若有 XYZ 內部的影響試算，也請分享可公開的部分。另外想確認兩點：這項要求是否同等適用於 XYZ 的其他供應商？若未來關稅回落，價格安排是否同步檢討？拿到這些資料後，我會帶回公司評估可行的分擔方式，再於期限前正式回覆。ABC 企業業務副總 芋圓",
+ mi:"芋圓副總，謝謝您願意在 4 月 25 日前提出方案。為協助 ABC 評估，我可先提供彙總層級的影響：我們亞洲採購的 Oil Extractor 約 58% 銷往美國，關稅調漲使該市場到岸成本上升約 9%；受影響較大的主力產品約占向 ABC 採購額四分之三。若終端價格維持不變，美國通路毛利率將由約 21% 壓縮至約 13%。完整 SKU 明細與內部試算，我先保留，待雙方確認評估框架後再視需要提供。我的條件是：請 ABC 先承諾以『等值 5% 效益』為評估目標提出方案，形式可以是降價，或降價搭配其他等值安排，並於 4 月 25 日前正式回覆。這項要求原則上一致適用於受關稅影響的相關供應商；若未來關稅回落，價格安排也可同步檢討。期待您帶回公司評估後，提出具體可行的分擔方式。XYZ 企業亞洲區採購 小秘",
+ reveal:"新揭露：亞洲採購約 58% 銷往美國；美國到岸成本上升約 9%；主力受影響產品約占向 ABC 採購額 75%；通路毛利率 21%→13%。條件：先承諾以「等值 5% 效益」為評估目標；一致適用相關供應商；關稅回落可同步檢討。",
+ hidden:"未揭露：稅率與課稅基礎、SKU 明細、年採購量與 ABC 占比、替代供應商、核准權、5% 是否硬性。"},
+{title:"第 2 輪",director:"A＋C",attitude:"接受銷美範圍",
+ yuanLabel:"芋圓 · ABC 業務副總（發言要點，紀錄摘要）",
+ yuan:"提出：等值效益以銷美主力 SKU 為範圍（9%×58%≈5.2%，全產品降 5% 會超過關稅影響）；5/1 先降 2.5% 加包裝出貨降本，三個月後檢討第二階段，關稅回落同步回復；要求 SKU 明細，並確認計算基礎與分階段方向。",
+ mi:"芋圓副總，謝謝您把計算範圍說清楚。XYZ 可以同意，等值效益以銷往美國的主力 SKU 採購額為計算基礎，不堅持用 ABC 全部採購額計算。但前提是等值效益必須足額且可量化。請 ABC 在 4 月 25 日的正式方案中逐項列出：降價、包裝與出貨整併等降本安排，各自的效益百分比或金額、計算方式與生效日期，合計須達到雙方約定的等值目標，不能只用方向性描述帶過。分階段方向可作為正式方案基礎：5 月 1 日第一階段先調降 2.5% 並搭配降本安排，三個月後檢討第二階段；但第二階段的檢討時點、衡量方式與觸發條件，請一併寫清楚。關稅回落時同步回復或調整，我方可以接受。框架確認後，我會提供銷美主力 SKU 清單與數量彙總，協助您把方案算準。XYZ 企業亞洲區採購 小秘",
+ reveal:"已確認：計算基礎為銷美主力 SKU 採購額；分階段可為正式方案基礎；關稅回落同步回復；框架確認後提供 SKU 清單數量。對方守住足額可量化、逐項金額、第二階段觸發條件。",
+ hidden:"未揭露：等值目標是否仍為 5%、SKU 明細、年採購量與占比、替代供應商、核准權。"},
+{title:"第 3 輪",director:"A＋C",attitude:"提出條件",
+ yuanLabel:"芋圓 · ABC 業務副總（發言要點，紀錄摘要）",
+ yuan:"確認框架，請小秘確認等值目標是否仍為銷美主力 SKU 採購額 5% 並作為上限不加碼；提出第二階段 8/1 檢討、8/15 確認、9/1 生效，以稅率、5–7 月銷量、毛利恢復為依據；請 4/21 前提供 SKU 清單數量。",
+ mi:"芋圓副總，XYZ 確認等值目標為銷美主力 SKU 採購額的 5%，可作為雙方本次安排的目標與上限，不中途加碼，方便 ABC 內部核准。但第二階段我需要一個明確條件：ABC 須承諾補足至足額等值目標，不以『銷量達預估』為前提。5 至 7 月銷美數量與通路毛利恢復情形可作為 8 月 1 日檢討的參考，但不能成為不補足的理由；若關稅回落，則可依回落幅度同步回復價格。第二階段時程草案我可以接受：8 月 1 日共同檢討、8 月 15 日前確認、9 月 1 日生效。請 ABC 在 4 月 25 日正式方案中，把補足承諾與衡量方式寫明。我會在 4 月 21 日前提供銷美主力 SKU 清單與數量彙總，請您據此把逐項效益算清楚。XYZ 企業亞洲區採購 小秘",
+ reveal:"已確認：等值目標＝銷美主力 SKU 採購額 5%，目標兼上限、不加碼；第二階段時程接受；4/21 前給 SKU 資料。新條件：補足不得以銷量達預估為前提。",
+ hidden:"未揭露：SKU 明細、年採購量占比、替代供應商、核准權、5% 內部是否硬性。"},
+{title:"第 4 輪",director:"A＋B",attitude:"提出條件",
+ yuanLabel:"芋圓 · ABC 業務副總（發言要點，紀錄摘要）",
+ yuan:"接受足額補足不以銷量為前提、稅率為唯一變數，交換下半年份額不低於目前水準至年底。",
+ mi:"芋圓副總，交換條件 XYZ 可以接受，但份額保障須有前提。在 ABC 依約提供等值效益的前提下，5 月中旬下半年訂單分配中，ABC 份額不低於目前水準，並維持至年底；若另有調整，我會提前告知幅度與原因。前提是：ABC 4 月 25 日正式方案的逐項效益須達標，包括第一階段 2.5% 降價與降本安排、第二階段補足至銷美主力 SKU 採購額 5% 的等值目標、稅率衡量方式寫明，且品質與交期維持不變。若效益未達標，或品質交期受影響，XYZ 保留重新評估份額的權利。我會在 4 月 21 日前提供銷美主力 SKU 清單與數量彙總，請您據此完成正式方案。XYZ 企業亞洲區採購 小秘",
+ reveal:"已確認：份額保障接受，前提逐項效益達標＋品質交期不變，否則保留重評權利。交換成立。",
+ hidden:"未揭露：目前份額數字、SKU 明細、年採購量、替代供應商、核准權。"},
+{title:"第 5 輪 · 收尾",director:"A",attitude:"只確認共識",
+ yuanLabel:"芋圓 · ABC 業務副總（發言要點，紀錄摘要）",
+ yuan:"複誦五點共識：銷美主力 SKU 基礎、5% 目標兼上限；5/1 第一階段降 2.5% 加降本、4/25 逐項列明；第二階段 8/1 檢討、8/15 確認、9/1 生效，補足不以銷量為前提、稅率衡量；效益達標品質交期不變下份額保障至年底；4/21 SKU 資料、4/25 正式方案。",
+ mi:"芋圓副總，您複誦的雙方共識無誤，我們就依此推進：等值效益以銷美主力 SKU 採購額為基礎，目標 5% 兼為上限；5 月 1 日第一階段降價 2.5% 加降本安排，4 月 25 日正式方案逐項列明；第二階段 8 月 1 日檢討、8 月 15 日前確認、9 月 1 日生效，ABC 補足至足額且不以銷量為前提，稅率回落同步回復；在效益達標且品質交期不變的前提下，XYZ 保障下半年 ABC 份額不低於目前水準至年底。XYZ 會在 4 月 21 日前提供銷美主力 SKU 清單與數量彙總。檢討與完整底牌揭露稍後再補，本輪先確認共識推進。XYZ 企業亞洲區採購 小秘",
+ reveal:"共識確認完成：計算基礎、上限、分階段補足、份額保障、資料與方案期限全部鎖定。",
+ hidden:"檢討與完整底牌於談判後補上，見下方底牌檢討。"}
+];
+var LETTER="芋圓副總您好：\n我是 XYZ 企業亞洲區 Oil Extractor 採購。雙方合作多年，ABC 一直是我們重要的供應夥伴，因此這次關稅調漲後的價格安排，我希望先與您正式溝通。\n關稅調漲已明顯推高我們美國市場的到岸成本，但主要通路仍要求維持終端零售價格不變；若供應價格不調整，XYZ 的通路毛利將被大幅壓縮，也會影響後續訂單量。基於共同維持市場價格與銷量的考量，我們正式要求 ABC 自 2025 年 5 月 1 日起，將供應價格調降 5%。\n請您於 2025 年 4 月 25 日前回覆貴公司方案。若 5% 一次到位有困難，也歡迎提出等值效益的替代安排，我們願意務實討論；但若無法形成可接受的共識，我們將必須在 5 月中旬的下半年訂單分配中，重新評估各供應商的份額。\n期待與您共同找出兼顧雙方長期合作的方案。\nXYZ 企業亞洲區採購 小秘";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var revealed=0,built=false;
+function roundHTML(r,i){
+ return '<section class="c3-round" data-c3-round="'+i+'" style="display:none">'
+ +'<div class="c3-round-head"><h3>'+esc(r.title)+'</h3>'
+ +'<span class="c3-chip">導演選擇 <b>'+esc(r.director)+'</b></span>'
+ +'<span class="c3-chip">小秘態度 <b>'+esc(r.attitude)+'</b></span></div>'
+ +'<div class="c3-line"><span class="c3-ava" style="background:#a97f2c">芋圓</span><div><div class="c3-who">'+esc(r.yuanLabel)+'</div><div class="c3-txt">'+esc(r.yuan)+'</div></div></div>'
+ +'<div class="c3-line"><span class="c3-ava" style="background:#16233a">小秘</span><div><div class="c3-who">小秘 · XYZ 亞洲區採購<span class="c3-tag">原文</span></div><div class="c3-txt">'+esc(r.mi)+'</div></div></div>'
+ +'<div class="c3-note"><b>揭露／確認重點</b><br>'+esc(r.reveal)+'<br><span style="color:var(--dim)">'+esc(r.hidden)+'</span></div>'
+ +'</section>';
+}
+function buildPage(){
+ var root=document.getElementById("case3-root");
+ root.innerHTML='<main class="c3-main">'
+ +'<div class="c3-topbar"><button type="button" class="c3-btn" data-c3="back">← 回主頁</button><span class="c3-crumb">案例 03 · CASE-003 關稅降價談判</span></div>'
+ +'<p class="c3-kicker">2025 年 4 月「解放日」關稅調漲後 · 雙 Muse 逐步模擬 · Wang 任導演</p>'
+ +'<h1>框架贏了，價格讓多了</h1>'
+ +'<p class="c3-lede">小秘（XYZ 亞洲區採購）因關稅要求 ABC 自 2025/05/01 降價 5%，芋圓（ABC 業務副總）逐步談判：先探底、用對方數字重定義計算範圍、把 5% 鎖成上限、以無條件補足換份額保障。結果等值效益＝銷美主力 SKU 採購額 5%（目標兼上限）、分階段補足、份額保障至年底；評分 82/100。本案例全為虛構，不寫回 CRM。</p>'
+ +'<h2>背景與角色</h2>'
+ +'<div class="c3-grid cols3">'
+ +'<div class="c3-card"><div class="t">小秘 · XYZ 亞洲區採購</div><div class="s">負責亞洲區 Oil Extractor 採購。底牌由小秘自行生成、逐層揭露：芋圓問到具體數字、證據、決策者、期限或對價時才揭露；直接拒絕或空泛訴苦會讓態度變硬，提出有條件、可驗證的分攤方案才願意談細節。</div></div>'
+ +'<div class="c3-card"><div class="t">芋圓 · ABC 業務副總</div><div class="s">負責 XYZ 這個客戶；ABC 是 Oil Extractor 供應商。目標不是立刻拒絕或接受，而是避免無條件、全面、永久降價 5%；沒有量、期間與對價承諾，不同意全面永久 5%，不先亮出底價與毛利。</div></div>'
+ +'<div class="c3-card"><div class="t">Wang · 導演</div><div class="s">逐步進行：芋圓發言後，小秘先在私人主聊天讓 Wang 選回覆態度，再回覆連線對話。談判順序用 TRUSTED：Trouble 關稅衝擊 → Return 雙方損益 → Ultimate Decision-Maker 核准權 → Steps 決策步驟 → Timeline 生效與期限 → Expenditure 降幅與對價 → Differentiation 替代供應商與 ABC 價值。</div></div>'
+ +'</div>'
+ +'<div class="c3-note"><b>共同資訊</b>　雙方過去有不少生意往來。XYZ 因「解放日」關稅調漲，要求 ABC 自 2025/05/01 起調降供應價格 5%，理由是維持終端市場價格不變。小秘已寫信提出要求；模擬由這封信開始。</div>'
+ +'<h2>開場信（小秘 → 芋圓）</h2>'
+ +'<div class="c3-letter">'+esc(LETTER)+'</div>'
+ +'<div class="c3-note"><b>信中揭露</b>　美國市場、通路要求終端價不變、毛利壓縮；2025/5/1 起降 5%，4/25 前回覆；留「等值效益替代安排」之門；後果暗示 5 月中旬下半年訂單分配重新評估份額。<br><span style="color:var(--dim)">未揭露：關稅實際漲幅與計算、適用 SKU、年採購量與 ABC 占比、替代供應商、5% 是否硬性、核准層級。</span></div>'
+ +'<h2>五輪對談 · 逐步揭示</h2>'
+ +'<p class="c3-lede" style="margin-top:.3rem">按「下一輪」逐輪顯示雙方發言與揭露／確認重點，已揭示的輪次保留在頁面上可回看。小秘發言與第 1 輪芋圓發言為原文；第 2–5 輪芋圓發言在紀錄中為要點摘要，照紀錄呈現、不補寫。</p>'
+ +ROUNDS.map(roundHTML).join("")
+ +'<div class="c3-row"><button type="button" class="c3-btn gold" data-c3="next">下一輪</button>'
+ +'<button type="button" class="c3-btn" data-c3="all">全部展開</button>'
+ +'<button type="button" class="c3-btn" data-c3="reset">收起重看</button>'
+ +'<span class="c3-progress" data-c3-progress>已揭示 0／5 輪</span></div>'
+ +'<div data-c3-finale style="display:none">'
+ +'<h2>共識總結</h2>'
+ +'<div class="c3-card"><ul class="c3-list" style="margin-top:0">'
+ +'<li>等值效益以<b>銷美主力 SKU 採購額</b>為基礎，目標 <b>5%</b> 兼為上限，不中途加碼。</li>'
+ +'<li>第一階段 5/1 降價 2.5% 加包裝出貨降本；4/25 正式方案逐項列明效益、計算方式與生效日期。</li>'
+ +'<li>第二階段 8/1 共同檢討、8/15 前確認、9/1 生效；ABC 補足至足額，<b>不以銷量達預估為前提</b>，稅率為唯一變數，關稅回落同步回復。</li>'
+ +'<li>在效益達標且品質交期不變的前提下，XYZ 保障下半年 ABC 份額不低於目前水準至年底；未達標則保留重新評估份額的權利。</li>'
+ +'<li>XYZ 於 4/21 前提供銷美主力 SKU 清單與數量彙總，ABC 於 4/25 前提出正式方案。</li>'
+ +'</ul></div>'
+ +'<h2>底牌檢討</h2>'
+ +'<div class="c3-grid cols2">'
+ +'<div class="c3-card"><div class="c3-score">82<span style="font-size:1.1rem;color:var(--dim)">／100</span></div><div class="t" style="margin-top:.4rem">芋圓談判評分</div><div class="s">框架談判贏了（範圍、上限、交換），但價格談判讓多了——若先探底線與替代方案，可能以 3.5–4% 等值＋付款／長約交換成交。</div></div>'
+ +'<div class="c3-card"><div class="t">5% 不是硬底線，底線是 3.5%</div><div class="s">5% 是正式目標，非毫無轉圜；上級要求至少 3.5% 等值效益，否則啟動雙供應商分配調整。小秘可核准等值效益 3% 以內，超過需亞太採購總監——芋圓承諾的足額 5%，高於對方 3.5% 底線。</div></div>'
+ +'</div>'
+ +'<table class="c3-table"><tbody>'
+ +'<tr><th>關稅影響</th><td>亞洲採購約 58% 銷美，美國到岸成本上升約 9.2%；終端價不變時通路毛利率 21%→約 13%。</td></tr>'
+ +'<tr><th>主力 SKU</th><td>OE-A200、OE-B350、OE-C500 三款，占向 ABC 採購額 76%。</td></tr>'
+ +'<tr><th>終端壓力</th><td>美國通路要求 2025 維持零售價，競品未漲價；XYZ 若漲價，銷量估下滑 12–18%。</td></tr>'
+ +'<tr><th>年量與份額</th><td>年採購約 185 萬支，ABC 供貨約 62%（約 115 萬支），其餘兩家區域供應商。</td></tr>'
+ +'<tr><th>替代供應商</th><td>泰國廠報價低約 4%，但需 4–6 個月認證，模具驗證轉移約 US$18 萬，初期產能僅承接約 25%——威脅並不可信，芋圓卻沒問。</td></tr>'
+ +'<tr><th>核准權</th><td>小秘可核准等值效益 3% 以內，超過需亞太採購總監；上級底線 3.5%。</td></tr>'
+ +'<tr><th>期限</th><td>4/25 回覆、5/1 生效、5/15 決定下半年分配。</td></tr>'
+ +'<tr><th>可接受替代</th><td>分階段降價、年度返利、付款 60→90 天、共同吸收運費；XYZ 可交換長約、提高量承諾或鎖量，不接受只給短期促銷折扣。</td></tr>'
+ +'</tbody></table>'
+ +'<div class="c3-grid cols2">'
+ +'<div class="c3-card"><div class="t">小秘檢討回饋</div><ul class="c3-list">'
+ +'<li><b>讓步關鍵</b>：第 2 輪用她的數字算出整體影響約 5.2%、全產品降 5% 會超過關稅影響，重新定義合理範圍，讓讓步看起來是校正計算基礎而非退縮。</li>'
+ +'<li><b>提高防衛</b>：第 1 輪一次要求稅率、SKU、數量、毛利、內部試算，像先摸清底牌再決定讓利，擔心被逐項拆解拖延，所以只給彙總並反提等值 5% 條件。</li>'
+ +'<li><b>未問出</b>：核准權與上級底線 3.5%、替代供應商與轉單成本、年量與 ABC 62% 份額、付款延長與長約鎖量交換、終端漲價銷量下滑 12–18%。</li>'
+ +'</ul></div>'
+ +'<div class="c3-card"><div class="t">做對與漏問</div><ul class="c3-list">'
+ +'<li><b>做對</b>：先探底不表態、用對方數字重定義計算範圍、把 5% 鎖成上限不加碼、分階段＋稅率回復條款、以無條件補足換份額保障、收尾複誦共識。</li>'
+ +'<li><b>漏問／代價</b>：未探核准權與上級底線，承諾足額 5% 等值，高於對方 3.5% 底線；未問替代供應商威脅是否可信（轉單成本高、產能僅 25%）；未用付款條件、返利、長約鎖量等低成本交換替代部分降價；第 1 輪資料清單過長提高防衛。</li>'
+ +'</ul></div>'
+ +'</div>'
+ +'<p class="c3-lede">本案例全為虛構，不寫回 CRM。</p>'
+ +'</div>'
+ +'<div class="c3-row"><button type="button" class="c3-btn primary" data-c3="back">← 回主頁</button></div>'
+ +'</main>';
+ root.addEventListener("click",function(ev){
+  var btn=ev.target.closest?ev.target.closest("[data-c3]"):null;if(!btn)return;
+  var act=btn.getAttribute("data-c3");
+  if(act==="back"){closePage()}
+  else if(act==="next"){if(revealed<5){revealed++;syncRounds(true)}}
+  else if(act==="all"){revealed=5;syncRounds(false)}
+  else if(act==="reset"){revealed=0;syncRounds(false);root.scrollTop=0}
+ });
+ built=true;
+}
+function syncRounds(scroll){
+ var root=document.getElementById("case3-root");
+ for(var i=0;i<5;i++){
+  var el=root.querySelector('[data-c3-round="'+i+'"]');
+  if(el)el.style.display=i<revealed?"block":"none";
+ }
+ var fin=root.querySelector("[data-c3-finale]");
+ if(fin)fin.style.display=revealed>=5?"block":"none";
+ var prog=root.querySelector("[data-c3-progress]");
+ if(prog)prog.textContent="已揭示 "+revealed+"／5 輪"+(revealed>=5?" · 共識與底牌檢討已展開":"");
+ var next=root.querySelector('[data-c3="next"]');
+ if(next){next.disabled=revealed>=5;next.textContent=revealed>=5?"五輪已揭示完":"下一輪（第 "+(revealed+1)+" 輪）"}
+ if(scroll&&revealed>0){
+  var cur=root.querySelector('[data-c3-round="'+(revealed-1)+'"]');
+  if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"start"});
+ }
+}
+function openPage(){
+ if(!built)buildPage();
+ var root=document.getElementById("case3-root");
+ root.classList.add("open");root.scrollTop=0;syncRounds(false);
+}
+function closePage(){
+ var root=document.getElementById("case3-root");
+ root.classList.remove("open");
+}
+function cardHTML(){
+ return '<div class="bg-[var(--navy)] p-5 text-[#eef0f4] sm:p-6">'
+ +'<div class="flex flex-wrap items-center gap-2 text-xs font-bold">'
+ +'<span class="rounded-full bg-[var(--gold-bright)] px-2.5 py-1 text-[#16233a]">案例 03</span>'
+ +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">CASE-003</span>'
+ +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">關稅降價談判 · 五輪逐步對談</span>'
+ +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">雙 Muse 對手戲 · Wang 任導演</span></div>'
+ +'<h3 class="font-display mt-3 text-2xl font-black leading-tight sm:text-3xl">CASE-003 關稅降價談判</h3>'
+ +'<p class="mt-2 max-w-3xl leading-relaxed text-[#c6cdd9]">小秘（XYZ 亞洲區採購）因「解放日」關稅要求 ABC 自 2025/05/01 降價 5%，芋圓（ABC 業務副總）逐步談判。結果等值效益＝銷美主力 SKU 採購額 5%（目標兼上限）、分階段補足、份額保障至年底；評分 82/100「框架贏了，價格讓多了」。</p>'
+ +'<ul aria-label="與會者" class="mt-4 flex flex-wrap gap-x-5 gap-y-2">'
+ +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#16233a;border:1px solid #2c3d5c;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:#f7f5f0">小秘</span><span><strong>XYZ 亞洲區採購</strong><span class="text-[#9aa5b8]"> · 提出降價要求</span></span></li>'
+ +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#a97f2c;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:#fff">芋圓</span><span><strong>ABC 業務副總</strong><span class="text-[#9aa5b8]"> · 逐步談判</span></span></li>'
+ +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#8a93a6;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:#fff">導演</span><span><strong>Wang</strong><span class="text-[#9aa5b8]"> · 選回覆態度</span></span></li>'
+ +'</ul></div>'
+ +'<div class="p-5 sm:p-6">'
+ +'<h4 class="text-sm font-bold text-[var(--dim)]">談判結果</h4>'
+ +'<dl class="tnum mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">'
+ +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">等值效益</dt><dd class="mt-0.5 text-lg font-black">銷美主力 SKU 5%</dd></div>'
+ +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">補足方式</dt><dd class="mt-0.5 text-lg font-black">分階段 · 不以銷量為前提</dd></div>'
+ +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">評分</dt><dd class="mt-0.5 text-lg font-black">82／100</dd></div>'
+ +'</dl>'
+ +'<div aria-label="案例狀態" class="mt-5 rounded-lg border border-[var(--border)] p-4"><p class="text-sm leading-relaxed text-[var(--dim)]"><strong class="text-[var(--text)]">已完成五輪談判。</strong>進入案例可逐輪回顧雙方原文、每輪揭露重點、共識總結與底牌檢討（底線 3.5%、核准權、替代供應商、份額 62%）。全為虛構，不寫回 CRM。</p></div>'
+ +'<div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">'
+ +'<button type="button" data-case3-enter class="w-full rounded-[var(--radius)] bg-[var(--navy)] px-6 py-4 text-lg font-bold text-[#f7f5f0] sm:w-auto sm:min-w-56">進入案例 · 逐輪回顧</button>'
+ +'</div></div>';
+}
+function inject(){
+ var section=document.querySelector('section[aria-label="案例列表"]');
+ if(section&&!section.querySelector("[data-case3-card]")){
+  var art=document.createElement("article");
+  art.className="mt-6 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]";
+  art.setAttribute("data-case3-card","1");
+  art.innerHTML=cardHTML();
+  section.appendChild(art);
+ }
+ var dts=document.querySelectorAll("dt");
+ for(var i=0;i<dts.length;i++){
+  if(dts[i].textContent.trim()==="案例"){
+   var dd=dts[i].parentElement?dts[i].parentElement.querySelector("dd"):null;
+   if(dd&&dd.textContent.trim()!=="3")dd.textContent="3";
+  }
+ }
+}
+document.addEventListener("click",function(ev){
+ var btn=ev.target.closest?ev.target.closest("[data-case3-enter]"):null;
+ if(btn){ev.preventDefault();openPage()}
+});
+var queued=false;
+function queueInject(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;try{inject()}catch(e){}});
+}
+function init(){
+ try{inject()}catch(e){}
+ new MutationObserver(queueInject).observe(document.body,{childList:true,subtree:true});
+ setTimeout(inject,300);setTimeout(inject,1000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
   </body>
 </html>
