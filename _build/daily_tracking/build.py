@@ -25,7 +25,7 @@ need(len(D['kpis'])==12 and all(k['label'].startswith(p) and k['value'] and k['n
 need(len(D['brief'])==5 and D['sources'],'brief 或 sources 數量不符')
 need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
 K=[l.split(',') for l in (here/'taiex.csv').read_text(encoding='utf-8').split()[1:]]; K=[[x[0]]+[float(v) for v in x[1:]] for x in K]
-need(len(K)>=130 and all(len(x)==6 for x in K),'taiex.csv 至少要有 130 個交易日，每列 6 欄')
+need(len(K)>=130 and all(len(x)==8 for x in K),'taiex.csv 至少要有 130 個交易日，每列 8 欄（含外資、投信買賣超）')
 need(all(p[0]<q[0] for p,q in zip(K,K[1:])),'taiex.csv 日期須由舊到新且不可重複')
 need(all(x[2]>=max(x[1],x[4]) and x[3]<=min(x[1],x[4]) and x[5]>0 for x in K),'taiex.csv 開高低收或成交金額不合理')
 need(K[-1][0]==D['tw_date'],'taiex.csv 最後一列必須是 tw_date')
@@ -44,7 +44,10 @@ def lvtxt(name,kind,v,act):
   return f'<p><b>{name} {v[1]:,.2f} 點</b>：{int(v[0][5:7])}/{int(v[0][8:])} 的波段{kind}，距最新收盤 {(v[1]/K[-1][4]-1)*100:+.2f}%。{act}</p>'
 kn=(lvtxt('壓力','高點',LV[0],'指數反彈到這附近容易遇到賣壓；收盤站上，壓力才算化解。')+lvtxt('支撐','低點',LV[1],'指數回檔到這附近較可能出現買盤；收盤跌破，支撐即失守。')
  +'<p><b>畫法</b>：白色虛線取近 120 日最近一個「前後各 3 個交易日內最高（或最低），且之後盤中未再超過（或跌破）」的價位，每日自動重算，僅供參考。</p>'
+ +'<p><b>外資／投信</b>：上市股票每日買賣超金額（億元），紅柱為買超、綠柱為賣超，兩圖刻度不同。'
+ +'；'.join(f'近 {n} 日合計外資 {sum(x[6] for x in K[-n:]):+,.2f} 億、投信 {sum(x[7] for x in K[-n:]):+,.2f} 億' for n in (5,20))+'。</p>'
  +f'<p><b>OBV</b>：以每日成交金額累計，收盤上漲就加、下跌就減，自 {K[0][0].replace("-","/")} 起算。刻度與成交金額不同，請看方向以及與指數是否背離，不宜比較高度。</p>')
+need(f'{abs(K[-1][6]):,.2f} 億元'==D['kpis'][1]['value'] and ('買超' if K[-1][6]>=0 else '賣超') in D['kpis'][1]['label'],'taiex.csv 最新外資買賣超與頁首外資現貨不一致')
 need(f'{K[-1][4]:,.2f}'==D['kpis'][0]['value'],'taiex.csv 最新收盤與頁首加權指數不一致')
 W=D['week']; need(3<=len(W['events'])<=14 and W['calls_lead'],'未來五日事件數量不符或缺法說會說明')
 for x in W['events']: need(all(x[k] for k in('date','time','market','name','prev','cons','us','tw')) and x['level'] in('高','中','低'),x['name']+' 欄位不完整')
@@ -105,7 +108,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.1（2026/12/27）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.2（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
