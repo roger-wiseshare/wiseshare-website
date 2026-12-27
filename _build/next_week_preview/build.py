@@ -1,0 +1,86 @@
+"""產生 next_week_preview/：讀 data.json，驗證後輸出 index.html、sw.js、manifest 與圖示。
+用法：python3 _build/next_week_preview/build.py（資料不合格會列出問題並以代碼 1 結束，不寫任何檔案）"""
+import json,re,sys,html,datetime as dt,pathlib
+here=pathlib.Path(__file__).parent; out=here.parent.parent/'next_week_preview'
+raw=(here/'data.json').read_text(encoding='utf-8'); D=json.loads(raw); err=[]
+TW=['2330','2317','2454','2308','0050','00878']
+US='VOO QQQ TSM NVDA AMD AVGO MU INTC MSFT AMZN GOOG ORCL PLTR AAPL TSLA ANT SPCX'.split()
+def need(ok,msg):
+    if not ok: err.append(msg)
+need([x['code'] for x in D['tw']]==TW,'台股代號或順序不符'); need([x['code'] for x in D['us']]==US,'美股代號或順序不符')
+dd={k:dt.date.fromisoformat(D[k]) for k in('tw_date','us_date','checked','next_session')}
+today=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(hours=8)).date()
+need(0<=(today-dd['checked']).days<=1,'checked 必須是今天（台北時間）')
+for k in('tw_date','us_date'): need(0<=(dd['checked']-dd[k]).days<=12 and dd[k].weekday()<5,f'{k} 過舊或不是交易日')
+need(dd['next_session']>dd['tw_date'] and dd['next_session'].weekday()<5,'next_session 不合理')
+for x in D['tw']+D['us']:
+    try: need(float(x['close'].replace(',',''))>0,x['code']+' 收盤價錯誤')
+    except ValueError: err.append(x['code']+' 收盤價不是數字')
+    need(isinstance(x['pct'],(int,float)) and abs(x['pct'])<=(10.1 if x['code'] in TW else 40),x['code']+' 漲跌幅異常')
+for x in D['tw']:
+    c=float(x['close'].replace(',','')); p=float(x['pts'].replace(',','')); need(abs(p/(c-p)*100-x['pct'])<0.06,x['code']+' 漲跌點數與漲跌幅不一致')
+    for k in('foreign','trust','dealer','brokers','view','target'): need(x[k],x['code']+' 缺 '+k)
+need(len(D['kpis'])==6 and len(D['brief'])==5 and D['sources'],'kpis、brief 或 sources 數量不符')
+need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
+for w in('那斯達克','那指','原文','undefined','TODO'): need(w not in raw,'出現不可用字詞：'+w)
+if err: print('\n'.join('✗ '+e for e in err)); sys.exit(1)
+def f(t): return re.sub(r'(?<![\w/&#])[+-]?\d[\d,.]*%?',lambda m:f'<span class="n">{m[0]}</span>',html.escape(t))
+md=lambda d:f'{d.month}/{d.day}'
+sg=lambda v:'pu' if v>0 else 'pd' if v<0 else ''
+P=lambda v:f'{v:+.2f}%' if v else '0.00%'
+same=dd['tw_date']==dd['us_date']; day=md(dd['tw_date']) if same else f"台股 {md(dd['tw_date'])}、美股 {md(dd['us_date'])}"
+h1=f'台美股 {day} 追蹤表' if same else '台美股追蹤表'
+mx=max(abs(x['pct']) for x in D['tw']+D['us']) or 1
+def chart(a,t):
+    r=''.join(f'<div class="r"><b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><div class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></div><span class="v {sg(x["pct"])}">{P(x["pct"])}</span></div>' for x in sorted(a,key=lambda x:-x['pct']))
+    return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t}</h3>{r}</div>'
+al=sorted(D['tw']+D['us'],key=lambda x:-x['pct']); hi,lo=al[0],al[-1]
+word=lambda x:f'{"漲" if x["pct"]>0 else "跌"} {abs(x["pct"]):.2f}%' if x['pct'] else '平盤'
+head=f'{hi["name"]}{word(hi)} 居首，{lo["name"]}{word(lo)} 最弱'
+def table(cls,cols,rows):
+    W=sum(w for _,w in cols)
+    return f'<div class="scroll" tabindex="0" role="region" aria-label="表格，可左右捲動"><table class="{cls}"><colgroup>'+''.join(f'<col style="width:{w/W*100:.1f}%">' for _,w in cols)+'</colgroup><thead><tr>'+''.join(f'<th scope="col"{" class=name" if i==0 else ""}>{c}</th>' for i,(c,_) in enumerate(cols))+'</tr></thead><tbody>'+''.join('<tr><th scope="row" class="name">'+r[0]+'</th>'+''.join(f'<td>{c}</td>' for c in r[1:])+'</tr>' for r in rows)+'</tbody></table></div>'
+pc=lambda x:f'<span class="n {sg(x["pct"])}">{P(x["pct"])}</span>'
+twt=table('w',[('代號',1.4),('名稱',1.9),('收盤',1.7),('漲跌',2),('外資',3.1),('投信',3.1),('自營商',2.4),('主力／分點',4.2),('機構觀點',3),('目標價參考',3.9)],
+ [[x['code'],f(x['name']),f(x['close']),pc(x)+f('（'+x['pts']+'）')]+[f(x[k]) for k in('foreign','trust','dealer','brokers','view','target')] for x in D['tw']])
+def cons(x):
+    if not x['ratings']: return f(x['view'])
+    return f(x['view']+'（'+'／'.join(map(str,x['ratings']))+'）')+'<span class="cb" aria-hidden="true">'+''.join(f'<i style="flex:{n}"></i>' for n in x['ratings'])+'</span>'
+ust=table('m',[('代號',1.7),('名稱／分類',3.3),('收盤',4.3),('漲跌',6),('機構共識',4.2),('目標價／估值參考',7.2)],
+ [[x['code'],f(x['name']),f(x['close']+x['close_note']),pc(x)+(('' if x['chg_note'].startswith('（') else '；')+f(x['chg_note']) if x['chg_note'] else ''),cons(x),f(x['target'])] for x in D['us']])
+nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('brief','摘要'),('open','備註'),('src','來源')]
+desc='台股 6 檔與美股 17 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每週日晚上更新。'
+page=f'''<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
+<meta name="description" content="{desc}"><meta name="author" content="Roger Wang">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8a4413">
+<link rel="canonical" href="https://www.wiseshare.com.tw/next_week_preview/"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="台美股追蹤表">
+<meta property="og:title" content="{h1}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="https://www.wiseshare.com.tw/next_week_preview/"><meta property="og:image" content="https://www.wiseshare.com.tw/next_week_preview/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+{(here/'style.css').read_text(encoding='utf-8').strip()}
+</style></head><body>
+<header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。</p><dl>{''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'])}</dl></header>
+<div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
+<main><section id="move"><h2>{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股 6 檔')}{chart(D['us'],'美股 17 檔')}</div></section>
+<section id="tw"><h2>一、台股核心標的追蹤表（6 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
+<section id="us"><h2>二、美股對照標的追蹤表（17 檔）</h2><p>單位為美元。機構共識括號內依序為買進、中立、賣出家數；目標價為平均值，括號內為最低到最高。</p><p class="lg"><span><i class="k1"></i>買進</span><span><i class="k2"></i>中立</span><span><i class="k3"></i>賣出</span></p>{ust}</section>
+<section id="brief"><h2>三、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
+<section id="open"><h2>四、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
+<section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
+<footer><p>作者：Roger Wang</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
+</body></html>'''
+out.mkdir(exist_ok=True)
+(out/'index.html').write_text(page,encoding='utf-8')
+(out/'sw.js').write_text('''const CACHE='next_week_preview-%s';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','icon-192.png','manifest.webmanifest'])).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('next_week_preview-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
+});
+'''%D['checked'],encoding='utf-8')
+print('✓ 已產生',h1,'｜',head)

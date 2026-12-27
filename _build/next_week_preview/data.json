@@ -1,0 +1,518 @@
+{
+ "tw_date": "2026-12-24",
+ "us_date": "2026-12-24",
+ "checked": "2026-12-27",
+ "next_session": "2026-12-28",
+ "five_day": "12/18 至 12/24",
+ "kpis": [
+  {
+   "label": "加權指數",
+   "value": "38,040.02",
+   "note": "+2.06%"
+  },
+  {
+   "label": "標普 500",
+   "value": "7,430.93",
+   "note": "+0.71%"
+  },
+  {
+   "label": "納斯達克指數",
+   "value": "25,187.15",
+   "note": "+0.63%"
+  },
+  {
+   "label": "新台幣兌美元",
+   "value": "33.043",
+   "note": "12/24 收盤"
+  },
+  {
+   "label": "外資現貨買超",
+   "value": "252.99 億元",
+   "note": "連 2 日買超"
+  },
+  {
+   "label": "外資台指期淨空單",
+   "value": "99,484 口",
+   "note": "增加 881 口"
+  }
+ ],
+ "tw": [
+  {
+   "code": "2330",
+   "name": "台積電",
+   "close": "2,120",
+   "pct": 2.66,
+   "pts": "+55",
+   "foreign": "+3,015（連 2 賣轉買；5 日 +5,903）",
+   "trust": "+134（賣轉買；5 日 -1,796）",
+   "dealer": "+653（連 9 買）",
+   "brokers": "元大 +2,628、美林 +799、大摩 +718；高盛 -881",
+   "view": "偏多（FactSet 10/16：樂觀 39、中立 3、悲觀 0）",
+   "target": "瑞銀 3,650（10 月維持）；高盛 3,500（12 月調升）；FactSet 中位數 3,300（10/16）"
+  },
+  {
+   "code": "2317",
+   "name": "鴻海",
+   "close": "225.0",
+   "pct": 2.51,
+   "pts": "+5.5",
+   "foreign": "-7,023（連 4 賣；5 日 -2.42 萬）",
+   "trust": "+12,528（連 7 買，累計 +55,597）",
+   "dealer": "+742（連 6 買）",
+   "brokers": "國票敦北法人 +8,538、永豐總公司 +4,502；大摩 -2,710",
+   "view": "偏多（11 月兩家美系外資為買進、加碼）",
+   "target": "FactSet 中位數 358（11/13）；11 月外資區間 310～400"
+  },
+  {
+   "code": "2454",
+   "name": "聯發科",
+   "close": "3,515",
+   "pct": 0.14,
+   "pts": "+5",
+   "foreign": "+500（5 日 +4,950）",
+   "trust": "-514（連 6 賣，累計 -2,902）",
+   "dealer": "+187（連 2 賣轉買）",
+   "brokers": "元大總公司 +203、港商野村 +99；台新 -436、兆豐 -233",
+   "view": "偏多（外資買進評等）",
+   "target": "FactSet 6,000（12/1）；美系外資 7,100（12 月上旬）"
+  },
+  {
+   "code": "2308",
+   "name": "台達電",
+   "close": "1,035",
+   "pct": 4.55,
+   "pts": "+45",
+   "foreign": "+862（5 日 +941）",
+   "trust": "-107（連 5 買後轉 2 賣）",
+   "dealer": "+130（連 2 賣轉買）",
+   "brokers": "元大 +763、瑞銀 +294；大摩 -335",
+   "view": "偏多",
+   "target": "查無 12 月資料；FactSet 2,310（10/30）；美系外資 2,300（11/24）"
+  },
+  {
+   "code": "0050",
+   "name": "元大台灣 50",
+   "close": "89.25",
+   "pct": 2.53,
+   "pts": "+2.20",
+   "foreign": "+2,957（連 2 賣轉買；5 日 -33,308）",
+   "trust": "+3,188（連 7 買，累計 +20,128）",
+   "dealer": "+13,881（連 2 賣轉買）",
+   "brokers": "三大法人合計 +20,026；元大總公司 +10,646、凱基 -4,691",
+   "view": "不適用（ETF）",
+   "target": "不適用（ETF）"
+  },
+  {
+   "code": "00878",
+   "name": "國泰永續高股息",
+   "close": "27.71",
+   "pct": 0.95,
+   "pts": "+0.26",
+   "foreign": "+1,388（連 4 買，累計 +5,346）",
+   "trust": "0",
+   "dealer": "-6,726（連 44 賣）",
+   "brokers": "三大法人合計 -5,338；凱基台北 +1,453、富邦 -3,704",
+   "view": "不適用（ETF）",
+   "target": "不適用（ETF）"
+  }
+ ],
+ "tw_note": "台達電的目標價約為現價的 2.2 倍，且早於 12 月的修正，參考性有限。",
+ "us": [
+  {
+   "code": "VOO",
+   "name": "標普 500 ETF",
+   "close": "680.68",
+   "close_note": "",
+   "pct": 0.78,
+   "chg_note": "年初至今股價 +8.54%",
+   "view": "不適用（ETF）",
+   "ratings": null,
+   "target": "不適用（ETF）"
+  },
+  {
+   "code": "QQQ",
+   "name": "納斯達克 100 ETF",
+   "close": "680.84",
+   "close_note": "",
+   "pct": 0.53,
+   "chg_note": "年初至今股價 +10.83%",
+   "view": "不適用（ETF）",
+   "ratings": null,
+   "target": "不適用（ETF）"
+  },
+  {
+   "code": "TSM",
+   "name": "台積電 ADR",
+   "close": "348.11",
+   "close_note": "",
+   "pct": -0.5,
+   "chg_note": "（盤後另跌 0.29%）",
+   "view": "偏多",
+   "ratings": [
+    13,
+    5,
+    0
+   ],
+   "target": "592.09；高盛 700"
+  },
+  {
+   "code": "NVDA",
+   "name": "輝達",
+   "close": "141.83",
+   "close_note": "",
+   "pct": 0.72,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    55,
+    24,
+    3
+   ],
+   "target": "234.34（154～350）"
+  },
+  {
+   "code": "AMD",
+   "name": "超微",
+   "close": "481.10",
+   "close_note": "",
+   "pct": -1.34,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    53,
+    19,
+    0
+   ],
+   "target": "661.39（465～1,250）"
+  },
+  {
+   "code": "AVGO",
+   "name": "博通",
+   "close": "398.38",
+   "close_note": "",
+   "pct": -0.32,
+   "chg_note": "（12/23 為 399.65）",
+   "view": "偏多",
+   "ratings": [
+    55,
+    6,
+    0
+   ],
+   "target": "497.43（350～690）"
+  },
+  {
+   "code": "MU",
+   "name": "美光",
+   "close": "760.19",
+   "close_note": "",
+   "pct": -1.41,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    58,
+    11,
+    2
+   ],
+   "target": "約 1,400（760～3,000）"
+  },
+  {
+   "code": "INTC",
+   "name": "英特爾",
+   "close": "57.07",
+   "close_note": "",
+   "pct": -1.6,
+   "chg_note": "",
+   "view": "中立",
+   "ratings": [
+    32,
+    49,
+    6
+   ],
+   "target": "85；富國 50、美銀 60、Cantor 60（12 月下修）"
+  },
+  {
+   "code": "MSFT",
+   "name": "微軟",
+   "close": "466.63",
+   "close_note": "",
+   "pct": 1.4,
+   "chg_note": "近一週 +3.2%",
+   "view": "偏多",
+   "ratings": [
+    68,
+    15,
+    0
+   ],
+   "target": "617.97（440～750）"
+  },
+  {
+   "code": "AMZN",
+   "name": "亞馬遜",
+   "close": "274.21",
+   "close_note": "",
+   "pct": 0.35,
+   "chg_note": "",
+   "view": "偏多",
+   "ratings": [
+    86,
+    9,
+    1
+   ],
+   "target": "328.52（250～390）"
+  },
+  {
+   "code": "GOOG",
+   "name": "Alphabet C 股",
+   "close": "289.20",
+   "close_note": "（A 股 GOOGL 為 292.91）",
+   "pct": 1.3,
+   "chg_note": "（GOOGL +1.21%）",
+   "view": "偏多",
+   "ratings": [
+    71,
+    11,
+    1
+   ],
+   "target": "397.59（300～485，以 GOOGL 計）"
+  },
+  {
+   "code": "ORCL",
+   "name": "甲骨文",
+   "close": "120.04",
+   "close_note": "",
+   "pct": 1.88,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    59,
+    24,
+    4
+   ],
+   "target": "200.73（100～290）"
+  },
+  {
+   "code": "PLTR",
+   "name": "帕蘭泰爾",
+   "close": "208.16",
+   "close_note": "",
+   "pct": 0.16,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    17,
+    9,
+    3
+   ],
+   "target": "223.43（80～262）"
+  },
+  {
+   "code": "AAPL",
+   "name": "蘋果",
+   "close": "345.67",
+   "close_note": "",
+   "pct": 0.95,
+   "chg_note": "",
+   "view": "買進",
+   "ratings": [
+    71,
+    32,
+    9
+   ],
+   "target": "343.70（245～400），現價已略高於平均"
+  },
+  {
+   "code": "TSLA",
+   "name": "特斯拉",
+   "close": "393.52",
+   "close_note": "",
+   "pct": -0.13,
+   "chg_note": "",
+   "view": "分歧",
+   "ratings": [
+    37,
+    33,
+    14
+   ],
+   "target": "442.95（345～840）；派傑 490（12/22 由 475 調升）"
+  },
+  {
+   "code": "ANT",
+   "name": "Anthropic",
+   "close": "157.05",
+   "close_note": "",
+   "pct": 2.71,
+   "chg_note": "12 月累計 +47.53%",
+   "view": "尚無評等彙總",
+   "ratings": null,
+   "target": "154.50（120～175）；IPO 價 83（11/18 定價、11/19 上市）；5 月 H 輪估值 9,650 億美元"
+  },
+  {
+   "code": "SPCX",
+   "name": "SpaceX",
+   "close": "155.15",
+   "close_note": "（市值約 2.11 兆美元）",
+   "pct": 0.15,
+   "chg_note": "12 月累計 +12.49%",
+   "view": "買進",
+   "ratings": [
+    18,
+    5,
+    0
+   ],
+   "target": "254.10（70～800）；2026 年營收預估約 482 億美元"
+  }
+ ],
+ "brief": [
+  {
+   "t": "股票與 ETF",
+   "text": "加權指數收 38,040.02 點，漲 768.89 點（+2.06%），成交 5,732.27 億元。標普 500 漲 0.71%，納斯達克指數漲 0.63%，費城半導體指數跌約 0.9%。12/24 鴻海出現「外資賣、投信連買 7 日」背離；台達電與聯發科外資轉買但投信調節；VOO 與 QQQ 收盤皆在 680 美元附近。"
+  },
+  {
+   "t": "宏觀與政策",
+   "text": "美國 11 月核心 PCE 年增 3.4%，為三年來高點。晶片出口管制法案已獲國會通過，等待川普簽署；美中貿易休戰延長至 2027/7/10。新台幣 12/24 收 33.043 元，台股 12/31 封關。"
+  },
+  {
+   "t": "固定收益與信用",
+   "text": "美國 10 年期公債殖利率約 5.03%，2 年期約 4.86%；市場估 1 月升息機率約 85%。長端殖利率與 AI 算力融資條件持續牽動高估值科技股折現率。"
+  },
+  {
+   "t": "商品與另類",
+   "text": "黃金 12/24 約 3,647 美元，漲 0.8%，並未因高利率走弱。布蘭特原油 12/23 收 90.65 美元，跌 3.46%；西德州原油收 81.29 美元，跌 3.62%。"
+  },
+  {
+   "t": "機構與結構",
+   "text": "外資 12/24 買超上市股票 252.99 億元，連 2 日買超；投信賣超 27.09 億元，連 3 日賣超。外資台指期淨空單 99,484 口，較前一日增加 881 口，單日反彈仍需量能與期貨部位同步確認。"
+  }
+ ],
+ "notes": [
+  "鴻海、台積電與台達電的 FactSet 目標價中位數是 10 至 11 月的調查，尚未反映 12 月股價修正。",
+  "ANT 市值因股數口徑不同，各資料源介於 2.06 兆至 2.16 兆美元，表中不列。",
+  "美股共識可能含較舊的報告。以英特爾為例，同一資料源的平均為 112.18 美元，另一統計為 85 美元，表中採較新的 85 美元。"
+ ],
+ "sources": [
+  {
+   "t": "Yahoo 股市：台積電法人買賣",
+   "u": "https://tw.stock.yahoo.com/quote/2330.TW/institutional-trading"
+  },
+  {
+   "t": "Yahoo 股市：鴻海法人買賣",
+   "u": "https://tw.stock.yahoo.com/quote/2317.TW/institutional-trading"
+  },
+  {
+   "t": "Yahoo 股市：聯發科主力進出",
+   "u": "https://tw.stock.yahoo.com/quote/2454.TW/broker-trading"
+  },
+  {
+   "t": "Yahoo 股市：台達電法人買賣",
+   "u": "https://tw.stock.yahoo.com/quote/2308.TW/institutional-trading"
+  },
+  {
+   "t": "Yahoo 股市：0050 法人買賣",
+   "u": "https://tw.stock.yahoo.com/quote/0050.TW/institutional-trading"
+  },
+  {
+   "t": "Yahoo 股市：00878 法人買賣",
+   "u": "https://tw.stock.yahoo.com/quote/00878.TW/institutional-trading"
+  },
+  {
+   "t": "Bigdata.com：美股收盤價、評等與目標價（FMP 資料）",
+   "u": "https://bigdata.com"
+  },
+  {
+   "t": "MarketChameleon：GOOG 收盤",
+   "u": "https://marketchameleon.com/Overview/GOOG/Summary/"
+  },
+  {
+   "t": "StockAnalysis：TSM",
+   "u": "https://stockanalysis.com/stocks/tsm/"
+  },
+  {
+   "t": "StockAnalysis：SPCX",
+   "u": "https://stockanalysis.com/stocks/spcx/"
+  },
+  {
+   "t": "中央社：三大法人買超 246.59 億元",
+   "u": "https://news.pchome.com.tw/finance/cna/20261224/index-17980964252337418003.html"
+  },
+  {
+   "t": "玩股網：台指期法人未平倉",
+   "u": "https://www.wantgoo.com/futures/institutional-investors/net-open-interest"
+  },
+  {
+   "t": "鉅亨網：鴻海 FactSet 目標價 358 元",
+   "u": "https://news.cnyes.com/news/id/6661228"
+  },
+  {
+   "t": "鉅亨網：台積電 FactSet 目標價 3,300 元",
+   "u": "https://news.cnyes.com/news/id/6632423"
+  },
+  {
+   "t": "鉅亨網：台達電 FactSet 目標價 2,310 元",
+   "u": "https://news.cnyes.com/news/id/6641425"
+  },
+  {
+   "t": "FTNN：聯發科 FactSet 目標價 6,000 元",
+   "u": "https://www.ftnn.com.tw/news/601395"
+  },
+  {
+   "t": "風傳媒：聯發科美系外資 7,100 元",
+   "u": "https://www.storm.mg/article/11189567"
+  },
+  {
+   "t": "TradingPedia：INTC 共識 85 美元",
+   "u": "https://www.tradingpedia.com/2026/12/23/intc-hovers-near-57-consensus-target-drops-to-85/"
+  },
+  {
+   "t": "TIKR：派傑調升特斯拉",
+   "u": "https://www.tikr.com/blog/piper-sandler-raises-its-tesla-target-to-490-is-it-still-too-low"
+  },
+  {
+   "t": "Leverage Shares：Anthropic IPO",
+   "u": "https://leverageshares.com/us/anthropic-ipo-tracker/"
+  },
+  {
+   "t": "ABC News：川普將簽署晶片法案",
+   "u": "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009"
+  },
+  {
+   "t": "Macro Themes：殖利率、PCE、黃金",
+   "u": "https://macropedic.substack.com/p/macro-themes-thursday-december-24"
+  },
+  {
+   "t": "Yahoo 新聞：高盛調升台積電與 ADR 目標價",
+   "u": "https://tw.news.yahoo.com/%E5%A5%B3%E8%82%A1%E7%A5%9E%E5%87%BA%E6%89%8B%E4%BA%86-12%E6%9C%88%E5%85%A9%E5%BA%A6%E7%88%86%E8%B2%B7%E5%8F%B0%E7%A9%8D%E9%9B%BB-%E7%8B%82%E6%8E%83%E8%BF%916%E8%90%AC%E8%82%A1-004021059.html"
+  },
+  {
+   "t": "世界新聞網：瑞銀維持台積電 3,650 元",
+   "u": "https://www.worldjournal.com/wj/story/121347/9799746"
+  },
+  {
+   "t": "工商時報：鴻海外資目標價 310～400 元",
+   "u": "https://www.ctee.com.tw/news/20261113700925-430201"
+  },
+  {
+   "t": "時報資訊：台達電美系外資 2,300 元",
+   "u": "https://www.chinatimes.com/realtimenews/20261124001926-260410"
+  },
+  {
+   "t": "MarketBeat：INTC 富國目標價",
+   "u": "https://www.marketbeat.com/instant-alerts/analyst-intel-nasdaq-intc-price-target-cut-to-5000-by-analysts-at-wells-fargo-company-2026-12-17/"
+  },
+  {
+   "t": "Akka：晶片法案表決紀錄",
+   "u": "https://www.akka.app/post/nvidia-export-controls"
+  },
+  {
+   "t": "Daily Brief：12/23 油價收盤",
+   "u": "https://noctaaa.substack.com/p/daily-brief-thursday-24-december-2026"
+  },
+  {
+   "t": "鉅亨號：升息機率與貿易休戰",
+   "u": "https://hao.cnyes.com/post/284060"
+  },
+  {
+   "t": "風傳媒：2026 封關日",
+   "u": "https://www.storm.mg/article/11192852"
+  }
+ ]
+}
