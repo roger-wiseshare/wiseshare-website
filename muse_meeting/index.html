@@ -2516,5 +2516,349 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<style>
+.rel-home{margin-top:2.5rem}
+.rel-home h2{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.3rem;font-weight:900;line-height:1.3;color:var(--text)}
+.rel-home .rel-quote{margin-top:.7rem;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1rem 1.1rem;line-height:1.85;color:var(--dim);max-width:56rem}
+.rel-home .rel-quote b{color:var(--text)}
+.rel-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:1rem;font-weight:900;color:var(--text)}
+.rel-flow .rel-flow-step{border:1px solid var(--border);background:var(--surface-alt);border-radius:999px;padding:.3rem .8rem}
+.rel-flow .rel-flow-arrow{color:var(--gold);font-weight:900}
+.rel-grid{display:grid;gap:.8rem;margin-top:1rem}
+@media(min-width:40rem){.rel-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:64rem){.rel-grid{grid-template-columns:repeat(4,1fr)}}
+.rel-card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+.rel-card-top{display:flex;align-items:center;gap:.6rem}
+.rel-badge{flex:0 0 auto;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--navy);color:#f7f5f0;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.05rem}
+.rel-card.lv3 .rel-badge,.rel-card.lv4 .rel-badge{background:var(--gold-bright);color:#16233a}
+.rel-card-name{font-family:"Noto Serif TC",serif;font-size:1.25rem;font-weight:900;color:var(--text);line-height:1.2}
+.rel-card-sub{font-size:.78rem;font-weight:700;color:var(--gold)}
+.rel-dots{display:flex;gap:.3rem;margin-left:auto}
+.rel-dots i{width:.55rem;height:.55rem;border-radius:50%;background:var(--border);display:block}
+.rel-dots i.on{background:var(--gold-bright)}
+.rel-def{line-height:1.75;color:var(--text);font-size:.94rem}
+.rel-impact{border-top:1px solid var(--border);padding-top:.55rem;display:grid;gap:.4rem}
+.rel-impact div{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.5rem;font-size:.86rem;line-height:1.6}
+.rel-impact dt{font-weight:900;color:var(--gold);white-space:nowrap}
+.rel-impact dd{color:var(--dim);margin:0}
+.rel-home .rel-use{margin-top:1rem;border:1px dashed var(--gold-bright);background:var(--surface);border-radius:var(--radius);padding:.9rem 1rem;line-height:1.75;color:var(--dim)}
+.rel-home .rel-use b{color:var(--text)}
+.rel-card-chip{border:1px solid var(--gold-bright);border-radius:999px;padding:.25rem .625rem;color:#f0d9a0}
+.rel-picker{margin-top:1.4rem;border:1.5px solid var(--gold-bright);background:var(--surface);border-radius:var(--radius);padding:1.1rem}
+.rel-picker h2{margin-top:0!important}
+.rel-picker .rel-picker-lede{color:var(--dim);line-height:1.75;margin-top:.45rem}
+.rel-picker .rel-picker-lede b{color:var(--text)}
+.rel-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:.9rem}
+@media(min-width:56rem){.rel-opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rel-opt{border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);border-radius:.9rem;padding:.85rem .9rem;text-align:left;cursor:pointer;line-height:1.55;width:100%}
+.rel-opt:hover{border-color:var(--gold-bright)}
+.rel-opt .rel-opt-name{font-family:"Noto Serif TC",serif;font-size:1.15rem;font-weight:900;display:block}
+.rel-opt .rel-opt-sub{display:block;margin-top:.15rem;font-size:.8rem;font-weight:700;color:var(--gold)}
+.rel-opt .rel-opt-def{font-size:.85rem;color:var(--dim);margin-top:.35rem;line-height:1.65}
+.rel-opt.selected{border-color:var(--gold-bright);background:var(--navy);color:#f7f5f0;box-shadow:0 0 0 1px var(--gold-bright)}
+.rel-opt.selected .rel-opt-def{color:#c6cdd9}
+.rel-opt.selected .rel-opt-sub{color:#f0d9a0}
+.rel-status{margin-top:.85rem;border-radius:.8rem;background:var(--surface-alt);padding:.7rem .9rem;line-height:1.7;font-size:.92rem;color:var(--dim)}
+.rel-status b{color:var(--text)}
+.rel-picker.rel-flash{box-shadow:0 0 0 3px var(--gold-bright)}
+.rel-condition{margin-top:.8rem;border:1px solid var(--border);background:var(--surface-alt);border-radius:.8rem;padding:.8rem .95rem;line-height:1.75;font-size:.93rem;color:var(--dim)}
+.rel-condition b{color:var(--gold)}
+.rel-condition .rel-cond-name{color:var(--text);font-weight:900}
+.rel-round-note{margin-top:.8rem;border:1px dashed var(--gold-bright);border-radius:.9rem;padding:.8rem .95rem;line-height:1.8;background:var(--surface-alt);font-size:.93rem;color:var(--dim)}
+.rel-round-note b{color:var(--gold)}
+.rel-round-note .rel-note-level{color:var(--text);font-weight:900}
+.rel-finale{margin-top:1.4rem;border:1px dashed var(--gold-bright);border-radius:var(--radius);padding:1rem 1.1rem;background:var(--surface);line-height:1.8;color:var(--dim)}
+.rel-finale h3{font-family:"Noto Serif TC",serif;font-size:1.05rem;font-weight:900;color:var(--text)}
+.rel-finale p{margin-top:.45rem}
+.rel-gated{opacity:.45}
+@media(prefers-reduced-motion:reduce){.rel-picker{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var LEVELS=[
+{key:"know",name:"認識",sub:"第 1 層 · 僅止於打招呼",def:"知道彼此的姓名、工作內容，見面會打招呼，僅此而已。",impact:[["警戒心","高，先防備再談"],["揭露意願","只給公開資訊，底牌不露"],["傾聽體諒","停留在禮貌，難換位思考"],["來回時間","最久，靠證據與客觀標準建立信任"]]},
+{key:"interact",name:"互動",sub:"第 2 層 · 常有往來",def:"雙方不僅見面會打招呼，相對比一般人要好，常會互動，如相約喝咖啡、或是吃飯等。",impact:[["警戒心","中等，願意多談"],["揭露意願","給背景與彙總數字，關鍵主張仍需驗證"],["傾聽體諒","較能站在對方角度想"],["來回時間","縮短，但確認步驟不能省"]]},
+{key:"trust",name:"信賴",sub:"第 3 層 · 延伸至私領域",def:"B2B 的關係相當不容易培養，尤其是參與彼此的興趣與活動，比如一起登山、打球、教會等等，將工作上的關係延伸至私領域。",impact:[["警戒心","低，防備明顯降低"],["揭露意願","願意談真實難處、內部限制與簽核壓力"],["傾聽體諒","能體諒對方堅持背後的原因"],["來回時間","明顯縮短，揭露較深較快"]]},
+{key:"depend",name:"依賴",sub:"第 4 層 · 遇難題先找對方",def:"商場上關係如果到達這個層級，當雙方遇到工作上或是其他難題時，都會尋求對方的建議，甚至是傾聽對方的傾訴，此種層級的關係往往在 B2B 業務推展上一開始就能贏在起跑點上。",impact:[["警戒心","最低，主動求建議"],["揭露意願","揭露深：痛點、底線邊界、內部時程"],["傾聽體諒","先傾聽傾訴，再共同解題"],["來回時間","最短，起跑領先；但仍守公司底線"]]}
+];
+var NOTES={
+case3:{
+know:[
+"若僅止於認識，小秘多半只給公開彙總，58%／9% 這類數字也要書面依據才給；芋圓一次列出長清單更易被視為先摸底，須先給客觀標準與保密承諾，揭露會比原文更慢。",
+"計算基礎的校正須附完整試算表才可能被接受；對方會逐項驗證降本金額，框架確認前不給 SKU 清單，來回明顯增加。",
+"「5% 上限、不加碼」須書面確認才算數，補足承諾還會被追問未履行如何處理；口頭共識不足以讓對方放行。",
+"份額保障最難取得，對方傾向保留更大的調整空間；須以品質、交期數據與罰則，換取較明確的保障文字。",
+"收尾須逐點書面複誦並簽認；信任不足時，任何模糊字眼都可能被上級退回，整場重談。"],
+interact:[
+"常有互動下，小秘願意先給彙總數字並說明毛利壓力，但 SKU 明細與內部試算仍等框架確認；長清單的防衛感降低，仍宜分段提問。",
+"銷美範圍的邏輯較容易被聽進去，逐項量化要求不變，但溝通較順，提供 SKU 清單的意願提高。",
+"上限不加碼較易達成共識，補足條件仍會寫明；互動基礎讓對方願意在時程上先給彈性。",
+"份額保障可以談，前提仍是效益達標；「調整提前告知」因平日往來而較可信。",
+"共識確認順暢，書面紀錄仍不可少；關係縮短確認來回，但不取代條款本身。"],
+trust:[
+"信賴之下，小秘更可能談真實難處：通路壓力、上級期待與她自己的核准限制，彙總數字給得更快，SKU 明細也可能提前分享可公開的部分。",
+"對方願意一起算帳，而不只是驗證；銷美範圍的校正易被理解為公平分擔，逐項量化變成共同作業。",
+"可能提前透露 5% 並非毫無轉圜、上級底線的大致區間，讓芋圓不必先承諾足額 5%，才換得到上限。",
+"份額保障與長約交換更容易談成；對方願意說明訂單分配的內部考量，保障前提較不僵硬。",
+"收尾不只確認條款，還會約定檢討時的溝通方式；即使數字有落差，也願意先談再調整，不直接翻臉。"],
+depend:[
+"依賴之下，小秘可能主動求建議：先問芋圓如何向通路與上級交代，揭露更深（底線邊界、替代方案弱點），芋圓一開始就站在顧問位置；但公司底線仍在，不能趁勢壓價傷了關係。",
+"對方會請芋圓協助設計一套能向內部報告的方案，計算基礎與分階段安排更容易共同定案。",
+"上限、補足與時程可以一次談透，甚至提前知道核准鏈與上級真正底線，避免讓過了頭。",
+"份額保障可能由對方主動提出，交換長約鎖量；仍須寫明前提，保護雙方不因人事異動而失效。",
+"共識之外，還會討論後續市場變化如何共同因應；這段關係成為下一輪合作的起跑優勢。"]},
+case4:{
+know:[
+"僅止於認識時，整包施壓最常見：對方不拆項、不解釋，替代供應商威脅的真假無從判斷；教練只能靠總成本表與書面問題，逐項建立可信度。",
+"直問 BATNA 與簽核鏈幾乎必被擋回；認識層級下揭露最慢，只能用期限、認證週期等客觀事實側面推估。",
+"「有條件方案換揭露」在這一層更重要；對方只會給最低限度的流程資訊，核准權數字須再三書面確認。",
+"用 3% 繞過上級的提議易被視為走後門，防衛升高；審查標準可能只給原則、不給細節。",
+"量化等值效益與供貨保障是唯一語言；關係幫不上忙時，方案必須靠自己說服審查者。",
+"防加碼須寫死上限與通知期限；口頭確認不足，送審結果要留書面紀錄。"],
+interact:[
+"常有互動下，老狐態度仍強硬，但願意多談整包條件背後的成本壓力；拆假讓步較不被視為挑釁。",
+"BATNA 仍不揭露，但簽核流程可能先給方向；直問仍傷氣氛，宜改用「方案生效綁簽核鏈確認」。",
+"承諾量與核准權的揭露較快，時程資訊較完整；互動讓有條件交換進行得更順。",
+"審查標準願意多說明，CFO 在意什麼較容易問出；3% 定案仍會被拒，但語氣較緩。",
+"送審意願提高，對方願意協助把方案整理成上級看得懂的格式。",
+"加碼上限仍不揭露，但通知時程較可信；收尾確認的來回縮短。"],
+trust:[
+"信賴之下，老狐更可能先講真實難處：成本削減壓力、交期延誤的陰影與考核需求，整包要求背後的動機較早浮現，拆假讓步也不傷關係。",
+"不必直問底牌，對方可能主動說明簽核鏈與替代方案的限制邊界；揭露深一層，但確切底線仍守。",
+"核准權、審查時程與承諾量可以一次談清；對方願意透露上級底線區間，方案設計更精準。",
+"審查標準談得透：採購總監與 CFO 各看什麼會先講明，教練不必用 3% 試探繞路。",
+"方案送審前，對方會先幫忙挑毛病、補供貨保障，讓約 4.5% 的等值效益更容易過關。",
+"加碼上限可能以區間暗示，防加碼安排更實在；雙方還會約定審查期間的溝通節奏。"],
+depend:[
+"依賴之下，老狐可能先求建議：續約條件如何向內部交代、替代威脅其實有多弱，教練一開始就贏在起跑點；但仍須守住價格底線，不把信任當讓步籌碼。",
+"BATNA 與簽核鏈多半主動攤開邊界（認證未完成、產能有限），教練可以直接算轉單成本，不必猜。",
+"承諾量、核准權與時程一次到位，方案可直接對準上級底線設計，少走兩輪試探。",
+"審查標準與上級偏好提前已知，3% 試探可以省略，直接組約 4.5% 的等值方案。",
+"對方會與教練共同打磨送審方案，甚至主動爭取把份額保障寫入合約。",
+"收尾不只防加碼，還會約定兩年合作的檢討機制；關係優勢轉化為長期份額，但條款仍須落紙。"]}
+};
+var FINALE={
+case3:{know:"若全程僅止於認識，原文 82 分的框架成果須靠更多書面證據與來回才能落地，5% 上限與份額保障都更難鎖定。",interact:"互動基礎讓彙總揭露與框架討論較順，但底線與核准權仍須靠提問與交換取得，原文評分不變。",trust:"信賴有機會提前問出 3.5% 底線與核准權，承諾足額 5% 的代價可能降低；此為推估，原文 82 分不變。",depend:"依賴之下對方主動求建議，底線邊界與替代方案弱點更早揭露，談判起跑領先；仍須以條款保護成果，原文評分不變。"},
+case4:{know:"若全程僅止於認識，BATNA 與簽核鏈的揭露會更慢，方案須完全靠量化等值與供貨保障說服審查；原文 86 分不變。",interact:"互動基礎讓揭露與送審溝通較順，但加碼上限與替代真假仍須靠方案交換逐步取得，原文評分不變。",trust:"信賴有機會更早問出審查標準與上級底線區間，少走試探輪次；此為推估，原文 86 分不變。",depend:"依賴之下對方主動攤開邊界並共同打磨送審方案，起跑領先；仍須守公司底線並落紙，原文評分不變。"}
+};
+var CASES={
+case3:{root:"case3-root",roundSel:"[data-c3-round]",finaleSel:"[data-c3-finale]",gateSel:'[data-c3="next"],[data-c3="all"]',label:"CASE-003 關稅降價談判",who:"小秘（XYZ 亞洲區採購）與芋圓（ABC 業務副總）"},
+case4:{root:"case4-root",roundSel:"[data-c4-round]",finaleSel:"[data-c4-finale]",gateSel:'[data-c4="next"],[data-c4="all"]',label:"CASE-004 年度合約續約談判",who:"老狐（採購方）與教練（供應商業務副總）"}
+};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function levelOf(key){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].key===key)return LEVELS[i];return null}
+function lsGet(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{window.localStorage.setItem(k,v)}catch(e){}}
+var choice={};
+Object.keys(CASES).forEach(function(k){var v=lsGet("muse-meeting:rel-level:"+k);choice[k]=levelOf(v)?v:null});
+/* ---------- homepage ---------- */
+function homeHTML(){
+ var cards=LEVELS.map(function(l,i){
+  var dots=LEVELS.map(function(_,j){return '<i class="'+(j<=i?"on":"")+'"></i>'}).join("");
+  var impact=l.impact.map(function(r){return "<div><dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd></div>"}).join("");
+  return '<article class="rel-card lv'+(i+1)+'"><div class="rel-card-top"><span class="rel-badge" aria-hidden="true">'+(i+1)+'</span>'
+   +'<div><div class="rel-card-name">'+esc(l.name)+'</div><div class="rel-card-sub">'+esc(l.sub)+'</div></div>'
+   +'<span class="rel-dots" aria-hidden="true">'+dots+"</span></div>"
+   +'<p class="rel-def">'+esc(l.def)+"</p>"
+   +'<dl class="rel-impact" aria-label="'+esc(l.name)+'在交涉談判中的影響">'+impact+"</dl></article>";
+ }).join("");
+ var flow=LEVELS.map(function(l){return '<span class="rel-flow-step">'+esc(l.name)+"</span>"}).join('<span class="rel-flow-arrow" aria-hidden="true">→</span>');
+ return "<h2>關係層級：交涉談判的底層條件</h2>"
+  +'<p class="rel-quote">在 B2B 交涉與談判中，<b>「關係」往往扮演了非常重要的角色</b>。良好的關係常常會讓雙方更願意傾聽彼此的聲音、站在對方的角度、互相體諒對方的立場與堅持，也因此更容易降低彼此的警戒心與防備，甚至縮短交涉與談判來回因不瞭解、不信任所浪費的時間。人與人之間的關係層級，可以分為四層：</p>'
+  +'<div class="rel-flow" aria-label="關係層級由淺到深">'+flow+"</div>"
+  +'<div class="rel-grid">'+cards+"</div>"
+  +'<p class="rel-use"><b>怎麼用在案例裡：</b>進入 CASE-003、CASE-004 兩個交涉談判範例時，先四選一設定本次模擬的關係層級，作為案例的背景條件；選定後才開始逐輪揭示，每輪會加上「以此關係層級重演的推估」註記，比較警戒心、揭露速度與態度軟硬的差異。同一案例可隨時切換層級重看；歷史原文與評分不改。</p>';
+}
+function ensureHome(){
+ var list=document.querySelector('section[aria-label="案例列表"]');
+ var existing=document.querySelector("[data-rel-home]");
+ if(!list){if(existing)existing.remove();return}
+ if(!existing){
+  existing=document.createElement("section");
+  existing.className="rel-home";
+  existing.setAttribute("data-rel-home","1");
+  existing.setAttribute("aria-label","關係層級");
+  existing.innerHTML=homeHTML();
+ }
+ if(existing.nextElementSibling!==list)list.parentElement.insertBefore(existing,list);
+}
+function ensureChips(){
+ [["[data-case3-card]","case3"],["[data-case4-card]","case4"]].forEach(function(pair){
+  var art=document.querySelector(pair[0]);
+  if(!art||art.querySelector("[data-rel-chip]"))return;
+  var row=art.querySelector(":scope > div > div");
+  if(!row)return;
+  var chip=document.createElement("span");
+  chip.className="rel-card-chip";
+  chip.setAttribute("data-rel-chip",pair[1]);
+  chip.textContent="關係層級四選一";
+  row.appendChild(chip);
+ });
+}
+/* ---------- case pages ---------- */
+function pickerHTML(caseKey){
+ var cfg=CASES[caseKey];
+ var opts=LEVELS.map(function(l){
+  return '<button type="button" class="rel-opt" data-rel-choice="'+l.key+'" data-rel-case="'+caseKey+'" aria-pressed="false">'
+   +'<span class="rel-opt-name">'+esc(l.name)+'<span class="rel-opt-sub">'+esc(l.sub)+"</span></span>"
+   +'<span class="rel-opt-def">'+esc(l.def)+"</span></button>";
+ }).join("");
+ return "<h2>先選關係層級（四選一）</h2>"
+  +'<p class="rel-picker-lede">這是本次模擬的<b>背景條件</b>：'+esc(cfg.who)+"之間，目前的關係在哪一層？選定後才開始逐輪揭示；每輪除原文外，會加上以此層級重演的推估註記（警戒心、揭露速度、態度軟硬）。可隨時切換層級重看，歷史原文與評分不改。</p>"
+  +'<div class="rel-opts" role="group" aria-label="選擇關係層級">'+opts+"</div>"
+  +'<p class="rel-status" data-rel-status></p>';
+}
+function findH2(main,text){
+ var h2s=main.querySelectorAll("h2");
+ for(var i=0;i<h2s.length;i++)if(h2s[i].textContent.trim()===text)return h2s[i];
+ return null;
+}
+function ensureCase(caseKey){
+ var cfg=CASES[caseKey];
+ var root=document.getElementById(cfg.root);
+ if(!root)return;
+ var main=root.querySelector(".c3-main");
+ if(!main)return;
+ if(!main.querySelector("[data-rel-picker]")){
+  var picker=document.createElement("section");
+  picker.className="rel-picker";
+  picker.setAttribute("data-rel-picker",caseKey);
+  picker.setAttribute("aria-label","關係層級選擇");
+  picker.innerHTML=pickerHTML(caseKey);
+  var bg=findH2(main,"背景與角色");
+  if(bg)main.insertBefore(picker,bg);else main.appendChild(picker);
+ }
+ if(!main.querySelector("[data-rel-condition]")){
+  var cond=document.createElement("div");
+  cond.className="rel-condition";
+  cond.setAttribute("data-rel-condition",caseKey);
+  var bgH=findH2(main,"背景與角色");
+  var grid=bgH?bgH.nextElementSibling:null;
+  if(grid&&grid.classList.contains("c3-grid"))grid.parentElement.insertBefore(cond,grid.nextSibling);
+  else if(bgH)bgH.parentElement.insertBefore(cond,bgH.nextSibling);
+  else main.appendChild(cond);
+ }
+ var rounds=main.querySelectorAll(cfg.roundSel);
+ for(var i=0;i<rounds.length;i++){
+  if(!rounds[i].querySelector(".rel-round-note")){
+   var note=document.createElement("div");
+   note.className="rel-round-note";
+   rounds[i].appendChild(note);
+  }
+ }
+ var finale=main.querySelector(cfg.finaleSel);
+ if(finale&&!finale.querySelector(".rel-finale")){
+  var fin=document.createElement("section");
+  fin.className="rel-finale";
+  fin.setAttribute("aria-label","關係層級檢討");
+  finale.appendChild(fin);
+ }
+ updateCase(caseKey);
+}
+function setHTML(el,html,state){
+ if(el.getAttribute("data-rel-state")===state)return;
+ el.setAttribute("data-rel-state",state);
+ el.innerHTML=html;
+}
+function updateCase(caseKey){
+ var cfg=CASES[caseKey];
+ var root=document.getElementById(cfg.root);
+ if(!root)return;
+ var main=root.querySelector(".c3-main");
+ if(!main)return;
+ var L=levelOf(choice[caseKey]);
+ var state=L?L.key:"none";
+ var picker=main.querySelector("[data-rel-picker]");
+ if(picker){
+  var opts=picker.querySelectorAll("[data-rel-choice]");
+  for(var i=0;i<opts.length;i++){
+   var on=L&&opts[i].getAttribute("data-rel-choice")===L.key;
+   if(opts[i].classList.contains("selected")!==!!on)opts[i].classList.toggle("selected",!!on);
+   var pressed=on?"true":"false";
+   if(opts[i].getAttribute("aria-pressed")!==pressed)opts[i].setAttribute("aria-pressed",pressed);
+  }
+  var status=picker.querySelector("[data-rel-status]");
+  if(status)setHTML(status,L
+   ?"已設定關係條件：<b>"+esc(L.name)+"</b>（"+esc(L.sub)+"）。可以開始逐輪揭示；想比較差異，隨時點其他層級，註記會即時更新。"
+   :"尚未選擇：請先點選一個關係層級，選定後「下一輪」才會開啟。",state);
+ }
+ var cond=main.querySelector("[data-rel-condition]");
+ if(cond)setHTML(cond,L
+  ?"<b>關係條件（本次模擬背景）</b>　<span class=\"rel-cond-name\">"+esc(L.name)+"</span> · "+esc(L.def)+" 在此層級下：警戒心"+esc(L.impact[0][1])+"；揭露——"+esc(L.impact[1][1])+"；來回時間——"+esc(L.impact[3][1])+"。"
+  :"<b>關係條件（本次模擬背景）</b>　尚未選擇。請在上方「先選關係層級」四選一，選定的層級會成為本案例的背景條件，並影響每輪的推估註記。",state);
+ var rounds=main.querySelectorAll(cfg.roundSel);
+ for(var r=0;r<rounds.length;r++){
+  var note=rounds[r].querySelector(".rel-round-note");
+  if(!note)continue;
+  setHTML(note,L
+   ?"<b>關係層級影響</b> · 以<span class=\"rel-note-level\">「"+esc(L.name)+"」</span>重演的推估<br>"+esc((NOTES[caseKey][L.key]||[])[r]||"")
+   :"<b>關係層級影響</b><br>尚未選擇關係層級：請先在上方四選一，選定後本輪將顯示以該層級重演的推估註記。",state);
+ }
+ var finale=main.querySelector(cfg.finaleSel);
+ var fin=finale?finale.querySelector(".rel-finale"):null;
+ if(fin)setHTML(fin,"<h3>關係層級檢討（推估）</h3><p>"+(L
+  ?"以<span class=\"rel-note-level\">「"+esc(L.name)+"」</span>重演："+esc(FINALE[caseKey][L.key]||"")
+  :"尚未選擇關係層級，選定後這裡會顯示以該層級重演的檢討推估。")+"</p>",state);
+ var btns=main.querySelectorAll(cfg.gateSel);
+ for(var b=0;b<btns.length;b++){
+  var gated=!L;
+  if(btns[b].classList.contains("rel-gated")!==gated)btns[b].classList.toggle("rel-gated",gated);
+  var ad=gated?"true":"false";
+  if(btns[b].getAttribute("aria-disabled")!==ad)btns[b].setAttribute("aria-disabled",ad);
+ }
+}
+/* ---------- interactions ---------- */
+document.addEventListener("click",function(ev){
+ var t=ev.target;
+ if(!t||!t.closest)return;
+ var opt=t.closest("[data-rel-choice]");
+ if(opt){
+  var caseKey=opt.getAttribute("data-rel-case");
+  var key=opt.getAttribute("data-rel-choice");
+  if(CASES[caseKey]&&levelOf(key)){
+   choice[caseKey]=key;
+   lsSet("muse-meeting:rel-level:"+caseKey,key);
+   updateCase(caseKey);
+  }
+  return;
+ }
+ Object.keys(CASES).forEach(function(caseKey){
+  if(choice[caseKey])return;
+  var btn=t.closest(CASES[caseKey].gateSel);
+  if(!btn)return;
+  var root=document.getElementById(CASES[caseKey].root);
+  if(!root||!root.contains(btn))return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  var picker=root.querySelector("[data-rel-picker]");
+  if(picker){
+   picker.classList.add("rel-flash");
+   if(picker.scrollIntoView)picker.scrollIntoView({block:"start"});
+   setTimeout(function(){picker.classList.remove("rel-flash")},1600);
+  }
+ });
+},true);
+/* ---------- injection ---------- */
+function injectAll(){
+ try{ensureHome()}catch(e){}
+ try{ensureChips()}catch(e){}
+ try{ensureCase("case3")}catch(e){}
+ try{ensureCase("case4")}catch(e){}
+}
+var queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;injectAll()});
+}
+function init(){
+ injectAll();
+ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+ setTimeout(injectAll,300);setTimeout(injectAll,1000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
 </body>
 </html>
