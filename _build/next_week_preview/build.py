@@ -22,6 +22,9 @@ for x in D['tw']:
     for k in('foreign','trust','dealer','brokers','view','target'): need(x[k],x['code']+' 缺 '+k)
 need(len(D['kpis'])==6 and len(D['brief'])==5 and D['sources'],'kpis、brief 或 sources 數量不符')
 need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
+W=D['week']; need(5<=len(W['events'])<=14 and W['calls'],'未來一週事件或法說會數量不符')
+for x in W['events']: need(all(x[k] for k in('date','time','market','name','prev','cons','us','tw')) and x['level'] in('高','中','低'),x['name']+' 欄位不完整')
+for x in W['calls']: need(all(x[k] for k in('date','time','code','name','focus','us','tw')),x['name']+' 法說會欄位不完整')
 for w in('那斯達克','那指','原文','undefined','TODO'): need(w not in raw,'出現不可用字詞：'+w)
 if err: print('\n'.join('✗ '+e for e in err)); sys.exit(1)
 def f(t): return re.sub(r'(?<![\w/&#])[+-]?\d[\d,.]*%?',lambda m:f'<span class="n">{m[0]}</span>',html.escape(t))
@@ -48,7 +51,12 @@ def cons(x):
     return f(x['view']+'（'+'／'.join(map(str,x['ratings']))+'）')+'<span class="cb" aria-hidden="true">'+''.join(f'<i style="flex:{n}"></i>' for n in x['ratings'])+'</span>'
 ust=table('m',[('代號',1.7),('名稱／分類',3.3),('收盤',4.3),('漲跌',6),('機構共識',4.2),('目標價／估值參考',7.2)],
  [[x['code'],f(x['name']),f(x['close']+x['close_note']),pc(x)+(('' if x['chg_note'].startswith('（') else '；')+f(x['chg_note']) if x['chg_note'] else ''),cons(x),f(x['target'])] for x in D['us']])
-nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('brief','摘要'),('open','備註'),('src','來源')]
+im=lambda t:f(t).replace('偏多','<b class="pu">偏多</b>').replace('偏空','<b class="pd">偏空</b>')
+wkt=table('m',[('日期',2.3),('台灣時間',1.5),('指標／事件',4),('前值／現況',3),('市場預估',3),('影響程度',1.5),('對美股的影響',6),('對台股的影響',6)],
+ [[f(x['date']),f(x['time']),f(x['market']+'｜'+x['name']),f(x['prev']),f(x['cons']),f'<span class="lv l{"高中低".index(x["level"])}">{x["level"]}</span>',im(x['us']),im(x['tw'])] for x in W['events']]).replace('class="m"','class="w k"')
+cat=table('m',[('日期',2.3),('台灣時間',1.5),('公司',2.5),('觀察重點',6.5),('對美股的影響',5),('對台股的影響',6)],
+ [[f(x['date']),f(x['time']),html.escape(x['code']+' '+x['name']),f(x['focus']),im(x['us']),im(x['tw'])] for x in W['calls']]).replace('class="m"','class="w k"')
+nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來一週'),('brief','摘要'),('open','備註'),('src','來源')]
 desc='台股 6 檔與美股 17 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每週日晚上更新。'
 page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
@@ -66,8 +74,9 @@ page=f'''<!DOCTYPE html>
 <main><section id="move"><h2>{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股 6 檔')}{chart(D['us'],'美股 17 檔')}</div></section>
 <section id="tw"><h2>一、台股核心標的追蹤表（6 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
 <section id="us"><h2>二、美股對照標的追蹤表（17 檔）</h2><p>單位為美元。機構共識括號內依序為買進、中立、賣出家數；目標價為平均值，括號內為最低到最高。</p><p class="lg"><span><i class="k1"></i>買進</span><span><i class="k2"></i>中立</span><span><i class="k3"></i>賣出</span></p>{ust}</section>
-<section id="brief"><h2>三、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
-<section id="open"><h2>四、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
+<section id="week"><h2>三、未來一週重大指標（包含個股法說會）公布</h2><p>{f(W['range'])}。{f(W['lead'])}</p><h3>重大指標與事件</h3>{wkt}<h3>個股法說會</h3><p>{f(W['calls_lead'])}</p>{cat}<p>{f(W['later'])}</p></section>
+<section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
+<section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
 <footer><p>作者：Roger Wang</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>

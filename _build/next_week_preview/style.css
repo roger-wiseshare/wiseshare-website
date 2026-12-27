@@ -19,3 +19,5 @@ th,td{text-align:start;vertical-align:top;padding:12px 8px;border-bottom:1px sol
 .cb{display:flex;height:7px;margin-top:5px;max-width:130px}.cb i:nth-child(1){background:var(--k)}.cb i:nth-child(2){background:var(--l)}.cb i:nth-child(3){background:var(--b)}
 .src{columns:2 320px;column-gap:48px;font-size:15px}.src li{break-inside:avoid;margin:0;padding-block:4px}#src{border-top:1px solid var(--line)}
 footer{border-top:1px solid var(--line);padding:24px max(16px,calc((100vw - 1200px)/2),3vw) 40px;font-size:14px}footer p{margin:0 0 6px}
+.k td:nth-child(3){font-weight:700}.k .name{font-weight:700}#week p{max-width:62em}#week h3{margin-top:22px}.lv{display:inline-block;min-width:32px;text-align:center;padding:1px 8px;border-radius:4px;font-weight:700}.l0{background:var(--o);color:#fff}.l1{background:#4a4f56;color:#fff}.l2{border:1px solid var(--l)}
+.k{min-width:1020px}#week b{white-space:nowrap}
