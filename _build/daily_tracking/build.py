@@ -24,6 +24,12 @@ for x in D['tw']:
 need(len(D['kpis'])==12 and all(k['label'].startswith(p) and k['value'] and k['note'] for k,p in zip(D['kpis'],KP)),'kpis 須為 12 項且順序固定')
 need(len(D['brief'])==5 and D['sources'],'brief 或 sources 數量不符')
 need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
+K=[l.split(',') for l in (here/'taiex.csv').read_text(encoding='utf-8').split()[1:]]; K=[[x[0]]+[float(v) for v in x[1:]] for x in K]
+need(len(K)>=130 and all(len(x)==6 for x in K),'taiex.csv 至少要有 130 個交易日，每列 6 欄')
+need(all(p[0]<q[0] for p,q in zip(K,K[1:])),'taiex.csv 日期須由舊到新且不可重複')
+need(all(x[2]>=max(x[1],x[4]) and x[3]<=min(x[1],x[4]) and x[5]>0 for x in K),'taiex.csv 開高低收或成交金額不合理')
+need(K[-1][0]==D['tw_date'],'taiex.csv 最後一列必須是 tw_date')
+need(f'{K[-1][4]:,.2f}'==D['kpis'][0]['value'],'taiex.csv 最新收盤與頁首加權指數不一致')
 W=D['week']; need(3<=len(W['events'])<=14 and W['calls_lead'],'未來五日事件數量不符或缺法說會說明')
 for x in W['events']: need(all(x[k] for k in('date','time','market','name','prev','cons','us','tw')) and x['level'] in('高','中','低'),x['name']+' 欄位不完整')
 for x in W['calls']: need(all(x[k] for k in('date','time','code','name','focus','us','tw')),x['name']+' 法說會欄位不完整')
@@ -58,7 +64,7 @@ wkt=table('m',[('日期',2.3),('台灣時間',1.5),('指標／事件',4),('前�
  [[f(x['date']),f(x['time']),f(x['market']+'｜'+x['name']),f(x['prev']),f(x['cons']),f'<span class="lv l{"高中低".index(x["level"])}">{x["level"]}</span>',im(x['us']),im(x['tw'])] for x in W['events']]).replace('class="m"','class="w k"')
 cat=table('m',[('日期',2.3),('台灣時間',1.5),('公司',2.5),('觀察重點',6.5),('對美股的影響',5),('對台股的影響',6)],
  [[f(x['date']),f(x['time']),html.escape(x['code']+' '+x['name']),f(x['focus']),im(x['us']),im(x['tw'])] for x in W['calls']]).replace('class="m"','class="w k"')
-nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來五日'),('brief','摘要'),('open','備註'),('src','來源')]
+nav=[('taiex','K 線圖'),('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來五日'),('brief','摘要'),('open','備註'),('src','來源')]
 desc=f'台股 {len(TW)} 檔與美股 {len(US)} 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 6 點更新。'
 page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
@@ -73,6 +79,8 @@ page=f'''<!DOCTYPE html>
 </style></head><body>
 <header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p></header>
 <div class="tiles">{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</div>
+<section id="taiex"><div class="kh"><h2>加權指數 K 線圖</h2><div class="kb" role="group" aria-label="切換期間"><button type="button" data-d="60" aria-pressed="false">60 日</button><button type="button" data-d="120" aria-pressed="true">120 日</button></div></div>
+<p id="kr" class="kr"></p><div id="kc"></div></section>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
 <main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股')}{chart(D['us'],'美股')}</div></section>
 <section id="tw"><h2>一、台股核心標的追蹤表（{len(TW)} 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
@@ -82,6 +90,7 @@ page=f'''<!DOCTYPE html>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
 <footer><p>作者：Roger Wang</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':')))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
 out.mkdir(exist_ok=True)
