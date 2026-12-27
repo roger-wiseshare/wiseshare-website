@@ -1,7 +1,7 @@
 {
-  "name": "台美股追蹤表",
-  "short_name": "台美股追蹤",
-  "description": "台股 6 檔與美股 17 檔每週追蹤表，每週日晚上更新",
+  "name": "台美股追蹤日報",
+  "short_name": "台美股日報",
+  "description": "台股 6 檔與美股 17 檔每日追蹤，每日上午 6 點更新",
   "id": "/next_week_preview/",
   "start_url": "/next_week_preview/?source=pwa",
   "scope": "/next_week_preview/",
