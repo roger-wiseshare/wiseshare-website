@@ -1,11 +1,11 @@
 (()=>{
 const D=/*DATA*/[],LV=/*LV*/[],box=document.getElementById('kc'),read=document.getElementById('kr'),btns=[...document.querySelectorAll('#taiex [data-d]')];
-const ma=(k,n)=>D.map((_,i)=>i<n-1?null:D.slice(i-n+1,i+1).reduce((s,r)=>s+r[k],0)/n),M5=ma(4,5),M10=ma(4,10),V5=ma(5,5);
+const ma=(k,n)=>D.map((_,i)=>i<n-1?null:D.slice(i-n+1,i+1).reduce((s,r)=>s+r[k],0)/n),M5=ma(4,5),M10=ma(4,10),V5=ma(5,5),I5={6:ma(6,5),7:ma(7,5)};
 const F=(v,d=2)=>v==null?'－':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),day=s=>+s.slice(5,7)+'/'+ +s.slice(8);
 let N=matchMedia('(max-width:700px)').matches?60:120,G;
 function step(r,n){const p=10**Math.floor(Math.log10(r/n));return[1,2,2.5,5,10].map(k=>k*p).find(s=>r/s<=n)}
 function info(i){const r=D[i],p=D[i-1],c=p?r[4]-p[4]:0,k=c>0?'pu':c<0?'pd':'';
- read.innerHTML=`<b>${r[0].replace(/-/g,'/')}</b><span>開 ${F(r[1])}</span><span>高 ${F(r[2])}</span><span>低 ${F(r[3])}</span><span>收 <b class="${k}">${F(r[4])}（${c>=0?'+':''}${F(c/p[4]*100)}%）</b></span><span class="m5">MA5 ${F(M5[i])}</span><span class="m10">MA10 ${F(M10[i])}</span><span>成交 ${F(r[5],0)} 億</span><span class="m5">量 MA5 ${F(V5[i],0)} 億</span><span class="ob">OBV ${F(r[8],0)} 億</span>`+[['外資',6],['投信',7]].map(([n,k])=>`<span>${n} <b class="${r[k]>0?'pu':r[k]<0?'pd':''}">${r[k]>0?'+':''}${F(r[k])} 億</b></span>`).join('')}
+ read.innerHTML=`<b>${r[0].replace(/-/g,'/')}</b><span>開 ${F(r[1])}</span><span>高 ${F(r[2])}</span><span>低 ${F(r[3])}</span><span>收 <b class="${k}">${F(r[4])}（${c>=0?'+':''}${F(c/p[4]*100)}%）</b></span><span class="m5">MA5 ${F(M5[i])}</span><span class="m10">MA10 ${F(M10[i])}</span><span>成交 ${F(r[5],0)} 億</span><span class="m5">量 MA5 ${F(V5[i],0)} 億</span><span class="ob">OBV ${F(r[8],0)} 億</span>`+[['外資',6],['投信',7]].map(([n,k])=>`<span>${n} <b class="${r[k]>0?'pu':r[k]<0?'pd':''}">${r[k]>0?'+':''}${F(r[k])} 億</b></span><span class="m5">${n} MA5 ${I5[k][i]>0?'+':''}${F(I5[k][i])} 億</span>`).join('')}
 function draw(){
  const w=Math.floor(box.clientWidth);if(!w)return;
  const sm=w<620,H=sm?250:340,VH=sm?80:110,T=24,gap=34,R=sm?50:60,pw=w-R,s=D.length-N,A=D.slice(s),cw=pw/N,bw=Math.max(2,Math.floor(cw*.68)),X=i=>(i+.5)*cw;
@@ -20,8 +20,9 @@ function draw(){
   o+=`<line class="${c}" x1="${x}" x2="${x}" y1="${Y(r[2])}" y2="${Y(r[3])}"/><rect class="${c}" x="${x-bw/2}" y="${t}" width="${bw}" height="${h}"/><rect class="${c} vo" x="${x-bw/2}" y="${VY(r[5])}" width="${bw}" height="${v0+VH-VY(r[5])}"/>`});
  [['外資',6],['投信',7]].forEach(([n,k],j)=>{const p=v0+VH+pg+j*(ph+pg),q=A.map(r=>r[k]),m=Math.max(0,...q),l=Math.min(0,...q),PY=v=>p+(m-v)/(m-l||1)*ph,z=step(m-l,4);
   for(let v=Math.ceil(l/z)*z;v<=m;v+=z)o+=`<line class="${Math.abs(v)<1e-6?'ax':'g'}" x1="0" x2="${pw}" y1="${PY(v)}" y2="${PY(v)}"/><text x="${pw+6}" y="${PY(v)+4}">${F(v||0,0)}</text>`;
-  o+=`<text x="0" y="${p-9}">${n}買賣超（億元）</text>`;
-  q.forEach((v,i)=>{if(v)o+=`<rect class="${v>0?'u':'d'}" x="${X(i)-bw/2}" y="${PY(Math.max(v,0))}" width="${bw}" height="${Math.max(1,Math.abs(PY(v)-PY(0)))}"/>`})});
+  o+=`<text x="0" y="${p-9}">${n}買賣超（億元）<tspan class="t5" dx="6">━ MA5</tspan></text>`;
+  q.forEach((v,i)=>{if(v)o+=`<rect class="${v>0?'u':'d'}" x="${X(i)-bw/2}" y="${PY(Math.max(v,0))}" width="${bw}" height="${Math.max(1,Math.abs(PY(v)-PY(0)))}"/>`});
+  o+=`<polyline class="l5" points="${I5[k].slice(s).map((v,i)=>v==null?'':X(i).toFixed(1)+','+PY(v).toFixed(1)).join(' ')}"/>`});
  const path=(L,y,c)=>{const q=[];L.slice(s).forEach((v,i)=>{if(v!=null)q.push(X(i).toFixed(1)+','+y(v).toFixed(1))});return`<polyline class="${c}" points="${q.join(' ')}"/>`};
  o+=path(M10,Y,'l10')+path(M5,Y,'l5')+path(V5,VY,'l5')+path(D.map(r=>r[8]),OY,'lo');
  const tag=(i,v,t,up)=>{const x=X(i),y=Y(v),e=x<95?'start':x>pw-95?'end':'middle';return`<circle class="pt" cx="${x}" cy="${y}" r="3"/><text class="tg" x="${x}" y="${up?y-9:y+18}" text-anchor="${e}">${t} ${F(v)}（${day(A[i][0])}）</text>`};

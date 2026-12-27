@@ -44,7 +44,7 @@ def lvtxt(name,kind,v,act):
   return f'<p><b>{name} {v[1]:,.2f} 點</b>：{int(v[0][5:7])}/{int(v[0][8:])} 的波段{kind}，距最新收盤 {(v[1]/K[-1][4]-1)*100:+.2f}%。{act}</p>'
 kn=(lvtxt('壓力','高點',LV[0],'指數反彈到這附近容易遇到賣壓；收盤站上，壓力才算化解。')+lvtxt('支撐','低點',LV[1],'指數回檔到這附近較可能出現買盤；收盤跌破，支撐即失守。')
  +'<p><b>畫法</b>：白色虛線取近 120 日最近一個「前後各 3 個交易日內最高（或最低），且之後盤中未再超過（或跌破）」的價位，每日自動重算，僅供參考。</p>'
- +'<p><b>外資／投信</b>：上市股票每日買賣超金額（億元），紅柱為買超、綠柱為賣超，兩圖刻度不同。'
+ +'<p><b>外資／投信</b>：上市股票每日買賣超金額（億元），紅柱為買超、綠柱為賣超，黃線為 5 日平均（MA5），兩圖刻度不同。'
  +'；'.join(f'近 {n} 日合計外資 {sum(x[6] for x in K[-n:]):+,.2f} 億、投信 {sum(x[7] for x in K[-n:]):+,.2f} 億' for n in (5,20))+'。</p>'
  +f'<p><b>OBV</b>：以每日成交金額累計，收盤上漲就加、下跌就減，自 {K[0][0].replace("-","/")} 起算。刻度與成交金額不同，請看方向以及與指數是否背離，不宜比較高度。</p>')
 need(f'{abs(K[-1][6]):,.2f} 億元'==D['kpis'][1]['value'] and ('買超' if K[-1][6]>=0 else '賣超') in D['kpis'][1]['label'],'taiex.csv 最新外資買賣超與頁首外資現貨不一致')
@@ -108,7 +108,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.2（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.3（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
