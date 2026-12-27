@@ -36,9 +36,9 @@ P=lambda v:f'{v:+.2f}%' if v else '0.00%'
 same=dd['tw_date']==dd['us_date']; day=md(dd['tw_date']) if same else f"台股 {md(dd['tw_date'])}、美股 {md(dd['us_date'])}"
 h1=f'台美股 {day} 追蹤日報' if same else '台美股追蹤日報'
 mx=max(abs(x['pct']) for x in D['tw']+D['us']) or 1
-def chart(a,t,k):
-    r=''.join(f'<div class="r" data-m="{"tw" if x["code"] in TW else "us"}" data-c="{x["code"]}"><b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><div class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></div><span class="v {sg(x["pct"])}">{P(x["pct"])}</span></div>' for x in sorted(a,key=lambda x:-x['pct']))
-    return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t} <span data-n="{k}">{len(a)}</span> 檔</h3>{r}</div>'
+def chart(a,t):
+    r=''.join(f'<div class="r"><b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><div class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></div><span class="v {sg(x["pct"])}">{P(x["pct"])}</span></div>' for x in sorted(a,key=lambda x:-x['pct']))
+    return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t} {len(a)} 檔</h3>{r}</div>'
 al=sorted(D['tw']+D['us'],key=lambda x:-x['pct']); hi,lo=al[0],al[-1]
 word=lambda x:f'{"漲" if x["pct"]>0 else "跌"} {abs(x["pct"]):.2f}%' if x['pct'] else '平盤'
 head=f'{hi["name"]}{word(hi)} 居首，{lo["name"]}{word(lo)} 最弱'
@@ -58,7 +58,6 @@ wkt=table('m',[('日期',2.3),('台灣時間',1.5),('指標／事件',4),('前�
  [[f(x['date']),f(x['time']),f(x['market']+'｜'+x['name']),f(x['prev']),f(x['cons']),f'<span class="lv l{"高中低".index(x["level"])}">{x["level"]}</span>',im(x['us']),im(x['tw'])] for x in W['events']]).replace('class="m"','class="w k"')
 cat=table('m',[('日期',2.3),('台灣時間',1.5),('公司',2.5),('觀察重點',6.5),('對美股的影響',5),('對台股的影響',6)],
  [[f(x['date']),f(x['time']),html.escape(x['code']+' '+x['name']),f(x['focus']),im(x['us']),im(x['tw'])] for x in W['calls']]).replace('class="m"','class="w k"')
-ed=lambda m,ph:f'<div class="ed" hidden><button type="button" data-a="add" aria-expanded="false">新增個股</button><button type="button" data-a="del" aria-pressed="false">刪除個股</button><form hidden novalidate><label>股票代號 <input name="code" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="{ph}"></label><button>加入</button><span class="msg" role="status"></span></form></div>'
 nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來五日'),('brief','摘要'),('open','備註'),('src','來源')]
 desc=f'台股 {len(TW)} 檔與美股 {len(US)} 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 6 點更新。'
 page=f'''<!DOCTYPE html>
@@ -74,16 +73,14 @@ page=f'''<!DOCTYPE html>
 </style></head><body>
 <header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p>{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</header>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
-<main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股','tw')}{chart(D['us'],'美股','us')}</div></section>
-<section id="tw"><h2>一、台股核心標的追蹤表（<span data-n="tw">{len(TW)}</span> 檔）</h2>{ed("tw","例如 2330")}<p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
-<section id="us"><h2>二、美股對照標的追蹤表（<span data-n="us">{len(US)}</span> 檔）</h2>{ed("us","例如 NVDA")}<p>單位為美元。機構共識括號內依序為買進、中立、賣出家數；目標價為平均值，括號內為最低到最高。</p><p class="lg"><span><i class="k1"></i>買進</span><span><i class="k2"></i>中立</span><span><i class="k3"></i>賣出</span></p>{ust}</section>
+<main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股')}{chart(D['us'],'美股')}</div></section>
+<section id="tw"><h2>一、台股核心標的追蹤表（{len(TW)} 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
+<section id="us"><h2>二、美股對照標的追蹤表（{len(US)} 檔）</h2><p>單位為美元。機構共識括號內依序為買進、中立、賣出家數；目標價為平均值，括號內為最低到最高。</p><p class="lg"><span><i class="k1"></i>買進</span><span><i class="k2"></i>中立</span><span><i class="k3"></i>賣出</span></p>{ust}</section>
 <section id="week"><h2>三、未來五日重大指標（包含個股法說會）公布</h2><p>{f(W['range'])}。{f(W['lead'])}</p><h3>重大指標與事件</h3>{wkt}<h3>個股法說會</h3><p>{f(W['calls_lead'])}</p>{cat if W['calls'] else ''}<p>{f(W['later'])}</p></section>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
 <footer><p>作者：Roger Wang</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
-<aside id="pend" hidden aria-label="待送出的個股變更"><div class="chips"></div><p class="st" role="status"></p><a class="go" target="_blank" rel="noopener" href="#">送出變更</a><button type="button" class="clr">全部取消</button></aside>
-<script>{(here/'edit.js').read_text(encoding='utf-8').strip()}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
 out.mkdir(exist_ok=True)
