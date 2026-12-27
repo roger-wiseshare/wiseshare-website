@@ -33,6 +33,18 @@ obv=0
 for i,x in enumerate(K):  # OBV：第一列為 0，收盤上漲加、下跌減當日成交金額（億元）
   if i: obv+=x[5]*((x[4]>K[i-1][4])-(x[4]<K[i-1][4]))
   x.append(round(obv,2))
+# 壓力／支撐：近 120 日最近一個「前後各 3 日內最高（低），且之後盤中未再超過（跌破）」的波段高（低）點
+def level(c,s,n=3):
+  W=K[-120:]
+  for i in range(len(W)-n-1,n-1,-1):
+    if all(s*x[c]<=s*W[i][c] for x in W[i-n:]): return [W[i][0],W[i][c]]
+LV=[level(2,1),level(3,-1)]
+def lvtxt(name,kind,v,act):
+  if not v: return f'<p><b>{name}</b>：近 120 日沒有符合條件的波段{kind}，圖上不畫線。</p>'
+  return f'<p><b>{name} {v[1]:,.2f} 點</b>：{int(v[0][5:7])}/{int(v[0][8:])} 的波段{kind}，距最新收盤 {(v[1]/K[-1][4]-1)*100:+.2f}%。{act}</p>'
+kn=(lvtxt('壓力','高點',LV[0],'指數反彈到這附近容易遇到賣壓；收盤站上，壓力才算化解。')+lvtxt('支撐','低點',LV[1],'指數回檔到這附近較可能出現買盤；收盤跌破，支撐即失守。')
+ +'<p><b>畫法</b>：白色虛線取近 120 日最近一個「前後各 3 個交易日內最高（或最低），且之後盤中未再超過（或跌破）」的價位，每日自動重算，僅供參考。</p>'
+ +f'<p><b>OBV</b>：以每日成交金額累計，收盤上漲就加、下跌就減，自 {K[0][0].replace("-","/")} 起算。刻度與成交金額不同，請看方向以及與指數是否背離，不宜比較高度。</p>')
 need(f'{K[-1][4]:,.2f}'==D['kpis'][0]['value'],'taiex.csv 最新收盤與頁首加權指數不一致')
 W=D['week']; need(3<=len(W['events'])<=14 and W['calls_lead'],'未來五日事件數量不符或缺法說會說明')
 for x in W['events']: need(all(x[k] for k in('date','time','market','name','prev','cons','us','tw')) and x['level'] in('高','中','低'),x['name']+' 欄位不完整')
@@ -84,7 +96,7 @@ page=f'''<!DOCTYPE html>
 <header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p></header>
 <div class="tiles">{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</div>
 <section id="taiex"><div class="kh"><h2>加權指數 K 線圖</h2><div class="kb" role="group" aria-label="切換期間"><button type="button" data-d="60" aria-pressed="false">60 日</button><button type="button" data-d="120" aria-pressed="true">120 日</button></div></div>
-<p id="kr" class="kr"></p><div id="kc"></div><p class="kn">OBV 以每日成交金額累計：收盤上漲就加、下跌就減，自 {K[0][0].replace("-","/")} 起算。OBV 刻度與成交金額不同，請看方向以及與指數是否背離，不宜比較高度。</p></section>
+<p id="kr" class="kr"></p><div id="kc"></div><div class="kn">{kn}</div></section>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
 <main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股')}{chart(D['us'],'美股')}</div></section>
 <section id="tw"><h2>一、台股核心標的追蹤表（{len(TW)} 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
@@ -93,8 +105,8 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.0（2026/12/27）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
-<script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':')))}</script>
+<footer><p>作者：Roger Wang｜版本 v1.1（2026/12/27）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
 out.mkdir(exist_ok=True)

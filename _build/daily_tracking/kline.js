@@ -1,5 +1,5 @@
 (()=>{
-const D=/*DATA*/[],box=document.getElementById('kc'),read=document.getElementById('kr'),btns=[...document.querySelectorAll('#taiex [data-d]')];
+const D=/*DATA*/[],LV=/*LV*/[],box=document.getElementById('kc'),read=document.getElementById('kr'),btns=[...document.querySelectorAll('#taiex [data-d]')];
 const ma=(k,n)=>D.map((_,i)=>i<n-1?null:D.slice(i-n+1,i+1).reduce((s,r)=>s+r[k],0)/n),M5=ma(4,5),M10=ma(4,10),V5=ma(5,5);
 const F=(v,d=2)=>v==null?'－':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),day=s=>+s.slice(5,7)+'/'+ +s.slice(8);
 let N=matchMedia('(max-width:700px)').matches?60:120,G;
@@ -10,7 +10,7 @@ function draw(){
  const w=Math.floor(box.clientWidth);if(!w)return;
  const sm=w<620,H=sm?250:340,VH=sm?80:110,T=24,gap=34,R=sm?50:60,pw=w-R,s=D.length-N,A=D.slice(s),cw=pw/N,bw=Math.max(2,Math.floor(cw*.68)),X=i=>(i+.5)*cw;
  let hi=0,lo=0;A.forEach((r,i)=>{if(r[2]>A[hi][2])hi=i;if(r[3]<A[lo][3])lo=i});
- const ls=[...M5.slice(s),...M10.slice(s)].filter(v=>v!=null),mx=Math.max(A[hi][2],...ls),mn=Math.min(A[lo][3],...ls),pd=(mx-mn)*.07,a=mx+pd,b=mn-pd,Y=v=>T+(a-v)/(a-b)*H,v0=T+H+gap,vm=Math.max(...A.map(r=>r[5]))*1.05,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+24,ov=A.map(r=>r[6]),om=Math.min(...ov),ox=Math.max(...ov),OY=v=>v0+VH-6-(v-om)/(ox-om||1)*(VH-14);
+ const ls=[...LV.filter(v=>v).map(v=>v[1]),...M5.slice(s),...M10.slice(s)].filter(v=>v!=null),mx=Math.max(A[hi][2],...ls),mn=Math.min(A[lo][3],...ls),pd=(mx-mn)*.07,a=mx+pd,b=mn-pd,Y=v=>T+(a-v)/(a-b)*H,v0=T+H+gap,vm=Math.max(...A.map(r=>r[5]))*1.05,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+24,ov=A.map(r=>r[6]),om=Math.min(...ov),ox=Math.max(...ov),OY=v=>v0+VH-6-(v-om)/(ox-om||1)*(VH-14);
  let o='';const st=step(a-b,sm?5:6);
  for(let v=Math.ceil(b/st)*st;v<a;v+=st)o+=`<line class="g" x1="0" x2="${pw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pw+6}" y="${Y(v)+4}">${F(v,0)}</text>`;
  const vs=vm<=25000?5000:step(vm,4);for(let v=vs;v<vm*.9;v+=vs)o+=`<line class="g" x1="0" x2="${pw}" y1="${VY(v)}" y2="${VY(v)}"/><text x="${pw+6}" y="${VY(v)+4}">${F(v,0)}</text>`;
@@ -21,6 +21,7 @@ function draw(){
  const path=(L,y,c)=>{const q=[];L.slice(s).forEach((v,i)=>{if(v!=null)q.push(X(i).toFixed(1)+','+y(v).toFixed(1))});return`<polyline class="${c}" points="${q.join(' ')}"/>`};
  o+=path(M10,Y,'l10')+path(M5,Y,'l5')+path(V5,VY,'l5')+path(D.map(r=>r[6]),OY,'lo');
  const tag=(i,v,t,up)=>{const x=X(i),y=Y(v),e=x<95?'start':x>pw-95?'end':'middle';return`<circle class="pt" cx="${x}" cy="${y}" r="3"/><text class="tg" x="${x}" y="${up?y-9:y+18}" text-anchor="${e}">${t} ${F(v)}（${day(A[i][0])}）</text>`};
+ LV.forEach((v,i)=>{if(v)o+=`<line class="lv" x1="0" x2="${pw}" y1="${Y(v[1])}" y2="${Y(v[1])}"/><text class="tg" x="2" y="${Y(v[1])-7}">${i?'支撐':'壓力'} ${F(v[1])}</text>`});
  o+=tag(hi,A[hi][2],'最高',1)+tag(lo,A[lo][3],'最低',0)+`<line id="kx" class="cx" y1="${T}" y2="${v0+VH}" visibility="hidden"/><g id="ky" visibility="hidden"><line class="cx" x1="0" x2="${w-60}" y1="0" y2="0"/><rect class="kl" x="${w-60}" y="-10" width="60" height="20" rx="3"/><text class="ct" x="${w-30}" y="4" text-anchor="middle"></text></g>`;
  box.innerHTML=`<svg width="${w}" height="${tot}" viewBox="0 0 ${w} ${tot}" role="img" aria-label="加權指數近 ${N} 個交易日 K 線圖，最高 ${F(A[hi][2])}，最低 ${F(A[lo][3])}，最新收盤 ${F(A[N-1][4])}">${o}</svg>`;
  G={s,cw,X,Y};btns.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===N));info(D.length-1)}
