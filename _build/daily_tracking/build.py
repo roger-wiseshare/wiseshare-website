@@ -3,7 +3,8 @@
 import json,re,sys,html,datetime as dt,pathlib
 here=pathlib.Path(__file__).parent; out=here.parent.parent/'daily_tracking'
 raw=(here/'data.json').read_text(encoding='utf-8'); D=json.loads(raw); err=[]
-TW=['2330','2317','2454','2308','0050','00878']
+TW='2330 2317 2454 2308 3037 2357 2360 2347 1717 1802 2882 2881 0050 0056 00878 00919'.split()
+KP=['加權指數','外資現貨','外資台指期','新台幣兌美元','道瓊','標普 500','納斯達克','費城半導體','美元指數','西德州原油','美國十年期公債','黃金']
 US='VOO QQQ TSM NVDA AMD AVGO MU INTC MSFT AMZN GOOG ORCL PLTR AAPL TSLA ANT SPCX'.split()
 def need(ok,msg):
     if not ok: err.append(msg)
@@ -20,7 +21,8 @@ for x in D['tw']+D['us']:
 for x in D['tw']:
     c=float(x['close'].replace(',','')); p=float(x['pts'].replace(',','')); need(abs(p/(c-p)*100-x['pct'])<0.06,x['code']+' 漲跌點數與漲跌幅不一致')
     for k in('foreign','trust','dealer','brokers','view','target'): need(x[k],x['code']+' 缺 '+k)
-need(len(D['kpis'])==6 and len(D['brief'])==5 and D['sources'],'kpis、brief 或 sources 數量不符')
+need(len(D['kpis'])==12 and all(k['label'].startswith(p) and k['value'] and k['note'] for k,p in zip(D['kpis'],KP)),'kpis 須為 12 項且順序固定')
+need(len(D['brief'])==5 and D['sources'],'brief 或 sources 數量不符')
 need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
 W=D['week']; need(3<=len(W['events'])<=14 and W['calls_lead'],'未來五日事件數量不符或缺法說會說明')
 for x in W['events']: need(all(x[k] for k in('date','time','market','name','prev','cons','us','tw')) and x['level'] in('高','中','低'),x['name']+' 欄位不完整')
@@ -57,7 +59,7 @@ wkt=table('m',[('日期',2.3),('台灣時間',1.5),('指標／事件',4),('前�
 cat=table('m',[('日期',2.3),('台灣時間',1.5),('公司',2.5),('觀察重點',6.5),('對美股的影響',5),('對台股的影響',6)],
  [[f(x['date']),f(x['time']),html.escape(x['code']+' '+x['name']),f(x['focus']),im(x['us']),im(x['tw'])] for x in W['calls']]).replace('class="m"','class="w k"')
 nav=[('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來五日'),('brief','摘要'),('open','備註'),('src','來源')]
-desc='台股 6 檔與美股 17 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 6 點更新。'
+desc='台股 16 檔與美股 17 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 6 點更新。'
 page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
 <meta name="description" content="{desc}"><meta name="author" content="Roger Wang">
@@ -69,10 +71,10 @@ page=f'''<!DOCTYPE html>
 <style>
 {(here/'style.css').read_text(encoding='utf-8').strip()}
 </style></head><body>
-<header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p><dl>{''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'])}</dl></header>
+<header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p>{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</header>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
-<main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股 6 檔')}{chart(D['us'],'美股 17 檔')}</div></section>
-<section id="tw"><h2>一、台股核心標的追蹤表（6 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
+<main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股 16 檔')}{chart(D['us'],'美股 17 檔')}</div></section>
+<section id="tw"><h2>一、台股核心標的追蹤表（16 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
 <section id="us"><h2>二、美股對照標的追蹤表（17 檔）</h2><p>單位為美元。機構共識括號內依序為買進、中立、賣出家數；目標價為平均值，括號內為最低到最高。</p><p class="lg"><span><i class="k1"></i>買進</span><span><i class="k2"></i>中立</span><span><i class="k3"></i>賣出</span></p>{ust}</section>
 <section id="week"><h2>三、未來五日重大指標（包含個股法說會）公布</h2><p>{f(W['range'])}。{f(W['lead'])}</p><h3>重大指標與事件</h3>{wkt}<h3>個股法說會</h3><p>{f(W['calls_lead'])}</p>{cat if W['calls'] else ''}<p>{f(W['later'])}</p></section>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>

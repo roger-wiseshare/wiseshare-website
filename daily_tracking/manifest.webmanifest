@@ -1,7 +1,7 @@
 {
   "name": "台美股追蹤日報",
   "short_name": "台美股日報",
-  "description": "台股 6 檔與美股 17 檔每日追蹤，每日上午 6 點更新",
+  "description": "台股 16 檔與美股 17 檔每日追蹤，每日上午 6 點更新",
   "id": "/daily_tracking/",
   "start_url": "/daily_tracking/?source=pwa",
   "scope": "/daily_tracking/",
