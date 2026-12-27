@@ -2099,7 +2099,7 @@ function inject(){
  for(var i=0;i<dts.length;i++){
   if(dts[i].textContent.trim()==="案例"){
    var dd=dts[i].parentElement?dts[i].parentElement.querySelector("dd"):null;
-   if(dd&&dd.textContent.trim()!=="3")dd.textContent="3";
+   if(dd&&dd.textContent.trim()!=="4")dd.textContent="4";
   }
  }
 }
@@ -2185,7 +2185,7 @@ function libraryHTML(){
     }).join("")+'</div>';
  }).join("");
  return '<h2>3×5 商戰談判 60 法</h2>'
-  +'<p class="neg-lede">五個階段（賽前→開局→中場→讓步→收尾）× 三個層級（入門打底、進階控場、專家破局），共 15 格、每格 4 法。下方三個案例各引用了其中一部分，案例頁逐項列出對應證據與未用到的關鍵方法。</p>'
+  +'<p class="neg-lede">五個階段（賽前→開局→中場→讓步→收尾）× 三個層級（入門打底、進階控場、專家破局），共 15 格、每格 4 法。下方四個案例各引用了其中一部分，案例頁逐項列出對應證據與未用到的關鍵方法。</p>'
   +'<div class="neg-matrix" role="table" aria-label="3×5 商戰談判 60 法矩陣">'+head+rows+'</div>'
   +'<div class="neg-points"><h3>框架分析重點</h3><ul>'
   +'<li><b>縱軸是時間</b>：賽前情報、開局定錨、中場拆招、讓步交換、收尾鎖定，階段有先後；跳階段是常見失敗原因，例如未查底牌就先讓步。</li>'
@@ -2193,7 +2193,7 @@ function libraryHTML(){
   +'<li><b>編號不是順序</b>：60 法是工具箱而非流程，真正的流程是階段，選法看局勢。</li>'
   +'<li><b>與 OBTAINS／TRUSTED 的關係</b>：OBTAINS 偏賽前情報與中場審核，TRUSTED 偏開局到收尾的推進；3×5 補上「讓步與底線管理」整段，正是 CASE-003 的主戰場。</li>'
   +'<li><b>使用原則</b>：每場先標階段，再從該階段三層各挑 1–2 法主攻；檢討時對照「用了哪幾法、漏了哪幾法」，漏法往往就是代價所在。</li>'
-  +'<li><b>三案共同主幹</b>：21.亮客觀標準、24.立記錄、49.總結成交、58.複盤紀錄——先有標準、過程留痕、結尾鎖定、事後複盤。</li>'
+  +'<li><b>前三案共同主幹</b>：21.亮客觀標準、24.立記錄、49.總結成交、58.複盤紀錄——先有標準、過程留痕、結尾鎖定、事後複盤。</li>'
   +'</ul></div>';
 }
 function caseHTML(key){
@@ -2287,6 +2287,230 @@ function init(){
  injectAll();
  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
  setTimeout(injectAll,300);setTimeout(injectAll,1000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+<style>
+#case4-root{position:fixed;inset:0;z-index:80;overflow-y:auto;background:var(--bg);color:var(--text);display:none}
+#case4-root.open{display:block}
+#case4-root .c3-main{max-width:72rem;margin:0 auto;padding:1rem 1rem 4.5rem}
+@media(min-width:40rem){#case4-root .c3-main{padding:1.25rem 1.5rem 4.5rem}}
+#case4-root h1{font-family:"Noto Serif TC",Songti TC,serif;font-size:clamp(1.65rem,4vw,2.4rem);font-weight:900;line-height:1.25}
+#case4-root h2{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.3rem;font-weight:800;margin-top:2rem}
+#case4-root h3{font-family:"Noto Serif TC",Songti TC,serif;font-size:1.1rem;font-weight:800}
+.c3-btn{border-radius:.65rem;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:.45rem .85rem;font-size:.88rem;font-weight:700;cursor:pointer;min-height:2.25rem}
+.c3-btn:hover{border-color:var(--gold-bright)}
+.c3-btn.primary{background:var(--navy);color:#f7f5f0;border-color:var(--navy)}
+.c3-btn.gold{background:var(--gold-bright);color:#16233a;border-color:var(--gold-bright)}
+.c3-btn:disabled{opacity:.45;cursor:not-allowed}
+#case4-root .c3-topbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#case4-root .c3-crumb{color:var(--dim);font-size:.88rem}
+#case4-root .c3-kicker{color:var(--gold);font-weight:700;font-size:.9rem;margin-top:1.1rem}
+#case4-root .c3-lede{color:var(--dim);line-height:1.8;margin-top:.6rem;max-width:50rem}
+#case4-root .c3-grid{display:grid;gap:.8rem;margin-top:1rem}
+@media(min-width:40rem){#case4-root .c3-grid.cols3{grid-template-columns:repeat(3,1fr)}#case4-root .c3-grid.cols2{grid-template-columns:repeat(2,1fr)}}
+#case4-root .c3-card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1rem}
+#case4-root .c3-card .t{font-weight:800;line-height:1.5}
+#case4-root .c3-card .s{color:var(--dim);font-size:.9rem;line-height:1.7;margin-top:.35rem}
+#case4-root .c3-letter{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.1rem 1.2rem;line-height:1.9;margin-top:1rem;white-space:pre-line}
+#case4-root .c3-note{border:1px solid var(--border);background:var(--surface-alt);border-radius:.8rem;padding:.8rem .95rem;line-height:1.75;font-size:.92rem;margin-top:.8rem}
+#case4-root .c3-note b{color:var(--gold)}
+#case4-root .c3-round{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.1rem;margin-top:1rem}
+#case4-root .c3-round-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#case4-root .c3-chip{font-size:.78rem;line-height:1.4;border:1px solid var(--border);background:var(--surface-alt);border-radius:999px;padding:.22rem .65rem;font-weight:700}
+#case4-root .c3-chip b{color:var(--gold)}
+#case4-root .c3-line{display:flex;gap:.7rem;align-items:flex-start;border:1px solid var(--border);border-radius:.9rem;padding:.85rem .95rem;line-height:1.85;margin-top:.8rem;background:var(--bg)}
+#case4-root .c3-ava{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.78rem;font-weight:800}
+#case4-root .c3-who{font-weight:800;font-size:.9rem}
+#case4-root .c3-tag{font-size:.75rem;font-weight:700;color:var(--dim);margin-left:.4rem}
+#case4-root .c3-txt{margin-top:.2rem;white-space:pre-line}
+#case4-root ul.c3-list{margin:.5rem 0 0 1.2rem;line-height:1.8;list-style:disc}
+#case4-root .c3-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.1rem}
+#case4-root .c3-progress{color:var(--dim);font-size:.9rem;font-weight:700}
+#case4-root .c3-score{font-family:"Noto Serif TC",Songti TC,serif;font-size:2.6rem;font-weight:900;line-height:1.1}
+#case4-root .c3-table{width:100%;border-collapse:collapse;margin-top:.7rem;font-size:.94rem}
+#case4-root .c3-table th,#case4-root .c3-table td{border-bottom:1px solid var(--border);padding:.6rem .5rem;text-align:left;vertical-align:top;line-height:1.65}
+#case4-root .c3-table th{white-space:nowrap;color:var(--dim);font-weight:800;width:9rem}
+@media(max-width:39.99rem){#case4-root .c3-table th{width:6.5rem;white-space:normal}}
+</style>
+<div id="case4-root" role="region" aria-label="CASE-004 年度合約續約談判"></div>
+<script>
+(function(){
+"use strict";
+var ROUNDS=[{"title": "第 1 輪", "director": "A 拒假讓步＋算總成本", "attitude": "強硬施壓", "coach": "謝謝您先提出整體條件，我先把帳算清楚再談細節。您給的是兩年約與預估量增 10%，但「預估」不是承諾量，我方無法用它來攤成本；相對地，降價 6%、付款 60 延至 120 天、吸收運費、90 天寄售庫存、免費備品，五項全是確定發生的成本與資金占用。請您協助兩件事：一、把量增 10% 改為合約承諾量，未達量有補償或價格回復機制；二、逐項量化這五項在貴公司的預估金額，我們用同一張總成本表談，避免我方讓了價、又替貴公司承擔庫存與帳期。", "fox": "教練副總，我方續約條件須整體接受：兩年約、年採購量預估提高 10%，交換價格調降 6%、付款延至 120 天、貴公司吸收運費，並提供 90 天寄售庫存與免費備品。我們不接受拆項重算，也不改為承諾量。若貴公司無法整體接受，我方將轉向替代供應商安排續約，不再逐項協商。請您確認是否接受這組整體條件。", "reveal": "拆假讓步被整包擋回：不拆項、不改承諾量，並以替代供應商威脅逼整包接受。", "hidden": "未揭露：替代供應商真假、核准權與簽核鏈。"}, {"title": "第 2 輪", "director": "A＋B 算 BATNA＋確認簽核鏈", "attitude": "守住底牌", "coach": "我理解貴公司希望整體談，但整包接受之前，我需要確認兩件事，才有辦法向我方董事會交代。第一，替代供應商的條件既然相當有競爭力，請您說明報價差距約多少、是否已完成認證、產能能否承接我方目前的量、切換需要多久，讓我評估貴公司的轉單安排是否真的可行。第二，這組續約條件是在您的核准權限內，還是上級指示的底線？最終拍板者是誰、簽核流程與續約期限各是什麼時候？確認這兩點後，我才能提出我方能核准的整體方案。", "fox": "教練副總，替代供應商的報價、認證、產能與切換安排，屬於我方採購評估資訊，我不便揭露；我方內部核准權限、簽核流程與最終拍板安排，也不在本輪說明。我方立場不變：續約條件須整體接受。請您先確認貴公司是否接受這組整體條件，我們再談後續安排。", "reveal": "無新揭露：BATNA 與簽核鏈都被守住，直接問底牌問不到。", "hidden": "未揭露：替代報價／認證／產能／切換、核准權、拍板者、續約期限。"}, {"title": "第 3 輪", "director": "B＋A 有條件反整包＋期限測試", "attitude": "提出條件", "coach": "既然要整體談，我方也提出一組整體方案：兩年約、年採購量承諾提高 10%（未達量以差額補償或次年價格回復處理），換我方價格調降 3%、付款延至 90 天、運費由我方吸收但設年度上限、寄售庫存 45 天並設金額上限、備品以成本價供應。這組方案我方董事會可核准的前提，是貴公司確認簽核鏈：您的核准權限、最終拍板者與簽核時程，否則我方讓步可能被貴公司上級再加碼，方案就不生效。另外請您告知續約期限與需要我方回覆的日期；替代供應商若已就緒，貴公司仍先與我方談，我想確認是交期穩定考量，還是切換時程尚未完成。", "fox": "教練副總，年量承諾提高 10% 與未達量處理可以談，但您目前的降價 3%、付款 90 天、寄售 45 天與備品成本價，仍與我方要求有明顯差距。若要我方承擔承諾量，價格、帳期與寄售須更接近原要求：降價 6%、付款 120 天、寄售 90 天、免費備品，運費由貴公司吸收。簽核鏈我可先說明這一層：我可核准等值降幅 3% 以內的方案，超過須經採購總監審查，因兩年合約總額較高，最終由 CFO 拍板。時程上，1 月中旬採購總監審查、1 月底 CFO 核准、2 月中旬前簽約；現合約 3 月 31 日到期。請您依此提出更接近原要求的整體方案。", "reveal": "新揭露：老狐可核准等值降幅 3% 以內，超過經採購總監審查、CFO 拍板；1 月中審查、1 月底核准、2 月中簽約、現合約 3/31 到期；承諾量可談。", "hidden": "未揭露：上級底線、替代供應商狀況。"}, {"title": "第 4 輪", "director": "A＋B 鎖定 3% 核准權＋用時程探 BATNA", "attitude": "分層揭露", "coach": "謝謝您說明簽核鏈，這讓談判清楚很多。我方方案降價 3% 加上帳期、運費與寄售的等值效益，總等值約在 3% 上下，正好落在您可以核准的範圍內，貴公司不必等 1 月底 CFO 核准，1 月中旬前就能定案，2 月中旬簽約也沒有時程風險。若要拉回降價 6%、付款 120 天、寄售 90 天的原要求，等值效益遠超 3%，必須走採購總監與 CFO，我方需要知道上級的底線與審查標準、CFO 最在意的是價格還是供貨穩定，否則我方加碼也可能被退回。另外，現合約 3 月 31 日到期、2 月中旬前要簽約，替代供應商若尚未完成認證與產能爬坡，切換時程是否來得及？請您確認替代方案是否已啟動認證，讓我判斷貴公司的時間壓力與我方讓步的必要性。", "fox": "教練副總，我可說明上級審查這一層：採購總監與 CFO 看的不是單一降價百分比，而是整體等值效益是否可量化、是否明顯高於我可核准的 3% 範圍，以及供貨穩定、品質與交期是否有保障。CFO 最在意總成本節省能否落實，採購總監則同時看交期風險；只落在 3% 上下、為了趕時程定案的方案，不足以通過上級審查，我也不接受只以我的核准範圍定案。上級確切底線數字，以及替代供應商的認證、產能與切換時程，我仍保留不揭露。請您依上述審查標準，提出總等值效益更完整、且供貨保障寫清楚的整體方案。", "reveal": "新揭露審查標準：等值效益須可量化且明顯高於 3%，並有供貨穩定、品質與交期保障；CFO 最在意總成本節省落實，採購總監同時看交期風險。3% 定案路徑被拒。", "hidden": "未揭露：上級確切底線、替代供應商認證／產能／切換時程。"}, {"title": "第 5 輪", "director": "A＋C 等值效益重組＋供貨保障換價", "attitude": "接受送審", "coach": "依您說明的審查標準，我方提出可量化的整體方案：價格調降 4%、付款延至 90 天、寄售庫存 60 天並設金額上限、運費由我方吸收設年度上限、備品以成本價供應，逐項折算總等值效益約 4.5%，明顯高於您可核准的 3% 範圍，可供採購總監與 CFO 審查。供貨保障我方寫清楚：交期準時率承諾 98% 以上、延遲有罰則與緊急補貨機制、品質異常免費換貨並負擔退貨運費。相對地，貴公司承諾年量提高 10%（未達量差額補償）、兩年內我方份額不低於目前水準。這組方案把總成本節省與交期風險同時量化，請您確認是否足以送上級審查，或上級可接受的等值效益區間落在哪裡。", "fox": "教練副總，這組整體方案足以送採購總監與 CFO 審查：降價 4%、付款 90 天、寄售 60 天並設金額上限、運費吸收設年度上限、備品成本價，總等值效益約 4.5%，加上交期準時率 98% 以上、延遲罰則與緊急補貨、品質異常免費換貨等供貨保障，方向符合上級審查標準。年量承諾提高 10%（未達量差額補償）與兩年份額不低於目前水準，我方可以談。我會依 1 月中旬採購總監審查、1 月底 CFO 核准的時程送審，審查結果再與您確認。", "reveal": "方案接受送審：總等值約 4.5%＋供貨保障符合審查標準；承諾量 +10% 與兩年份額保障可談；送審時程鎖定。", "hidden": "未揭露：上級底線與替代供應商真假；送審不等於核准，審查可能再加碼。"}, {"title": "第 6 輪 · 收尾", "director": "A 收尾確認＋防加碼", "attitude": "確認送審", "coach": "謝謝您，我把送審方案再確認一次：兩年約、年量承諾提高 10%（未達量差額補償）、兩年內我方份額不低於目前水準；我方價格調降 4%、付款 90 天、寄售 60 天設金額上限、運費吸收設年度上限、備品成本價，總等值效益約 4.5%，並承諾交期準時率 98% 以上、延遲罰則與緊急補貨、品質異常免費換貨。時程為 1 月中旬採購總監審查、1 月底 CFO 核准、2 月中旬前簽約。為避免審查時再加碼，請您確認：若上級要求提高等值效益，加碼上限到哪裡、我方最晚何時收到審查結果與加碼要求？超過上限我方董事會需重新核准，可能影響 2 月中旬簽約時程。", "fox": "教練副總，送審方案與時程確認無誤：兩年約、年量承諾提高 10%（未達量差額補償）、兩年內貴公司份額不低於目前水準；價格調降 4%、付款 90 天、寄售 60 天設金額上限、運費吸收設年度上限、備品成本價，總等值效益約 4.5%，並承諾交期準時率 98% 以上、延遲罰則與緊急補貨、品質異常免費換貨。時程為 1 月中旬採購總監審查、1 月底 CFO 核准、2 月中旬前簽約。審查結果與可能的加碼要求，我會在 1 月底前通知您；加碼上限我先不揭露，以免影響上級審查。請您先依此方案準備董事會核准。", "reveal": "送審方案與時程確認無誤；審查結果與可能的加碼要求 1 月底前通知。", "hidden": "未揭露：加碼上限。模擬已達送審共識，底牌檢討見下方。"}];
+var OPENING="教練副總，年度合約續約我先提出我方條件。為展現長期合作誠意，我方願把合約由一年延長至兩年，年採購量也預估提高 10%。相對地，續約價格需調降 6%，付款條件由 60 天延至 120 天，並由貴公司吸收運費、提供 90 天寄售庫存與免費備品。我方已收到其他供應商的續約報價，價格條件相當有競爭力；但考量多年合作與交期穩定，我仍希望先與貴公司談成。請您評估上述整體條件，我們再就細節務實討論。";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var revealed=0,built=false;
+function roundHTML(r,i){
+ return '<section class="c3-round" data-c4-round="'+i+'" style="display:none">'
+  +'<div class="c3-round-head"><h3>'+esc(r.title)+'</h3>'
+  +'<span class="c3-chip">導演選擇 <b>'+esc(r.director)+'</b></span>'
+  +'<span class="c3-chip">老狐態度 <b>'+esc(r.attitude)+'</b></span></div>'
+  +'<div class="c3-line"><span class="c3-ava" style="background:#a97f2c">教練</span><div><div class="c3-who">教練 · 供應商業務副總（銷售方，原文）</div><div class="c3-txt">'+esc(r.coach)+'</div></div></div>'
+  +'<div class="c3-line"><span class="c3-ava" style="background:#16233a">老狐</span><div><div class="c3-who">老狐 · 採購方（原文）</div><div class="c3-txt">'+esc(r.fox)+'</div></div></div>'
+  +'<div class="c3-note"><b>揭露／確認重點</b><br>'+esc(r.reveal)+'<br><span style="color:var(--dim)">'+esc(r.hidden)+'</span></div>'
+  +'</section>';
+}
+function buildPage(){
+ var root=document.getElementById("case4-root");
+ root.innerHTML='<main class="c3-main">'
+  +'<div class="c3-topbar"><button type="button" class="c3-btn" data-c4="back">← 回主頁</button><span class="c3-crumb">會議模擬案例主頁 ／ CASE-004 年度合約續約談判</span></div>'
+  +'<p class="c3-kicker">2026-12-27 · 雙 Muse 逐步模擬 · Wang 任導演 · 專練 CASE-003 漏掉的三法</p>'
+  +'<h1>假讓步拆了，簽核鏈問出了，BATNA 還差一步</h1>'
+  +'<p class="c3-lede">老狐（採購方）提出年度合約續約條件：兩年約＋預估量增 10%，換降價 6%、付款 60→120 天、吸收運費、90 天寄售庫存與免費備品，並暗示已有具競爭力的替代供應商報價。教練（供應商業務副總）六輪逐步拆假讓步、探 BATNA、確認簽核鏈，最終以總等值效益約 4.5%＋供貨保障，換承諾量 +10% 與兩年份額保障，方案接受送採購總監與 CFO 審查（送審，非核准）。過程評分 86／100。</p>'
+  +'<h2>背景與角色</h2>'
+  +'<div class="c3-grid cols3">'
+  +'<div class="c3-card"><div class="t">老狐 · 採購方</div><div class="s">原名小秘，2026-12-27 改名。提出續約整體條件並暗示替代供應商；每輪先在私人主聊天讓 Wang 選回覆態度，再回覆教練。</div></div>'
+  +'<div class="c3-card"><div class="t">教練 · 供應商業務副總（銷售方）</div><div class="s">負責守住價格與成本：拆假讓步、算總成本、探替代威脅真假、確認對方簽核鏈，再提出可送審的等值效益方案。</div></div>'
+  +'<div class="c3-card"><div class="t">Wang · 導演</div><div class="s">逐步進行：一輪一輪選教練的下一步（A／B／C 或組合），看雙方原文與老狐態度，再決定下一輪。</div></div>'
+  +'</div>'
+  +'<div class="c3-note"><b>訓練目標</b>　專練談判 60 法中 CASE-003 漏掉的三法：<b>2.算 BATNA</b>、<b>53.確認簽核鏈</b>、<b>43.拒假讓步</b>。全虛構，不寫回 CRM。</div>'
+  +'<h2>開場白（老狐 → 教練，原文）</h2>'
+  +'<div class="c3-letter">'+esc(OPENING)+'</div>'
+  +'<div class="c3-note"><b>假讓步拆解</b>　兩年約＋量增 10% 只是「預估」、非承諾；換的卻是降價 6%、付款 60→120 天、吸收運費、90 天寄售、免費備品，五項全把成本與資金壓力轉回銷售方。替代供應商只說「相當有競爭力」，沒給差距、認證與產能。</div>'
+  +'<h2>六輪對談 · 逐步揭示</h2>'
+  +'<p class="c3-lede" style="margin-top:.3rem">按「下一輪」逐輪顯示導演選擇、老狐態度、雙方發言原文與揭露／確認重點；揭示完六輪後展開共識、底牌檢討與方法引用。</p>'
+  +ROUNDS.map(roundHTML).join("")
+  +'<div class="c3-row"><button type="button" class="c3-btn gold" data-c4="next">下一輪</button>'
+  +'<button type="button" class="c3-btn" data-c4="all">全部展開</button>'
+  +'<button type="button" class="c3-btn" data-c4="reset">收起重看</button>'
+  +'<span class="c3-progress" data-c4-progress>已揭示 0／6 輪</span></div>'
+  +'<div data-c4-finale style="display:none">'
+  +'<h2>共識總結（送審，非核准）</h2>'
+  +'<div class="c3-card"><ul class="c3-list" style="margin-top:0">'
+  +'<li>兩年約、年量<b>承諾</b>提高 10%（未達量差額補償）、兩年內我方份額不低於目前水準。</li>'
+  +'<li>價格調降 4%、付款 90 天、寄售庫存 60 天設金額上限、運費吸收設年度上限、備品成本價，<b>總等值效益約 4.5%</b>。</li>'
+  +'<li>供貨保障：交期準時率 98% 以上、延遲罰則與緊急補貨、品質異常免費換貨。</li>'
+  +'<li>時程：1 月中旬採購總監審查、1 月底 CFO 核准、2 月中旬前簽約；審查結果與可能的加碼要求 1 月底前通知，加碼上限未揭露。</li>'
+  +'</ul></div>'
+  +'<h2>底牌檢討</h2>'
+  +'<div class="c3-grid cols2">'
+  +'<div class="c3-card"><div class="c3-score">86<span style="font-size:1.1rem;color:var(--dim)">／100</span></div><div class="s">過程評分。扣分在 BATNA 未用分段轉單或部分份額試探，把替代威脅真假算完。</div></div>'
+  +'<div class="c3-card"><div class="t">用 4.5% 等值，擋下 10.5% 的要求</div><div class="s">假讓步的五項條件以年採購 NT$4,800 萬估算合計約 503 萬／年、等值約 10.5%；最終送審方案總等值約 4.5%，並換得承諾量與份額保障。</div></div>'
+  +'</div>'
+  +'<table class="c3-table"><tbody>'
+  +'<tr><th>假讓步設計</th><td>兩年約＋預估量增 10% 不具約束力，且保留提前 90 天終止權，承諾成本接近零。五項條件估算：降價 6% 約 288 萬／年、付款延至 120 天資金成本約 24 萬／年、運費約 58 萬／年、90 天寄售成本約 95 萬／年、免費備品約 38 萬／年，合計約 503 萬／年，等值約 10.5%。</td></tr>'
+  +'<tr><th>替代供應商（BATNA）</th><td>報價低約 7%，但認證切換需約 5 個月未完成，初期產能僅承接約 40% 量，轉單成本約 NT$260 萬；合約 2027-03-31 到期，短期全量轉單不可行，威脅只能部分執行，BATNA 不強。</td></tr>'
+  +'<tr><th>簽核鏈</th><td>老狐可核准等值 3% 以內；採購總監底線至少 4% 等值效益；兩年總額逾 NT$9,000 萬由 CFO 拍板；1 月中總監審查、1 月底 CFO 核准、2 月中簽約。無加碼硬上限，4.5% 方案已高於總監底線，故足以送審。</td></tr>'
+  +'<tr><th>痛點與動機</th><td>去年 3 次交期延誤致產線加班、今年成本削減壓力大；個人想在考核前交出可量化節省，但怕切換風險，偏好續約。</td></tr>'
+  +'</tbody></table>'
+  +'<div class="c3-grid cols2">'
+  +'<div class="c3-card"><div class="t">促成揭露</div><ul class="c3-list">'
+  +'<li>第 1 輪拆「預估量 vs 確定成本」，逼出整包施壓的真面目。</li>'
+  +'<li>第 3 輪整體方案綁簽核鏈確認，換得核准權 3% 與審查時程揭露。</li>'
+  +'<li>第 5 輪量化等值效益＋供貨保障，對齊上級審查標準，方案接受送審。</li>'
+  +'</ul></div>'
+  +'<div class="c3-card"><div class="t">提高防衛／扣分</div><ul class="c3-list">'
+  +'<li>第 2 輪直問替代認證產能、第 4 輪用 3% 快速定案繞上級，都讓老狐提高防衛。</li>'
+  +'<li><b>扣分</b>：BATNA 探了但未取得轉單成本、40% 產能、5 個月認證的真實數字，沒算到底。</li>'
+  +'</ul></div>'
+  +'</div>'
+  +'<h2>談判方法引用（3×5 商戰談判）</h2>'
+  +'<p class="c3-lede" style="margin-top:.3rem">本案專練 CASE-003 漏掉的三法，老狐於檢討時逐法判定：</p>'
+  +'<table class="c3-table"><tbody>'
+  +'<tr><th>43.拒假讓步</th><td><b>練成</b>——第 1 輪拆預估量 vs 確定成本、要求承諾量與逐項量化；最終以 4.5% 等值擋下 10.5% 要求。</td></tr>'
+  +'<tr><th>53.確認簽核鏈</th><td><b>練成</b>——第 3 輪以方案生效綁簽核鏈確認，問出核准權 3%、總監審查、CFO 拍板與完整時程；第 4 輪再問出審查標準。</td></tr>'
+  +'<tr><th>2.算 BATNA</th><td><b>部分練成</b>——第 2、4 輪探了替代供應商與切換時程，但未取得轉單成本 NT$260 萬、初期產能 40%、認證 5 個月的真實數字，威脅真假沒算完。</td></tr>'
+  +'</tbody></table>'
+  +'<div class="c3-note"><b>結論</b>　CASE-003 漏掉三法中兩法練成、BATNA 半成；最終以約 4.5% 等值效益＋供貨保障，換承諾量 +10% 與兩年份額保障送審。</div>'
+  +'<p class="c3-lede">本案例全為虛構，不寫回 CRM。</p>'
+  +'</div>'
+  +'<div class="c3-row"><button type="button" class="c3-btn primary" data-c4="back">← 回主頁</button></div>'
+  +'</main>';
+ root.addEventListener("click",function(ev){
+  var btn=ev.target.closest?ev.target.closest("[data-c4]"):null;if(!btn)return;
+  var act=btn.getAttribute("data-c4");
+  if(act==="back"){closePage()}
+  else if(act==="next"){if(revealed<6){revealed++;syncRounds(true)}}
+  else if(act==="all"){revealed=6;syncRounds(false)}
+  else if(act==="reset"){revealed=0;syncRounds(false);root.scrollTop=0}
+ });
+ built=true;
+}
+function syncRounds(scroll){
+ var root=document.getElementById("case4-root");
+ for(var i=0;i<6;i++){
+  var el=root.querySelector('[data-c4-round="'+i+'"]');
+  if(el)el.style.display=i<revealed?"block":"none";
+ }
+ var fin=root.querySelector("[data-c4-finale]");
+ if(fin)fin.style.display=revealed>=6?"block":"none";
+ var prog=root.querySelector("[data-c4-progress]");
+ if(prog)prog.textContent="已揭示 "+revealed+"／6 輪"+(revealed>=6?" · 共識、底牌檢討與方法引用已展開":"");
+ var next=root.querySelector('[data-c4="next"]');
+ if(next){next.disabled=revealed>=6;next.textContent=revealed>=6?"六輪已揭示完":"下一輪（第 "+(revealed+1)+" 輪）"}
+ if(scroll&&revealed>0){
+  var cur=root.querySelector('[data-c4-round="'+(revealed-1)+'"]');
+  if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"start"});
+ }
+}
+function openPage(){
+ if(!built)buildPage();
+ var root=document.getElementById("case4-root");
+ root.classList.add("open");root.scrollTop=0;syncRounds(false);
+}
+function closePage(){
+ document.getElementById("case4-root").classList.remove("open");
+}
+function cardHTML(){
+ return '<div class="bg-[var(--navy)] p-5 text-[#eef0f4] sm:p-6">'
+  +'<div class="flex flex-wrap items-center gap-2 text-xs font-bold">'
+  +'<span class="rounded-full bg-[var(--gold-bright)] px-2.5 py-1 text-[#16233a]">案例 04</span>'
+  +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">CASE-004</span>'
+  +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">年度合約續約談判 · 六輪逐步對談</span>'
+  +'<span class="rounded-full border border-[#2c3d5c] px-2.5 py-1">雙 Muse 對手戲 · Wang 任導演</span>'
+  +'<span class="neg-card-chip" data-neg-chip="case4">談判方法引用 3 法專練</span></div>'
+  +'<h3 class="font-display mt-3 text-2xl font-black leading-tight sm:text-3xl">CASE-004 年度合約續約談判</h3>'
+  +'<p class="mt-2 max-w-3xl leading-relaxed text-[#c6cdd9]">老狐（採購方）以兩年約＋預估量增 10% 換降價 6%、付款 120 天、吸收運費、90 天寄售與免費備品，並暗示替代供應商報價具競爭力；教練專練 CASE-003 漏掉的 2.算 BATNA、53.確認簽核鏈、43.拒假讓步，六輪拆假讓步、問出簽核鏈，最終以總等值效益約 4.5%＋供貨保障換承諾量與份額保障送審。</p>'
+  +'<ul aria-label="與會者" class="mt-4 flex flex-wrap gap-x-5 gap-y-2">'
+  +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#16233a;border:1px solid #2c3d5c;display:grid;place-items:center;font-size:.7rem;font-weight:800">老狐</span>老狐 · 採購方</li>'
+  +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#a97f2c;display:grid;place-items:center;font-size:.7rem;font-weight:800">教練</span>教練 · 供應商業務副總</li>'
+  +'<li class="flex items-center gap-2 text-sm"><span style="width:2rem;height:2rem;border-radius:50%;background:#8a93a6;display:grid;place-items:center;font-size:.7rem;font-weight:800">W</span>Wang · 導演</li>'
+  +'</ul></div>'
+  +'<div class="p-5 sm:p-6">'
+  +'<h4 class="text-sm font-bold text-[var(--dim)]">談判結果</h4>'
+  +'<dl class="tnum mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">'
+  +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">等值效益</dt><dd class="mt-1 font-bold">約 4.5% 送審</dd></div>'
+  +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">換得</dt><dd class="mt-1 font-bold">承諾量 +10% · 份額保障</dd></div>'
+  +'<div class="rounded-lg bg-[var(--surface-alt)] p-3"><dt class="text-xs font-medium text-[var(--dim)]">評分</dt><dd class="mt-1 font-bold">86／100</dd></div>'
+  +'</dl>'
+  +'<div aria-label="案例狀態" class="mt-5 rounded-lg border border-[var(--border)] p-4"><p class="text-sm leading-relaxed">已完成六輪逐步模擬與底牌檢討：43.拒假讓步練成、53.確認簽核鏈練成、2.算 BATNA 部分練成。方案為送審共識，非核准；全虛構，不寫回 CRM。</p></div>'
+  +'<div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">'
+  +'<button type="button" data-case4-enter class="w-full rounded-[var(--radius)] bg-[var(--navy)] px-6 py-4 text-lg font-bold text-[#f7f5f0] sm:w-auto">進入 CASE-004 六輪對談</button>'
+  +'</div></div>';
+}
+function inject(){
+ var section=document.querySelector('section[aria-label="案例列表"]');
+ if(section&&!section.querySelector("[data-case4-card]")){
+  var art=document.createElement("article");
+  art.className="mt-6 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]";
+  art.setAttribute("data-case4-card","1");
+  art.innerHTML=cardHTML();
+  section.appendChild(art);
+ }
+ var dts=document.querySelectorAll("dt");
+ for(var i=0;i<dts.length;i++){
+  if(dts[i].textContent.trim()==="案例"){
+   var dd=dts[i].parentElement?dts[i].parentElement.querySelector("dd"):null;
+   if(dd&&dd.textContent.trim()!=="4")dd.textContent="4";
+  }
+ }
+}
+document.addEventListener("click",function(ev){
+ var btn=ev.target.closest?ev.target.closest("[data-case4-enter]"):null;
+ if(btn){ev.preventDefault();openPage()}
+});
+var queued=false;
+function queueInject(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;try{inject()}catch(e){}});
+}
+function init(){
+ try{inject()}catch(e){}
+ new MutationObserver(queueInject).observe(document.body,{childList:true,subtree:true});
+ setTimeout(inject,300);setTimeout(inject,1000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
