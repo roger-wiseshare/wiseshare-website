@@ -1,7 +1,7 @@
-"""產生 next_week_preview/：讀 data.json，驗證後輸出 index.html、sw.js、manifest 與圖示。
-用法：python3 _build/next_week_preview/build.py（資料不合格會列出問題並以代碼 1 結束，不寫任何檔案）"""
+"""產生 daily_tracking/：讀 data.json，驗證後輸出 index.html、sw.js、manifest 與圖示。
+用法：python3 _build/daily_tracking/build.py（資料不合格會列出問題並以代碼 1 結束，不寫任何檔案）"""
 import json,re,sys,html,datetime as dt,pathlib
-here=pathlib.Path(__file__).parent; out=here.parent.parent/'next_week_preview'
+here=pathlib.Path(__file__).parent; out=here.parent.parent/'daily_tracking'
 raw=(here/'data.json').read_text(encoding='utf-8'); D=json.loads(raw); err=[]
 TW=['2330','2317','2454','2308','0050','00878']
 US='VOO QQQ TSM NVDA AMD AVGO MU INTC MSFT AMZN GOOG ORCL PLTR AAPL TSLA ANT SPCX'.split()
@@ -62,9 +62,9 @@ page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
 <meta name="description" content="{desc}"><meta name="author" content="Roger Wang">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8a4413">
-<link rel="canonical" href="https://www.wiseshare.com.tw/next_week_preview/"><link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://www.wiseshare.com.tw/daily_tracking/"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="台美股日報">
-<meta property="og:title" content="{h1}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="https://www.wiseshare.com.tw/next_week_preview/"><meta property="og:image" content="https://www.wiseshare.com.tw/next_week_preview/icon-512.png">
+<meta property="og:title" content="{h1}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="https://www.wiseshare.com.tw/daily_tracking/"><meta property="og:image" content="https://www.wiseshare.com.tw/daily_tracking/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 {(here/'style.css').read_text(encoding='utf-8').strip()}
@@ -83,9 +83,9 @@ page=f'''<!DOCTYPE html>
 </body></html>'''
 out.mkdir(exist_ok=True)
 (out/'index.html').write_text(page,encoding='utf-8')
-(out/'sw.js').write_text('''const CACHE='next_week_preview-%s';
+(out/'sw.js').write_text('''const CACHE='daily_tracking-%s';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','icon-192.png','manifest.webmanifest'])).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('next_week_preview-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('daily_tracking-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
