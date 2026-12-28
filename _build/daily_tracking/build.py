@@ -4,7 +4,7 @@ import json,re,sys,html,datetime as dt,pathlib
 here=pathlib.Path(__file__).parent; out=here.parent.parent/'daily_tracking'
 raw=(here/'data.json').read_text(encoding='utf-8'); D=json.loads(raw); err=[]
 TW,US=D['watch']['tw'],D['watch']['us']
-KP=['加權指數','外資現貨','外資台指期','新台幣兌美元','道瓊','標普 500','納斯達克','費城半導體','美元指數','西德州原油','美國十年期公債','黃金']
+KP=['加權指數','外資現貨','外資台指期','新台幣兌美元','道瓊','標普 500','納斯達克','費城半導體','.VIX','美元指數','西德州原油','美國十年期公債']
 def need(ok,msg):
     if not ok: err.append(msg)
 need(all(1<=len(a)<=25 and len(set(a))==len(a) for a in(TW,US)),'追蹤清單須為 1～25 檔且不可重複')
@@ -108,7 +108,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.3（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.4（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''

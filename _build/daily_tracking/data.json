@@ -46,6 +46,11 @@
    "note": "-0.90%"
   },
   {
+   "label": ".VIX",
+   "value": "14.82",
+   "note": "-5.48%"
+  },
+  {
    "label": "美元指數",
    "value": "106.05",
    "note": "-0.28%"
@@ -59,11 +64,6 @@
    "label": "美國十年期公債",
    "value": "5.03%",
    "note": "殖利率，與前一日持平"
-  },
-  {
-   "label": "黃金期貨",
-   "value": "3,646.70 美元",
-   "note": "+0.78%"
   }
  ],
  "tw": [
@@ -894,6 +894,10 @@
   {
    "t": "證交所：三大法人買賣金額統計",
    "u": "https://www.twse.com.tw/zh/trading/foreign/bfi82u.html"
+  },
+  {
+   "t": "Yahoo Finance：VIX 每日收盤",
+   "u": "https://finance.yahoo.com/quote/%5EVIX/history/"
   }
  ],
  "week": {
