@@ -39,6 +39,12 @@ def level(c,s,n=3):
   for i in range(len(W)-n-1,n-1,-1):
     if all(s*x[c]<=s*W[i][c] for x in W[i-n:]): return [W[i][0],W[i][c]]
 LV=[level(2,1),level(3,-1)]
+if '--stats' in sys.argv:  # 撰寫「台股情勢」用的參考數字，只列印、不產生網頁
+  C=[x[4] for x in K]; W=K[-120:]; H=max(W,key=lambda x:x[2]); L=min(W[W.index(H):],key=lambda x:x[3]); avg=lambda a:sum(a)/len(a)
+  print('最新',K[-1]); print('壓力、支撐',LV); print(f'月線 MA20 {avg(C[-20:]):,.2f}、季線 MA60 {avg(C[-60:]):,.2f}、5 日均量 {avg([x[5] for x in K[-5:]]):,.2f} 億元')
+  print(f'近 120 日最高 {H[2]:,.2f}（{H[0]}），其後最低 {L[3]:,.2f}（{L[0]}），反彈收復 {(C[-1]-L[3])/((H[2]-L[3]) or 1):.1%}')
+  print('其後最低收盤',min((x[4],x[0]) for x in W[W.index(H):])); print(f'外資 MA5 {avg([x[6] for x in K[-5:]]):+,.2f}、投信 MA5 {avg([x[7] for x in K[-5:]]):+,.2f} 億元')
+  print('日期,開,高,低,收,成交,外資,投信,OBV'); [print(*x,sep=',') for x in K[-60:]]; sys.exit()
 def lvtxt(name,kind,v,act):
   if not v: return f'<p><b>{name}</b>：近 120 日沒有符合條件的波段{kind}，圖上不畫線。</p>'
   return f'<p><b>{name} {v[1]:,.2f} 點</b>：{int(v[0][5:7])}/{int(v[0][8:])} 的波段{kind}，距最新收盤 {(v[1]/K[-1][4]-1)*100:+.2f}%。{act}</p>'
@@ -61,6 +67,16 @@ P=lambda v:f'{v:+.2f}%' if v else '0.00%'
 same=dd['tw_date']==dd['us_date']; day=md(dd['tw_date']) if same else f"台股 {md(dd['tw_date'])}、美股 {md(dd['us_date'])}"
 h1=f'台美股 {day} 追蹤日報' if same else '台美股追蹤日報'
 mx=max(abs(x['pct']) for x in D['tw']+D['us']) or 1
+O=D.get('outlook') or {}; ot=json.dumps(O,ensure_ascii=False)
+need(O.get('asof')==D['tw_date'],'outlook（台股情勢）的 asof 必須是 tw_date，內容要依最新收盤重寫')
+need(all(O.get(k) for k in('lead','risk')) and all(1<=len(O.get(k,[]))<=4 for k in('pos','neg','watch')) and len(O.get('cases',[]))==3 and all(len(c)==3 for c in O['cases']),'outlook 欄位不完整')
+need(all(f'{v[1]:,.0f}' in ot for v in LV if v),'outlook 未提到目前的壓力或支撐價位（四捨五入到整數）')
+def outlook():
+  ul=lambda t,k:f'<div><h4>{t}</h4><ul>'+''.join('<li>'+(f'<b>{html.escape(a)}</b>：{f(b)}' if b else f(a))+'</li>' for a,_,b in (x.partition('：') for x in O[k]))+'</ul></div>'
+  return (f'<section class="ol" id="outlook"><h3>台股情勢<small>依 {dd["tw_date"].month}/{dd["tw_date"].day} 收盤資料判斷</small></h3><p class="ld">{f(O["lead"])}</p>'
+   f'<div class="o2">{ul("可能接近底部的跡象","pos")}{ul("還不能確認落底的理由","neg")}</div>'
+   '<table class="ot"><thead><tr><th scope="col">情境</th><th scope="col">可能低點</th><th scope="col">判斷依據</th></tr></thead><tbody>'+''.join(f'<tr><th scope="row">{html.escape(a)}</th><td class="rg">{html.escape(b)}</td><td>{f(c)}</td></tr>' for a,b,c in O['cases'])+'</tbody></table>'
+   f'{ul("接下來看的價位","watch")}<p class="rk">{f(O["risk"])}</p></section>')
 def chart(a,t):
     r=''.join(f'<div class="r"><b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><div class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></div><span class="v {sg(x["pct"])}">{P(x["pct"])}</span></div>' for x in sorted(a,key=lambda x:-x['pct']))
     return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t} {len(a)} 檔</h3>{r}</div>'
@@ -99,7 +115,7 @@ page=f'''<!DOCTYPE html>
 <header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p></header>
 <div class="tiles">{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</div>
 <section id="taiex"><div class="kh"><h2>加權指數 K 線圖</h2><div class="kb" role="group" aria-label="切換期間"><button type="button" data-d="60" aria-pressed="false">60 日</button><button type="button" data-d="120" aria-pressed="true">120 日</button></div></div>
-<p id="kr" class="kr"></p><div id="kc"></div><div class="kn">{kn}</div></section>
+<p id="kr" class="kr"></p><div id="kc"></div><div class="kn">{kn}</div>{outlook() if not err else ""}</section>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
 <main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股')}{chart(D['us'],'美股')}</div></section>
 <section id="tw"><h2>一、台股核心標的追蹤表（{len(TW)} 檔）</h2><p>單位為新台幣元與張。5 日累計為 {f(D['five_day'])}。</p>{twt}{'<p>'+f(D['tw_note'])+'</p>' if D['tw_note'] else ''}</section>
@@ -108,7 +124,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.4（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.5（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
