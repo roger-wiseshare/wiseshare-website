@@ -39,6 +39,7 @@ async function load(first){
  if(first)msg('讀取中…');
  try{
   const[q,k]=await Promise.all([api('intraday/quote/'+c),api(`intraday/candles/${c}?timeframe=3&sort=asc`)]),h=await past(c,q.date);
+  if(c!==IX&&q.total&&q.total.tradeVolumeAtBid==null){try{const d=(await api('intraday/volumes/'+c)).data||[];if(d.length){q.total.tradeVolumeAtBid=d.reduce((s,x)=>s+(x.volumeAtBid||0),0);q.total.tradeVolumeAtAsk=d.reduce((s,x)=>s+(x.volumeAtAsk||0),0)}}catch(e){if(e.status===429)throw e}} // 報價缺內外盤時，改用分價量表加總
   if(my!==run||c!==code||!dlg.open)return;
   const yi=x=>c===IX?{...x,volume:x.volume/1e8}:x,bars=(k.data||[]).filter(x=>{const i=slot(x.date);return i>=0&&i<SLOT}).map(yi),all=[...h.pre.map(yi),...bars],n=h.pre.length,cs=all.map(x=>x.close);
   view={q,bars,h,ref:q.previousClose??q.referencePrice??h.yc,m5:ma(cs,5).slice(n),m10:ma(cs,10).slice(n),...(z=>({sar:z.map(x=>x.v),dir:z}))(sar(all).slice(n)),v5:ma(all.map(x=>x.volume),5).slice(n)};
@@ -50,11 +51,13 @@ async function load(first){
   msg(e.status===undefined?'資料格式無法辨識，請稍後再試':e.message,1);if(e.status===429||e.status===0||e.status>=500)timer=setTimeout(()=>load(),60000)}}
 const msg=(t,bad)=>{const m=$('.lm',dlg);m.textContent=t;m.classList.toggle('er',!!bad)};
 function stats(){
- const{q,h,ref,bars:B}=view,I=ix(),t=q.total||{},lt=q.lastTrade||{},lb=B[B.length-1],p=q.lastPrice??q.closePrice??lt.price??(lb&&lb.close),tv=I?t.tradeValue/1e8:t.tradeVolume,eps=S[code].eps,wz=v=>v>=1e5?nf(v/1e4,0)+' 萬張':nf(v,0)+' 張';
+ const{q,h,ref,bars:B}=view,I=ix(),t=q.total||{},lt=q.lastTrade||{},lb=B[B.length-1],p=q.lastPrice??q.closePrice??lt.price??(lb&&lb.close),tv=I?t.tradeValue/1e8:t.tradeVolume,eps=S[code].eps,wz=v=>I&&v>=1e5?nf(v/1e4,0)+' 萬張':nf(v,0)+' 張';
  const tm=lt.time??q.closeTime??t.time??q.lastUpdated,at=tm?hms(new Date(tm/1000)):'－',ch=q.change??(p-ref),cp=q.changePercent??ch/ref*100;
  let el=tm?(+at.slice(0,2)*60+ +at.slice(3,5)-540):270;el=Math.min(270,Math.max(1,el));
  const vr=h.av?tv/el/(h.av/270):null,c=v=>v==null?'':cl(v-ref);
  $('.lp',dlg).innerHTML=`<b class="${cl(ch)}">${px(p)}</b><span class="${cl(ch)}">${sg(ch)}${px(ch)}（${sg(cp)}${nf(cp,2)}%）</span>${q.isTrial?'<em>試撮</em>':''}`;
+ const[ba,bb]=I?[t.askVolume,t.bidVolume]:[t.tradeVolumeAtBid,t.tradeVolumeAtAsk],bs=ba+bb,io=$('.io',dlg);io.hidden=!(bs>0);
+ if(bs>0){const r=ba/bs*100;io.innerHTML=`<span class="pd">${I?'委賣':'內盤'} <b>${wz(ba)}</b>（${nf(r,1)}%）</span><span class="pu">${I?'委買':'外盤'} <b>${wz(bb)}</b>（${nf(100-r,1)}%）</span><i style="--r:${r.toFixed(1)}%"></i>`}
  const R=[['時間',at],['開盤價',px(q.openPrice),c(q.openPrice)],['最高價',px(q.highPrice),c(q.highPrice)],['最低價',px(q.lowPrice),c(q.lowPrice)],[I?'最新指數':'成交價',px(p),cl(ch)],I?['成交金額',nf(tv,0)+' 億']:['單量',nf(lt.size??q.lastSize,0)+' 張'],['漲跌',sg(ch)+px(ch),cl(ch)],['漲跌幅',sg(cp)+nf(cp,2)+'%',cl(cp)],['振幅',nf(q.amplitude??(q.highPrice-q.lowPrice)/ref*100,2)+'%'],...(I?[['委賣量',wz(t.askVolume),'pd'],['委買量',wz(t.bidVolume),'pu']]:[['內盤量',nf(t.tradeVolumeAtBid,0)+' 張','pd'],['外盤量',nf(t.tradeVolumeAtAsk,0)+' 張','pu']]),['本益比',eps?nf(p/eps,2)+' 倍':'不適用'],['昨收',px(ref)],[I?'昨日金額':'昨量',nf(h.yv,0)+(I?' 億':' 張')],['量比',nf(vr,2)+' 倍'],['昨量比',nf(h.yv?tv/h.yv*100:null,1)+'%']];
  $('.lg2',dlg).innerHTML=R.map(([a,b,k])=>`<div><dt>${a}</dt><dd class="${k||''}">${b.replace(/^－ .*/,'－').replace('－%','－')}</dd></div>`).join('')}
 function draw(){
@@ -79,7 +82,7 @@ function info(i){
  el.innerHTML=`<span class="kt">3 分 K <i class="m5">━ MA5</i> <i class="m10">━ MA10</i> <i class="ms">● SAR</i></span><b>${b.date.slice(11,16)}</b><span>開 ${px(b.open)}</span><span>高 ${px(b.high)}</span><span>低 ${px(b.low)}</span><span>收 <b class="${cl(b.close-b.open)}">${px(b.close)}</b></span><span class="m5">MA5 ${nf(m5[i],2)}</span><span class="m10">MA10 ${nf(m10[i],2)}</span><span class="ms">SAR ${nf(P[i],2)}${Z[i].fl?`<b class="${Z[i].up?'pu':'pd'}"> ${Z[i].up?'▲ 翻多':'▼ 翻空'}</b>`:''}</span>`;
  $('.rv',dlg).innerHTML=`<tspan class="tw" dx="14">${nf(b.volume,ix()?1:0)}</tspan><tspan class="t5" dx="10">MA5 ${nf(v5[i],ix()?1:0)}</tspan>`}
 function setup(t){clearTimeout(timer);run++;$('.lb',dlg).hidden=true;$('.ls',dlg).hidden=false;$('.lp',dlg).textContent='';msg(t||'',!!t);$('.ls input',dlg).value='';$('.ls input',dlg).focus()}
-function open(c){code=c;view=null;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix();$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lc',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
+function open(c){code=c;view=null;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix();$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lc',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.io',dlg).hidden=true;$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
 document.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>open(b.dataset.code));
 $('.lx',dlg).onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{clearTimeout(timer);run++});
 $('.ls form',dlg).onsubmit=e=>{e.preventDefault();const v=$('.ls input',dlg).value.trim();if(!v)return msg('請先貼上金鑰',1);store.set(v);$('.ls',dlg).hidden=true;$('.lb',dlg).hidden=false;load(1)};
