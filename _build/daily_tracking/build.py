@@ -72,7 +72,8 @@ O=D.get('outlook') or {}; ot=json.dumps(O,ensure_ascii=False)
 need(O.get('asof')==D['tw_date'],'outlook（台股情勢）的 asof 必須是 tw_date，內容要依最新收盤重寫')
 need(all(O.get(k) for k in('lead','risk')) and all(1<=len(O.get(k,[]))<=4 for k in('pos','neg','watch')) and len(O.get('cases',[]))==3 and all(len(c)==3 for c in O['cases']),'outlook 欄位不完整')
 need(all(f'{v[1]:,.0f}' in ot for v in LV if v),'outlook 未提到目前的壓力或支撐價位（四捨五入到整數）')
-LS=json.dumps({x['code']:{'name':x['name'],'close':float(x['close'].replace(',','')),'eps':EP['eps'].get(x['code'])} for x in D['tw']},ensure_ascii=False) if not err else ''
+TX='<dt><button type="button" class="ix" data-code="IX0001" title="看加權指數即時 3 分 K">加權指數<i>即時 ›</i></button></dt>'
+LS=json.dumps({'IX0001':{'name':'加權指數','close':K[-1][4],'eps':None}}|{x['code']:{'name':x['name'],'close':float(x['close'].replace(',','')),'eps':EP['eps'].get(x['code'])} for x in D['tw']},ensure_ascii=False) if not err else ''
 def outlook():
   ul=lambda t,k:f'<div><h4>{t}</h4><ul>'+''.join('<li>'+(f'<b>{html.escape(a)}</b>：{f(b)}' if b else f(a))+'</li>' for a,_,b in (x.partition('：') for x in O[k]))+'</ul></div>'
   return (f'<section class="ol" id="outlook"><h3>台股情勢<small>依 {dd["tw_date"].month}/{dd["tw_date"].day} 收盤資料判斷</small></h3><p class="ld">{f(O["lead"])}</p>'
@@ -107,7 +108,7 @@ desc=f'台股 {len(TW)} 檔與美股 {len(US)} 檔的收盤、漲跌、法人買
 page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
 <meta name="description" content="{desc}"><meta name="author" content="Roger Wang">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8a4413">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#235a7a">
 <link rel="canonical" href="https://www.wiseshare.com.tw/daily_tracking/"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="台美股日報">
 <meta property="og:title" content="{h1}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="https://www.wiseshare.com.tw/daily_tracking/"><meta property="og:image" content="https://www.wiseshare.com.tw/daily_tracking/icon-512.png">
@@ -115,9 +116,9 @@ page=f'''<!DOCTYPE html>
 <style>
 {(here/'style.css').read_text(encoding='utf-8').strip()}
 </style></head><body>
-<header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p></header>
-<div class="tiles">{''.join('<dl>'+''.join(f'<div><dt>{html.escape(k["label"])}</dt><dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</div>
-<section id="taiex"><div class="kh"><h2>加權指數 K 線圖</h2><div class="kb" role="group" aria-label="切換期間"><button type="button" data-d="60" aria-pressed="false">60 日</button><button type="button" data-d="120" aria-pressed="true">120 日</button></div></div>
+<header><h1>{h1}</h1><p>基準日 {f(day)}，查核日 {D['checked'].replace('-','/')}。漲跌幅皆為單日，與前一交易日收盤相比。</p><p class="by">by Roger Wang</p></header>
+<div class="tiles">{''.join('<dl>'+''.join(f'<div>{TX if k["label"]=="加權指數" else f'<dt>{html.escape(k["label"])}</dt>'}<dd>{html.escape(k["value"])}</dd><dd class="s">{html.escape(k["note"])}</dd></div>' for k in D['kpis'][i:i+4])+'</dl>' for i in(0,4,8))}</div>
+<section id="taiex"><div class="kh"><h2><button type="button" class="hx" data-code="IX0001" title="看加權指數即時 3 分 K">加權指數 K 線圖<small>點選看即時 3 分 K</small></button></h2><div class="kb" role="group" aria-label="切換期間"><button type="button" data-d="60" aria-pressed="false">60 日</button><button type="button" data-d="120" aria-pressed="true">120 日</button></div></div>
 <p id="kr" class="kr"></p><div id="kc"></div><div class="kn">{kn}</div>{outlook() if not err else ""}</section>
 <div class="bar"><nav class="scroll" aria-label="章節">{''.join(f'<a href="#{a}">{b}</a>' for a,b in nav)}</nav></div>
 <main><section id="move"><h2>單日漲跌：{head}</h2><p class="lg"><span><i class="up"></i>上漲</span><span><i class="dn"></i>下跌</span></p><div class="two">{chart(D['tw'],'台股')}{chart(D['us'],'美股')}</div></section>
@@ -127,12 +128,12 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.6（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.7（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <dialog id="live" aria-labelledby="live-t"><div class="lw"><div class="lh"><h3 id="live-t" class="lt"></h3><p class="lp" aria-live="polite"></p><button type="button" class="lx" aria-label="關閉">✕</button></div>
 <p class="lm" role="status"></p>
 <div class="ls" hidden><p>即時行情需要<b>您自己的富果行情 API 金鑰</b>。資料由您的瀏覽器直接向富果取得，本站不經手也不儲存。</p><ol><li>到<a href="https://developer.fugle.tw/docs/key/" target="_blank" rel="noopener">富果開發者網站</a>登入，在「金鑰申請及管理」新增行情 API 金鑰。</li><li>把金鑰貼在下方。金鑰只存在這台裝置的瀏覽器，請勿在公用電腦輸入。</li></ol><form><label for="fk">行情 API 金鑰</label><input id="fk" type="password" autocomplete="off" spellcheck="false"><button type="submit">儲存並開啟</button></form></div>
-<div class="lb" hidden><div class="kr lr"></div><div class="lc"></div><dl class="lg2"></dl><p class="ln">量比＝今日平均每分鐘成交量÷過去 5 日平均每分鐘成交量；昨量比＝今日累計成交量÷昨日總量。本益比以最新成交價除以近四季每股盈餘（由證交所 {EP["date"].replace("-","/")} 本益比換算）。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。</p></div>
+<div class="lb" hidden><div class="kr lr"></div><div class="lc"></div><dl class="lg2"></dl><p class="ln n1">量比＝今日平均每分鐘成交量÷過去 5 日平均每分鐘成交量；昨量比＝今日累計成交量÷昨日總量。本益比以最新成交價除以近四季每股盈餘（由證交所 {EP["date"].replace("-","/")} 本益比換算）。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。</p><p class="ln n2" hidden>指數沒有成交張數，成交量改以成交金額（億元）表示。量比＝今日平均每分鐘成交金額÷過去 5 日平均每分鐘成交金額；昨量比＝今日累計成交金額÷昨日總額。指數沒有單量與內外盤，改列成交金額與累計委賣、委買量；本益比不適用。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。</p></div>
 <p class="lf">行情來源：富果 Fugle <a class="ly" target="_blank" rel="noopener">到 Yahoo 股市看這檔</a><button type="button" class="lk">移除金鑰</button></p></div></dialog>
 <script>{(here/'live.js').read_text(encoding='utf-8').strip().replace('/*STOCKS*/{}',LS)}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
