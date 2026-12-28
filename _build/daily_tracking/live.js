@@ -3,10 +3,11 @@
 const S=/*STOCKS*/{},API='https://api.fugle.tw/marketdata/v1.0/stock/',KEY='daily_tracking_fugle_key',SEC=15,SLOT=91;
 const $=(q,e=document)=>e.querySelector(q),dlg=$('#live'),demo=!!window.KDEMO,cache={};
 const IX='IX0001',ix=()=>code===IX; // 指數：量為成交金額（元），顯示成億元；沒有單筆量與內外盤，改列委買賣
-let mem='',code='',timer=0,run=0,view=null,geo=null;
-const store={get(){try{return localStorage.getItem(KEY)||mem}catch(e){return mem}},set(v){mem=v;try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
+let code='',timer=0,run=0,view=null,geo=null;
+const UK='daily_tracking_alpaca_key',mm={};
+const store={get(){const k=us()?UK:KEY;let v=mm[k]||'';try{v=localStorage.getItem(k)||v}catch(e){}if(!us())return v;try{return v?JSON.parse(v):''}catch(e){return''}},set(v){const k=us()?UK:KEY;if(v&&us())v=JSON.stringify(v);mm[k]=v;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const nf=(v,d)=>v==null||!isFinite(v)?'－':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),
- px=v=>v==null||!isFinite(v)?'－':nf(v,ix()?2:v>=1000?0:v>=100?1:2),sg=v=>v>0?'+':'',cl=v=>v>0?'pu':v<0?'pd':'';
+ px=v=>v==null||!isFinite(v)?'－':nf(v,ix()||us()?2:v>=1000?0:v>=100?1:2),sg=v=>v>0?'+':'',cl=v=>v>0?'pu':v<0?'pd':'';
 const tp=(d,o)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',hourCycle:'h23',...o}).format(d),
  today=()=>tp(new Date(),{year:'numeric',month:'2-digit',day:'2-digit'}),hms=d=>tp(d,{hour:'2-digit',minute:'2-digit',second:'2-digit'}),
  mins=()=>{const[h,m]=hms(new Date()).split(':');return+h*60+ +m},wd=()=>new Date(today()+'T12:00:00Z').getUTCDay();
@@ -33,8 +34,9 @@ async function past(c,date){ // 昨量、5 日均量，以及前一交易日 3 �
   a=d.data.filter(x=>x.date.slice(0,10)<date).sort((x,y)=>x.date<y.date?-1:1),l=a[a.length-1];let pre=[];
  try{if(l){const q=l.date.slice(0,10);pre=(await api(`historical/candles/${c}?timeframe=3&from=${q}&to=${q}&sort=asc`)).data.filter(x=>x.date.slice(0,10)===q).sort((x,y)=>x.date<y.date?-1:1)}}catch(e){if(e.status===429)throw e}
  return cache[k]={yc:l?l.close:null,yv:l?V(l):null,av:a.length>=5?a.slice(-5).reduce((s,x)=>s+V(x),0)/5:null,pre}}
-const slot=d=>Math.round((+d.slice(11,13)*60+ +d.slice(14,16)-540)/3);
+const sl=b=>b.s??slot(b.date),slot=d=>Math.round((+d.slice(11,13)*60+ +d.slice(14,16)-540)/3);
 async function load(first){
+ if(us())return loadU(first);
  const my=++run,c=code;clearTimeout(timer);
  if(first)msg('讀取中…');
  try{
@@ -62,35 +64,92 @@ function stats(){
  $('.lg2',dlg).innerHTML=R.map(([a,b,k])=>`<div><dt>${a}</dt><dd class="${k||''}">${b.replace(/^－ .*/,'－').replace('－%','－')}</dd></div>`).join('')}
 function draw(){
  if(!view)return;const box=$('.lc',dlg),w=Math.floor(box.clientWidth);if(!w)return;
- const{ref,bars:B,m5,m10,sar:P,dir:Z,v5}=view,sm=w<620,H=sm?220:290,VH=sm?70:90,T=26,gap=36,R=sm?46:56,pw=w-R,cw=pw/SLOT,bw=Math.max(2,Math.floor(cw*.66)),X=i=>(slot(B[i].date)+.5)*cw;
- const vs=[ref,...B.flatMap(b=>[b.high,b.low]),...m5,...m10,...P].filter(v=>v!=null),mx=Math.max(...vs),mn=Math.min(...vs),pd=(mx-mn||mx*.01)*.06,a=mx+pd,b0=mn-pd,Y=v=>T+(a-v)/(a-b0)*H,v0=T+H+gap,vm=Math.max(ix()?.01:1,...B.map(b=>b.volume))*1.06,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+36;
+ const{ref,bars:B,m5,m10,sar:P,dir:Z,v5}=view,sm=w<620,H=sm?220:290,VH=sm?70:90,T=26,gap=36,R=sm?46:56,pw=w-R,U=us(),cw=pw/(U?130:SLOT),bw=Math.max(2,Math.floor(cw*.66)),X=i=>(sl(B[i])+.5)*cw;
+ const vs=[ref,...B.flatMap(b=>[b.high,b.low]),...m5,...m10,...P].filter(v=>v!=null),mx=Math.max(...vs),mn=Math.min(...vs),pd=(mx-mn||mx*.01)*.06,a=mx+pd,b0=mn-pd,Y=v=>T+(a-v)/(a-b0)*H,v0=T+H+gap,vm=Math.max(ix()||U?.01:1,...B.map(b=>b.volume))*1.06,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+36;
  const step=(r,n)=>{const p=10**Math.floor(Math.log10(r/n));return[1,2,2.5,5,10].map(k=>k*p).find(s=>r/s<=n)};let o='';
  const st=step(a-b0,5);for(let v=Math.ceil(b0/st)*st;v<a;v+=st)o+=`<line class="g" x1="0" x2="${pw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pw+5}" y="${Y(v)+4}">${ix()?nf(v,0):px(v)}</text>`;
- const sv=step(vm,2);for(let v=sv;v<vm*.95;v+=sv)o+=`<line class="g" x1="0" x2="${pw}" y1="${VY(v)}" y2="${VY(v)}"/><text x="${pw+5}" y="${VY(v)+4}">${nf(v,0)}</text>`;
- for(let h=9;h<=13;h++){const x=(h-9)*20*cw+cw/2;o+=`<line class="g" x1="${x}" x2="${x}" y1="${T}" y2="${v0+VH}"/><text x="${x}" y="${tot-5}" text-anchor="${h===9?'start':'middle'}">${h}:00</text>`}
+ const sv=step(vm,2);for(let v=sv;v<vm*.95;v+=sv)o+=`<line class="g" x1="0" x2="${pw}" y1="${VY(v)}" y2="${VY(v)}"/><text x="${pw+5}" y="${VY(v)+4}">${nf(v,sv<1?1:0)}</text>`;
+ if(U){const o0=B[0].t-B[0].s*18e4;for(let s=10;s<=130;s+=20){const x=s*cw+cw/2,q=pt(twF,new Date(o0+s*18e4));if(x>pw)break;o+=`<line class="g" x1="${x}" x2="${x}" y1="${T}" y2="${v0+VH}"/><text x="${x}" y="${tot-5}" text-anchor="middle">${+q.h}:${q.i}</text>`}}else for(let h=9;h<=13;h++){const x=(h-9)*20*cw+cw/2;o+=`<line class="g" x1="${x}" x2="${x}" y1="${T}" y2="${v0+VH}"/><text x="${x}" y="${tot-5}" text-anchor="${h===9?'start':'middle'}">${h}:00</text>`}
  o+=`<line class="ax" x1="0" x2="${pw}" y1="${v0+VH}" y2="${v0+VH}"/><line class="rf" x1="0" x2="${pw}" y1="${Y(ref)}" y2="${Y(ref)}"/>`;
- B.forEach((b,i)=>{const c=b.close>=b.open?'u':'d',x=X(i);o+=`<line class="${c}" x1="${x}" x2="${x}" y1="${Y(b.high)}" y2="${Y(b.low)}"/><rect class="${c}" x="${x-bw/2}" y="${Y(Math.max(b.open,b.close))}" width="${bw}" height="${Math.max(1,Math.abs(Y(b.open)-Y(b.close)))}"/><rect class="${c} vo" x="${x-bw/2}" y="${VY(b.volume)}" width="${bw}" height="${v0+VH-VY(b.volume)}"/>`;if(P[i]!=null)o+=`<circle class="sr" cx="${x}" cy="${Y(P[i])}" r="${sm?1.4:1.9}"/>`});
+ B.forEach((b,i)=>{const c=b.close>=b.open?'u':'d',x=X(i);o+=`<line class="${c}" x1="${x}" x2="${x}" y1="${Y(b.high)}" y2="${Y(b.low)}"/><rect class="${c}" x="${x-bw/2}" y="${Y(Math.max(b.open,b.close))}" width="${bw}" height="${Math.max(1,Math.abs(Y(b.open)-Y(b.close)))}"/><rect class="${c} vo${b.part?' pa':''}" x="${x-bw/2}" y="${VY(b.volume)}" width="${bw}" height="${v0+VH-VY(b.volume)}"/>`;if(P[i]!=null)o+=`<circle class="sr" cx="${x}" cy="${Y(P[i])}" r="${sm?1.4:1.9}"/>`});
  Z.forEach((z,i)=>{if(!z.fl)return;const x=X(i),y=v0+VH+4,s=sm?4:5;o+=`<path class="${z.up?'fu':'fd'}" d="${z.up?`M${x} ${y}l${s} ${s*1.7}h${-2*s}z`:`M${x-s} ${y}h${2*s}l${-s} ${s*1.7}z`}"><title>${B[i].date.slice(11,16)} SAR ${z.up?'翻多':'翻空'}</title></path>`});
  const line=(L,y,c)=>`<polyline class="${c}" points="${L.map((v,i)=>v==null?'':X(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
  o+=line(m10,Y,'l10')+line(m5,Y,'l5')+line(v5,VY,'l5');
  if(B.length){let hi=0,lo=0;B.forEach((b,i)=>{if(b.high>B[hi].high)hi=i;if(b.low<B[lo].low)lo=i});const tag=(i,v,t,up)=>{const x=X(i),y=Y(v);return`<circle class="pt" cx="${x}" cy="${y}" r="3"/><text class="tg" x="${x}" y="${up?y-9:y+18}" text-anchor="${x<85?'start':x>pw-85?'end':'middle'}">${t} ${px(v)}（${B[i].date.slice(11,16)}）</text>`};o+=tag(hi,B[hi].high,'最高',1)+tag(lo,B[lo].low,'最低',0)}
- o+=`<g class="cr" visibility="hidden"><line class="cx" y1="${T}" y2="${v0+VH}"/><line class="cx" x1="0" x2="${pw}"/></g><text class="ti" x="0" y="${v0-10}">${ix()?'成交金額（億元）':'成交量（張）'}<tspan class="t5" dx="6">━ MA5</tspan><tspan class="rv"></tspan></text>`;
+ o+=`<g class="cr" visibility="hidden"><line class="cx" y1="${T}" y2="${v0+VH}"/><line class="cx" x1="0" x2="${pw}"/></g><text class="ti" x="0" y="${v0-10}">${ix()?'成交金額（億元）':U?'成交量（萬股）':'成交量（張）'}<tspan class="t5" dx="6">━ MA5</tspan><tspan class="rv"></tspan></text>`;
  box.innerHTML=`<svg width="${w}" height="${tot}" viewBox="0 0 ${w} ${tot}" role="img" aria-label="${S[code].name} 3 分 K 線圖，共 ${B.length} 根">${o}</svg>`;geo={X,Y,cw,sm};info(B.length-1)}
 function info(i){
  const{bars:B,m5,m10,sar:P,dir:Z,v5}=view,b=B[i],el=$('.lr',dlg);
  if(!b){el.textContent='尚無成交';return}
  el.innerHTML=`<span class="kt">3 分 K <i class="m5">━ MA5</i> <i class="m10">━ MA10</i> <i class="ms">● SAR</i></span><b>${b.date.slice(11,16)}</b><span>開 ${px(b.open)}</span><span>高 ${px(b.high)}</span><span>低 ${px(b.low)}</span><span>收 <b class="${cl(b.close-b.open)}">${px(b.close)}</b></span><span class="m5">MA5 ${nf(m5[i],2)}</span><span class="m10">MA10 ${nf(m10[i],2)}</span><span class="ms">SAR ${nf(P[i],2)}${Z[i].fl?`<b class="${Z[i].up?'pu':'pd'}"> ${Z[i].up?'▲ 翻多':'▼ 翻空'}</b>`:''}</span>`;
- $('.rv',dlg).innerHTML=`<tspan class="tw" dx="14">${nf(b.volume,ix()?1:0)}</tspan><tspan class="t5" dx="10">MA5 ${nf(v5[i],ix()?1:0)}</tspan>`}
-function setup(t){clearTimeout(timer);run++;$('.lb',dlg).hidden=true;$('.ls',dlg).hidden=false;$('.lp',dlg).textContent='';msg(t||'',!!t);$('.ls input',dlg).value='';$('.ls input',dlg).focus()}
-function open(c){code=c;view=null;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix();$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lc',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.io',dlg).hidden=true;$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
+ $('.rv',dlg).innerHTML=`<tspan class="tw" dx="14">${nf(b.volume,ix()||us()?1:0)}${b.part?'（僅 IEX）':''}</tspan><tspan class="t5" dx="10">MA5 ${nf(v5[i],ix()||us()?1:0)}</tspan>`}
+function setup(t){clearTimeout(timer);run++;const U=us();$('.s1',dlg).hidden=U;$('.s2',dlg).hidden=!U;$('.lb',dlg).hidden=true;$('.ls',dlg).hidden=false;$('.lp',dlg).textContent='';msg(t||'',!!t);dlg.querySelectorAll('.ls input').forEach(x=>x.value='');$(U?'#ak':'#fk',dlg).focus()}
+function open(c){code=c;view=null;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':us()?`https://tw.stock.yahoo.com/quote/${c}`:`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix()||us();$('.n3',dlg).hidden=!us();$('.sc',dlg).textContent=us()?'Alpaca（IEX 即時＋全市場延遲 15 分鐘）':'富果 Fugle';$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lc',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.io',dlg).hidden=true;$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
 document.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>open(b.dataset.code));
 $('.lx',dlg).onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{clearTimeout(timer);run++});
-$('.ls form',dlg).onsubmit=e=>{e.preventDefault();const v=$('.ls input',dlg).value.trim();if(!v)return msg('請先貼上金鑰',1);store.set(v);$('.ls',dlg).hidden=true;$('.lb',dlg).hidden=false;load(1)};
+dlg.querySelectorAll('.ls form').forEach(f=>f.onsubmit=e=>{e.preventDefault();let v=$('#fk',dlg).value.trim();if(us()){const id=$('#ak',dlg).value.trim(),sec=$('#as',dlg).value.trim();if(/^AK/i.test(id))return msg('這看起來是真實交易帳戶的金鑰，為了安全請改用 Paper（模擬）帳戶的金鑰',1);v=id&&sec?{id,sec}:''}if(!v)return msg('請先貼上金鑰',1);store.set(v);$('.ls',dlg).hidden=true;$('.lb',dlg).hidden=false;load(1)});
 $('.lk',dlg).onclick=()=>{store.set('');setup('已移除這台裝置上的金鑰')};if(demo)$('.lk',dlg).hidden=true;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg.open&&view&&trading())load()});
-const bx=$('.lc',dlg),mv=e=>{if(!view||!view.bars.length||!geo)return;const n=Math.floor((e.clientX-bx.getBoundingClientRect().left)/geo.cw);let i=0;view.bars.forEach((b,j)=>{if(Math.abs(slot(b.date)-n)<Math.abs(slot(view.bars[i].date)-n))i=j});const g=$('.cr',bx),[a,b]=g.children;a.setAttribute('x1',geo.X(i));a.setAttribute('x2',geo.X(i));b.setAttribute('y1',geo.Y(view.bars[i].close));b.setAttribute('y2',geo.Y(view.bars[i].close));g.setAttribute('visibility','visible');info(i)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg.open&&view&&(us()?liveU():trading()))load()});
+const bx=$('.lc',dlg),mv=e=>{if(!view||!view.bars.length||!geo)return;const n=Math.floor((e.clientX-bx.getBoundingClientRect().left)/geo.cw);let i=0;view.bars.forEach((b,j)=>{if(Math.abs(sl(b)-n)<Math.abs(sl(view.bars[i])-n))i=j});const g=$('.cr',bx),[a,b]=g.children;a.setAttribute('x1',geo.X(i));a.setAttribute('x2',geo.X(i));b.setAttribute('y1',geo.Y(view.bars[i].close));b.setAttribute('y2',geo.Y(view.bars[i].close));g.setAttribute('visibility','visible');info(i)};
 bx.addEventListener('pointermove',mv);bx.addEventListener('pointerdown',mv);bx.addEventListener('pointerleave',()=>{const g=$('.cr',bx);if(g){g.setAttribute('visibility','hidden');info(view.bars.length-1)}});
 let ow=0;new ResizeObserver(()=>{if(bx.clientWidth!==ow){ow=bx.clientWidth;draw()}}).observe(bx);
+// ── 美股（TSM、GOOG、NVDA）：使用者自己的 Alpaca 模擬帳戶金鑰。免費方案的全市場資料延遲 15 分鐘，最近一段先用 IEX 單一交易所的即時成交補上
+const AP='https://data.alpaca.markets/v2/stocks/',MN=6e4,us=()=>!!(S[code]&&S[code].us),
+ fo={hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'},
+ nyF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',...fo}),twF=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',...fo}),
+ pt=(F,d)=>{const[y,m,a,h,i]=F.format(d).match(/\d+/g);return{d:`${y}-${m}-${a}`,h,i,n:+h*60+ +i}},iso=t=>new Date(t).toISOString().slice(0,19)+'Z';
+const dow=d=>new Date(d+'T12:00:00Z').getUTCDay();
+const early=d=>{const m=d.slice(5,7),a=+d.slice(8),w=dow(d);return m==='12'&&a===24||m==='11'&&w===5&&a>=23&&a<=29||m==='07'&&a===3&&w>0&&w<5}; // 提早 13:00 收盤
+const NS=d=>early(d)?70:130,nowU=()=>{if(!demo)return new Date();let d=pt(nyF,new Date()).d;while(dow(d)%6===0||early(d))d=shift(d,-1);return new Date(d+'T17:01:20Z')};
+const liveU=()=>{const n=pt(nyF,nowU());return dow(n.d)%6!==0&&n.n>=570&&n.n<570+NS(n.d)*3+17};
+async function apiU(p){
+ if(demo)return simU(p);
+ const k=store.get();let r;try{r=await fetch(AP+p,{headers:{'APCA-API-KEY-ID':k.id,'APCA-API-SECRET-KEY':k.sec},credentials:'omit',cache:'no-store'})}catch(e){throw new E2(0,'無法連線到 Alpaca，請檢查網路')}
+ if(r.ok)return r.json();
+ throw new E2(r.status,r.status===401||r.status===403?'金鑰無效或沒有權限，請重新輸入':r.status===429?'查詢次數已達每分鐘上限，稍後會自動重試':'Alpaca 服務暫時無法使用（'+r.status+'）')}
+async function barsU(c,tf,feed,start,end){let o=[],t='';for(let i=0;i<6;i++){const j=await apiU(`bars?symbols=${c}&timeframe=${tf}&feed=${feed}&start=${start}&end=${end}&adjustment=split&limit=10000&sort=asc${t?'&page_token='+encodeURIComponent(t):''}`);o=o.concat((j.bars&&j.bars[c])||[]);t=j.next_page_token;if(!t)break}return o}
+function days(a,part){ // 依美東日期分組，只留正規交易時段；收盤競價另計成交量
+ const D={};a.forEach(x=>{const d=new Date(x.t),e=pt(nyF,d),s=(e.n-570)/3,n=NS(e.d);if(s<0||s>n||s%1)return;const g=D[e.d]=D[e.d]||{b:[],auc:0};if(s===n){g.auc=x.v/1e4;return}
+  const w=pt(twF,d);g.b.push({date:`${w.d}T${w.h}:${w.i}`,s,t:+d,open:x.o,high:x.h,low:x.l,close:x.c,volume:x.v/1e4,n:x.n||0,vw:x.vw||x.c,part})});return D}
+async function loadU(first){
+ const my=++run,c=code;clearTimeout(timer);if(first)msg('讀取中…');
+ try{
+  const now=nowU(),T=pt(nyF,now).d,cut=+now-16*MN,live=liveU(),key='U'+c+T+(live?'L':Math.floor(+now/6e5));
+  let H=cache[key];
+  if(!H){const g=async f=>{const e=iso(f==='sip'?cut:now),st=shift(T,-16);const[m,d]=await Promise.all([barsU(c,'3Min',f,st,e),barsU(c,'1Day',f,st,e)]);return{f,D:days(m),C:Object.fromEntries(d.map(x=>[pt(nyF,new Date(x.t)).d,x.c]))}};
+   try{H=await g('sip')}catch(e){if(e.status!==403)throw e;H=await g('iex')}cache[key]=H}
+  const D={...H.D};let tr=null;
+  if(live){const sip=H.f==='sip',[a,b,l]=await Promise.all([sip&&pt(nyF,new Date(cut)).n>=573?barsU(c,'3Min','sip',T,iso(cut)):[],barsU(c,'3Min','iex',T,iso(now)),apiU(`trades/latest?symbols=${c}&feed=iex`)]);
+   const A=days(a)[T],B=days(b,sip)[T],m={};((B&&B.b)||[]).forEach(x=>m[x.s]=x);((A&&A.b)||[]).forEach(x=>{if(x.t+3*MN<=cut)m[x.s]=x});
+   delete D[T];const v=Object.values(m).sort((x,y)=>x.s-y.s);if(v.length)D[T]={b:v,auc:((sip?A:B)||{auc:0}).auc};tr=l.trades&&l.trades[c]}
+  if(my!==run||c!==code||!dlg.open)return;
+  const ks=Object.keys(D).filter(k=>D[k].b.length).sort(),d=ks.pop();if(!d)throw new E2(404,'目前沒有這個標的的資料');
+  const g=D[d],B=g.b,P=ks.map(k=>D[k]),L=P[P.length-1],vol=x=>x.b.reduce((s,y)=>s+y.volume,0)+x.auc,pre=L?L.b:[],all=[...pre,...B],n=pre.length,cs=all.map(x=>x.close),on=live&&d===T,W=B.filter(x=>!x.part),five=ks.slice(-5);
+  let lt=null;if(on&&tr){const e=pt(nyF,new Date(tr.t));if(e.d===T&&e.n>=570&&e.n<570+NS(T)*3)lt=tr}
+  const last=B[B.length-1],end=pt(nyF,now).n>=570+NS(T)*3,p=on&&!end?(lt?lt.p:last.close):((d!==T||!live)&&H.C[d]||last.close),sv=W.reduce((s,x)=>s+x.volume,0);
+  view={us:1,d,bars:B,lt,p,ref:(ks.length&&H.C[ks[ks.length-1]])||(L?L.b[L.b.length-1].close:B[0].open),tv:W.length?sv+g.auc:null,el:on&&!end?W.length&&(W[W.length-1].s+1)*3:NS(d)*3,yv:L?vol(L):null,am:five.length===5?five.reduce((s,k)=>s+vol(D[k]),0)/five.reduce((s,k)=>s+NS(k)*3,0):null,
+   avg:sv?W.reduce((s,x)=>s+x.vw*x.volume,0)/sv:null,cnt:W.reduce((s,x)=>s+x.n,0),iex:H.f==='iex',at:lt?new Date(lt.t):new Date(last.t+3*MN),
+   m5:ma(cs,5).slice(n),m10:ma(cs,10).slice(n),...(z=>({sar:z.map(x=>x.v),dir:z}))(sar(all).slice(n)),v5:ma(all.map(x=>x.volume),5).slice(n).map((v,i)=>B[i].part?null:v)};
+  $('.lb',dlg).hidden=false;$('.ls',dlg).hidden=true;statsU();draw();
+  msg((demo?'示範畫面：以下全部是模擬資料，不是實際行情。':'')+(on?`每 ${SEC} 秒更新一次，最近更新 ${hms(new Date())}`:`目前非交易時段，顯示美東 ${d.replace(/-/g,'/')} 的資料`)+(view.iex?'。您的金鑰只能讀 IEX，成交量只是全市場的一小部分':''));
+  if(live)timer=setTimeout(()=>document.hidden?0:loadU(),SEC*1000);
+ }catch(e){if(my!==run||!dlg.open)return;
+  if(e.status===401||e.status===403){store.set('');setup(e.message);return}
+  msg(e.status===undefined?'資料格式無法辨識，請稍後再試':e.message,1);if(e.status===429||e.status===0||e.status>=500)timer=setTimeout(()=>loadU(),60000)}}
+function statsU(){
+ const{p,ref,bars:B,tv,el,yv,am,avg,cnt,lt,at}=view,ch=p-ref,cp=ch/ref*100,c=v=>cl(+(v-ref).toFixed(4)),hi=Math.max(p,...B.map(b=>b.high)),lo=Math.min(p,...B.map(b=>b.low)),eps=S[code].eps;
+ $('.lp',dlg).innerHTML=`<b class="${cl(ch)}">${px(p)}</b><span class="${cl(ch)}">${sg(ch)}${px(ch)}（${sg(cp)}${nf(cp,2)}%）</span>`;$('.io',dlg).hidden=true;
+ const w=v=>v==null?'－':nf(v,v<1000?1:0)+' 萬股';
+ const R=[['時間',hms(at)],['開盤價',px(B[0].open),c(B[0].open)],['最高價',px(hi),c(hi)],['最低價',px(lo),c(lo)],['成交價',px(p),cl(ch)],['單量',lt?nf(lt.s,0)+' 股':'－'],['漲跌',sg(ch)+px(ch),cl(ch)],['漲跌幅',sg(cp)+nf(cp,2)+'%',cl(cp)],['振幅',nf((hi-lo)/ref*100,2)+'%'],['成交均價',px(avg)],['成交筆數',cnt?nf(cnt,0)+' 筆':'－'],['本益比',eps?nf(p/eps,2)+' 倍':'不適用'],['昨收',px(ref)],['昨量',w(yv)],['量比',tv!=null&&el&&am?nf(tv/el/am,2)+' 倍':'－'],['昨量比',tv!=null&&yv?nf(tv/yv*100,1)+'%':'－']];
+ $('.lg2',dlg).innerHTML=R.map(([a,b,k])=>`<div><dt>${a}</dt><dd class="${k||''}">${b}</dd></div>`).join('')}
+// 預覽示範用的美股模擬資料（格式與 Alpaca 相同）
+function simU(p){
+ const q=new URLSearchParams(p.split('?')[1]),c=q.get('symbols'),base=S[c].close,now=+nowU(),T=pt(nyF,new Date(now)).d;if(p.startsWith('trades')){const b=simU(`bars?symbols=${c}&timeframe=3Min&feed=iex&start=${T}&end=${iso(now)}`).bars[c].pop();return{trades:{[c]:{t:iso(now-4000),p:b.c,s:100}}}}
+ const e0=Date.parse(q.get('end')),iex=q.get('feed')==='iex',D=[];let z=[...c].reduce((s,x)=>s*31+x.charCodeAt(0),7)%2147483647;const rnd=()=>(z=z*48271%2147483647)/2147483647;
+ let d=shift(T,-13),v=base*.985;for(;d<=T;d=shift(d,1))if(dow(d)%6)D.push(d);
+ const out=[],dy=[];D.forEach(x=>{const n=NS(x),o0=Date.parse(x+'T14:30:00Z');let V=0;if(x===T)v=base*1.004;for(let s=0;s<n;s++){const o=v;v*=1+(rnd()-.495)*.0032;const h=Math.max(o,v)*(1+rnd()*.0007),l=Math.min(o,v)*(1-rnd()*.0007),k=Math.round((3e4+rnd()*9e4)*(s<8||s>n-8?2.6:1)*(c==='NVDA'?9:1)),t=o0+s*18e4;V+=k;if(t<=e0)out.push({t:iso(t),o:+o.toFixed(2),h:+h.toFixed(2),l:+l.toFixed(2),c:+v.toFixed(2),v:iex?Math.round(k*.03):k,n:Math.round(k/90),vw:+((h+l+v)/3).toFixed(2)})}
+  if(D.indexOf(x)===D.length-2)v=base;dy.push({t:x+'T05:00:00Z',c:+v.toFixed(2),v:V})});
+ return{bars:{[c]:q.get('timeframe')==='1Day'?dy.filter(x=>x.t.slice(0,10)<T):out.filter(x=>x.t>=q.get('start'))}}}
 // 以下只供預覽示範：產生與富果回傳格式相同的模擬資料
 function sim(p){
  const c=code,base=S[c].close,D=today(),Y=shift(D,-1);let z=+c.replace(/\D/g,'')*7919%2147483647;const rnd=()=>(z=z*48271%2147483647)/2147483647,I=c===IX,tk=v=>{if(I)return+v.toFixed(2);const t=v>=1000?5:v>=500?1:v>=100?.5:v>=50?.1:.05;return+(Math.round(v/t)*t).toFixed(2)};
