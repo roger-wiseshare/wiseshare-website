@@ -24,6 +24,7 @@ for x in D['tw']:
 need(len(D['kpis'])==12 and all(k['label'].startswith(p) and k['value'] and k['note'] for k,p in zip(D['kpis'],KP)),'kpis 須為 12 項且順序固定')
 need(len(D['brief'])==5 and D['sources'],'brief 或 sources 數量不符')
 need(all(s['u'].startswith('https://') for s in D['sources']),'來源網址須為 https')
+EP=json.loads((here/'eps.json').read_text(encoding='utf-8'))
 K=[l.split(',') for l in (here/'taiex.csv').read_text(encoding='utf-8').split()[1:]]; K=[[x[0]]+[float(v) for v in x[1:]] for x in K]
 need(len(K)>=130 and all(len(x)==8 for x in K),'taiex.csv 至少要有 130 個交易日，每列 8 欄（含外資、投信買賣超）')
 need(all(p[0]<q[0] for p,q in zip(K,K[1:])),'taiex.csv 日期須由舊到新且不可重複')
@@ -71,6 +72,7 @@ O=D.get('outlook') or {}; ot=json.dumps(O,ensure_ascii=False)
 need(O.get('asof')==D['tw_date'],'outlook（台股情勢）的 asof 必須是 tw_date，內容要依最新收盤重寫')
 need(all(O.get(k) for k in('lead','risk')) and all(1<=len(O.get(k,[]))<=4 for k in('pos','neg','watch')) and len(O.get('cases',[]))==3 and all(len(c)==3 for c in O['cases']),'outlook 欄位不完整')
 need(all(f'{v[1]:,.0f}' in ot for v in LV if v),'outlook 未提到目前的壓力或支撐價位（四捨五入到整數）')
+LS=json.dumps({x['code']:{'name':x['name'],'close':float(x['close'].replace(',','')),'eps':EP['eps'].get(x['code'])} for x in D['tw']},ensure_ascii=False) if not err else ''
 def outlook():
   ul=lambda t,k:f'<div><h4>{t}</h4><ul>'+''.join('<li>'+(f'<b>{html.escape(a)}</b>：{f(b)}' if b else f(a))+'</li>' for a,_,b in (x.partition('：') for x in O[k]))+'</ul></div>'
   return (f'<section class="ol" id="outlook"><h3>台股情勢<small>依 {dd["tw_date"].month}/{dd["tw_date"].day} 收盤資料判斷</small></h3><p class="ld">{f(O["lead"])}</p>'
@@ -78,8 +80,9 @@ def outlook():
    '<table class="ot"><thead><tr><th scope="col">情境</th><th scope="col">可能低點</th><th scope="col">判斷依據</th></tr></thead><tbody>'+''.join(f'<tr><th scope="row">{html.escape(a)}</th><td class="rg">{html.escape(b)}</td><td>{f(c)}</td></tr>' for a,b,c in O['cases'])+'</tbody></table>'
    f'{ul("接下來看的價位","watch")}<p class="rk">{f(O["risk"])}</p></section>')
 def chart(a,t):
-    r=''.join(f'<div class="r"><b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><div class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></div><span class="v {sg(x["pct"])}">{P(x["pct"])}</span></div>' for x in sorted(a,key=lambda x:-x['pct']))
-    return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t} {len(a)} 檔</h3>{r}</div>'
+    tw=t=='台股'; tag=lambda x:(f'<button type="button" class="r" data-code="{x["code"]}" title="看 {html.escape(x["name"])} 即時 3 分 K">','</button>') if tw else ('<div class="r">','</div>')
+    r=''.join(tag(x)[0]+f'<b>{x["code"]}</b><span class="t">{html.escape(x["name"].replace(" ETF",""))}</span><span class="tr"><i class="{"up" if x["pct"]>0 else "dn"}" style="width:{abs(x["pct"])/mx*100:.1f}%"></i></span><span class="v {sg(x["pct"])}">{P(x["pct"])}</span>'+tag(x)[1] for x in sorted(a,key=lambda x:-x['pct']))
+    return f'<div class="ch" role="group" aria-label="{t}漲跌幅"><h3>{t} {len(a)} 檔{"<small>點選個股看即時 3 分 K</small>" if tw else ""}</h3>{r}</div>'
 al=sorted(D['tw']+D['us'],key=lambda x:-x['pct']); hi,lo=al[0],al[-1]
 word=lambda x:f'{"漲" if x["pct"]>0 else "跌"} {abs(x["pct"]):.2f}%' if x['pct'] else '平盤'
 head=f'{hi["name"]}{word(hi)} 居首，{lo["name"]}{word(lo)} 最弱'
@@ -124,8 +127,14 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v1.5.1（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v1.6（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
+<dialog id="live" aria-labelledby="live-t"><div class="lw"><div class="lh"><h3 id="live-t" class="lt"></h3><p class="lp" aria-live="polite"></p><button type="button" class="lx" aria-label="關閉">✕</button></div>
+<p class="lm" role="status"></p>
+<div class="ls" hidden><p>即時行情需要<b>您自己的富果行情 API 金鑰</b>。資料由您的瀏覽器直接向富果取得，本站不經手也不儲存。</p><ol><li>到<a href="https://developer.fugle.tw/docs/key/" target="_blank" rel="noopener">富果開發者網站</a>登入，在「金鑰申請及管理」新增行情 API 金鑰。</li><li>把金鑰貼在下方。金鑰只存在這台裝置的瀏覽器，請勿在公用電腦輸入。</li></ol><form><label for="fk">行情 API 金鑰</label><input id="fk" type="password" autocomplete="off" spellcheck="false"><button type="submit">儲存並開啟</button></form></div>
+<div class="lb" hidden><div class="kr lr"></div><div class="lc"></div><dl class="lg2"></dl><p class="ln">量比＝今日平均每分鐘成交量÷過去 5 日平均每分鐘成交量；昨量比＝今日累計成交量÷昨日總量。本益比以最新成交價除以近四季每股盈餘（由證交所 {EP["date"].replace("-","/")} 本益比換算）。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。</p></div>
+<p class="lf">行情來源：富果 Fugle <a class="ly" target="_blank" rel="noopener">到 Yahoo 股市看這檔</a><button type="button" class="lk">移除金鑰</button></p></div></dialog>
+<script>{(here/'live.js').read_text(encoding='utf-8').strip().replace('/*STOCKS*/{}',LS)}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
 </body></html>'''
 out.mkdir(exist_ok=True)
