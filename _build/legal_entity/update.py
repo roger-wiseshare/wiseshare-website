@@ -1,5 +1,6 @@
 """每日更新：抓證交所官方資料＋主力排行，重算排名與強弱分數，再產生網頁。
-用法：python3 _build/legal_entity/update.py [--date YYYY-MM-DD] [--main /tmp/main.txt]
+用法：python3 _build/legal_entity/update.py [--date YYYY-MM-DD] [--main /tmp/main.txt] [--etf-only]
+--etf-only：只更新「ETF成分股」（不需要主力資料檔）
 結束代碼：0 成功；3 當天沒有新的交易日資料（不用更新）；4 需要主力資料檔（--main 路徑）；1 資料不合格（不寫任何檔案）
 主力資料檔（純文字）：第一行是資料日期 YYYY-MM-DD；接著六段，每段第一行為「買1」「賣1」「買3」「賣3」「買5」「賣5」，
 其後每列「名次,代號,收盤價,買賣超張數」，照網頁順序含 ETF，名次從 1 開始連續，至少 40 列，不加千分位"""
@@ -12,12 +13,21 @@ def curl(u,enc='utf-8',tries=3):
         r=subprocess.run(['curl','-sSL','--fail','-m','60','-A',UA,u],capture_output=True);time.sleep(2+3*k)
         if r.returncode==0 and r.stdout: return r.stdout.decode(enc,'replace')
     raise RuntimeError(f'讀取失敗 {u}：{r.stderr.decode()[:200]}')
+CA=H/'cache';CA.mkdir(exist_ok=True)
 def tw(path,day):
-    for k in range(4):  # 證交所偶爾回傳非 JSON 的忙碌頁，等一下再試
+    # 每個交易日讀成功後存精簡檔，之後不必重抓（證交所連續讀取容易被擋）
+    KEEP={'afterTrading/MI_INDEX':['證券代號','證券名稱','成交股數','收盤價'],'fund/T86':['證券代號','外陸資買賣超股數(不含外資自營商)','投信買賣超股數'],'fund/MI_QFIIS':['證券代號','發行股數']}
+    k=path.split('?')[0];f=CA/f"{day}_{k.split('/')[1]}.json"
+    if f.exists(): return [dict(zip(KEEP[k],r)) for r in json.loads(f.read_text('utf8'))]
+    R=_tw(path,day)
+    if R: f.write_text(json.dumps([[str(r[x]).strip() for x in KEEP[k]] for r in R],ensure_ascii=False,separators=(',',':')),'utf8')
+    time.sleep(4);return R
+def _tw(path,day):
+    for k in range(8):  # 證交所偶爾回傳非 JSON 的忙碌頁，等一下再試
         t=curl(f'https://www.twse.com.tw/rwd/zh/{path}&date={day:%Y%m%d}&response=json')
         try: j=json.loads(t);break
-        except ValueError: print('證交所回傳非 JSON，重試',k+1,repr(t[:80]));time.sleep(8*(k+1))
-    else: die(f'證交所 {path} {day} 連續四次回傳非 JSON')
+        except ValueError: print('證交所回傳非 JSON，重試',k+1,repr(t[:80]));time.sleep(10+8*k)
+    else: die(f'證交所 {path} {day} 連續八次回傳非 JSON')
     if j.get('stat')!='OK' or j.get('date')!=f'{day:%Y%m%d}': return None
     t=j if 'fields' in j else next((x for x in j['tables'] if '證券代號' in x.get('fields',[])),None)
     if not t or len(t['data'])<900: return None
@@ -54,6 +64,11 @@ for d in reversed(D):
     r=tw('fund/MI_QFIIS?selectType=ALLBUT0999',d)
     if r: sh={q['證券代號'].strip():num(q['發行股數']) for q in r};sd=d;break
 if not sh: die('讀不到發行股數')
+def etfview(M=None):
+    import etfview as E
+    E.make(iso,P,sh,vol,flow,M)
+if '--etf-only' in sys.argv:
+    etfview();subprocess.run([sys.executable,str(H/'build.py')],check=True);sys.exit(0)
 # 4. 主力：先直接讀富邦，讀不到就用 main.json
 def fubon():
     M={'date':iso[-1]}
@@ -140,5 +155,9 @@ sk.append([J(name(z[0]) for z in SC[::-1][:3]),'籌碼分數最低的三檔。']
 W=lambda f,o:f.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
 W(H/'data.json',data);W(H/'strength.json',X);(H/'history').mkdir(exist_ok=True)
 W(H/'history'/f'{iso[-1]}.json',{'picks':[p['c'] for p in picks],'scores':[[z[0],round(z[1],1),closes(z[0])[-1]] for z in SC]})
+try: etfview(M)
+except Exception as e: print('⚠ ETF 成分股沒有更新，保留舊資料：',e)
 subprocess.run([sys.executable,str(H/'build.py')],check=True)
+for f in CA.glob('*.json'):
+    if f.name[:10]<iso[0]: f.unlink()
 print('發行股數日期',sd,'｜檔數',len(U));print('觀察名單',[(name(p['c']),p['lv'],p['flow'],p['why']) for p in picks]);print('最強',[(name(z[0]),round(z[1])) for z in SC[:12]]);print('最弱',[(name(z[0]),round(z[1])) for z in SC[::-1][:7]])
