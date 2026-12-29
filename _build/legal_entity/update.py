@@ -146,13 +146,13 @@ for c,s,f,t,m in SC:
     pc=lambda q:' → '.join(f'{q[i]/data["stocks"][c][i+1]*100:.0f}%' for i in (2,1,0))
     picks.append({'c':c,'lv':lv,'close':f'{closes(c)[-1]:,.2f}','ref':f'{min(closes(c)):,.2f}','flow':f'外資 {pc(F)}；投信 {pc(T_)}；主力 {pc(Z)}',
      'why':f'股價 {D[0].month}/{D[0].day} 至 {D[-1].month}/{D[-1].day} {"上漲" if chg(c)>=0 else "下跌"} {abs(chg(c)):.1f}%。'+why([('外資',F),('投信',T_),('主力',Z)])})
-X['picks']=picks;top=[z[0] for z in SC[:15]];J='、'.join;sk=[]
+X['picks']=picks;top=[z[0] for z in SC[:15]];J='、'.join;nc=lambda c:f'{name(c)}（{c}）';sk=[]
 for e in etf:
-    a=[name(c) for c in top if tag.get(c)==e['etf']]
+    a=[nc(c) for c in top if tag.get(c)==e['etf']]
     if a: sk.append([J(a),f"{e['etf']} 新成分股，換股過渡期到 {int(e['until'][5:7])}/{int(e['until'][8:])}，買盤可能是被動換股。"])
 a=[c for c in X['hot'] if c not in tag]
-if a: sk.append([J(map(name,a)),'股價五個交易日已漲 '+J(f'{chg(c):.1f}%' for c in a)+'，短線過熱。'])
-sk.append([J(name(z[0]) for z in SC[::-1][:3]),'籌碼分數最低的三檔。']);X['skip']=sk;X['links']=[e['src'] for e in etf]
+if a: sk.append([J(map(nc,a)),'股價五個交易日已漲 '+J(f'{chg(c):.1f}%' for c in a)+'，短線過熱。'])
+sk.append([J(nc(z[0]) for z in SC[::-1][:3]),'籌碼分數最低的三檔。']);X['skip']=sk;X['links']=[e['src'] for e in etf]
 # 7. 寫檔、留存歷史（供日後檢驗分數是否有效）、產生網頁
 W=lambda f,o:f.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
 W(H/'data.json',data);W(H/'strength.json',X);(H/'history').mkdir(exist_ok=True)
