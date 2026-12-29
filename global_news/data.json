@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T01:30:45.000Z",
+ "updated": "2026-12-29T01:37:03.000Z",
  "items": [
   {
    "c": "tech",
@@ -87,6 +87,120 @@
    "u": "https://www.wsj.com/world/cuba-targets-dissent-with-arrests-surveillance-and-snitching-b8461c9a?mod=rss_worldnews",
    "p": "2026-12-28T21:11:00.000Z",
    "o": "Cuba Targets Dissent With Arrests, Surveillance and Snitching"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "日月光洪志斌：矽光子「由電轉光」里程碑，2027 供應鏈起步",
+   "pts": [
+    "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。",
+    "文章稱其在 AI 系統的速度與能源效率上有大幅提升。"
+   ],
+   "b": "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。文章稱其在 AI 系統的速度與能源效率上有大幅提升。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779490_77Y3ZQVKLGLO8ILKNV55L",
+   "p": "2026-12-28T19:00:00.000Z",
+   "o": "迎矽光子「由電轉光」里程碑　日月光洪志斌：2027供應鏈起步"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "後量子密碼學改寫資安規則，台系網通廠鎖定 2027 新商機",
+   "pts": [
+    "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。"
+   ],
+   "b": "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779517_WAR6FFTA0QY3208QCW1DE",
+   "p": "2026-12-28T19:00:00.000Z",
+   "o": "PQC大力改寫資安規則　台系網通廠2027鎖定新商機"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "剛果收緊鈷出口推升成本，電池廠調整材料布局",
+   "pts": [
+    "興能高表示剛果出口管制後鈷價上揚。",
+    "公司規劃轉嫁成本並擴大 NCM 電池生產。"
+   ],
+   "b": "興能高表示剛果出口管制後鈷價上揚。公司規劃轉嫁成本並擴大 NCM 電池生產。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779518_VU86KN4Q0BUDQB96O0ZWO",
+   "p": "2026-12-28T18:55:02.000Z",
+   "o": "剛果收緊鈷出口推升成本　電池廠調整材料布局"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "AI 資料中心供電學問大，台灣學研界有新研究方向",
+   "pts": [
+    "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。",
+    "文章也介紹台灣的研究方向。"
+   ],
+   "b": "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。文章也介紹台灣的研究方向。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779498_JYV5M4SX8XT1F19XNZCAW",
+   "p": "2026-12-28T18:45:47.000Z",
+   "o": "AI資料中心供電學問大　台灣學研界有新研究方向"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "AI 代理權限藏資安風險，台灣 85% 用戶曾授權存取",
+   "pts": [
+    "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。",
+    "標題指出台灣有 85% 用戶曾授予此類存取權。"
+   ],
+   "b": "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。標題指出台灣有 85% 用戶曾授予此類存取權。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779509_WSM64E59LEC8IELCLTMED",
+   "p": "2026-12-28T18:42:24.000Z",
+   "o": "AI代理權限藏資安風險　台灣85%用戶曾授權存取"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "歌爾點亮 Micro OLED、Micro LED 產線，AR、VR 供應鏈加速整合",
+   "pts": [
+    "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。"
+   ],
+   "b": "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779529_GIJ4YAUB3DT6UJ8G2W9WA",
+   "p": "2026-12-28T18:40:08.000Z",
+   "o": "歌爾點亮Micro OLED、Micro LED產線　AR、VR供應鏈加速整合"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "iPhone Air 2 OLED 三星顯示不再獨供，傳 LG Display 2027 年 1 月加入量產",
+   "pts": [
+    "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。",
+    "預計 2027 年 1 月開始量產。"
+   ],
+   "b": "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。預計 2027 年 1 月開始量產。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779522_6FW6C60L13NMWX3ZEGVMC",
+   "p": "2026-12-28T18:33:53.000Z",
+   "o": "蘋果iPhone Air 2 OLED SDC不再獨供　傳LGD2027年1月加入量產"
+  },
+  {
+   "c": "tech",
+   "s": "DIGITIMES",
+   "t": "Anthropic 內部 AI 代理達數十萬個，工程師難以有效監控",
+   "pts": [
+    "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。"
+   ],
+   "b": "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779348_ANR2UEPM58M4CJ7KY6BPH",
+   "p": "2026-12-28T18:31:42.000Z",
+   "o": "Anthropic內部AI代理達數十萬個　工程師「保母」難以有效監控"
+  },
+  {
+   "c": "pol",
+   "s": "DIGITIMES",
+   "t": "烏克蘭推出 4,300 美元無人機，軍用盼擺脫大疆依賴",
+   "pts": [
+    "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。",
+    "背景為出口限制與電子干擾。"
+   ],
+   "b": "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。背景為出口限制與電子干擾。",
+   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779538_8WW6AJIR2VJIW69RN7BGK",
+   "p": "2026-12-28T18:04:54.000Z",
+   "o": "烏克蘭推4,300美元無人機　軍用盼擺脫大疆依賴"
   },
   {
    "c": "fin",
@@ -666,115 +780,6 @@
    "u": "https://beincrypto.com/chinese-attack-taiwan-us-stocks/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
    "p": "2026-12-27T21:45:00.000Z",
    "o": "How a Chinese Attack on Taiwan Could Hit US Stocks as White House Sounds Alarm"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "評論｜司法越權威脅各地企業",
-   "pts": [
-    "南卡羅來納州一名州法官越權，取代一家英國公司董事會的職權。"
-   ],
-   "b": "南卡羅來納州一名州法官越權，取代一家英國公司董事會的職權。",
-   "u": "https://www.wsj.com/opinion/a-judicial-power-grab-threatens-companies-everywhere-f5054913?mod=rss_worldnews",
-   "p": "2026-12-27T21:42:00.000Z",
-   "o": "Opinion | A Judicial Power Grab Threatens Companies Everywhere"
-  },
-  {
-   "c": "tech",
-   "s": "WSJ",
-   "t": "評論｜創辦人CEO如何逃避問責",
-   "pts": [
-    "機構投資人可採取三個步驟，主張股東治理公司的權力。"
-   ],
-   "b": "機構投資人可採取三個步驟，主張股東治理公司的權力。",
-   "u": "https://www.wsj.com/opinion/how-founder-ceos-avoid-accountability-f875de54?mod=rss_Technology",
-   "p": "2026-12-27T21:38:00.000Z",
-   "o": "Opinion | How Founder CEOs Avoid Accountability"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "先鋒分析師推薦：未來十年值得買進並長期持有的3檔ETF",
-   "pts": [
-    "把這三檔ETF納入投資組合，可能提高報酬並降低波動。"
-   ],
-   "b": "把這三檔ETF納入投資組合，可能提高報酬並降低波動。",
-   "u": "https://www.fool.com/investing/2026/12/27/3-etfs-to-buy-and-hold-for-the-next-decade-according-to-vanguard-analysts/?.tsrc=rss",
-   "p": "2026-12-27T21:21:03.000Z",
-   "o": "3 ETFs to Buy and Hold for the Next Decade, According to Vanguard Analysts"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "DIGITIMES Today：訂單到手不一定能出貨 供應鏈2027新課題",
-   "pts": [
-    "2026年初台灣供應鏈追著台積電產能跑，年底業者更關心AI訂單是否踩到美國管制紅線。",
-    "DIGITIMES整理會員熱門報導與CEO層級讀者關注內容，發現焦點歷經三次轉移：從台積電、ASIC到法遵。"
-   ],
-   "b": "2026年初台灣供應鏈追著台積電產能跑，年底業者更關心AI訂單是否踩到美國管制紅線。DIGITIMES整理會員熱門報導與CEO層級讀者關注內容，發現焦點歷經三次轉移：從台積電、ASIC到法遵。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779346_9G52O0875QDVCC5NTDWEP",
-   "p": "2026-12-27T21:00:00.000Z",
-   "o": "DIGITIMES Today：訂單到手不一定能出貨 供應鏈2027新課題"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "評論｜川普對古巴有計畫嗎？",
-   "pts": [
-    "斬首行動之後會發生什麼，才是關鍵問題。"
-   ],
-   "b": "斬首行動之後會發生什麼，才是關鍵問題。",
-   "u": "https://www.wsj.com/opinion/does-trump-have-a-plan-for-cuba-5b74c62e?mod=rss_worldnews",
-   "p": "2026-12-27T20:51:00.000Z",
-   "o": "Opinion | Does Trump Have a Plan for Cuba?"
-  },
-  {
-   "c": "fin",
-   "s": "WSJ",
-   "t": "評論｜代理投票顧問的利益衝突曝光",
-   "pts": [
-    "眾議院一份新報告揭露ISS如何利用其市場影響力。"
-   ],
-   "b": "眾議院一份新報告揭露ISS如何利用其市場影響力。",
-   "u": "https://www.wsj.com/opinion/a-proxy-adviser-conflict-exposed-1d67ff08?mod=rss_markets_main",
-   "p": "2026-12-27T20:45:00.000Z",
-   "o": "Opinion | A Proxy Adviser Conflict Exposed"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "評論｜普丁的聖誕「祝福」",
-   "pts": [
-    "克里姆林宮持續在歐洲升高對抗，川普卻持續姑息這位獨裁者。"
-   ],
-   "b": "克里姆林宮持續在歐洲升高對抗，川普卻持續姑息這位獨裁者。",
-   "u": "https://www.wsj.com/opinion/merry-christmas-from-vladimir-putin-4332b653?mod=rss_worldnews",
-   "p": "2026-12-27T20:43:00.000Z",
-   "o": "Opinion | Merry Christmas From Vladimir Putin"
-  },
-  {
-   "c": "fin",
-   "s": "WSJ",
-   "t": "評論｜羅德島的退休金改革成功",
-   "pts": [
-    "雷蒙多（Gina Raimondo）敢於改革，結果對勞工與納稅人都有利。"
-   ],
-   "b": "雷蒙多（Gina Raimondo）敢於改革，結果對勞工與納稅人都有利。",
-   "u": "https://www.wsj.com/opinion/rhode-island-pension-reform-02ab2e89?mod=rss_markets_main",
-   "p": "2026-12-27T20:40:00.000Z",
-   "o": "Opinion | Rhode Island’s Pension Reform Success"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "科技股走弱之際，5檔最聰明的消費類股",
-   "pts": [
-    "科技股面臨估值偏高、獲利了結，以及龐大AI投資能否產生足夠回報的疑慮，投資人開始重新檢討曝險。"
-   ],
-   "b": "科技股面臨估值偏高、獲利了結，以及龐大AI投資能否產生足夠回報的疑慮，投資人開始重新檢討曝險。",
-   "u": "https://finance.yahoo.com/news/5-smartest-consumer-stocks-buy-191609991.html?.tsrc=rss",
-   "p": "2026-12-27T19:16:09.000Z",
-   "o": "5 Smartest Consumer Stocks to Buy as Tech Stocks Stumble"
   }
  ]
 }
