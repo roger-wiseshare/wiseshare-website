@@ -16,7 +16,7 @@ p{margin:4px 0}.mut,footer{color:var(--mut);font-size:13px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:10px}
 nav>div{max-width:1120px;margin:auto;padding:8px 16px}
 .g{display:flex;align-items:center;gap:6px;margin:4px 0}.g>span{flex:0 0 32px;font-size:13px;color:var(--mut)}
-.g button{flex:0 1 auto;font:inherit;font-size:14px;line-height:1.3;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.g{flex-wrap:wrap}.g[hidden]{display:none}.wide{grid-column:1/-1}.x{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 44px 44px 44px;gap:0 8px;align-items:center;padding:5px 0 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.x.h{border:0;padding:0 0 4px;font-size:12px;color:var(--mut)}.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mut);white-space:nowrap}.tag.p{color:var(--on);border-color:var(--on)}.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pk article{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pk h3{margin:0 0 4px;font-size:16px}.pk p,.li p{font-size:14px}.li{border-top:1px solid var(--line);padding:6px 0}.g button{flex:0 1 auto;font:inherit;font-size:14px;line-height:1.3;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
 .g button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1b1206;font-weight:600}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
@@ -34,7 +34,7 @@ h2{font-size:16px;margin:0 0 6px;font-weight:600}h2 i{display:inline-block;width
 .o{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:10px;align-items:center;text-align:center}.o.h{border:0;padding:0;font-size:12px;color:var(--mut)}
 .o .L{text-align:right}.o .L i{margin-left:auto;border-radius:3px 0 0 3px}.o .R{text-align:left}
 footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}main,header,footer,nav>div{padding-left:12px;padding-right:12px}.g button{padding:8px 9px;font-size:13.5px}.g{gap:5px}.r{grid-template-columns:16px minmax(0,1fr) 60px 48px 48px;gap:0 5px}.r .n{font-size:12.5px}.r.h .n{font-size:11.5px}.r small{font-size:11px}.c .dot{display:block;height:0;overflow:hidden}section{padding:12px 10px}.c{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:760px){.pk{grid-template-columns:minmax(0,1fr)}.x{grid-template-columns:16px minmax(0,1fr) 36px 36px 36px 36px;gap:0 5px}.two{grid-template-columns:minmax(0,1fr)}main,header,footer,nav>div{padding-left:12px;padding-right:12px}.g button{padding:8px 9px;font-size:13.5px}.g{gap:5px}.r{grid-template-columns:16px minmax(0,1fr) 60px 48px 48px;gap:0 5px}.r .n{font-size:12.5px}.r.h .n{font-size:11.5px}.r small{font-size:11px}.c .dot{display:block;height:0;overflow:hidden}section{padding:12px 10px}.c{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px}}
 </style></head><body>
 <header><h1>法人主力買賣超看板</h1><p class="mut">資料日期 __DATE__｜上市個股、不含 ETF｜單位：張｜<span class="b">紅＝買超</span>、<span class="s">綠＝賣超</span></p></header>
 <nav aria-label="篩選"><div><div class="g" id="who" role="group" aria-label="身分"><span>身分</span></div><div class="g" id="per" role="group" aria-label="期間"><span>期間</span></div><div class="g" id="met" role="group" aria-label="排序依據"><span>排序</span></div></div></nav>
@@ -42,7 +42,7 @@ footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
 <footer>
 <p>交易佔比＝買賣超 ÷ 同期總成交量。流通佔比＝買賣超 ÷ 總發行量，含大股東長期持有的部分。</p>
 <p>3 日為 __D3__；5 日為 __D5__。發行股數採 __SD__ 資料。名單依張數取前 20 名，上櫃個股未納入。主力為券商依分點進出統計，各平台算法可能不同。</p>
-<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（買賣超排行）。</p>
+<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（買賣超排行）、<a href="https://www.cna.com.tw/news/afe/202612160315.aspx">中央社</a>與<a href="https://udn.com/news/story/123006/9952418">聯合新聞網</a>（ETF 換股名單）、<a href="https://ec.ltn.com.tw/article/breakingnews/5666988">自由財經</a>（宏碁營收）。</p>
 <p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p>
 <p>作者：Roger Wang｜版本 v__VER__（__DATE__ 資料）</p></footer>
 <script>
@@ -51,7 +51,7 @@ const M=DB.stocks,D={},P=['1','3','5'],IX={1:1,3:2,5:3};
 for(const k in DB.rank){D[k]={};for(const[c,q]of DB.rank[k])D[k][c]={c,q,t:q/M[c][IX[k[3]]]*100,s:q/M[c][4]*100}}
 const cl=d=>d==='買'?'b':'s',com=(w,d)=>Object.keys(D[w+d+1]).filter(c=>D[w+d+3][c]&&D[w+d+5][c]);
 const Q=(x,d)=>(d==='賣'?'-':'')+x.q.toLocaleString('en-US'),A=x=>x.t.toFixed(1)+'%',B=x=>x.s.toFixed(2)+'%';
-const O={who:[['外資','外資'],['投信','投信'],['主力','主力'],['對做','外資對投信']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']]};
+const O={who:[['外資','外資'],['投信','投信'],['主力','主力'],['對做','外資對投信'],['強弱','強弱分析']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']]};
 const st={who:'外資',per:'1',met:'q'},$=i=>document.getElementById(i);
 for(const id in O)O[id].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{st[id]=v;if(st.who==='對做'&&st.per==='共同'){if(id==='who')st.per='1';else st.who='外資'}draw()};$(id).append(b)});
 const on=k=>st.met===k?' k':'',i=(w,d)=>`<i class="b${cl(d)}" style="width:${w}%"></i>`;
@@ -59,7 +59,14 @@ const tri=(x,d)=>`<div class="d"><span class="${on('q')}">${Q(x,d)}</span><br><s
 const hd=(d,t)=>`<h2><i class="b${cl(d)}"></i>${t}</h2>`;
 function draw(){
 for(const id in O)$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[id]));
+history.replaceState(null,'',st.who==='強弱'?'#strength':location.pathname+location.search);
 const W=st.who,T=st.per,k=st.met,o=$('out');
+$('per').hidden=$('met').hidden=W==='強弱';
+if(W==='強弱'){const z=DB.st,f=x=>x?(x>0?'+':'')+x:'–',tg=x=>x==='pick'?'<span class="tag p">觀察</span>':x==='hot'?'<span class="tag">過熱</span>':x?`<span class="tag">${x} 換股</span>`:'',mx=Math.max(...z.top.concat(z.low).map(x=>Math.abs(x[1])));
+$('note').textContent='用外資、投信、主力 1、3、5 日買賣超算出的籌碼強弱分數，範圍 -100 到 +100。這是資料篩選結果，不是買賣建議。';
+const li=(a,h)=>`<section><h2>${h}</h2><div class="x h"><span></span><span>個股</span><span class="n k">總分</span><span class="n">外資</span><span class="n">投信</span><span class="n">主力</span></div>`+a.map((x,j)=>`<div class="x"><span class="n">${j+1}</span><span>${M[x[0]][0]} <small class="mut">${x[0]}</small> ${tg(x[5])}</span><span class="n k">${f(x[1])}</span>${[2,3,4].map(q=>`<span class="n">${f(x[q])}</span>`).join('')}<div class="t">${i(Math.abs(x[1])/mx*100,x[1]>0?'買':'賣')}</div></div>`).join('')+'</section>';
+const by=Object.fromEntries(z.top.map(x=>[x[0],x[1]]));
+o.innerHTML=`<section class="wide"><h2>兩週觀察名單</h2><div class="pk">`+z.picks.map(p=>`<article><h3>${M[p.c][0]} <small class="mut">${p.c}</small> <span class="tag p">${p.lv}</span> <span class="b">${f(by[p.c])}</span></h3><p>收盤 ${p.close}｜轉弱參考價 ${p.ref}</p><p>${p.flow}</p><p class="mut">${p.why}</p></article>`).join('')+`</div><p class="mut" style="margin-top:8px">百分比為買超佔成交量，依 5 日 → 3 日 → 1 日排列。轉弱參考價為 5 個交易日內的最低收盤價，收盤跌破即移出名單。</p></section>`+li(z.top,'籌碼最強 15 檔')+li(z.low,'籌碼最弱 7 檔')+`<section><h2>未列入的原因</h2>`+z.skip.map(s=>`<div class="li"><b>${s[0]}</b><p class="mut">${s[1]}</p></div>`).join('')+`</section><section><h2>計分方式與限制</h2><div class="li"><p>外資、投信、主力各佔三分之一；1、3、5 日權重為 30%、30%、40%。每方看買賣超佔成交量（七成）與佔發行量（三成）。</p></div><div class="li"><p>「–」表示量小未進已知榜單，以 0 分計。只比較 ${z.n} 檔上榜個股，不是全市場掃描。</p></div><div class="li"><p>這套分數沒有做過回測，也未納入估值、融資券與技術指標。投信買盤可能含 ETF 權重調整。</p></div></section>`;return}
 if(W==='對做'){
 $('note').textContent='1、3、5 日都進榜，且外資與投信方向相反的個股。數字依序為張數、交易佔比・流通佔比。';
 const bl=(a,b,t)=>{const c=com('外資',a).filter(x=>com('投信',b).includes(x)).map(x=>[D['外資'+a+T][x],D['投信'+b+T][x]]).sort((x,y)=>Math.max(y[0][k],y[1][k])-Math.max(x[0][k],x[1][k])),m=Math.max(...c.flatMap(r=>[r[0][k],r[1][k]]));
@@ -72,6 +79,7 @@ return'<section>'+hd(d,`${W}${d}超共同 ${c.length} 檔`)+'<div class="c h"><s
 $('note').textContent='★ 為 1、3、5 日都進榜的個股。切換排序只在這 20 檔內重排。';
 const L=['買','賣'].map(d=>Object.values(D[W+d+T]).sort((a,b)=>b[k]-a[k])),m=Math.max(L[0][0][k],L[1][0][k]);
 o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`${W} ${T} 日${d}超前 20 名`)+`<div class="r h"><span></span><span>個股</span><span class="n${on('q')}">張數</span><span class="n${on('t')}">交易佔比</span><span class="n${on('s')}">流通佔比</span></div>`+L[j].map((x,z)=>`<div class="r"><span class="n">${z+1}</span><span>${M[x.c][0]} <small>${x.c}</small>${c.includes(x.c)?' <span aria-label="共同個股" style="color:var(--on)">★</span>':''}</span><span class="n${on('q')}">${Q(x,d)}</span><span class="n${on('t')}">${A(x)}</span><span class="n${on('s')}">${B(x)}</span><div class="t">${i(x[k]/m*100,d)}</div></div>`).join('')+'</section>'}).join('')}
+if(location.hash==='#strength')st.who='強弱';
 draw();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));
 const V='__HASH__';let last=0;
