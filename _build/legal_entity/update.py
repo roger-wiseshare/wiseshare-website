@@ -2,7 +2,7 @@
 用法：python3 _build/legal_entity/update.py [--date YYYY-MM-DD] [--main /tmp/main.txt]
 結束代碼：0 成功；3 當天沒有新的交易日資料（不用更新）；4 需要主力資料檔（--main 路徑）；1 資料不合格（不寫任何檔案）
 主力資料檔（純文字）：第一行是資料日期 YYYY-MM-DD；接著六段，每段第一行為「買1」「賣1」「買3」「賣3」「買5」「賣5」，
-其後每列「名次,代號,收盤價,買賣超張數」，照網頁順序含 ETF，名次從 1 開始連續，至少 40 列，不加千分位"""
+其後每列「名次,代號,收盤價,買賣超張數」，照網頁順序含 ETF，名次從 1 開始連續，至少 40 列；個股（不含 ETF）不足 30 檔時要讀到第 50 列，不加千分位"""
 import json,re,sys,time,subprocess,pathlib,datetime as dt
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H));sys.dont_write_bytecode=True
 from score import score,nets,WHO
@@ -56,6 +56,7 @@ for d in D:
     r=tw('fund/T86?selectType=ALLBUT0999',d)
     if not r: die(f'{d} 三大法人資料尚未公布或讀不到')
     T.append({q['證券代號'].strip():(num(q['外陸資買賣超股數(不含外資自營商)']),num(q['投信買賣超股數'])) for q in r})
+both=lambda c,n:int(sum(sum(t.get(c,(0,0))) for t in T[-n:])/1000)
 flow=lambda w,c,n:int(sum(t.get(c,(0,0))[w] for t in T[-n:])/1000)
 # 3. 發行股數：取最近一個可查的日期
 sh=None
@@ -93,12 +94,13 @@ except Exception as e:
     if '--main' not in sys.argv: print(f'需要 {iso[-1]} 的主力資料檔');sys.exit(4)
     M=readmain(sys.argv[sys.argv.index('--main')+1])
     if M['date']!=iso[-1]: die(f"主力資料檔日期 {M['date']} 不是 {iso[-1]}")
+TOP=30  # 每份名單的檔數；主力只公布 50 列（含 ETF），個股可能不足 30 檔
 err=[]
 for side in '買賣':
     for n in (1,3,5):
         k=f'{side}{n}';L=M.get(k,[])
         if len(L)<40: err.append(f'主力{k} 只有 {len(L)} 列')
-        if len(L)<50 and sum(ok(r[0]) for r in L)<20: err.append(f'主力{k} 只有 {len(L)} 列且個股不足 20 檔，請補讀到 50 列')
+        if len(L)<50 and sum(ok(r[0]) for r in L)<TOP: err.append(f'主力{k} 只有 {len(L)} 列且個股不足 {TOP} 檔，請補讀到 50 列')
         if any(a[2]<b[2] for a,b in zip(L,L[1:])): err.append(f'主力{k} 張數沒有由大到小')
         if len({r[0] for r in L})!=len(L): err.append(f'主力{k} 代號重複')
         for c,cl,q in L:
@@ -106,21 +108,27 @@ for side in '買賣':
             elif num(P[-1][c]['收盤價']) and abs(num(P[-1][c]['收盤價'])-float(cl))>.011: err.append(f"主力{k} {c} 收盤 {cl} 與證交所 {P[-1][c]['收盤價']} 不符")
             elif q>vol(c,n): err.append(f'主力{k} {c} 買賣超大於成交量')
 if err: [print('✗',e) for e in err[:30]];sys.exit(1)
-# 5. 前 20 名
+# 5. 前 TOP 名；外投＝外資＋投信
 allc=[c for c in P[-1] if ok(c) and sh.get(c) and vol(c,5)>0];R={}
 for n in (1,3,5):
-    for wi,w in enumerate(('外資','投信')):
-        L=sorted(((c,flow(wi,c,n)) for c in allc),key=lambda z:-z[1])
-        R[f'{w}買{n}']=[[c,q] for c,q in L[:20] if q>0];R[f'{w}賣{n}']=[[c,-q] for c,q in L[::-1][:20] if q<0]
-    for s in '買賣': R[f'主力{s}{n}']=[[c,q] for c,_,q in M[f'{s}{n}'] if ok(c) and sh.get(c)][:20]
+    for wi,w in enumerate(('外資','投信','外投')):
+        L=sorted(((c,flow(wi,c,n) if wi<2 else both(c,n)) for c in allc),key=lambda z:-z[1])
+        R[f'{w}買{n}']=[[c,q] for c,q in L[:TOP] if q>0];R[f'{w}賣{n}']=[[c,-q] for c,q in L[::-1][:TOP] if q<0]
+    for s in '買賣': R[f'主力{s}{n}']=[[c,q] for c,_,q in M[f'{s}{n}'] if ok(c) and sh.get(c)][:TOP]
 for k,L in R.items():
     if len(L)<12: err.append(f'{k} 只有 {len(L)} 檔')
     for c,q in L:
         if q>vol(c,int(k[3])): err.append(f'{k} {c} 買賣超大於成交量')
 if err: [print('✗',e) for e in err[:30]];sys.exit(1)
-U=sorted({c for L in R.values() for c,_ in L})
+# 外資與投信同步買超／賣超：從全部上市個股挑兩者同方向者，依合計張數取前 TOP 名
+SY={}
+for n in (1,3,5):
+    L=[(c,flow(0,c,n),flow(1,c,n)) for c in allc]
+    SY[f'買{n}']=sorted([list(x) for x in L if x[1]>0 and x[2]>0],key=lambda z:-z[1]-z[2]);SY[f'賣{n}']=sorted([[x[0],-x[1],-x[2]] for x in L if x[1]<0 and x[2]<0],key=lambda z:-z[1]-z[2])
+SN={k:len(v) for k,v in SY.items()};SY={k:v[:TOP] for k,v in SY.items()}
+U=sorted({c for L in R.values() for c,_ in L}|{x[0] for L in SY.values() for x in L})
 ma=lambda c:[next((q for a,_,q in M[f'買{n}'] if a==c),0)-next((q for a,_,q in M[f'賣{n}'] if a==c),0) or None for n in (1,3,5)]
-data={'date':iso[-1],'days':iso,'shares_date':sd.isoformat(),'stocks':{c:[P[-1][c]['證券名稱'].strip(),*[max(1,round(vol(c,n))) for n in (1,3,5)],round(sh[c]/1000)] for c in U},'rank':R}
+data={'date':iso[-1],'days':iso,'shares_date':sd.isoformat(),'stocks':{c:[P[-1][c]['證券名稱'].strip(),*[max(1,round(vol(c,n))) for n in (1,3,5)],round(sh[c]/1000)] for c in U},'rank':R,'sync':SY,'sync_n':SN}
 etf=[e for e in json.loads((H/'etf.json').read_text('utf8'))['list'] if e['until']>=iso[0]]
 X={'extra':{'外資':{c:[flow(0,c,n) for n in (1,3,5)] for c in U},'投信':{c:[flow(1,c,n) for n in (1,3,5)] for c in U},'主力':{c:ma(c) for c in U}},'etf_in':{e['etf']:e['codes'] for e in etf}}
 # 6. 觀察名單（規則固定，不人工挑選）

@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>法人主力買賣超看板</title>
-<meta name="description" content="台股上市個股外資、投信、主力買賣超前 20 名，附張數、交易佔比與流通佔比。">
+<meta name="description" content="台股上市個股外資、投信、主力買賣超前 30 名，附張數、交易佔比與流通佔比。">
 <link rel="canonical" href="https://www.wiseshare.com.tw/legal_entity/">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#15171a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="法人買賣超">
@@ -41,7 +41,7 @@ footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
 <main><p class="mut" id="note" aria-live="polite" style="margin-top:10px"></p><div id="out" class="two"></div></main>
 <footer>
 <p>交易佔比＝買賣超 ÷ 同期總成交量。流通佔比＝買賣超 ÷ 總發行量，含大股東長期持有的部分。</p>
-<p>3 日為 __D3__；5 日為 __D5__。發行股數採 __SD__ 資料。名單依張數取前 20 名，上櫃個股未納入。主力為券商依分點進出統計，各平台算法可能不同。</p>
+<p>3 日為 __D3__；5 日為 __D5__。發行股數採 __SD__ 資料。名單依張數取前 30 名，上櫃個股未納入。主力來源只公布前 50 名（含 ETF），扣除 ETF 後個股可能不足 30 檔。主力為券商依分點進出統計，各平台算法可能不同。</p>
 <p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（主力買賣超）__LINKS__。</p>
 <p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p>
 <p>作者：Roger Wang｜版本 v__VER__（__DATE__ 資料）</p></footer>
@@ -51,7 +51,8 @@ const M=DB.stocks,D={},P=['1','3','5'],IX={1:1,3:2,5:3};
 for(const k in DB.rank){D[k]={};for(const[c,q]of DB.rank[k])D[k][c]={c,q,t:q/M[c][IX[k[3]]]*100,s:q/M[c][4]*100}}
 const cl=d=>d==='買'?'b':'s',com=(w,d)=>Object.keys(D[w+d+1]).filter(c=>D[w+d+3][c]&&D[w+d+5][c]);
 const Q=(x,d)=>(d==='賣'?'-':'')+x.q.toLocaleString('en-US'),A=x=>x.t.toFixed(1)+'%',B=x=>x.s.toFixed(2)+'%';
-const O={who:[['外資','外資'],['投信','投信'],['主力','主力'],['對做','外資對投信'],['強弱','強弱分析']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']]};
+const O={who:[['外資','外資'],['投信','投信'],['外投','外資＋投信'],['主力','主力'],['對做','外資對投信'],['強弱','強弱分析']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']]};
+const WN={外投:'外資＋投信'},wn=w=>WN[w]||w,SS={};for(const x in DB.sync)SS[x]=new Set(DB.sync[x].map(r=>r[0]));
 const st={who:'外資',per:'1',met:'q'},$=i=>document.getElementById(i);
 for(const id in O)O[id].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{st[id]=v;if(st.who==='對做'&&st.per==='共同'){if(id==='who')st.per='1';else st.who='外資'}draw()};$(id).append(b)});
 const on=k=>st.met===k?' k':'',i=(w,d)=>`<i class="b${cl(d)}" style="width:${w}%"></i>`;
@@ -68,17 +69,19 @@ const li=(a,h)=>`<section><h2>${h}</h2><div class="x h"><span></span><span>個�
 const by=Object.fromEntries(z.top.map(x=>[x[0],x[1]]));
 o.innerHTML=`<section class="wide"><h2>兩週觀察名單</h2><div class="pk">`+z.picks.map(p=>`<article><h3>${M[p.c][0]} <small class="mut">${p.c}</small> <span class="tag p">${p.lv}</span> <span class="b">${f(by[p.c])}</span></h3><p>收盤 ${p.close}｜轉弱參考價 ${p.ref}</p><p>${p.flow}</p><p class="mut">${p.why}</p></article>`).join('')+(z.picks.length?'':'<p>今天沒有個股符合條件。</p>')+`</div><p class="mut" style="margin-top:8px">百分比為買超佔成交量，依 5 日 → 3 日 → 1 日排列。轉弱參考價為近 5 個交易日的最低收盤價，收盤跌破代表買盤轉弱。名單於每個交易日晚上依固定規則重算。</p></section>`+li(z.top,'籌碼最強 15 檔')+li(z.low,'籌碼最弱 7 檔')+`<section><h2>未列入的原因</h2>`+z.skip.map(s=>`<div class="li"><b>${s[0]}</b><p class="mut">${s[1]}</p></div>`).join('')+`</section><section><h2>計分方式與限制</h2><div class="li"><p>外資、投信、主力各佔三分之一；1、3、5 日權重為 30%、30%、40%。每方看買賣超佔成交量（七成）與佔發行量（三成）。</p></div><div class="li"><p>觀察名單規則：總分 15 分以上、主力分數為正且最近一日主力未賣超、外資或投信至少一方為正；排除 ETF 換股標的與五個交易日漲幅達 15% 者，依總分取前 4 檔。外資與投信分數都高於 -15，且兩者合計在 1 日與 5 日都是買超者列「優先」，其餘列「次要」。</p></div><div class="li"><p>主力只公布前 50 名，未進榜以 0 分計。只比較 ${z.n} 檔上榜個股，不是全市場掃描。</p></div><div class="li"><p>這套分數沒有做過回測，也未納入估值、融資券與技術指標。投信買盤可能含 ETF 權重調整。</p></div></section>`;return}
 if(W==='對做'){
-$('note').textContent='1、3、5 日都進榜，且外資與投信方向相反的個股。數字依序為張數、交易佔比・流通佔比。';
+$('note').textContent=`方向相反：1、3、5 日都進前 30 名的個股。同步買超、賣超：${T} 日外資與投信同方向的全部上市個股，依兩者合計張數取前 30 名，★ 為 1、3、5 日都在同一份名單。數字依序為張數、交易佔比・流通佔比。`;
+const sy=(d,t)=>{const f=(c,q)=>({c,q,t:q/M[c][IX[T]]*100,s:q/M[c][4]*100}),c=DB.sync[d+T].map(r=>[f(r[0],r[1]),f(r[0],r[2])]).sort((x,y)=>y[0][k]+y[1][k]-x[0][k]-x[1][k]),m=Math.max(...c.flatMap(r=>[r[0][k],r[1][k]])),n=DB.sn[d+T];
+return`<section>${hd(d,`${t}（${n>c.length?`共 ${n} 檔，列前 ${c.length} 名`:`${n} 檔`}）`)}<div class="o h"><span class="L">外資</span><span></span><span class="R">投信</span></div>`+(c.map(([x,y])=>`<div class="o"><div class="L"><div class="m">${i(x[k]/m*100,d)}</div>${tri(x,d)}</div><span>${M[x.c][0]}${P.every(p=>SS[d+p].has(x.c))?' <span aria-label="1、3、5 日都同步" style="color:var(--on)">★</span>':''}</span><div class="R"><div class="m">${i(y[k]/m*100,d)}</div>${tri(y,d)}</div></div>`).join('')||'<p class="mut">沒有符合的個股</p>')+'</section>'};
 const bl=(a,b,t)=>{const c=com('外資',a).filter(x=>com('投信',b).includes(x)).map(x=>[D['外資'+a+T][x],D['投信'+b+T][x]]).sort((x,y)=>Math.max(y[0][k],y[1][k])-Math.max(x[0][k],x[1][k])),m=Math.max(...c.flatMap(r=>[r[0][k],r[1][k]]));
 return`<section><h2>${t}（${c.length} 檔）</h2><div class="o h"><span class="L">外資</span><span></span><span class="R">投信</span></div>`+(c.map(([x,y])=>`<div class="o"><div class="L"><div class="m">${i(x[k]/m*100,a)}</div>${tri(x,a)}</div><span>${M[x.c][0]}</span><div class="R"><div class="m">${i(y[k]/m*100,b)}</div>${tri(y,b)}</div></div>`).join('')||'<p class="mut">沒有符合的個股</p>')+'</section>'};
-o.innerHTML=bl('買','賣','外資買、投信賣')+bl('賣','買','投信買、外資賣');return}
+o.innerHTML=bl('買','賣','外資買、投信賣')+bl('賣','買','投信買、外資賣')+sy('買','外資投信同步買超')+sy('賣','外資投信同步賣超');return}
 if(T==='共同'){
-$('note').textContent='1、3、5 日都進前 20 名的個股，依 5 日數值排序。每欄長條各自按該欄最大值畫。';
+$('note').textContent='1、3、5 日都進前 30 名的個股，依 5 日數值排序。每欄長條各自按該欄最大值畫。';
 o.innerHTML=['買','賣'].map(d=>{const c=com(W,d).sort((a,b)=>D[W+d+5][b][k]-D[W+d+5][a][k]),mx=P.map(p=>Math.max(...c.map(n=>D[W+d+p][n][k])));
-return'<section>'+hd(d,`${W}${d}超共同 ${c.length} 檔`)+'<div class="c h"><span></span><span>1 日</span><span>3 日</span><span>5 日</span></div>'+c.map(n=>`<div class="c"><span>${M[n][0]}<br><small>${n}</small></span>`+P.map((p,j)=>{const x=D[W+d+p][n];return`<div><div class="m">${i(x[k]/mx[j]*100,d)}</div>${tri(x,d)}</div>`}).join('')+'</div>').join('')+'</section>'}).join('');return}
-$('note').textContent='★ 為 1、3、5 日都進榜的個股。切換排序只在這 20 檔內重排。';
+return'<section>'+hd(d,`${wn(W)} ${d}超共同 ${c.length} 檔`)+'<div class="c h"><span></span><span>1 日</span><span>3 日</span><span>5 日</span></div>'+c.map(n=>`<div class="c"><span>${M[n][0]}<br><small>${n}</small></span>`+P.map((p,j)=>{const x=D[W+d+p][n];return`<div><div class="m">${i(x[k]/mx[j]*100,d)}</div>${tri(x,d)}</div>`}).join('')+'</div>').join('')+'</section>'}).join('');return}
+$('note').textContent='★ 為 1、3、5 日都進榜的個股。切換排序只在名單內重排。'+(W==='外投'?'張數為外資與投信買賣超相加，再重新排名。':W==='主力'?'主力來源只公布前 50 名（含 ETF），扣除 ETF 後可能不足 30 檔。':'');
 const L=['買','賣'].map(d=>Object.values(D[W+d+T]).sort((a,b)=>b[k]-a[k])),m=Math.max(L[0][0][k],L[1][0][k]);
-o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`${W} ${T} 日${d}超前 20 名`)+`<div class="r h"><span></span><span>個股</span><span class="n${on('q')}">張數</span><span class="n${on('t')}">交易佔比</span><span class="n${on('s')}">流通佔比</span></div>`+L[j].map((x,z)=>`<div class="r"><span class="n">${z+1}</span><span>${M[x.c][0]} <small>${x.c}</small>${c.includes(x.c)?' <span aria-label="共同個股" style="color:var(--on)">★</span>':''}</span><span class="n${on('q')}">${Q(x,d)}</span><span class="n${on('t')}">${A(x)}</span><span class="n${on('s')}">${B(x)}</span><div class="t">${i(x[k]/m*100,d)}</div></div>`).join('')+'</section>'}).join('')}
+o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`${wn(W)} ${T} 日${d}超前 ${L[j].length} 名`)+`<div class="r h"><span></span><span>個股</span><span class="n${on('q')}">張數</span><span class="n${on('t')}">交易佔比</span><span class="n${on('s')}">流通佔比</span></div>`+L[j].map((x,z)=>`<div class="r"><span class="n">${z+1}</span><span>${M[x.c][0]} <small>${x.c}</small>${c.includes(x.c)?' <span aria-label="共同個股" style="color:var(--on)">★</span>':''}</span><span class="n${on('q')}">${Q(x,d)}</span><span class="n${on('t')}">${A(x)}</span><span class="n${on('s')}">${B(x)}</span><div class="t">${i(x[k]/m*100,d)}</div></div>`).join('')+'</section>'}).join('')}
 if(location.hash==='#strength')st.who='強弱';
 draw();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));

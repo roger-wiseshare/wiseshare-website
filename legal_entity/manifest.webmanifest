@@ -1,7 +1,7 @@
 {
   "name": "法人主力買賣超看板",
   "short_name": "法人買賣超",
-  "description": "上市個股外資、投信、主力買賣超前 20 名",
+  "description": "上市個股外資、投信、主力買賣超前 30 名",
   "id": "/legal_entity/",
   "start_url": "/legal_entity/?source=pwa",
   "scope": "/legal_entity/",
