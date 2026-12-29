@@ -9,41 +9,40 @@
 <style>
 :root{color-scheme:dark;--bg:#15171a;--card:#1d2024;--line:#30343a;--fg:#eceef0;--mut:#a3a9b1;--buy:#ef5350;--sell:#26a67a;--on:#e0953a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main,header,footer{max-width:1120px;margin:auto;padding:0 16px}
-header{padding-top:20px}h1{font-size:25px;margin:0;font-weight:600}
-p{margin:4px 0}.mut,footer{color:var(--mut);font-size:14px}
+header{padding-top:20px}h1{font-size:24px;margin:0;font-weight:600}
+p{margin:4px 0}.mut,footer{color:var(--mut);font-size:13px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:10px}
 nav>div{max-width:1120px;margin:auto;padding:8px 16px}
-.g{display:flex;align-items:center;gap:6px;margin:4px 0}.g>span{flex:0 0 32px;font-size:14px;color:var(--mut)}
-.g{flex-wrap:wrap}.g[hidden]{display:none}.wide{grid-column:1/-1}.x{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px 48px 48px;gap:0 8px;align-items:center;padding:5px 0 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.x.h{border:0;padding:0 0 4px;font-size:13px;color:var(--mut)}.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mut);white-space:nowrap}.tag.p{color:var(--on);border-color:var(--on)}.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pk article{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pk h3{margin:0 0 4px;font-size:17px}.pk p,.li p{font-size:15px}.li{border-top:1px solid var(--line);padding:6px 0}.g button{flex:0 1 auto;font:inherit;font-size:15px;line-height:1.3;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.g{display:flex;align-items:center;gap:6px;margin:4px 0}.g>span{flex:0 0 32px;font-size:13px;color:var(--mut)}
+.g{flex-wrap:wrap}.g[hidden]{display:none}.wide{grid-column:1/-1}.x{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 44px 44px 44px;gap:0 8px;align-items:center;padding:5px 0 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.x.h{border:0;padding:0 0 4px;font-size:12px;color:var(--mut)}.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mut);white-space:nowrap}.tag.p{color:var(--on);border-color:var(--on)}.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pk article{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pk h3{margin:0 0 4px;font-size:16px}.pk p,.li p{font-size:14px}.li{border-top:1px solid var(--line);padding:6px 0}.g button{flex:0 1 auto;font:inherit;font-size:14px;line-height:1.3;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
 .g button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1b1206;font-weight:600}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-h2{font-size:17px;margin:0 0 6px;font-weight:600}h2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+h2{font-size:16px;margin:0 0 6px;font-weight:600}h2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
 .b{color:var(--buy)}.s{color:var(--sell)}.bb{background:var(--buy)}.bs{background:var(--sell)}
-.r{display:grid;grid-template-columns:22px minmax(0,1fr) 80px 64px 64px;gap:0 8px;align-items:center;padding:5px 0 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.r>*{white-space:nowrap}.r.h{border:0;padding:0 0 4px;font-size:13px;color:var(--mut)}
-.n{text-align:right;font-size:14px;color:var(--mut)}.k{color:var(--fg);font-weight:600}
-.r small,.c small{color:var(--mut);font-size:13px}
+.r{display:grid;grid-template-columns:20px minmax(0,1fr) 74px 58px 58px;gap:0 8px;align-items:center;padding:5px 0 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.r>*{white-space:nowrap}.r.h{border:0;padding:0 0 4px;font-size:12px;color:var(--mut)}
+.n{text-align:right;font-size:13px;color:var(--mut)}.k{color:var(--fg);font-weight:600}
+.r small,.c small{color:var(--mut);font-size:12px}
 .t{grid-column:2/-1;height:6px;margin-top:3px}.t i,.m i{display:block;height:100%;min-width:2px;border-radius:0 3px 3px 0}
 .c,.o{border-top:1px solid var(--line);padding:8px 0;font-variant-numeric:tabular-nums}
-.c{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));gap:8px;align-items:center}.c.h{border:0;padding:0;font-size:13px;color:var(--mut)}
-.m{height:6px;margin-bottom:3px}.d{font-size:13px;line-height:1.5;color:var(--mut)}
-.o{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:10px;align-items:center;text-align:center}.o.h{border:0;padding:0;font-size:13px;color:var(--mut)}
+.c{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));gap:8px;align-items:center}.c.h{border:0;padding:0;font-size:12px;color:var(--mut)}
+.m{height:6px;margin-bottom:3px}.d{font-size:12px;line-height:1.5;color:var(--mut)}
+.o{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:10px;align-items:center;text-align:center}.o.h{border:0;padding:0;font-size:12px;color:var(--mut)}
 .o .L{text-align:right}.o .L i{margin-left:auto;border-radius:3px 0 0 3px}.o .R{text-align:left}
-.e{display:grid;grid-template-columns:24px minmax(0,1fr) 84px 84px 84px;gap:0 8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.e.h{border:0;padding:0 0 4px;font-size:13px;color:var(--mut)}.e .n small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}.e .n{font-size:14.5px}.e .n.b{color:var(--buy)}.e .n.s{color:var(--sell)}.ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.col{display:grid;gap:16px;align-content:start;min-width:0}.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.q4>div{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px}.q4 b{font-weight:600}
 footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
-@media(max-width:760px){nav.long{position:static}.r:not(.h)>span:nth-child(2){white-space:normal;line-height:1.35}.ch{gap:3px}.ch .tag{padding:1px 3px}.e{grid-template-columns:20px minmax(0,1fr) 66px 66px 66px;gap:0 5px}.e .n{font-size:13.5px}.q4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.q4>div{padding:8px 9px;font-size:14px}.q4 .mut{font-size:13px}.pk{grid-template-columns:minmax(0,1fr)}.x{grid-template-columns:18px minmax(0,1fr) 38px 38px 38px 38px;gap:0 5px}.two{grid-template-columns:minmax(0,1fr)}main,header,footer,nav>div{padding-left:12px;padding-right:12px}.g button{padding:8px 9px;font-size:14.5px}.g{gap:5px}.r{grid-template-columns:18px minmax(0,1fr) 64px 51px 51px;gap:0 5px}.r .n{font-size:13.5px}.r.h .n{font-size:12.5px}.r small{font-size:12px}.c .dot{display:block;height:0;overflow:hidden}section{padding:12px 10px}.c{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:760px){.pk{grid-template-columns:minmax(0,1fr)}.x{grid-template-columns:16px minmax(0,1fr) 36px 36px 36px 36px;gap:0 5px}.two{grid-template-columns:minmax(0,1fr)}main,header,footer,nav>div{padding-left:12px;padding-right:12px}.g button{padding:8px 9px;font-size:13.5px}.g{gap:5px}.r{grid-template-columns:16px minmax(0,1fr) 60px 48px 48px;gap:0 5px}.r .n{font-size:12.5px}.r.h .n{font-size:11.5px}.r small{font-size:11px}.c .dot{display:block;height:0;overflow:hidden}section{padding:12px 10px}.c{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px}}
 </style></head><body>
 <header><h1>法人主力買賣超看板</h1><p class="mut">資料日期 __DATE__｜上市個股、不含 ETF｜單位：張｜<span class="b">紅＝買超</span>、<span class="s">綠＝賣超</span></p></header>
-<nav aria-label="篩選"><div><div class="g" id="who" role="group" aria-label="身分"><span>身分</span></div><div class="g" id="per" role="group" aria-label="期間"><span>期間</span></div><div class="g" id="met" role="group" aria-label="排序依據"><span>排序</span></div><div class="g" id="fund" role="group" aria-label="ETF"><span>ETF</span></div><div class="g" id="lead" role="group" aria-label="同次數先比較"><span>先比</span></div></div></nav>
+<nav aria-label="篩選"><div><div class="g" id="who" role="group" aria-label="身分"><span>身分</span></div><div class="g" id="per" role="group" aria-label="期間"><span>期間</span></div><div class="g" id="met" role="group" aria-label="排序依據"><span>排序</span></div></div></nav>
 <main><p class="mut" id="note" aria-live="polite" style="margin-top:10px"></p><div id="out" class="two"></div></main>
 <footer>
 <p>交易佔比＝買賣超 ÷ 同期總成交量。流通佔比＝買賣超 ÷ 總發行量，含大股東長期持有的部分。</p>
-<p>3 日為 __D3__；5 日為 __D5__。發行股數採 __SD__ 資料。買賣超名單依張數取前 20 名，上櫃個股未納入（「ETF成分股」含上櫃）。主力為券商依分點進出統計，各平台算法可能不同。</p>
-<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（主力買賣超）、<a href="https://tw.stock.yahoo.com/">Yahoo 股市</a>（上櫃個股與 ETF 成分股的 1 日主力）、<a href="https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid=0050.TW">MoneyDJ</a>（ETF 持股）__LINKS__。</p>
+<p>3 日為 __D3__；5 日為 __D5__。發行股數採 __SD__ 資料。名單依張數取前 20 名，上櫃個股未納入。主力為券商依分點進出統計，各平台算法可能不同。</p>
+<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（主力買賣超）__LINKS__。</p>
 <p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p>
 <p>作者：Roger Wang｜版本 v__VER__（__DATE__ 資料）</p></footer>
 <script>
@@ -52,27 +51,17 @@ const M=DB.stocks,D={},P=['1','3','5'],IX={1:1,3:2,5:3};
 for(const k in DB.rank){D[k]={};for(const[c,q]of DB.rank[k])D[k][c]={c,q,t:q/M[c][IX[k[3]]]*100,s:q/M[c][4]*100}}
 const cl=d=>d==='買'?'b':'s',com=(w,d)=>Object.keys(D[w+d+1]).filter(c=>D[w+d+3][c]&&D[w+d+5][c]);
 const Q=(x,d)=>(d==='賣'?'-':'')+x.q.toLocaleString('en-US'),A=x=>x.t.toFixed(1)+'%',B=x=>x.s.toFixed(2)+'%';
-const O={who:[['外資','外資'],['投信','投信'],['主力','主力'],['對做','外資對投信'],['ETF','ETF成分股'],['強弱','強弱分析']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']],fund:['全部','0050','0056','00878','00919'].map(x=>[x,x]),lead:['外資','投信','主力'].map(x=>[x,x])};
-const st={who:'外資',per:'1',met:'q',fund:'全部',lead:'外資'},$=i=>document.getElementById(i);
-for(const id in O)O[id].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{st[id]=v;if((st.who==='對做'||st.who==='ETF')&&st.per==='共同'){if(id==='who')st.per='1';else st.who='外資'}draw()};$(id).append(b)});
+const O={who:[['外資','外資'],['投信','投信'],['主力','主力'],['對做','外資對投信'],['強弱','強弱分析']],per:[['1','1 日'],['3','3 日'],['5','5 日'],['共同','共同個股']],met:[['q','張數'],['t','交易佔比'],['s','流通佔比']]};
+const st={who:'外資',per:'1',met:'q'},$=i=>document.getElementById(i);
+for(const id in O)O[id].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{st[id]=v;if(st.who==='對做'&&st.per==='共同'){if(id==='who')st.per='1';else st.who='外資'}draw()};$(id).append(b)});
 const on=k=>st.met===k?' k':'',i=(w,d)=>`<i class="b${cl(d)}" style="width:${w}%"></i>`;
 const tri=(x,d)=>`<div class="d"><span class="${on('q')}">${Q(x,d)}</span><br><span class="${on('t')}">${A(x)}</span><span class="dot">・</span><span class="${on('s')}">${B(x)}</span></div>`;
 const hd=(d,t)=>`<h2><i class="b${cl(d)}"></i>${t}</h2>`;
 function draw(){
 for(const id in O)$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[id]));
-history.replaceState(null,'',st.who==='強弱'?'#strength':st.who==='ETF'?'#etf':location.pathname+location.search);
+history.replaceState(null,'',st.who==='強弱'?'#strength':location.pathname+location.search);
 const W=st.who,T=st.per,k=st.met,o=$('out');
-$('per').hidden=W==='強弱';$('met').hidden=W==='強弱'||W==='ETF';$('fund').hidden=$('lead').hidden=W!=='ETF';document.querySelector('nav').classList.toggle('long',W==='ETF');$('per').querySelector('[data-v=共同]').hidden=W==='ETF';
-if(W==='ETF'){const Z=DB.etf,I={1:0,3:1,5:2}[T],o3=['外資','投信','主力'],ld=[st.lead,...o3.filter(x=>x!==st.lead)],ix={外資:3,投信:4,主力:5};
-const v=(x,w)=>x[ix[w]][I],nv=x=>x===null?-1e15:x;
-const all=Object.entries(Z.s).map(([c,x])=>({c,x,n:x[6].length}));
-const R=all.filter(r=>st.fund==='全部'||r.x[6].includes(st.fund)).sort((a,b)=>{let d=b.n-a.n;for(const w of ld)d=d||nv(v(b.x,w))-nv(v(a.x,w));return d||(a.c<b.c?-1:1)});
-$('note').textContent=`ETF 成分股買賣超資料日期 ${Z.date.replaceAll('-','/')}。先依出現在幾檔 ETF 排序，次數相同再依序比較${ld.join('、')}買賣超。每格下方小字為交易佔比。`;
-const ce=(x,w)=>{const q=v(x,w);return q===null?'<span class="n">–</span>':`<span class="n k ${q>0?'b':q<0?'s':''}">${q>0?'+':''}${q.toLocaleString('en-US')}<small>${(q/x[1][I]*100).toFixed(1)}%</small></span>`};
-const sec=k=>{const L=R.filter(r=>r.n===k);return L.length?`<section><h2>出現在 ${k} 檔 ETF（${L.length} 檔）</h2><div class="e h"><span></span><span>個股</span>${o3.map(w=>`<span class="n${w===st.lead?' k':''}">${w}</span>`).join('')}</div>`+L.map((r,j)=>`<div class="e"><span class="n">${j+1}</span><span>${r.x[0]} <small class="mut">${r.c}${r.x[7]?' 上櫃':''}</small><span class="ch">${r.x[6].map(e=>`<span class="tag">${e}</span>`).join('')}</span></span>${o3.map(w=>ce(r.x,w)).join('')}</div>`).join('')+'</section>':''};
-const cnt=(e,w)=>{const L=all.filter(r=>r.x[6].includes(e)).map(r=>v(r.x,w)).filter(q=>q!==null);return L.length?`<span class="b">買 ${L.filter(q=>q>0).length}</span>・<span class="s">賣 ${L.filter(q=>q<0).length}</span>`:'–'};
-const same=g=>{const L=R.filter(r=>r.n>1&&(I?['外資','投信']:o3).every(w=>v(r.x,w)!==null&&v(r.x,w)*g>0)).map(r=>`${r.x[0]}（${r.n}）`);return L.join('、')||'沒有'};
-o.innerHTML=`<section class="wide"><h2>四檔 ETF 重點（${T} 日）</h2><div class="q4">`+Object.entries(Z.etf).map(([e,x])=>`<div><b>${e}</b> <span class="mut">${x[0]}・${x[1]} 檔</span>${(I?['外資','投信']:o3).map(w=>`<br>${w} ${cnt(e,w)}`).join('')}</div>`).join('')+`</div><p style="margin-top:10px"><b class="b">${I?"外資、投信同買":"三方同買"}</b>（至少 2 檔 ETF 持有）：${same(1)}</p><p><b class="s">${I?"外資、投信同賣":"三方同賣"}</b>（至少 2 檔 ETF 持有）：${same(-1)}</p><p class="mut">括號內為持有的 ETF 檔數。「買、賣」為買超與賣超的成分股檔數。${I?'主力 3 日與 5 日只有富邦前 50 名有數字，其餘顯示「–」。':''}</p></section><div class="col">${sec(4)}${sec(3)}${sec(2)}</div><div class="col">${sec(1)}<section><h2>說明</h2><div class="li"><p>成分股依各 ETF ${Z.hold.replaceAll('-','/')} 持股整理，共 ${all.length} 檔不重複個股，不含期貨與現金。已被指數刪除、還在分批賣出的個股不列入。</p></div><div class="li"><p>高股息 ETF 換股或申購贖回時，投信買賣超可能是被動調整，不一定代表看多或看空。</p></div></section></div>`;return}
+$('per').hidden=$('met').hidden=W==='強弱';
 if(W==='強弱'){const z=DB.st,f=x=>x?(x>0?'+':'')+x:'–',tg=x=>x==='pick'?'<span class="tag p">觀察</span>':x==='hot'?'<span class="tag">過熱</span>':x?`<span class="tag">${x} 換股</span>`:'',mx=Math.max(...z.top.concat(z.low).map(x=>Math.abs(x[1])));
 $('note').textContent='用外資、投信、主力 1、3、5 日買賣超算出的籌碼強弱分數，範圍 -100 到 +100。這是資料篩選結果，不是買賣建議。';
 const li=(a,h)=>`<section><h2>${h}</h2><div class="x h"><span></span><span>個股</span><span class="n k">總分</span><span class="n">外資</span><span class="n">投信</span><span class="n">主力</span></div>`+a.map((x,j)=>`<div class="x"><span class="n">${j+1}</span><span>${M[x[0]][0]} <small class="mut">${x[0]}</small> ${tg(x[5])}</span><span class="n k">${f(x[1])}</span>${[2,3,4].map(q=>`<span class="n">${f(x[q])}</span>`).join('')}<div class="t">${i(Math.abs(x[1])/mx*100,x[1]>0?'買':'賣')}</div></div>`).join('')+'</section>';
@@ -90,7 +79,7 @@ return'<section>'+hd(d,`${W}${d}超共同 ${c.length} 檔`)+'<div class="c h"><s
 $('note').textContent='★ 為 1、3、5 日都進榜的個股。切換排序只在這 20 檔內重排。';
 const L=['買','賣'].map(d=>Object.values(D[W+d+T]).sort((a,b)=>b[k]-a[k])),m=Math.max(L[0][0][k],L[1][0][k]);
 o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`${W} ${T} 日${d}超前 20 名`)+`<div class="r h"><span></span><span>個股</span><span class="n${on('q')}">張數</span><span class="n${on('t')}">交易佔比</span><span class="n${on('s')}">流通佔比</span></div>`+L[j].map((x,z)=>`<div class="r"><span class="n">${z+1}</span><span>${M[x.c][0]} <small>${x.c}</small>${c.includes(x.c)?' <span aria-label="共同個股" style="color:var(--on)">★</span>':''}</span><span class="n${on('q')}">${Q(x,d)}</span><span class="n${on('t')}">${A(x)}</span><span class="n${on('s')}">${B(x)}</span><div class="t">${i(x[k]/m*100,d)}</div></div>`).join('')+'</section>'}).join('')}
-if(location.hash==='#strength')st.who='強弱';if(location.hash==='#etf')st.who='ETF';
+if(location.hash==='#strength')st.who='強弱';
 draw();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));
 const V='__HASH__';let last=0;
