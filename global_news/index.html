@@ -133,7 +133,7 @@ a.btn{text-decoration:none;display:inline-block}
 </dialog>
 
 
-<div class="foot">作者：Roger Wang · v1.1</div>
+<div class="foot">作者：Roger Wang · v1.2</div>
 <script>
 const CATS={all:{n:"全部"},pol:{n:"國際政治",c:"t-pol"},tech:{n:"科技趨勢",c:"t-tech"},fin:{n:"財經金融",c:"t-fin"}};
 /*DATA*/
@@ -199,15 +199,20 @@ async function load(){
   try{
     const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});
     const j=await r.json();
+    if(D.length&&+new Date(j.updated)===+FETCHED)return;
     D=j.items.map(a=>({...a,ts:new Date(a.p)}));FETCHED=new Date(j.updated);
   }catch(e){
+    if(D.length)return;
     $("feed").innerHTML='<div class="empty">新聞載入失敗，請稍後重新整理。</div>';return;
   }
   $("snap").textContent="更新時間 "+FETCHED.toLocaleString("zh-TW",{hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+"（台北時間）";
   render();
 }
 load();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}))}
+/* 開啟或切回 App 時重新抓新聞，有新內容就直接更新畫面 */
+let LAST=Date.now();const again=()=>{if(document.hidden||Date.now()-LAST<5000)return;LAST=Date.now();load()};
+document.addEventListener("visibilitychange",again);["pageshow","focus","online"].forEach(x=>addEventListener(x,again));setInterval(again,600000);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{}))}
 
 </script>
 </body>

@@ -1,6 +1,6 @@
-"""產生 daily_tracking/：讀 data.json，驗證後輸出 index.html、sw.js、manifest 與圖示。
+"""產生 daily_tracking/：讀 data.json，驗證後輸出 index.html、sw.js 與 version.json。
 用法：python3 _build/daily_tracking/build.py（資料不合格會列出問題並以代碼 1 結束，不寫任何檔案）"""
-import json,re,sys,html,datetime as dt,pathlib
+import json,re,sys,html,hashlib,datetime as dt,pathlib
 here=pathlib.Path(__file__).parent; out=here.parent.parent/'daily_tracking'
 raw=(here/'data.json').read_text(encoding='utf-8'); D=json.loads(raw); err=[]
 TW,US=D['watch']['tw'],D['watch']['us']
@@ -105,7 +105,7 @@ wkt=table('m',[('日期',2.3),('台灣時間',1.5),('指標／事件',4),('前�
 cat=table('m',[('日期',2.3),('台灣時間',1.5),('公司',2.5),('觀察重點',6.5),('對美股的影響',5),('對台股的影響',6)],
  [[f(x['date']),f(x['time']),html.escape(x['code']+' '+x['name']),f(x['focus']),im(x['us']),im(x['tw'])] for x in W['calls']]).replace('class="m"','class="w k"')
 nav=[('taiex','K 線圖'),('move','漲跌幅'),('tw','台股'),('us','美股'),('week','未來五日'),('brief','摘要'),('open','備註'),('src','來源')]
-desc=f'台股 {len(TW)} 檔與美股 {len(US)} 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 6 點更新。'
+desc=f'台股 {len(TW)} 檔與美股 {len(US)} 檔的收盤、漲跌、法人買賣超、機構共識與目標價，每日上午 7 點半更新。'
 page=f'''<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>{h1}｜智享數位資通</title>
 <meta name="description" content="{desc}"><meta name="author" content="Roger Wang">
@@ -129,7 +129,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v2.0（2026/12/28）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v2.1（2026/12/29）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <dialog id="live" aria-labelledby="live-t"><div class="lw"><div class="lh"><h3 id="live-t" class="lt"></h3><p class="lp" aria-live="polite"></p><button type="button" class="lx" aria-label="關閉">✕</button></div>
 <p class="lm" role="status"></p>
@@ -137,17 +137,25 @@ page=f'''<!DOCTYPE html>
 <div class="lb" hidden><div class="io" hidden></div><div class="kr lr"></div><div class="lc"><div class="lsvg"></div><div class="lq" tabindex="0" aria-label="左右捲動看其他時段"><i></i></div></div><div class="lz" hidden><span></span><button type="button">回到最新 ›</button></div><dl class="lg2"></dl><p class="ln n1">內盤是以買價成交、外盤是以賣價成交的累計張數；開盤第一筆不分內外盤，兩者相加會小於總量。量比＝今日平均每分鐘成交量÷過去 5 日平均每分鐘成交量；昨量比＝今日累計成交量÷昨日總量。本益比以最新成交價除以近四季每股盈餘（由證交所 {EP["date"].replace("-","/")} 本益比換算）。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。灰色點線是昨收，離目前畫面的價位太遠時不顯示。</p><p class="ln n2" hidden>指數沒有成交張數，成交量改以成交金額（億元）表示。量比＝今日平均每分鐘成交金額÷過去 5 日平均每分鐘成交金額；昨量比＝今日累計成交金額÷昨日總額。證交所沒有提供大盤的內盤量與外盤量，也沒有單量，因此改列累計委賣、委買量（掛單，不是成交）與成交金額；本益比不適用。SAR 參數 0.02／0.2；時間軸上的三角形是 SAR 變盤點，紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。灰色點線是昨收，離目前畫面的價位太遠時不顯示。</p><p class="ln n3" hidden>時間為台灣時間，價格為美元，只含美股正規交易時段。免費方案的全市場成交資料延遲 15 分鐘，最近約 16～19 分鐘先用 IEX 單一交易所的即時成交補上，成交量柱以半透明表示，之後自動換成全市場資料；因此最近幾根的高低價可能略有調整。成交均價、成交筆數、量比與昨量比只計全市場資料。量比＝今日平均每分鐘成交量÷過去 5 日平均每分鐘成交量；昨量比＝今日累計成交量÷昨日正規時段總量。美股來源沒有內盤量與外盤量，改列成交均價與成交筆數。本益比以最新成交價除以近四季每股盈餘（{EP["us"]["date"].replace("-","/")} 取自 stockanalysis.com）。SAR 參數 0.02／0.2；紅色▲為翻多、綠色▼為翻空，最新一根未收完前可能變動。灰色點線是昨收，離目前畫面的價位太遠時不顯示。</p></div>
 <p class="lf">行情來源：<span class="sc">富果 Fugle</span> <a class="ly" target="_blank" rel="noopener">到 Yahoo 股市看這檔</a><button type="button" class="lk">移除金鑰</button></p></div></dialog>
 <script>{(here/'live.js').read_text(encoding='utf-8').strip().replace('/*STOCKS*/{}',LS)}</script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./'}}).catch(()=>{{}}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{{scope:'./',updateViaCache:'none'}}).catch(()=>{{}}));
+/* 開啟或切回 App 時比對 version.json，有新版就自動重新載入；即時視窗開著時等關閉後再更新 */
+(()=>{{const V='__BUILD__',L=document.getElementById('live');let last=0,wait=false;
+const go=v=>{{try{{const k='dt-reload',[a,t]=(sessionStorage.getItem(k)||'').split('|');if(a===v&&Date.now()-t<120000)return;sessionStorage.setItem(k,v+'|'+Date.now())}}catch(e){{return}}location.reload()}};
+const chk=async()=>{{if(document.hidden||Date.now()-last<5000)return;last=Date.now();try{{const r=await fetch('version.json?t='+Date.now(),{{cache:'no-store'}});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===V)return;if(L.open){{if(!wait){{wait=true;L.addEventListener('close',()=>go(v),{{once:true}})}}}}else go(v)}}catch(e){{}}}};
+document.addEventListener('visibilitychange',chk);addEventListener('pageshow',chk);addEventListener('focus',chk);addEventListener('online',chk);setInterval(chk,600000)}})();</script>
 </body></html>'''
 out.mkdir(exist_ok=True)
-(out/'index.html').write_text(page,encoding='utf-8')
+BUILD=D['checked']+'-'+hashlib.sha256(page.encode()).hexdigest()[:10]  # 內容有變就換版，手機 App 依此判斷是否更新
+(out/'index.html').write_text(page.replace('__BUILD__',BUILD),encoding='utf-8')
+(out/'version.json').write_text(json.dumps({'v':BUILD})+'\n',encoding='utf-8')
 (out/'sw.js').write_text('''const CACHE='daily_tracking-%s';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','icon-192.png','manifest.webmanifest'])).then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','icon-192.png','manifest.webmanifest'].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('daily_tracking-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
+  if(new URL(r.url).pathname.endsWith('version.json'))return;
+  e.respondWith((r.mode==='navigate'?fetch(r.url,{cache:'no-store',credentials:'same-origin'}):fetch(r)).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
 });
-'''%D['checked'],encoding='utf-8')
+'''%BUILD,encoding='utf-8')
 print('✓ 已產生',h1,'｜',head)
