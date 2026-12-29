@@ -15,11 +15,14 @@ def curl(u,enc='utf-8',tries=3):
 CA=H/'cache';CA.mkdir(exist_ok=True)
 def tw(path,day):
     # 每個交易日讀成功後存精簡檔，之後不必重抓（證交所連續讀取容易被擋）
-    KEEP={'afterTrading/MI_INDEX':['證券代號','證券名稱','成交股數','收盤價'],'fund/T86':['證券代號','外陸資買賣超股數(不含外資自營商)','投信買賣超股數'],'fund/MI_QFIIS':['證券代號','發行股數']}
+    KEEP={'afterTrading/MI_INDEX':['證券代號','證券名稱','成交股數','收盤價','開盤價','最高價','最低價'],'fund/T86':['證券代號','外陸資買賣超股數(不含外資自營商)','投信買賣超股數'],'fund/MI_QFIIS':['證券代號','發行股數']}
     k=path.split('?')[0];f=CA/f"{day}_{k.split('/')[1]}.json"
+    # 法人資料當天傍晚後仍會更正：當天抓的只算暫存（T86p，限當天21:30後），隔天會重抓一次定案
+    nt=dt.datetime.now(dt.timezone.utc)+dt.timedelta(hours=8);prov=k=='fund/T86' and day==nt.date()
+    if prov: f=CA/f'{day}_T86p.json'
     if f.exists(): return [dict(zip(KEEP[k],r)) for r in json.loads(f.read_text('utf8'))]
     R=_tw(path,day)
-    if R: f.write_text(json.dumps([[str(r[x]).strip() for x in KEEP[k]] for r in R],ensure_ascii=False,separators=(',',':')),'utf8')
+    if R and not (prov and nt.time()<dt.time(21,30)): f.write_text(json.dumps([[str(r[x]).strip() for x in KEEP[k]] for r in R],ensure_ascii=False,separators=(',',':')),'utf8')
     time.sleep(4);return R
 def _tw(path,day):
     for k in range(8):  # 證交所偶爾回傳非 JSON 的忙碌頁，等一下再試
@@ -161,3 +164,9 @@ subprocess.run([sys.executable,str(H/'build.py')],check=True)
 for f in CA.glob('*.json'):
     if f.name[:10]<iso[0]: f.unlink()
 print('發行股數日期',sd,'｜檔數',len(U));print('觀察名單',[(name(p['c']),p['lv'],p['flow'],p['why']) for p in picks]);print('最強',[(name(z[0]),round(z[1])) for z in SC[:12]]);print('最弱',[(name(z[0]),round(z[1])) for z in SC[::-1][:7]])
+# 8. 起漲訊號背後記錄（不影響網頁）
+if '--date' not in sys.argv:
+    try:
+        import track
+        track.run(iso,P,T,[p['c'] for p in picks],curl)
+    except Exception as e: print('⚠ 起漲記錄沒有更新（不影響看板）：',repr(e)[:200])
