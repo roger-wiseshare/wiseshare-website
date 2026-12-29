@@ -1,0 +1,24 @@
+"""由 data.json 與 template.html 產生 /legal_entity/ 頁面。用法：python3 _build/legal_entity/build.py"""
+import json,hashlib,pathlib
+from PIL import Image,ImageDraw
+H=pathlib.Path(__file__).resolve().parent;OUT=H.parents[1]/'legal_entity';OUT.mkdir(exist_ok=True)
+VER='1.0'
+d=json.loads((H/'data.json').read_text('utf8'));t=(H/'template.html').read_text('utf8')
+md=lambda s:f"{int(s[5:7])}/{int(s[8:])}"
+for k,v in {'__DATE__':d['date'].replace('-','/'),'__D3__':'、'.join(map(md,d['days'][-3:])),'__D5__':'、'.join(map(md,d['days'])),'__SD__':md(d['shares_date']),'__VER__':VER,
+ '__DATA__':json.dumps({'stocks':d['stocks'],'rank':d['rank']},ensure_ascii=False,separators=(',',':'))}.items(): t=t.replace(k,v)
+h=d['date']+'-'+hashlib.sha256(t.encode()).hexdigest()[:10]
+(OUT/'index.html').write_text(t.replace('__HASH__',h),'utf8')
+(OUT/'version.json').write_text(json.dumps({'v':h}))
+sw=(OUT.parent/'daily_tracking/sw.js').read_text('utf8').split('\n',1)[1].replace("daily_tracking-","legal_entity-")
+(OUT/'sw.js').write_text(f"const CACHE='legal_entity-{h}';\n"+sw,'utf8')
+ic=lambda f,s,p:{'src':f,'sizes':f'{s}x{s}','type':'image/png','purpose':p}
+(OUT/'manifest.webmanifest').write_text(json.dumps({'name':'法人主力買賣超看板','short_name':'法人買賣超','description':'上市個股外資、投信、主力買賣超前 20 名','id':'/legal_entity/','start_url':'/legal_entity/?source=pwa','scope':'/legal_entity/','display':'standalone','orientation':'any','lang':'zh-TW','background_color':'#15171a','theme_color':'#15171a','icons':[ic('icon-192.png',192,'any'),ic('icon-512.png',512,'any'),ic('icon-maskable-512.png',512,'maskable')]},ensure_ascii=False,indent=2),'utf8')
+def icon(f,s,z=1):
+    im=Image.new('RGB',(1024,1024),'#15171a');g=ImageDraw.Draw(im);c=lambda v:512+(v-512)*z
+    g.rectangle([c(506),c(190),c(518),c(834)],fill='#a3a9b1')
+    for y,l,r in((230,300,150),(400,220,260),(570,130,310),(740,80,200)):
+        g.rounded_rectangle([c(490-l),c(y-50),c(490),c(y+50)],16,fill='#26a67a');g.rounded_rectangle([c(534),c(y-50),c(534+r),c(y+50)],16,fill='#ef5350')
+    im.resize((s,s),Image.LANCZOS).save(OUT/f)
+icon('icon-192.png',192);icon('icon-512.png',512);icon('apple-touch-icon.png',180);icon('icon-maskable-512.png',512,.8)
+print(h)
