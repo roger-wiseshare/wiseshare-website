@@ -1,785 +1,774 @@
 {
- "updated": "2026-12-29T01:37:03.000Z",
- "items": [
-  {
-   "c": "tech",
-   "s": "財經新報",
-   "t": "瑞銀：2027 年 AI 需求進入驗證期，看多半導體短線反彈",
-   "pts": [
-    "瑞銀報告指出庫存循環進入後段，AI 投資焦點逐漸轉變。",
-    "標題顯示瑞銀看多半導體短線反彈。"
-   ],
-   "b": "瑞銀報告指出庫存循環進入後段，AI 投資焦點逐漸轉變。標題顯示瑞銀看多半導體短線反彈。",
-   "u": "https://finance.technews.tw/2026/12/29/ai-demand-enters-validation-phase-in-2027/",
-   "p": "2026-12-29T01:10:20.000Z",
-   "o": "2027 年 AI 需求進入驗證期，瑞銀看多半導體短線反彈"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "高盛預估聯準會明年升息兩次，11 月轉為降息",
-   "pts": [
-    "高盛上修聯準會明年升息次數的預測。",
-    "標題指出高盛預期 11 月轉為降息。"
-   ],
-   "b": "高盛上修聯準會明年升息次數的預測。標題指出高盛預期 11 月轉為降息。",
-   "u": "https://finance.technews.tw/2026/12/29/two-fed-hikes-then-a-surprise-cut/",
-   "p": "2026-12-29T00:50:29.000Z",
-   "o": "高盛估 Fed 明年升息兩次 11 月轉為降息"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "2026 年全球 IPO 籌資額翻倍，Anthropic 與 SpaceX 占一半",
-   "pts": [
-    "AI 企業推動全球 IPO 籌資額倍增，Anthropic 與 SpaceX 兩家公司占約一半。"
-   ],
-   "b": "AI 企業推動全球 IPO 籌資額倍增，Anthropic 與 SpaceX 兩家公司占約一半。",
-   "u": "https://finance.technews.tw/2026/12/29/2026-global-ipo-fundraising-double-anthropic-spacex/",
-   "p": "2026-12-29T00:15:45.000Z",
-   "o": "2026 年全球 IPO 籌資額翻倍 Anthropic／SpaceX 占一半"
-  },
-  {
-   "c": "tech",
-   "s": "財經新報",
-   "t": "大日本印刷擴建半導體生產基地，看準 AI 世代商機",
-   "pts": [
-    "AI、HBM 需求成長，大日本印刷擴產相關材料與零組件。"
-   ],
-   "b": "AI、HBM 需求成長，大日本印刷擴產相關材料與零組件。",
-   "u": "https://finance.technews.tw/2026/12/29/dnp-ai/",
-   "p": "2026-12-29T00:00:21.000Z",
-   "o": "大日本印刷擴建半導體生產基地，日本材料大廠看準 AI 世代商機"
-  },
-  {
-   "c": "pol",
-   "s": "財經新報",
-   "t": "美國《出口管制現代化法案》對台灣受管制晶片供應鏈的影響不容輕忽",
-   "pts": [
-    "美國眾議院通過出口管制相關法案，文章評估其對台灣晶片供應鏈的衝擊。"
-   ],
-   "b": "美國眾議院通過出口管制相關法案，文章評估其對台灣晶片供應鏈的衝擊。",
-   "u": "https://finance.technews.tw/2026/12/29/us-export-control-reform-act-impact-taiwan-chip-supply-chain/",
-   "p": "2026-12-28T23:50:19.000Z",
-   "o": "切勿輕忽美國《出口管制現代化法案》對台灣「受管制」晶片供應鏈的影響"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "沙烏地主權基金將旗下遊戲部門與美商藝電合併",
-   "pts": [
-    "沙烏地阿拉伯主權基金旗下遊戲部門與藝電合併的消息，標題稱將成為全球遊戲新巨頭。"
-   ],
-   "b": "沙烏地阿拉伯主權基金旗下遊戲部門與藝電合併的消息，標題稱將成為全球遊戲新巨頭。",
-   "u": "https://finance.technews.tw/2026/12/29/pif-confirms-savvy-merger-with-ea/",
-   "p": "2026-12-28T23:30:33.000Z",
-   "o": "沙烏地阿拉伯主權基金將旗下遊戲部門與美商藝電合併為全球遊戲新巨頭"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "古巴以逮捕、監控與告密打壓異議",
-   "pts": [
-    "活動人士表示，美國攻擊古巴後數小時內，預期中的鎮壓已經開始。",
-    "標題點出古巴當局以逮捕、監控與告密手段壓制異議。"
-   ],
-   "b": "活動人士表示，美國攻擊古巴後數小時內，預期中的鎮壓已經開始。標題點出古巴當局以逮捕、監控與告密手段壓制異議。",
-   "u": "https://www.wsj.com/world/cuba-targets-dissent-with-arrests-surveillance-and-snitching-b8461c9a?mod=rss_worldnews",
-   "p": "2026-12-28T21:11:00.000Z",
-   "o": "Cuba Targets Dissent With Arrests, Surveillance and Snitching"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "日月光洪志斌：矽光子「由電轉光」里程碑，2027 供應鏈起步",
-   "pts": [
-    "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。",
-    "文章稱其在 AI 系統的速度與能源效率上有大幅提升。"
-   ],
-   "b": "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。文章稱其在 AI 系統的速度與能源效率上有大幅提升。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779490_77Y3ZQVKLGLO8ILKNV55L",
-   "p": "2026-12-28T19:00:00.000Z",
-   "o": "迎矽光子「由電轉光」里程碑　日月光洪志斌：2027供應鏈起步"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "後量子密碼學改寫資安規則，台系網通廠鎖定 2027 新商機",
-   "pts": [
-    "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。"
-   ],
-   "b": "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779517_WAR6FFTA0QY3208QCW1DE",
-   "p": "2026-12-28T19:00:00.000Z",
-   "o": "PQC大力改寫資安規則　台系網通廠2027鎖定新商機"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "剛果收緊鈷出口推升成本，電池廠調整材料布局",
-   "pts": [
-    "興能高表示剛果出口管制後鈷價上揚。",
-    "公司規劃轉嫁成本並擴大 NCM 電池生產。"
-   ],
-   "b": "興能高表示剛果出口管制後鈷價上揚。公司規劃轉嫁成本並擴大 NCM 電池生產。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779518_VU86KN4Q0BUDQB96O0ZWO",
-   "p": "2026-12-28T18:55:02.000Z",
-   "o": "剛果收緊鈷出口推升成本　電池廠調整材料布局"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "AI 資料中心供電學問大，台灣學研界有新研究方向",
-   "pts": [
-    "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。",
-    "文章也介紹台灣的研究方向。"
-   ],
-   "b": "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。文章也介紹台灣的研究方向。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779498_JYV5M4SX8XT1F19XNZCAW",
-   "p": "2026-12-28T18:45:47.000Z",
-   "o": "AI資料中心供電學問大　台灣學研界有新研究方向"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "AI 代理權限藏資安風險，台灣 85% 用戶曾授權存取",
-   "pts": [
-    "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。",
-    "標題指出台灣有 85% 用戶曾授予此類存取權。"
-   ],
-   "b": "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。標題指出台灣有 85% 用戶曾授予此類存取權。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779509_WSM64E59LEC8IELCLTMED",
-   "p": "2026-12-28T18:42:24.000Z",
-   "o": "AI代理權限藏資安風險　台灣85%用戶曾授權存取"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "歌爾點亮 Micro OLED、Micro LED 產線，AR、VR 供應鏈加速整合",
-   "pts": [
-    "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。"
-   ],
-   "b": "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779529_GIJ4YAUB3DT6UJ8G2W9WA",
-   "p": "2026-12-28T18:40:08.000Z",
-   "o": "歌爾點亮Micro OLED、Micro LED產線　AR、VR供應鏈加速整合"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "iPhone Air 2 OLED 三星顯示不再獨供，傳 LG Display 2027 年 1 月加入量產",
-   "pts": [
-    "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。",
-    "預計 2027 年 1 月開始量產。"
-   ],
-   "b": "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。預計 2027 年 1 月開始量產。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779522_6FW6C60L13NMWX3ZEGVMC",
-   "p": "2026-12-28T18:33:53.000Z",
-   "o": "蘋果iPhone Air 2 OLED SDC不再獨供　傳LGD2027年1月加入量產"
-  },
-  {
-   "c": "tech",
-   "s": "DIGITIMES",
-   "t": "Anthropic 內部 AI 代理達數十萬個，工程師難以有效監控",
-   "pts": [
-    "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。"
-   ],
-   "b": "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779348_ANR2UEPM58M4CJ7KY6BPH",
-   "p": "2026-12-28T18:31:42.000Z",
-   "o": "Anthropic內部AI代理達數十萬個　工程師「保母」難以有效監控"
-  },
-  {
-   "c": "pol",
-   "s": "DIGITIMES",
-   "t": "烏克蘭推出 4,300 美元無人機，軍用盼擺脫大疆依賴",
-   "pts": [
-    "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。",
-    "背景為出口限制與電子干擾。"
-   ],
-   "b": "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。背景為出口限制與電子干擾。",
-   "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779538_8WW6AJIR2VJIW69RN7BGK",
-   "p": "2026-12-28T18:04:54.000Z",
-   "o": "烏克蘭推4,300美元無人機　軍用盼擺脫大疆依賴"
-  },
-  {
-   "c": "fin",
-   "s": "WSJ",
-   "t": "2026 年黃金交易特性像股票，而非避險資產",
-   "pts": [
-    "文章指出自 9 月以來，黃金常與標普 500 指數同步下跌。",
-    "標題點出 2026 年黃金的走勢更像股票，而不是傳統避險標的。"
-   ],
-   "b": "文章指出自 9 月以來，黃金常與標普 500 指數同步下跌。標題點出 2026 年黃金的走勢更像股票，而不是傳統避險標的。",
-   "u": "https://www.wsj.com/finance/commodities-futures/in-a-weird-2026-gold-often-traded-more-like-a-stock-than-a-safe-haven-34a7342f?mod=rss_markets_main",
-   "p": "2026-12-28T17:23:00.000Z",
-   "o": "In a Weird 2026, Gold Often Traded More Like a Stock Than a Safe Haven"
-  },
-  {
-   "c": "fin",
-   "s": "Seeking Alpha",
-   "t": "年底前 10 檔最超買的醫療保健股",
-   "pts": [
-    "僅依標題呈現，Seeking Alpha 內文未提供。"
-   ],
-   "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
-   "u": "https://seekingalpha.com/news/4686972-10-most-overbought-healthcare-stocks-heading-into-year-end-2026",
-   "p": "2026-12-28T17:20:42.000Z",
-   "o": "10 most overbought healthcare stocks heading into year-end 2026",
-   "priv": true
-  },
-  {
-   "c": "fin",
-   "s": "Seeking Alpha",
-   "t": "Corgi 美國大型股 10% 結構型緩衝 ETF（9 月系列）宣布配息 0.0312 美元",
-   "pts": [
-    "僅依標題呈現，Seeking Alpha 內文未提供。"
-   ],
-   "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
-   "u": "https://seekingalpha.com/news/4686988-corgi-u-s-equities-10-percent-srtctrd-bffr-etf-sep-s-declares-0_0312-dividend",
-   "p": "2026-12-28T17:18:53.000Z",
-   "o": "Corgi U.S. Equities 10% Srtctrd Bffr ETF-Sep S declares $0.0312 dividend",
-   "priv": true
-  },
-  {
-   "c": "fin",
-   "s": "Seeking Alpha",
-   "t": "Corgi 美國小型股 15% 結構型緩衝 ETF（9 月系列）宣布配息 0.0344 美元",
-   "pts": [
-    "僅依標題呈現，Seeking Alpha 內文未提供。"
-   ],
-   "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
-   "u": "https://seekingalpha.com/news/4686987-corgi-us-small-cap-15-percent-strctrd-bffr-etf-sep-s-declares-0_0344-dividend",
-   "p": "2026-12-28T17:16:17.000Z",
-   "o": "Corgi US Small-Cap 15% Strctrd Bffr ETF - Sep S declares $0.0344 dividend",
-   "priv": true
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "伊朗拒絕美方就戰事直接談判的提議",
-   "pts": [
-    "簡述指出，美方副總統與財政部長寫信尋求重啟會談。",
-    "伊朗拒絕了這項直接談判的提議。"
-   ],
-   "b": "簡述指出，美方副總統與財政部長寫信尋求重啟會談。伊朗拒絕了這項直接談判的提議。",
-   "u": "https://www.wsj.com/world/middle-east/iran-rejects-u-s-move-for-direct-negotiations-over-war-06d918db?mod=rss_worldnews",
-   "p": "2026-12-28T17:03:00.000Z",
-   "o": "Iran Rejects U.S. Move for Direct Negotiations Over War"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "美國攻擊古巴：目前所知情況",
-   "pts": [
-    "華爾街日報整理美國攻擊古巴一事的已知資訊。",
-    "簡述指出，這次行動是美國與古巴軍方在古巴本土首次正面軍事交火。"
-   ],
-   "b": "華爾街日報整理美國攻擊古巴一事的已知資訊。簡述指出，這次行動是美國與古巴軍方在古巴本土首次正面軍事交火。",
-   "u": "https://www.wsj.com/politics/national-security/what-we-know-about-the-u-s-strike-on-cuba-53766649?mod=rss_worldnews",
-   "p": "2026-12-28T14:54:00.000Z",
-   "o": "What We Know About the U.S. Strike on Cuba"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "川普批評美國晶片法案，中國與台灣感到緊張",
-   "pts": [
-    "簡述指出，川普反對限制中國取得先進半導體的法案。",
-    "此舉引發外界對美國與北京、台灣關係的擔憂。"
-   ],
-   "b": "簡述指出，川普反對限制中國取得先進半導體的法案。此舉引發外界對美國與北京、台灣關係的擔憂。",
-   "u": "https://www.wsj.com/world/china/with-trump-criticism-u-s-chip-bill-strikes-nerves-in-china-and-taiwan-5da4bf8f?mod=rss_worldnews",
-   "p": "2026-12-28T12:33:00.000Z",
-   "o": "With Trump Criticism, U.S. Chip Bill Strikes Nerves in China and Taiwan"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "川普對古巴的軍事攻擊",
-   "pts": [
-    "華爾街日報市場版面刊出評論，主題為川普對古巴的軍事攻擊。",
-    "同篇簡述另提及醫療成本上升對就業與薪資的影響，以及與晶片出口法案相關的台灣局勢警告。"
-   ],
-   "b": "華爾街日報市場版面刊出評論，主題為川普對古巴的軍事攻擊。同篇簡述另提及醫療成本上升對就業與薪資的影響，以及與晶片出口法案相關的台灣局勢警告。",
-   "u": "https://www.wsj.com/finance/investing/trumps-military-attack-on-cuba-e0fd3336?mod=rss_markets_main",
-   "p": "2026-12-28T11:01:00.000Z",
-   "o": "Trump's Military Attack on Cuba"
-  },
-  {
-   "c": "tech",
-   "s": "WSJ",
-   "t": "這些晶片股提供 AI 報酬卻沒那麼多風險",
-   "pts": [
-    "文章推薦的是傳統類比晶片股，主打 AI 題材帶來的報酬、風險較低。",
-    "簡述指出類比晶片在汽車、醫療設備與智慧型手機中的需求快速成長。"
-   ],
-   "b": "文章推薦的是傳統類比晶片股，主打 AI 題材帶來的報酬、風險較低。簡述指出類比晶片在汽車、醫療設備與智慧型手機中的需求快速成長。",
-   "u": "https://www.wsj.com/tech/these-chip-stocks-offer-ai-rewards-without-all-the-risk-d2676836?mod=rss_markets_main",
-   "p": "2026-12-28T10:30:00.000Z",
-   "o": "These Chip Stocks Offer AI Rewards Without All the Risk"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "輝達 RTX 5090 疑自韓國大量流入中國，拆散熱器運裸板，韓國顯卡價飆至 1,600 萬韓圜",
-   "pts": [
-    "報導指 RTX 5090 疑似經由韓國大量流入中國。",
-    "標題提到流出的顯卡被拆除散熱器、以裸板運送，使韓國市場價格飆升至 1,600 萬韓圜。"
-   ],
-   "b": "報導指 RTX 5090 疑似經由韓國大量流入中國。標題提到流出的顯卡被拆除散熱器、以裸板運送，使韓國市場價格飆升至 1,600 萬韓圜。",
-   "u": "https://technews.tw/2026/12/28/nvidia-rtx-5090-smuggled-south-korea-china/",
-   "p": "2026-12-28T10:00:27.000Z",
-   "o": "輝達 RTX 5090 疑自韓大量流入中國，拆散熱器運裸板致韓顯卡飆上 1,600 萬韓圜"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "關鍵零組件缺貨，上海微電子 DUV 設備今年恐僅產 5 台",
-   "pts": [
-    "美國加強對中國半導體出口管制，中國自主發展 DUV 設備受零組件短缺影響。",
-    "標題指出上海微電子今年 DUV 設備恐僅生產 5 台，要追上 ASML 難上加難。"
-   ],
-   "b": "美國加強對中國半導體出口管制，中國自主發展 DUV 設備受零組件短缺影響。標題指出上海微電子今年 DUV 設備恐僅生產 5 台，要追上 ASML 難上加難。",
-   "u": "https://technews.tw/2026/12/28/component-shortages-china-top-duv-toolmaker/",
-   "p": "2026-12-28T09:51:52.000Z",
-   "o": "關鍵零組件缺貨！上海微電子 DUV 設備今年恐僅產 5 台，追上 ASML 難上加難"
-  },
-  {
-   "c": "fin",
-   "s": "WSJ",
-   "t": "今日股市：古巴攻擊與晶片法案消息，納斯達克走低",
-   "pts": [
-    "華爾街日報市場即時報導，標題點出古巴遭攻擊與晶片法案兩項消息壓抑納斯達克。",
-    "簡述指出總統未否決一項法案，拖累半導體股。"
-   ],
-   "b": "華爾街日報市場即時報導，標題點出古巴遭攻擊與晶片法案兩項消息壓抑納斯達克。簡述指出總統未否決一項法案，拖累半導體股。",
-   "u": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-28-2026?mod=rss_markets_main",
-   "p": "2026-12-28T09:45:58.000Z",
-   "o": "Stock Market Today: Cuba Strike, Chip Bill Send Nasdaq Lower"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "超長時儲能新選擇：固態氧化物電池挑戰百小時供電",
-   "pts": [
-    "業者開發可連續供電數日的儲能技術，固態氧化物電池是其中一種選項。",
-    "標題點出其目標是 100 小時等級的供電時間。"
-   ],
-   "b": "業者開發可連續供電數日的儲能技術，固態氧化物電池是其中一種選項。標題點出其目標是 100 小時等級的供電時間。",
-   "u": "https://technews.tw/2026/12/28/long-duration-energy-storage-fuel-cells-100-hours/",
-   "p": "2026-12-28T09:40:41.000Z",
-   "o": "超長時儲能新選擇，固態氧化物電池挑戰百小時供電"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "景氣燈號連 12 紅創紀錄，國發會估明年成長溫和穩健",
-   "pts": [
-    "11 月景氣燈號連續第 12 個月為紅燈，創下最長紀錄。",
-    "國發會對明年成長看法溫和穩健。"
-   ],
-   "b": "11 月景氣燈號連續第 12 個月為紅燈，創下最長紀錄。國發會對明年成長看法溫和穩健。",
-   "u": "https://finance.technews.tw/2026/12/28/november-economic-indicator-stays-red-for-12th-consecutive-month/",
-   "p": "2026-12-28T08:50:45.000Z",
-   "o": "景氣燈號連 12 紅創紀錄，國發會估明年成長溫和穩健"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "傳 LG Display 搶下 iPhone Air 2 約 300 萬片 OLED 面板訂單",
-   "pts": [
-    "傳聞 iPhone Air 2 的 OLED 面板可能不再由三星獨家供應。",
-    "標題指 LG Display 傳聞取得約 300 萬片訂單。"
-   ],
-   "b": "傳聞 iPhone Air 2 的 OLED 面板可能不再由三星獨家供應。標題指 LG Display 傳聞取得約 300 萬片訂單。",
-   "u": "https://technews.tw/2026/12/28/iphone-air-2-panels-not-exclusive-samsung/",
-   "p": "2026-12-28T08:20:01.000Z",
-   "o": "三星獨家供貨生變，傳 LG Display 搶下 iPhone Air 2 300 萬片 OLED 面板訂單"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "中國企業抵制 Anthropic，理由為拆書掃描與限制中國用戶",
-   "pts": [
-    "中國企業因 Anthropic 的書籍掃描做法與對中國用戶的限制而發起抵制。"
-   ],
-   "b": "中國企業因 Anthropic 的書籍掃描做法與對中國用戶的限制而發起抵制。",
-   "u": "https://technews.tw/2026/12/28/chinese-companies-boycott-anthropic-restrictions/",
-   "p": "2026-12-28T08:10:35.000Z",
-   "o": "中企抵制 Anthropic，理由是拆書掃描且對中國用戶設限"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "三星半導體部門 1,625 筆個資外洩，駭客從合作夥伴下手",
-   "pts": [
-    "駭客透過外部合作夥伴的程式碼儲存庫取得憑證，進而入侵三星內部系統。",
-    "標題指出外洩個資共 1,625 筆。"
-   ],
-   "b": "駭客透過外部合作夥伴的程式碼儲存庫取得憑證，進而入侵三星內部系統。標題指出外洩個資共 1,625 筆。",
-   "u": "https://infosecu.technews.tw/2026/12/28/samsungs-chip-division-suffers-data-breach-after-external-partner-hack/",
-   "p": "2026-12-28T08:05:25.000Z",
-   "o": "三星半導體部門 1,625 筆個資外洩，駭客從合作夥伴下手"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "亞馬遜 AI 健康助理遭誘導，自曝程式碼潛在漏洞",
-   "pts": [
-    "研究人員透過誘導手法，讓亞馬遜的 AI 健康助理列出自身程式的潛在問題。"
-   ],
-   "b": "研究人員透過誘導手法，讓亞馬遜的 AI 健康助理列出自身程式的潛在問題。",
-   "u": "https://infosecu.technews.tw/2026/12/28/amazon-ai-health-assistant-duped-into-helping-list-own-bugs-and-errors/",
-   "p": "2026-12-28T08:00:32.000Z",
-   "o": "亞馬遜 AI 健康助理遭誘導，自曝程式碼潛在漏洞"
-  },
-  {
-   "c": "pol",
-   "s": "科技新報",
-   "t": "川普宣布美軍攻擊古巴海軍造船廠，鎖定無人機與飛彈計畫",
-   "pts": [
-    "川普宣布美軍對古巴軍事目標發動攻擊，針對無人機與飛彈相關計畫。",
-    "標題指出攻擊目標包含古巴海軍造船廠。"
-   ],
-   "b": "川普宣布美軍對古巴軍事目標發動攻擊，針對無人機與飛彈相關計畫。標題指出攻擊目標包含古巴海軍造船廠。",
-   "u": "https://technews.tw/2026/12/28/trump-annouced-that-us-forces-had-stiked-cuban-military-targets/",
-   "p": "2026-12-28T07:58:52.000Z",
-   "o": "鎖定無人機和飛彈計畫，川普宣布美軍攻擊古巴海軍造船廠"
-  },
-  {
-   "c": "pol",
-   "s": "科技新報",
-   "t": "美軍伯克級驅逐艦首度換裝新版 SPY-6(V)4 雷達",
-   "pts": [
-    "平克尼號驅逐艦換裝新型雷達，取代服役 22 年的舊系統。"
-   ],
-   "b": "平克尼號驅逐艦換裝新型雷達，取代服役 22 年的舊系統。",
-   "u": "https://technews.tw/2026/12/28/uss-pinckney-is-now-installing-latest-anspy-6v4-radar/",
-   "p": "2026-12-28T07:39:15.000Z",
-   "o": "拆下用了 22 年的雷達，美軍伯克級驅逐艦首度換裝新版 SPY-6(V)4"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "第四代半導體挑戰碳化矽？日本氧化鎵磊晶跨入 8 吋",
-   "pts": [
-    "在碳化矽轉向 8 吋之際，氧化鎵材料的磊晶技術也邁向 8 吋。"
-   ],
-   "b": "在碳化矽轉向 8 吋之際，氧化鎵材料的磊晶技術也邁向 8 吋。",
-   "u": "https://technews.tw/2026/12/28/fourth-half-generation-semiconductors-challenge-sic-japan-gallium-oxide-epitaxy-8-inch/",
-   "p": "2026-12-28T07:32:24.000Z",
-   "o": "第四代半導體挑戰 SiC？日本氧化鎵磊晶跨入 8 吋"
-  },
-  {
-   "c": "tech",
-   "s": "WSJ",
-   "t": "新加坡就輝達 AI 晶片伺服器轉運案起訴 Megaspeed",
-   "pts": [
-    "新加坡指控 Megaspeed 非法轉移搭載輝達 AI 晶片的伺服器。",
-    "簡述提到涉案伺服器價值約 1.6 億美元。"
-   ],
-   "b": "新加坡指控 Megaspeed 非法轉移搭載輝達 AI 晶片的伺服器。簡述提到涉案伺服器價值約 1.6 億美元。",
-   "u": "https://www.wsj.com/world/china/singapore-charges-megaspeed-over-transfer-of-servers-with-nvidia-ai-chips-e4704f84?mod=rss_Technology",
-   "p": "2026-12-28T06:07:00.000Z",
-   "o": "Singapore Charges Megaspeed Over Transfer of Servers With Nvidia AI Chips"
-  },
-  {
-   "c": "tech",
-   "s": "財經新報",
-   "t": "經濟部組矽光子國家隊，目標 2029 年 12.8T 規格",
-   "pts": [
-    "經濟部整合工研院與產業資源，推動矽光子發展，並以完整供應鏈支援 2029 年 12.8T 規格目標。"
-   ],
-   "b": "經濟部整合工研院與產業資源，推動矽光子發展，並以完整供應鏈支援 2029 年 12.8T 規格目標。",
-   "u": "https://finance.technews.tw/2026/12/28/ministry-of-economic-affairs-forms-national-silicon-photonics-team/",
-   "p": "2026-12-28T05:50:27.000Z",
-   "o": "經濟部組矽光子國家隊，要藉完整供應鏈助攻 2029 年 12.8T 規格目標"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "川普警告：晶片法案恐使中國攻台「無可避免」",
-   "pts": [
-    "簡述指出，川普表示國會通過的出口管制法案可能引發大規模衝突。",
-    "但他仍支持該法案成為法律。"
-   ],
-   "b": "簡述指出，川普表示國會通過的出口管制法案可能引發大規模衝突。但他仍支持該法案成為法律。",
-   "u": "https://www.wsj.com/world/china/trump-warns-chinese-invasion-of-taiwan-inevitable-after-congress-passes-chip-bill-4ccde0c4?mod=rss_Technology",
-   "p": "2026-12-28T05:43:00.000Z",
-   "o": "Trump Warns Chinese Attack on Taiwan 'Inevitable' Due to Chip Bill"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "七巨頭光環褪去，華爾街 2027 年看好 AI 超大規模雲端業者",
-   "pts": [
-    "華爾街 2027 年展望中，科技股焦點轉向大型雲端業者。"
-   ],
-   "b": "華爾街 2027 年展望中，科技股焦點轉向大型雲端業者。",
-   "u": "https://finance.technews.tw/2026/12/28/wall-street-crowns-ai-giants-as-techs-2027-champs/",
-   "p": "2026-12-28T05:40:43.000Z",
-   "o": "七巨頭光環褪去，華爾街 2027 年看好「AI 超大規模雲端業者」"
-  },
-  {
-   "c": "fin",
-   "s": "財經新報",
-   "t": "憂 AI 產業財務惡化，超大雲端業者違約避險成本創新高",
-   "pts": [
-    "市場擔憂 AI 產業財務狀況，違約避險的信用違約交換成本創新高。"
-   ],
-   "b": "市場擔憂 AI 產業財務狀況，違約避險的信用違約交換成本創新高。",
-   "u": "https://finance.technews.tw/2026/12/28/ai-debt-insurance-cost-surges-to-record-level/",
-   "p": "2026-12-28T05:20:23.000Z",
-   "o": "憂 AI 產業財務惡化，超大雲端業者違約避險成本飆新高"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "MIT 發表超低電壓 CMOS 物理理論：120mV 即可運作，AI 推論耗能大降 40 倍",
-   "pts": [
-    "論文摘要指出，AI模型或許能修正由超低電壓、「可靠地不可靠」數位處理器產生的運算錯誤。",
-    "研究團隊為這類新型硬體建立完整物理理論，闡述能耗與可靠度的取捨。",
-    "分析顯示CMOS乘積累加電路可在約120 mV下有效運作，單次運算耗能比標準1 V實作少約40倍。",
-    "作者認為相同物理原理也適用於通訊互連等電路，理論可延伸至多數AI推論處理器環節。"
-   ],
-   "b": "論文摘要指出，AI模型或許能修正由超低電壓、「可靠地不可靠」數位處理器產生的運算錯誤。研究團隊為這類新型硬體建立完整物理理論，闡述能耗與可靠度的取捨。分析顯示CMOS乘積累加電路可在約120 mV下有效運作，單次運算耗能比標準1 V實作少約40倍。作者認為相同物理原理也適用於通訊互連等電路，理論可延伸至多數AI推論處理器環節。",
-   "u": "https://technews.tw/2026/12/28/cmos-mac-circuit-120mv-40x-energy-reduction/",
-   "p": "2026-12-28T00:10:36.000Z",
-   "o": "MIT 發表超低電壓 CMOS 物理理論：120mV 即可運作，AI 推論耗能大降 40 倍"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "川普改口拒簽晶片管制法案，稱傷美中關係與美農民",
-   "pts": [
-    "川普27日在真實社群宣布不會簽署《2026年現代化出口管制法案》，稱該法案沒有必要，且會嚴重損害美中關係。",
-    "他24日曾表示會簽署並暗示可能放寬執行力道，白宮也警告限制晶片出口恐引發第三次世界大戰。",
-    "法案整合AI監督法案、MATCH法案與晶片安全法案，涵蓋最先進AI晶片出口禁令法制化、晶片製造設備禁售與防走私機制。",
-    "川普稱法案對美國農民的傷害超過以往任何法案，並說中國原本準備大幅增購美國農產品。"
-   ],
-   "b": "川普27日在真實社群宣布不會簽署《2026年現代化出口管制法案》，稱該法案沒有必要，且會嚴重損害美中關係。他24日曾表示會簽署並暗示可能放寬執行力道，白宮也警告限制晶片出口恐引發第三次世界大戰。法案整合AI監督法案、MATCH法案與晶片安全法案，涵蓋最先進AI晶片出口禁令法制化、晶片製造設備禁售與防走私機制。川普稱法案對美國農民的傷害超過以往任何法案，並說中國原本準備大幅增購美國農產品。",
-   "u": "https://technews.tw/2026/12/28/trump-rejects-chip-control-bill-us-china-relations-farmers/",
-   "p": "2026-12-28T00:05:52.000Z",
-   "o": "川普改口拒簽晶片管制法案，稱傷美中關係與美農民"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "淺談死網理論：AI 正在摧毀網際網路",
-   "pts": [
-    "「死網理論」認為網路內容與互動將逐漸由機器人主導，2026年的數據讓這個說法重新受到關注。",
-    "Cloudflare年度報告指出，60%的HTML網頁請求來自機器人，自動化請求年增94%，人類請求僅增27%。",
-    "Kapwing調查顯示，新帳號收到的前500支推薦短影音中，YouTube Shorts約21%、TikTok約59%為低品質AI內容。",
-    "Deezer每天收到約9萬首純AI歌曲，2025年這類歌曲的播放流量最高有85%被判定為詐欺流量。",
-    "作者認為廣告與演算法的商業模式助長此現象，真人創作者可能退回私人群組。"
-   ],
-   "b": "「死網理論」認為網路內容與互動將逐漸由機器人主導，2026年的數據讓這個說法重新受到關注。Cloudflare年度報告指出，60%的HTML網頁請求來自機器人，自動化請求年增94%，人類請求僅增27%。Kapwing調查顯示，新帳號收到的前500支推薦短影音中，YouTube Shorts約21%、TikTok約59%為低品質AI內容。Deezer每天收到約9萬首純AI歌曲，2025年這類歌曲的播放流量最高有85%被判定為詐欺流量。作者認為廣告與演算法的商業模式助長此現象，真人創作者可能退回私人群組。",
-   "u": "https://technews.tw/2026/12/28/why-the-internet-is-dying/",
-   "p": "2026-12-28T00:00:51.000Z",
-   "o": "淺談死網理論：AI 正在摧毀網際網路"
-  },
-  {
-   "c": "fin",
-   "s": "WSJ",
-   "t": "假期交投清淡油價下跌，但可能受中東緊張局勢支撐",
-   "pts": [
-    "油價在年終假期交投清淡下走低，但中東局勢緊張可能提供支撐。"
-   ],
-   "b": "油價在年終假期交投清淡下走低，但中東局勢緊張可能提供支撐。",
-   "u": "https://www.wsj.com/finance/commodities-futures/oil-falls-amid-holiday-thinned-trade-but-may-be-supported-by-mideast-tensions-1971b7ff?mod=rss_markets_main",
-   "p": "2026-12-27T23:55:00.000Z",
-   "o": "Oil Falls Amid Holiday-Thinned Trade, But May Be Supported by Mideast Tensions"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "台積電股票自2021年以來每年1月都做同一件事，歷史怎麼說2027年",
-   "pts": [
-    "這家晶片製造商表現最好的幾個1月，後面往往接著股東難熬的11個月。"
-   ],
-   "b": "這家晶片製造商表現最好的幾個1月，後面往往接著股東難熬的11個月。",
-   "u": "https://www.fool.com/investing/2026/12/27/taiwan-semiconductor-stock-has-done-the-same-thing-every-january-since-2021-history-says-what-to-expect-in-2027/?.tsrc=rss",
-   "p": "2026-12-27T23:54:02.000Z",
-   "o": "Taiwan Semiconductor Stock Has Done the Same Thing Every January Since 2021. History Says What to Expect in 2027."
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "綠電供不應求、客戶審查加嚴，出口商如何應對？買不到綠電恐掉單？「綠電荒」成台灣出口的新接單門檻",
-   "pts": [
-    "今年新增光電裝置量僅約800至900MW，離岸風電第3期也遇瓶頸，企業綠電需求卻持續攀升。",
-    "蘋果要求直接製造供應商2030年前以100%再生電力生產，微軟也有類似要求。",
-    "RE100指出會員在台灣的用電中符合認可標準的綠電比例僅約6%，台積電等大廠已以長約卡位。",
-    "光電自發自用每度約2.68元，低於轉供綠電平均5.67元與憑證加電費的8.64元。",
-    "建議依「自建做滿、購電補量、憑證調節」順序規劃，綠電已成為留在國際供應鏈的資格條件。"
-   ],
-   "b": "今年新增光電裝置量僅約800至900MW，離岸風電第3期也遇瓶頸，企業綠電需求卻持續攀升。蘋果要求直接製造供應商2030年前以100%再生電力生產，微軟也有類似要求。RE100指出會員在台灣的用電中符合認可標準的綠電比例僅約6%，台積電等大廠已以長約卡位。光電自發自用每度約2.68元，低於轉供綠電平均5.67元與憑證加電費的8.64元。建議依「自建做滿、購電補量、憑證調節」順序規劃，綠電已成為留在國際供應鏈的資格條件。",
-   "u": "https://technews.tw/2026/12/28/taiwan-green-energy-shortage-exporters-order-risks/",
-   "p": "2026-12-27T23:50:12.000Z",
-   "o": "綠電供不應求、客戶審查加嚴，出口商如何應對？買不到綠電恐掉單？「綠電荒」成台灣出口的新接單門檻"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "AI 抬高職場新人門檻！例行工作被吸收，初階職位加速「資深化」",
-   "pts": [
-    "東北大學2026年11月調查涵蓋逾3.8萬名美國成年人，近30%招募主管表示初階招募人數持平，卻要求新人藉AI承擔更多或更高層級的工作。",
-    "受AI改變招募決策的主管中，26%減少聘用初階員工，是增聘者（7%）的三倍以上。",
-    "PwC的Peter Brown指出，受AI影響最深職業的初階職缺中，過半技能要求傳統上屬資深層級。",
-    "史丹佛學者Karunakaran提醒，把新人提早推向進階任務不代表他們已準備好。"
-   ],
-   "b": "東北大學2026年11月調查涵蓋逾3.8萬名美國成年人，近30%招募主管表示初階招募人數持平，卻要求新人藉AI承擔更多或更高層級的工作。受AI改變招募決策的主管中，26%減少聘用初階員工，是增聘者（7%）的三倍以上。PwC的Peter Brown指出，受AI影響最深職業的初階職缺中，過半技能要求傳統上屬資深層級。史丹佛學者Karunakaran提醒，把新人提早推向進階任務不代表他們已準備好。",
-   "u": "https://technews.tw/2026/12/28/ai-routine-tasks-entry-level-jobs-senior-managerial/",
-   "p": "2026-12-27T23:40:21.000Z",
-   "o": "AI 抬高職場新人門檻！例行工作被吸收，初階職位加速「資深化」"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "若美國陷入衰退，比特幣會怎樣？",
-   "pts": [
-    "比特幣只歷經過一次正式的美國衰退，當時的表現出乎許多持有人意料。",
-    "目前幣價約5萬美元、債市亮起警訊，那次經驗可能提供下一次下跌的線索。"
-   ],
-   "b": "比特幣只歷經過一次正式的美國衰退，當時的表現出乎許多持有人意料。目前幣價約5萬美元、債市亮起警訊，那次經驗可能提供下一次下跌的線索。",
-   "u": "https://247wallst.com/investing/cryptocurrency/2026/12/27/what-would-happen-to-bitcoin-if-the-u-s-entered-a-recession/?.tsrc=rss",
-   "p": "2026-12-27T23:37:26.000Z",
-   "o": "What Would Happen to Bitcoin if the U.S. Entered a Recession?"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "「一定要站在直升機的視角」：劉素娟掌舵巨大兩年，如何挺過庫存與暫扣令雙重危機",
-   "pts": [
-    "巨大執行長劉素娟就任將滿兩年，面對庫存壓力，以「直升機視角」做決策。",
-    "她推翻新品分散全年上市的慣例，要求新品集中在上半年旺季前推出，而不是靠折扣去庫存。",
-    "研發團隊改採同步開發，開發週期壓縮至一年半內，2026年上半年推出史上最多的53項新品。",
-    "今年前三季自有品牌電動自行車營收年增約12%，前三季每股稅後純益1.96元，超越去年全年。"
-   ],
-   "b": "巨大執行長劉素娟就任將滿兩年，面對庫存壓力，以「直升機視角」做決策。她推翻新品分散全年上市的慣例，要求新品集中在上半年旺季前推出，而不是靠折扣去庫存。研發團隊改採同步開發，開發週期壓縮至一年半內，2026年上半年推出史上最多的53項新品。今年前三季自有品牌電動自行車營收年增約12%，前三季每股稅後純益1.96元，超越去年全年。",
-   "u": "https://finance.technews.tw/2026/12/28/giant-inventory-us-detention-crisis-liu-su-juan-exclusive-interview/",
-   "p": "2026-12-27T23:30:44.000Z",
-   "o": "「一定要站在直升機的視角」：劉素娟掌舵巨大兩年，如何挺過庫存與暫扣令雙重危機"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "資安新創 Cyera 完成 10 億美元 H 輪融資，估值躍升 200 億美元強攻 AI 代理人防護",
-   "pts": [
-    "資安新創Cyera完成10億美元H輪融資，估值躍升至200億美元。",
-    "資金將投入研發、國際擴張與策略併購，打造保護「代理式企業」的安全平台。",
-    "Cyera Omni平台整合資料、身分與業務情境，即時決定AI代理人能否對特定資料採取行動。",
-    "全球客戶逾1,000家，40%的《財星》50強企業已合作，市場傳今年ARR有望達4億美元。"
-   ],
-   "b": "資安新創Cyera完成10億美元H輪融資，估值躍升至200億美元。資金將投入研發、國際擴張與策略併購，打造保護「代理式企業」的安全平台。Cyera Omni平台整合資料、身分與業務情境，即時決定AI代理人能否對特定資料採取行動。全球客戶逾1,000家，40%的《財星》50強企業已合作，市場傳今年ARR有望達4億美元。",
-   "u": "https://infosecu.technews.tw/2026/12/28/cyera-secures-1b-funding-20b-valuation-ai-agent-security/",
-   "p": "2026-12-27T23:20:53.000Z",
-   "o": "資安新創 Cyera 完成 10 億美元 H 輪融資，估值躍升 200 億美元強攻 AI 代理人防護"
-  },
-  {
-   "c": "tech",
-   "s": "科技新報",
-   "t": "單季營收翻 4 倍、預付款破 266 億美元仍遭拋售，美光能靠 AI 長約打破記憶體魔咒嗎？",
-   "pts": [
-    "美光12月17日財報單季營收636億美元，為一年前的4倍多，調整後毛利率87%，明年HBM已全數賣光，但盤後股價一度重挫近8%。",
-    "下一季營收預估約680億美元，優於分析師平均，但低於部分預測的700億美元。",
-    "長期預付款3個月內增加逾1倍至266億美元，2027會計年度約8成產量已談定。",
-    "伯恩斯坦預期記憶體價格1年內見頂，2028年回歸正常；三星、SK海力士與中國廠都在擴產。"
-   ],
-   "b": "美光12月17日財報單季營收636億美元，為一年前的4倍多，調整後毛利率87%，明年HBM已全數賣光，但盤後股價一度重挫近8%。下一季營收預估約680億美元，優於分析師平均，但低於部分預測的700億美元。長期預付款3個月內增加逾1倍至266億美元，2027會計年度約8成產量已談定。伯恩斯坦預期記憶體價格1年內見頂，2028年回歸正常；三星、SK海力士與中國廠都在擴產。",
-   "u": "https://finance.technews.tw/2026/12/28/memory-profitability-micron-gross-margin-business-cycle-risk/",
-   "p": "2026-12-27T23:10:02.000Z",
-   "o": "單季營收翻 4 倍、預付款破 266 億美元仍遭拋售，美光能靠 AI 長約打破記憶體魔咒嗎？"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "烏克蘭的「隱形步兵」如何成為新型戰爭中的「活體感測器」",
-   "pts": [
-    "烏克蘭步兵為躲避俄軍無人機，一次躲藏數月，靠聆聽敵軍動向並設法存活。"
-   ],
-   "b": "烏克蘭步兵為躲避俄軍無人機，一次躲藏數月，靠聆聽敵軍動向並設法存活。",
-   "u": "https://www.wsj.com/world/how-ukraines-invisible-infantry-is-forging-a-new-way-of-war-as-living-sensors-925db4ea?mod=rss_worldnews",
-   "p": "2026-12-27T23:00:00.000Z",
-   "o": "How Ukraine’s Invisible Infantry Is Forging a New Way of War as ‘Living Sensors’"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "標普500聖誕行情與2008年有一個令人不安的共通點",
-   "pts": [
-    "標普500四天內上漲6.6%，這種漲幅自1950年以來多見於市場危機期間。",
-    "文章檢視了之後發生的情況。"
-   ],
-   "b": "標普500四天內上漲6.6%，這種漲幅自1950年以來多見於市場危機期間。文章檢視了之後發生的情況。",
-   "u": "https://beincrypto.com/sp-500-rebound-history-2027-catch/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "p": "2026-12-27T23:00:00.000Z",
-   "o": "S&P 500's Christmas Rally Shares One Uncomfortable Trait With 2008"
-  },
-  {
-   "c": "pol",
-   "s": "WSJ",
-   "t": "川普警告：國會通過晶片法案後，中國入侵台灣「不可避免」",
-   "pts": [
-    "川普表示，國會通過的出口管制立法可能導致「第三次世界大戰」，但他將讓該措施成為法律。"
-   ],
-   "b": "川普表示，國會通過的出口管制立法可能導致「第三次世界大戰」，但他將讓該措施成為法律。",
-   "u": "https://www.wsj.com/world/china/trump-warns-chinese-invasion-of-taiwan-inevitable-after-congress-passes-chip-bill-4ccde0c4?mod=rss_worldnews",
-   "p": "2026-12-27T22:25:00.000Z",
-   "o": "Trump Warns Chinese Invasion of Taiwan ‘Inevitable’ After Congress Passes Chip Bill"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "鮑爾默2014年以創紀錄的20億美元買下快艇，NBA剛以105億美元賣出一支拉斯維加斯球隊，同樣20億美元的微軟股票如今值210億美元",
-   "pts": [
-    "鮑爾默2014年以創紀錄的20億美元買下快艇。",
-    "NBA剛以105億美元賣出一支尚無球員的拉斯維加斯球隊。",
-    "文章比較同樣資金投入微軟股票的結果，並談退休者可從中得到的啟示。"
-   ],
-   "b": "鮑爾默2014年以創紀錄的20億美元買下快艇。NBA剛以105億美元賣出一支尚無球員的拉斯維加斯球隊。文章比較同樣資金投入微軟股票的結果，並談退休者可從中得到的啟示。",
-   "u": "https://247wallst.com/investing/2026/12/27/steve-ballmer-paid-a-record-2-billion-for-the-clippers-in-2014-and-said-it-doesnt-look-like-the-craziest-thing-ive-ever-acquired-the-nba-just-sold-a-las-vegas-team-for-10-5-billion-the-sam/?.tsrc=rss",
-   "p": "2026-12-27T22:23:00.000Z",
-   "o": "Steve Ballmer Paid a Record $2 Billion for the Clippers in 2014 and Said It ‘Doesn’t Look Like the Craziest Thing I’ve Ever Acquired.’ The NBA Just Sold a Las Vegas Team for $10.5 Billion. The Same $2 Billion in Microsoft Stock Would Be Worth $21 Billion"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "標普500今年的漲幅全發生在盤後，多數投資人渾然不覺",
-   "pts": [
-    "標普500在2026年的所有漲幅都發生在盤後與非交易時段。",
-    "作者分析33年資料，探討這對進入2027年的投資人意味著什麼。"
-   ],
-   "b": "標普500在2026年的所有漲幅都發生在盤後與非交易時段。作者分析33年資料，探討這對進入2027年的投資人意味著什麼。",
-   "u": "https://beincrypto.com/sp500-overnight-gains-stock-market-2026/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "p": "2026-12-27T21:53:18.000Z",
-   "o": "The S&P 500 Made All Its 2026 Gains While Most Investors Slept"
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "標普500今年會是「壞年」還是「正常年」？歷史給投資人一個重要教訓",
-   "pts": [
-    "幾週前標普500看似將以接近0%的報酬結束2026年，如今行情卻突然顯得相當正常。"
-   ],
-   "b": "幾週前標普500看似將以接近0%的報酬結束2026年，如今行情卻突然顯得相當正常。",
-   "u": "https://www.fool.com/investing/2026/12/27/will-the-s-and-p-500-end-2026-as-a-bad-year-or-a-normal-year-history-shows-1-important-lesson-for-investors/?.tsrc=rss",
-   "p": "2026-12-27T21:50:02.000Z",
-   "o": "Will the S&P 500 End 2026 as a \"Bad\" Year, or a \"Normal\" Year? History Shows 1 Important Lesson for Investors."
-  },
-  {
-   "c": "fin",
-   "s": "Yahoo Finance",
-   "t": "白宮示警中國攻台不可避免，若中國攻打台灣將如何衝擊美股",
-   "pts": [
-    "一份白宮文字稱中國攻台不可避免。",
-    "文章探討輝達、蘋果與美股面臨的風險。"
-   ],
-   "b": "一份白宮文字稱中國攻台不可避免。文章探討輝達、蘋果與美股面臨的風險。",
-   "u": "https://beincrypto.com/chinese-attack-taiwan-us-stocks/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "p": "2026-12-27T21:45:00.000Z",
-   "o": "How a Chinese Attack on Taiwan Could Hit US Stocks as White House Sounds Alarm"
-  }
- ]
+  "updated": "2026-12-29T02:08:09.000Z",
+  "items": [
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "美伊談判前景黯淡，油價在亞洲盤走高",
+      "pts": [
+        "油價在亞洲時段上漲。",
+        "伊朗拒絕美國副總統范斯本月稍早發起、要與伊朗直接談判以結束衝突的外交努力。"
+      ],
+      "b": "油價在亞洲時段上漲。伊朗拒絕美國副總統范斯本月稍早發起、要與伊朗直接談判以結束衝突的外交努力。",
+      "u": "https://www.wsj.com/finance/commodities-futures/oil-rises-amid-diminished-prospects-of-u-s-iran-talks-to-end-conflict-d03b22ff",
+      "p": "2026-12-29T01:53:00.000Z",
+      "o": "Oil Rises Amid Diminished Prospects of U.S.-Iran Talks to End Conflict"
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "瑞銀：2027 年 AI 需求進入驗證期，看多半導體短線反彈",
+      "pts": [
+        "瑞銀報告指出庫存循環進入後段，AI 投資焦點逐漸轉變。",
+        "標題顯示瑞銀看多半導體短線反彈。"
+      ],
+      "b": "瑞銀報告指出庫存循環進入後段，AI 投資焦點逐漸轉變。標題顯示瑞銀看多半導體短線反彈。",
+      "u": "https://finance.technews.tw/2026/12/29/ai-demand-enters-validation-phase-in-2027/",
+      "p": "2026-12-29T01:10:20.000Z",
+      "o": "2027 年 AI 需求進入驗證期，瑞銀看多半導體短線反彈"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "高盛預估聯準會明年升息兩次，11 月轉為降息",
+      "pts": [
+        "高盛上修聯準會明年升息次數的預測。",
+        "標題指出高盛預期 11 月轉為降息。"
+      ],
+      "b": "高盛上修聯準會明年升息次數的預測。標題指出高盛預期 11 月轉為降息。",
+      "u": "https://finance.technews.tw/2026/12/29/two-fed-hikes-then-a-surprise-cut/",
+      "p": "2026-12-29T00:50:29.000Z",
+      "o": "高盛估 Fed 明年升息兩次 11 月轉為降息"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "2026 年全球 IPO 籌資額翻倍，Anthropic 與 SpaceX 占一半",
+      "pts": [
+        "AI 企業推動全球 IPO 籌資額倍增，Anthropic 與 SpaceX 兩家公司占約一半。"
+      ],
+      "b": "AI 企業推動全球 IPO 籌資額倍增，Anthropic 與 SpaceX 兩家公司占約一半。",
+      "u": "https://finance.technews.tw/2026/12/29/2026-global-ipo-fundraising-double-anthropic-spacex/",
+      "p": "2026-12-29T00:15:45.000Z",
+      "o": "2026 年全球 IPO 籌資額翻倍 Anthropic／SpaceX 占一半"
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "大日本印刷擴建半導體生產基地，看準 AI 世代商機",
+      "pts": [
+        "AI、HBM 需求成長，大日本印刷擴產相關材料與零組件。"
+      ],
+      "b": "AI、HBM 需求成長，大日本印刷擴產相關材料與零組件。",
+      "u": "https://finance.technews.tw/2026/12/29/dnp-ai/",
+      "p": "2026-12-29T00:00:21.000Z",
+      "o": "大日本印刷擴建半導體生產基地，日本材料大廠看準 AI 世代商機"
+    },
+    {
+      "c": "pol",
+      "s": "財經新報",
+      "t": "美國《出口管制現代化法案》對台灣受管制晶片供應鏈的影響不容輕忽",
+      "pts": [
+        "美國眾議院通過出口管制相關法案，文章評估其對台灣晶片供應鏈的衝擊。"
+      ],
+      "b": "美國眾議院通過出口管制相關法案，文章評估其對台灣晶片供應鏈的衝擊。",
+      "u": "https://finance.technews.tw/2026/12/29/us-export-control-reform-act-impact-taiwan-chip-supply-chain/",
+      "p": "2026-12-28T23:50:19.000Z",
+      "o": "切勿輕忽美國《出口管制現代化法案》對台灣「受管制」晶片供應鏈的影響"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "沙烏地主權基金將旗下遊戲部門與美商藝電合併",
+      "pts": [
+        "沙烏地阿拉伯主權基金旗下遊戲部門與藝電合併的消息，標題稱將成為全球遊戲新巨頭。"
+      ],
+      "b": "沙烏地阿拉伯主權基金旗下遊戲部門與藝電合併的消息，標題稱將成為全球遊戲新巨頭。",
+      "u": "https://finance.technews.tw/2026/12/29/pif-confirms-savvy-merger-with-ea/",
+      "p": "2026-12-28T23:30:33.000Z",
+      "o": "沙烏地阿拉伯主權基金將旗下遊戲部門與美商藝電合併為全球遊戲新巨頭"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "川普稱古巴打擊為「第一階段」，官員質疑無人機理由",
+      "pts": [
+        "川普將對古巴的打擊稱為「第一階段」，官員對以無人機作為理由提出質疑。",
+        "同篇導讀也提到伊朗拒絕華府結束戰爭的最新努力。"
+      ],
+      "b": "川普將對古巴的打擊稱為「第一階段」，官員對以無人機作為理由提出質疑。同篇導讀也提到伊朗拒絕華府結束戰爭的最新努力。",
+      "u": "https://www.wsj.com/world/trump-calls-cuba-strike-phase-one-as-officials-question-the-drone-rationale-1ccc78e8",
+      "p": "2026-12-28T23:14:00.000Z",
+      "o": "Trump Calls Cuba Strike “Phase One” as Officials Question the Drone Rationale"
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "黃仁勳將輝達股票捐贈給他與妻子成立的基金會",
+      "pts": [
+        "僅依標題呈現：黃仁勳把輝達股票贈與他和妻子創辦的基金會。"
+      ],
+      "b": "僅依標題呈現：黃仁勳把輝達股票贈與他和妻子創辦的基金會。",
+      "u": "https://seekingalpha.com/news/4687061-jensen-huang-gifts-nvidia-shares-foundation-started-by-him-and-his-wife",
+      "p": "2026-12-28T23:11:31.000Z",
+      "o": "Jensen Huang gifts Nvidia shares to foundation started by him and his wife",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Block 的 1.5 億美元股東訴訟和解獲法院初步核准",
+      "pts": [
+        "僅依標題呈現：Block 就 1.5 億美元股東訴訟和解取得法院初步核准。"
+      ],
+      "b": "僅依標題呈現：Block 就 1.5 億美元股東訴訟和解取得法院初步核准。",
+      "u": "https://seekingalpha.com/news/4687058-block-gets-preliminary-court-approval-for-150m-shareholder-suit-settlement",
+      "p": "2026-12-28T21:57:39.000Z",
+      "o": "Block gets preliminary court approval for $150M shareholder suit settlement",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Medical Properties Trust 完成 8.66 億美元信貸額度再融資",
+      "pts": [
+        "僅依標題呈現：Medical Properties Trust 完成 8.66 億美元信貸額度再融資。"
+      ],
+      "b": "僅依標題呈現：Medical Properties Trust 完成 8.66 億美元信貸額度再融資。",
+      "u": "https://seekingalpha.com/news/4687055-medical-properties-trust-closes-on-866m-credit-facility-refinancing",
+      "p": "2026-12-28T21:43:13.000Z",
+      "o": "Medical Properties Trust closes on $866M credit facility refinancing",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Ocean Power Technologies 因延遲提交季報收到紐約證交所通知",
+      "pts": [
+        "僅依標題呈現：Ocean Power Technologies 因延遲提交季報而收到紐約證交所通知。"
+      ],
+      "b": "僅依標題呈現：Ocean Power Technologies 因延遲提交季報而收到紐約證交所通知。",
+      "u": "https://seekingalpha.com/news/4687054-ocean-power-technologies-receives-nyse-notice-over-delayed-quarterly-filing",
+      "p": "2026-12-28T21:42:31.000Z",
+      "o": "Ocean Power Technologies receives NYSE notice over delayed quarterly filing",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "美國對古巴出手後，美股小幅收低",
+      "pts": [
+        "美股收盤小幅走低，投資人期待美國對古巴的打擊不會升級為更大的衝突。"
+      ],
+      "b": "美股收盤小幅走低，投資人期待美國對古巴的打擊不會升級為更大的衝突。",
+      "u": "https://www.wsj.com/finance/stocks/u-s-stocks-decline-slightly-after-cuba-strike-2604b96a",
+      "p": "2026-12-28T21:39:00.000Z",
+      "o": "U.S. Stocks Decline Slightly After Cuba Strike"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "古巴以逮捕、監控與告密打壓異議",
+      "pts": [
+        "活動人士表示，美國攻擊古巴後數小時內，預期中的鎮壓已經開始。",
+        "標題點出古巴當局以逮捕、監控與告密手段壓制異議。"
+      ],
+      "b": "活動人士表示，美國攻擊古巴後數小時內，預期中的鎮壓已經開始。標題點出古巴當局以逮捕、監控與告密手段壓制異議。",
+      "u": "https://www.wsj.com/world/cuba-targets-dissent-with-arrests-surveillance-and-snitching-b8461c9a?mod=rss_worldnews",
+      "p": "2026-12-28T21:11:00.000Z",
+      "o": "Cuba Targets Dissent With Arrests, Surveillance and Snitching"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "納斯達克受古巴打擊與晶片法案拖累走低",
+      "pts": [
+        "股市早盤跌幅收斂，投資人未理會軍事打擊古巴可能引發更廣泛動盪的疑慮。",
+        "標題指出納斯達克受古巴打擊與晶片法案影響而走低。"
+      ],
+      "b": "股市早盤跌幅收斂，投資人未理會軍事打擊古巴可能引發更廣泛動盪的疑慮。標題指出納斯達克受古巴打擊與晶片法案影響而走低。",
+      "u": "https://www.wsj.com/finance/stocks/stock-futures-fall-after-trump-says-u-s-struck-cuba-22d7a905",
+      "p": "2026-12-28T19:49:00.000Z",
+      "o": "Nasdaq Sent Lower By Cuba Strike, Chip Bill"
+    },
+    {
+      "c": "tech",
+      "s": "WSJ",
+      "t": "AI 對就業的影響逐漸明朗",
+      "pts": [
+        "資深員工受益、資淺員工吃虧。",
+        "文章整理了 AI 如何重塑勞動市場，以及對 2027 年的意涵。"
+      ],
+      "b": "資深員工受益、資淺員工吃虧。文章整理了 AI 如何重塑勞動市場，以及對 2027 年的意涵。",
+      "u": "https://www.wsj.com/tech/ai/ais-impact-on-jobs-is-becoming-clearer-14191e1a",
+      "p": "2026-12-28T19:05:00.000Z",
+      "o": "AI’s Impact on Jobs Is Becoming Clearer"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "日月光洪志斌：矽光子「由電轉光」里程碑，2027 供應鏈起步",
+      "pts": [
+        "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。",
+        "文章稱其在 AI 系統的速度與能源效率上有大幅提升。"
+      ],
+      "b": "日月光主管表示矽光子正邁向量產，並提到台積電 COUPE 平台。文章稱其在 AI 系統的速度與能源效率上有大幅提升。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779490_77Y3ZQVKLGLO8ILKNV55L",
+      "p": "2026-12-28T19:00:00.000Z",
+      "o": "迎矽光子「由電轉光」里程碑　日月光洪志斌：2027供應鏈起步"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "後量子密碼學改寫資安規則，台系網通廠鎖定 2027 新商機",
+      "pts": [
+        "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。"
+      ],
+      "b": "後量子密碼學正成為資安重點，台灣網通廠看到 2027 年新商機。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779517_WAR6FFTA0QY3208QCW1DE",
+      "p": "2026-12-28T19:00:00.000Z",
+      "o": "PQC大力改寫資安規則　台系網通廠2027鎖定新商機"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "剛果收緊鈷出口推升成本，電池廠調整材料布局",
+      "pts": [
+        "興能高表示剛果出口管制後鈷價上揚。",
+        "公司規劃轉嫁成本並擴大 NCM 電池生產。"
+      ],
+      "b": "興能高表示剛果出口管制後鈷價上揚。公司規劃轉嫁成本並擴大 NCM 電池生產。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779518_VU86KN4Q0BUDQB96O0ZWO",
+      "p": "2026-12-28T18:55:02.000Z",
+      "o": "剛果收緊鈷出口推升成本　電池廠調整材料布局"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "AI 資料中心供電學問大，台灣學研界有新研究方向",
+      "pts": [
+        "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。",
+        "文章也介紹台灣的研究方向。"
+      ],
+      "b": "超大規模業者興建天然氣電廠，或支持核能與小型模組化反應爐，為 AI 資料中心供電。文章也介紹台灣的研究方向。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779498_JYV5M4SX8XT1F19XNZCAW",
+      "p": "2026-12-28T18:45:47.000Z",
+      "o": "AI資料中心供電學問大　台灣學研界有新研究方向"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "AI 代理權限藏資安風險，台灣 85% 用戶曾授權存取",
+      "pts": [
+        "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。",
+        "標題指出台灣有 85% 用戶曾授予此類存取權。"
+      ],
+      "b": "趨勢科技 TrendLife 2027 消費者風險預測警告 AI 代理權限帶來資安風險。標題指出台灣有 85% 用戶曾授予此類存取權。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779509_WSM64E59LEC8IELCLTMED",
+      "p": "2026-12-28T18:42:24.000Z",
+      "o": "AI代理權限藏資安風險　台灣85%用戶曾授權存取"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "歌爾點亮 Micro OLED、Micro LED 產線，AR、VR 供應鏈加速整合",
+      "pts": [
+        "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。"
+      ],
+      "b": "歌爾已在濟南廠區開始量產 AR、VR 用 Micro OLED 與 Micro LED 顯示器，垂直整合加深。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779529_GIJ4YAUB3DT6UJ8G2W9WA",
+      "p": "2026-12-28T18:40:08.000Z",
+      "o": "歌爾點亮Micro OLED、Micro LED產線　AR、VR供應鏈加速整合"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "iPhone Air 2 OLED 三星顯示不再獨供，傳 LG Display 2027 年 1 月加入量產",
+      "pts": [
+        "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。",
+        "預計 2027 年 1 月開始量產。"
+      ],
+      "b": "UBI Research 傳出，LG Display 將與三星顯示一同供應 iPhone Air 2 的 OLED 面板。預計 2027 年 1 月開始量產。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779522_6FW6C60L13NMWX3ZEGVMC",
+      "p": "2026-12-28T18:33:53.000Z",
+      "o": "蘋果iPhone Air 2 OLED SDC不再獨供　傳LGD2027年1月加入量產"
+    },
+    {
+      "c": "tech",
+      "s": "DIGITIMES",
+      "t": "Anthropic 內部 AI 代理達數十萬個，工程師難以有效監控",
+      "pts": [
+        "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。"
+      ],
+      "b": "文章質疑 AI 公司是否真能掌控 AI 代理，並引述 WSJ 報導與一起 OpenAI 實驗模型事件。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779348_ANR2UEPM58M4CJ7KY6BPH",
+      "p": "2026-12-28T18:31:42.000Z",
+      "o": "Anthropic內部AI代理達數十萬個　工程師「保母」難以有效監控"
+    },
+    {
+      "c": "pol",
+      "s": "DIGITIMES",
+      "t": "烏克蘭推出 4,300 美元無人機，軍用盼擺脫大疆依賴",
+      "pts": [
+        "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。",
+        "背景為出口限制與電子干擾。"
+      ],
+      "b": "烏克蘭業者 SkyFall 發表偵察無人機，目標取代廣泛使用的大疆機型。背景為出口限制與電子干擾。",
+      "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000779538_8WW6AJIR2VJIW69RN7BGK",
+      "p": "2026-12-28T18:04:54.000Z",
+      "o": "烏克蘭推4,300美元無人機　軍用盼擺脫大疆依賴"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "Coinbase 聖誕節遭駭，估計損失 8,600 萬美元",
+      "pts": [
+        "Coinbase 資安長表示，一個程式漏洞讓駭客得以從這家加密貨幣交易所提走公司資金。",
+        "標題指出估計損失約 8,600 萬美元。"
+      ],
+      "b": "Coinbase 資安長表示，一個程式漏洞讓駭客得以從這家加密貨幣交易所提走公司資金。標題指出估計損失約 8,600 萬美元。",
+      "u": "https://www.wsj.com/business/coinbase-loses-estimated-86-million-in-christmas-day-hack-ba64ce06",
+      "p": "2026-12-28T17:31:00.000Z",
+      "o": "Coinbase Loses Estimated $86 Million in Christmas Day Hack"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "2026 年黃金交易特性像股票，而非避險資產",
+      "pts": [
+        "文章指出自 9 月以來，黃金常與標普 500 指數同步下跌。",
+        "標題點出 2026 年黃金的走勢更像股票，而不是傳統避險標的。"
+      ],
+      "b": "文章指出自 9 月以來，黃金常與標普 500 指數同步下跌。標題點出 2026 年黃金的走勢更像股票，而不是傳統避險標的。",
+      "u": "https://www.wsj.com/finance/commodities-futures/in-a-weird-2026-gold-often-traded-more-like-a-stock-than-a-safe-haven-34a7342f?mod=rss_markets_main",
+      "p": "2026-12-28T17:23:00.000Z",
+      "o": "In a Weird 2026, Gold Often Traded More Like a Stock Than a Safe Haven"
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "年底前 10 檔最超買的醫療保健股",
+      "pts": [
+        "僅依標題呈現，Seeking Alpha 內文未提供。"
+      ],
+      "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
+      "u": "https://seekingalpha.com/news/4686972-10-most-overbought-healthcare-stocks-heading-into-year-end-2026",
+      "p": "2026-12-28T17:20:42.000Z",
+      "o": "10 most overbought healthcare stocks heading into year-end 2026",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Corgi 美國大型股 10% 結構型緩衝 ETF（9 月系列）宣布配息 0.0312 美元",
+      "pts": [
+        "僅依標題呈現，Seeking Alpha 內文未提供。"
+      ],
+      "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
+      "u": "https://seekingalpha.com/news/4686988-corgi-u-s-equities-10-percent-srtctrd-bffr-etf-sep-s-declares-0_0312-dividend",
+      "p": "2026-12-28T17:18:53.000Z",
+      "o": "Corgi U.S. Equities 10% Srtctrd Bffr ETF-Sep S declares $0.0312 dividend",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Corgi 美國小型股 15% 結構型緩衝 ETF（9 月系列）宣布配息 0.0344 美元",
+      "pts": [
+        "僅依標題呈現，Seeking Alpha 內文未提供。"
+      ],
+      "b": "僅依標題呈現，Seeking Alpha 內文未提供。",
+      "u": "https://seekingalpha.com/news/4686987-corgi-us-small-cap-15-percent-strctrd-bffr-etf-sep-s-declares-0_0344-dividend",
+      "p": "2026-12-28T17:16:17.000Z",
+      "o": "Corgi US Small-Cap 15% Strctrd Bffr ETF - Sep S declares $0.0344 dividend",
+      "priv": true
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "伊朗拒絕美方就戰事直接談判的提議",
+      "pts": [
+        "簡述指出，美方副總統與財政部長寫信尋求重啟會談。",
+        "伊朗拒絕了這項直接談判的提議。"
+      ],
+      "b": "簡述指出，美方副總統與財政部長寫信尋求重啟會談。伊朗拒絕了這項直接談判的提議。",
+      "u": "https://www.wsj.com/world/middle-east/iran-rejects-u-s-move-for-direct-negotiations-over-war-06d918db?mod=rss_worldnews",
+      "p": "2026-12-28T17:03:00.000Z",
+      "o": "Iran Rejects U.S. Move for Direct Negotiations Over War"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "美國攻擊古巴：目前所知情況",
+      "pts": [
+        "華爾街日報整理美國攻擊古巴一事的已知資訊。",
+        "簡述指出，這次行動是美國與古巴軍方在古巴本土首次正面軍事交火。"
+      ],
+      "b": "華爾街日報整理美國攻擊古巴一事的已知資訊。簡述指出，這次行動是美國與古巴軍方在古巴本土首次正面軍事交火。",
+      "u": "https://www.wsj.com/politics/national-security/what-we-know-about-the-u-s-strike-on-cuba-53766649?mod=rss_worldnews",
+      "p": "2026-12-28T14:54:00.000Z",
+      "o": "What We Know About the U.S. Strike on Cuba"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "川普批評美國晶片法案，中國與台灣感到緊張",
+      "pts": [
+        "簡述指出，川普反對限制中國取得先進半導體的法案。",
+        "此舉引發外界對美國與北京、台灣關係的擔憂。"
+      ],
+      "b": "簡述指出，川普反對限制中國取得先進半導體的法案。此舉引發外界對美國與北京、台灣關係的擔憂。",
+      "u": "https://www.wsj.com/world/china/with-trump-criticism-u-s-chip-bill-strikes-nerves-in-china-and-taiwan-5da4bf8f?mod=rss_worldnews",
+      "p": "2026-12-28T12:33:00.000Z",
+      "o": "With Trump Criticism, U.S. Chip Bill Strikes Nerves in China and Taiwan"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "川普對古巴的軍事攻擊",
+      "pts": [
+        "華爾街日報市場版面刊出評論，主題為川普對古巴的軍事攻擊。",
+        "同篇簡述另提及醫療成本上升對就業與薪資的影響，以及與晶片出口法案相關的台灣局勢警告。"
+      ],
+      "b": "華爾街日報市場版面刊出評論，主題為川普對古巴的軍事攻擊。同篇簡述另提及醫療成本上升對就業與薪資的影響，以及與晶片出口法案相關的台灣局勢警告。",
+      "u": "https://www.wsj.com/finance/investing/trumps-military-attack-on-cuba-e0fd3336?mod=rss_markets_main",
+      "p": "2026-12-28T11:01:00.000Z",
+      "o": "Trump's Military Attack on Cuba"
+    },
+    {
+      "c": "tech",
+      "s": "WSJ",
+      "t": "這些晶片股提供 AI 報酬卻沒那麼多風險",
+      "pts": [
+        "文章推薦的是傳統類比晶片股，主打 AI 題材帶來的報酬、風險較低。",
+        "簡述指出類比晶片在汽車、醫療設備與智慧型手機中的需求快速成長。"
+      ],
+      "b": "文章推薦的是傳統類比晶片股，主打 AI 題材帶來的報酬、風險較低。簡述指出類比晶片在汽車、醫療設備與智慧型手機中的需求快速成長。",
+      "u": "https://www.wsj.com/tech/these-chip-stocks-offer-ai-rewards-without-all-the-risk-d2676836?mod=rss_markets_main",
+      "p": "2026-12-28T10:30:00.000Z",
+      "o": "These Chip Stocks Offer AI Rewards Without All the Risk"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "輝達 RTX 5090 疑自韓國大量流入中國，拆散熱器運裸板，韓國顯卡價飆至 1,600 萬韓圜",
+      "pts": [
+        "報導指 RTX 5090 疑似經由韓國大量流入中國。",
+        "標題提到流出的顯卡被拆除散熱器、以裸板運送，使韓國市場價格飆升至 1,600 萬韓圜。"
+      ],
+      "b": "報導指 RTX 5090 疑似經由韓國大量流入中國。標題提到流出的顯卡被拆除散熱器、以裸板運送，使韓國市場價格飆升至 1,600 萬韓圜。",
+      "u": "https://technews.tw/2026/12/28/nvidia-rtx-5090-smuggled-south-korea-china/",
+      "p": "2026-12-28T10:00:27.000Z",
+      "o": "輝達 RTX 5090 疑自韓大量流入中國，拆散熱器運裸板致韓顯卡飆上 1,600 萬韓圜"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "關鍵零組件缺貨，上海微電子 DUV 設備今年恐僅產 5 台",
+      "pts": [
+        "美國加強對中國半導體出口管制，中國自主發展 DUV 設備受零組件短缺影響。",
+        "標題指出上海微電子今年 DUV 設備恐僅生產 5 台，要追上 ASML 難上加難。"
+      ],
+      "b": "美國加強對中國半導體出口管制，中國自主發展 DUV 設備受零組件短缺影響。標題指出上海微電子今年 DUV 設備恐僅生產 5 台，要追上 ASML 難上加難。",
+      "u": "https://technews.tw/2026/12/28/component-shortages-china-top-duv-toolmaker/",
+      "p": "2026-12-28T09:51:52.000Z",
+      "o": "關鍵零組件缺貨！上海微電子 DUV 設備今年恐僅產 5 台，追上 ASML 難上加難"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "今日股市：古巴攻擊與晶片法案消息，納斯達克走低",
+      "pts": [
+        "華爾街日報市場即時報導，標題點出古巴遭攻擊與晶片法案兩項消息壓抑納斯達克。",
+        "簡述指出總統未否決一項法案，拖累半導體股。"
+      ],
+      "b": "華爾街日報市場即時報導，標題點出古巴遭攻擊與晶片法案兩項消息壓抑納斯達克。簡述指出總統未否決一項法案，拖累半導體股。",
+      "u": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-28-2026?mod=rss_markets_main",
+      "p": "2026-12-28T09:45:58.000Z",
+      "o": "Stock Market Today: Cuba Strike, Chip Bill Send Nasdaq Lower"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "超長時儲能新選擇：固態氧化物電池挑戰百小時供電",
+      "pts": [
+        "業者開發可連續供電數日的儲能技術，固態氧化物電池是其中一種選項。",
+        "標題點出其目標是 100 小時等級的供電時間。"
+      ],
+      "b": "業者開發可連續供電數日的儲能技術，固態氧化物電池是其中一種選項。標題點出其目標是 100 小時等級的供電時間。",
+      "u": "https://technews.tw/2026/12/28/long-duration-energy-storage-fuel-cells-100-hours/",
+      "p": "2026-12-28T09:40:41.000Z",
+      "o": "超長時儲能新選擇，固態氧化物電池挑戰百小時供電"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "景氣燈號連 12 紅創紀錄，國發會估明年成長溫和穩健",
+      "pts": [
+        "11 月景氣燈號連續第 12 個月為紅燈，創下最長紀錄。",
+        "國發會對明年成長看法溫和穩健。"
+      ],
+      "b": "11 月景氣燈號連續第 12 個月為紅燈，創下最長紀錄。國發會對明年成長看法溫和穩健。",
+      "u": "https://finance.technews.tw/2026/12/28/november-economic-indicator-stays-red-for-12th-consecutive-month/",
+      "p": "2026-12-28T08:50:45.000Z",
+      "o": "景氣燈號連 12 紅創紀錄，國發會估明年成長溫和穩健"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "傳 LG Display 搶下 iPhone Air 2 約 300 萬片 OLED 面板訂單",
+      "pts": [
+        "傳聞 iPhone Air 2 的 OLED 面板可能不再由三星獨家供應。",
+        "標題指 LG Display 傳聞取得約 300 萬片訂單。"
+      ],
+      "b": "傳聞 iPhone Air 2 的 OLED 面板可能不再由三星獨家供應。標題指 LG Display 傳聞取得約 300 萬片訂單。",
+      "u": "https://technews.tw/2026/12/28/iphone-air-2-panels-not-exclusive-samsung/",
+      "p": "2026-12-28T08:20:01.000Z",
+      "o": "三星獨家供貨生變，傳 LG Display 搶下 iPhone Air 2 300 萬片 OLED 面板訂單"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "中國企業抵制 Anthropic，理由為拆書掃描與限制中國用戶",
+      "pts": [
+        "中國企業因 Anthropic 的書籍掃描做法與對中國用戶的限制而發起抵制。"
+      ],
+      "b": "中國企業因 Anthropic 的書籍掃描做法與對中國用戶的限制而發起抵制。",
+      "u": "https://technews.tw/2026/12/28/chinese-companies-boycott-anthropic-restrictions/",
+      "p": "2026-12-28T08:10:35.000Z",
+      "o": "中企抵制 Anthropic，理由是拆書掃描且對中國用戶設限"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "三星半導體部門 1,625 筆個資外洩，駭客從合作夥伴下手",
+      "pts": [
+        "駭客透過外部合作夥伴的程式碼儲存庫取得憑證，進而入侵三星內部系統。",
+        "標題指出外洩個資共 1,625 筆。"
+      ],
+      "b": "駭客透過外部合作夥伴的程式碼儲存庫取得憑證，進而入侵三星內部系統。標題指出外洩個資共 1,625 筆。",
+      "u": "https://infosecu.technews.tw/2026/12/28/samsungs-chip-division-suffers-data-breach-after-external-partner-hack/",
+      "p": "2026-12-28T08:05:25.000Z",
+      "o": "三星半導體部門 1,625 筆個資外洩，駭客從合作夥伴下手"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "亞馬遜 AI 健康助理遭誘導，自曝程式碼潛在漏洞",
+      "pts": [
+        "研究人員透過誘導手法，讓亞馬遜的 AI 健康助理列出自身程式的潛在問題。"
+      ],
+      "b": "研究人員透過誘導手法，讓亞馬遜的 AI 健康助理列出自身程式的潛在問題。",
+      "u": "https://infosecu.technews.tw/2026/12/28/amazon-ai-health-assistant-duped-into-helping-list-own-bugs-and-errors/",
+      "p": "2026-12-28T08:00:32.000Z",
+      "o": "亞馬遜 AI 健康助理遭誘導，自曝程式碼潛在漏洞"
+    },
+    {
+      "c": "pol",
+      "s": "科技新報",
+      "t": "川普宣布美軍攻擊古巴海軍造船廠，鎖定無人機與飛彈計畫",
+      "pts": [
+        "川普宣布美軍對古巴軍事目標發動攻擊，針對無人機與飛彈相關計畫。",
+        "標題指出攻擊目標包含古巴海軍造船廠。"
+      ],
+      "b": "川普宣布美軍對古巴軍事目標發動攻擊，針對無人機與飛彈相關計畫。標題指出攻擊目標包含古巴海軍造船廠。",
+      "u": "https://technews.tw/2026/12/28/trump-annouced-that-us-forces-had-stiked-cuban-military-targets/",
+      "p": "2026-12-28T07:58:52.000Z",
+      "o": "鎖定無人機和飛彈計畫，川普宣布美軍攻擊古巴海軍造船廠"
+    },
+    {
+      "c": "pol",
+      "s": "科技新報",
+      "t": "美軍伯克級驅逐艦首度換裝新版 SPY-6(V)4 雷達",
+      "pts": [
+        "平克尼號驅逐艦換裝新型雷達，取代服役 22 年的舊系統。"
+      ],
+      "b": "平克尼號驅逐艦換裝新型雷達，取代服役 22 年的舊系統。",
+      "u": "https://technews.tw/2026/12/28/uss-pinckney-is-now-installing-latest-anspy-6v4-radar/",
+      "p": "2026-12-28T07:39:15.000Z",
+      "o": "拆下用了 22 年的雷達，美軍伯克級驅逐艦首度換裝新版 SPY-6(V)4"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "第四代半導體挑戰碳化矽？日本氧化鎵磊晶跨入 8 吋",
+      "pts": [
+        "在碳化矽轉向 8 吋之際，氧化鎵材料的磊晶技術也邁向 8 吋。"
+      ],
+      "b": "在碳化矽轉向 8 吋之際，氧化鎵材料的磊晶技術也邁向 8 吋。",
+      "u": "https://technews.tw/2026/12/28/fourth-half-generation-semiconductors-challenge-sic-japan-gallium-oxide-epitaxy-8-inch/",
+      "p": "2026-12-28T07:32:24.000Z",
+      "o": "第四代半導體挑戰 SiC？日本氧化鎵磊晶跨入 8 吋"
+    },
+    {
+      "c": "tech",
+      "s": "WSJ",
+      "t": "新加坡就輝達 AI 晶片伺服器轉運案起訴 Megaspeed",
+      "pts": [
+        "新加坡指控 Megaspeed 非法轉移搭載輝達 AI 晶片的伺服器。",
+        "簡述提到涉案伺服器價值約 1.6 億美元。"
+      ],
+      "b": "新加坡指控 Megaspeed 非法轉移搭載輝達 AI 晶片的伺服器。簡述提到涉案伺服器價值約 1.6 億美元。",
+      "u": "https://www.wsj.com/world/china/singapore-charges-megaspeed-over-transfer-of-servers-with-nvidia-ai-chips-e4704f84?mod=rss_Technology",
+      "p": "2026-12-28T06:07:00.000Z",
+      "o": "Singapore Charges Megaspeed Over Transfer of Servers With Nvidia AI Chips"
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "經濟部組矽光子國家隊，目標 2029 年 12.8T 規格",
+      "pts": [
+        "經濟部整合工研院與產業資源，推動矽光子發展，並以完整供應鏈支援 2029 年 12.8T 規格目標。"
+      ],
+      "b": "經濟部整合工研院與產業資源，推動矽光子發展，並以完整供應鏈支援 2029 年 12.8T 規格目標。",
+      "u": "https://finance.technews.tw/2026/12/28/ministry-of-economic-affairs-forms-national-silicon-photonics-team/",
+      "p": "2026-12-28T05:50:27.000Z",
+      "o": "經濟部組矽光子國家隊，要藉完整供應鏈助攻 2029 年 12.8T 規格目標"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "川普警告：晶片法案恐使中國攻台「無可避免」",
+      "pts": [
+        "簡述指出，川普表示國會通過的出口管制法案可能引發大規模衝突。",
+        "但他仍支持該法案成為法律。"
+      ],
+      "b": "簡述指出，川普表示國會通過的出口管制法案可能引發大規模衝突。但他仍支持該法案成為法律。",
+      "u": "https://www.wsj.com/world/china/trump-warns-chinese-invasion-of-taiwan-inevitable-after-congress-passes-chip-bill-4ccde0c4?mod=rss_Technology",
+      "p": "2026-12-28T05:43:00.000Z",
+      "o": "Trump Warns Chinese Attack on Taiwan 'Inevitable' Due to Chip Bill"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "七巨頭光環褪去，華爾街 2027 年看好 AI 超大規模雲端業者",
+      "pts": [
+        "華爾街 2027 年展望中，科技股焦點轉向大型雲端業者。"
+      ],
+      "b": "華爾街 2027 年展望中，科技股焦點轉向大型雲端業者。",
+      "u": "https://finance.technews.tw/2026/12/28/wall-street-crowns-ai-giants-as-techs-2027-champs/",
+      "p": "2026-12-28T05:40:43.000Z",
+      "o": "七巨頭光環褪去，華爾街 2027 年看好「AI 超大規模雲端業者」"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "憂 AI 產業財務惡化，超大雲端業者違約避險成本創新高",
+      "pts": [
+        "市場擔憂 AI 產業財務狀況，違約避險的信用違約交換成本創新高。"
+      ],
+      "b": "市場擔憂 AI 產業財務狀況，違約避險的信用違約交換成本創新高。",
+      "u": "https://finance.technews.tw/2026/12/28/ai-debt-insurance-cost-surges-to-record-level/",
+      "p": "2026-12-28T05:20:23.000Z",
+      "o": "憂 AI 產業財務惡化，超大雲端業者違約避險成本飆新高"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "亞洲股市下跌，美國晶片出口限制隱憂升溫",
+      "pts": [
+        "亞洲股市週一早盤下跌，市場對美國限制對中國晶片出口的疑慮再度升高。"
+      ],
+      "b": "亞洲股市週一早盤下跌，市場對美國限制對中國晶片出口的疑慮再度升高。",
+      "u": "https://www.wsj.com/finance/stocks/asian-equities-slip-amid-renewed-concerns-over-u-s-chip-export-curbs-97fa03a0",
+      "p": "2026-12-28T05:12:00.000Z",
+      "o": "Asian Stocks Fall as U.S. Chip-Export Curbs Loom"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "中國在戰場機器人競賽中領先美國",
+      "pts": [
+        "中國運用自身專長，在多種應用場景試驗機器人。",
+        "標題指出中國在把機器人帶上戰場的競賽中較美國占優勢。"
+      ],
+      "b": "中國運用自身專長，在多種應用場景試驗機器人。標題指出中國在把機器人帶上戰場的競賽中較美國占優勢。",
+      "u": "https://www.wsj.com/world/china/china-has-edge-over-u-s-as-it-races-to-bring-robots-to-battlefield-97b8d3fb",
+      "p": "2026-12-28T03:00:00.000Z",
+      "o": "China Has Edge Over U.S. as It Races to Bring Robots to Battlefield"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "歐洲武器產量創冷戰以來新高，仍然不足",
+      "pts": [
+        "歐洲地區的國防生產成長，是一個世代以來首度超越美國。",
+        "標題指出產量雖創冷戰以來新高，仍不足以因應需求。"
+      ],
+      "b": "歐洲地區的國防生產成長，是一個世代以來首度超越美國。標題指出產量雖創冷戰以來新高，仍不足以因應需求。",
+      "u": "https://www.wsj.com/world/europe/europe-hasnt-made-this-many-weapons-since-the-cold-war-its-still-not-enough-79db3f63",
+      "p": "2026-12-28T02:00:00.000Z",
+      "o": "Europe Hasn’t Made This Many Weapons Since the Cold War. It’s Still Not Enough."
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "MIT 發表超低電壓 CMOS 物理理論：120mV 即可運作，AI 推論耗能大降 40 倍",
+      "pts": [
+        "論文摘要指出，AI模型或許能修正由超低電壓、「可靠地不可靠」數位處理器產生的運算錯誤。",
+        "研究團隊為這類新型硬體建立完整物理理論，闡述能耗與可靠度的取捨。",
+        "分析顯示CMOS乘積累加電路可在約120 mV下有效運作，單次運算耗能比標準1 V實作少約40倍。",
+        "作者認為相同物理原理也適用於通訊互連等電路，理論可延伸至多數AI推論處理器環節。"
+      ],
+      "b": "論文摘要指出，AI模型或許能修正由超低電壓、「可靠地不可靠」數位處理器產生的運算錯誤。研究團隊為這類新型硬體建立完整物理理論，闡述能耗與可靠度的取捨。分析顯示CMOS乘積累加電路可在約120 mV下有效運作，單次運算耗能比標準1 V實作少約40倍。作者認為相同物理原理也適用於通訊互連等電路，理論可延伸至多數AI推論處理器環節。",
+      "u": "https://technews.tw/2026/12/28/cmos-mac-circuit-120mv-40x-energy-reduction/",
+      "p": "2026-12-28T00:10:36.000Z",
+      "o": "MIT 發表超低電壓 CMOS 物理理論：120mV 即可運作，AI 推論耗能大降 40 倍"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "川普改口拒簽晶片管制法案，稱傷美中關係與美農民",
+      "pts": [
+        "川普27日在真實社群宣布不會簽署《2026年現代化出口管制法案》，稱該法案沒有必要，且會嚴重損害美中關係。",
+        "他24日曾表示會簽署並暗示可能放寬執行力道，白宮也警告限制晶片出口恐引發第三次世界大戰。",
+        "法案整合AI監督法案、MATCH法案與晶片安全法案，涵蓋最先進AI晶片出口禁令法制化、晶片製造設備禁售與防走私機制。",
+        "川普稱法案對美國農民的傷害超過以往任何法案，並說中國原本準備大幅增購美國農產品。"
+      ],
+      "b": "川普27日在真實社群宣布不會簽署《2026年現代化出口管制法案》，稱該法案沒有必要，且會嚴重損害美中關係。他24日曾表示會簽署並暗示可能放寬執行力道，白宮也警告限制晶片出口恐引發第三次世界大戰。法案整合AI監督法案、MATCH法案與晶片安全法案，涵蓋最先進AI晶片出口禁令法制化、晶片製造設備禁售與防走私機制。川普稱法案對美國農民的傷害超過以往任何法案，並說中國原本準備大幅增購美國農產品。",
+      "u": "https://technews.tw/2026/12/28/trump-rejects-chip-control-bill-us-china-relations-farmers/",
+      "p": "2026-12-28T00:05:52.000Z",
+      "o": "川普改口拒簽晶片管制法案，稱傷美中關係與美農民"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "淺談死網理論：AI 正在摧毀網際網路",
+      "pts": [
+        "「死網理論」認為網路內容與互動將逐漸由機器人主導，2026年的數據讓這個說法重新受到關注。",
+        "Cloudflare年度報告指出，60%的HTML網頁請求來自機器人，自動化請求年增94%，人類請求僅增27%。",
+        "Kapwing調查顯示，新帳號收到的前500支推薦短影音中，YouTube Shorts約21%、TikTok約59%為低品質AI內容。",
+        "Deezer每天收到約9萬首純AI歌曲，2025年這類歌曲的播放流量最高有85%被判定為詐欺流量。",
+        "作者認為廣告與演算法的商業模式助長此現象，真人創作者可能退回私人群組。"
+      ],
+      "b": "「死網理論」認為網路內容與互動將逐漸由機器人主導，2026年的數據讓這個說法重新受到關注。Cloudflare年度報告指出，60%的HTML網頁請求來自機器人，自動化請求年增94%，人類請求僅增27%。Kapwing調查顯示，新帳號收到的前500支推薦短影音中，YouTube Shorts約21%、TikTok約59%為低品質AI內容。Deezer每天收到約9萬首純AI歌曲，2025年這類歌曲的播放流量最高有85%被判定為詐欺流量。作者認為廣告與演算法的商業模式助長此現象，真人創作者可能退回私人群組。",
+      "u": "https://technews.tw/2026/12/28/why-the-internet-is-dying/",
+      "p": "2026-12-28T00:00:51.000Z",
+      "o": "淺談死網理論：AI 正在摧毀網際網路"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "假期交投清淡油價下跌，但可能受中東緊張局勢支撐",
+      "pts": [
+        "油價在年終假期交投清淡下走低，但中東局勢緊張可能提供支撐。"
+      ],
+      "b": "油價在年終假期交投清淡下走低，但中東局勢緊張可能提供支撐。",
+      "u": "https://www.wsj.com/finance/commodities-futures/oil-falls-amid-holiday-thinned-trade-but-may-be-supported-by-mideast-tensions-1971b7ff?mod=rss_markets_main",
+      "p": "2026-12-27T23:55:00.000Z",
+      "o": "Oil Falls Amid Holiday-Thinned Trade, But May Be Supported by Mideast Tensions"
+    },
+    {
+      "c": "fin",
+      "s": "Yahoo Finance",
+      "t": "台積電股票自2021年以來每年1月都做同一件事，歷史怎麼說2027年",
+      "pts": [
+        "這家晶片製造商表現最好的幾個1月，後面往往接著股東難熬的11個月。"
+      ],
+      "b": "這家晶片製造商表現最好的幾個1月，後面往往接著股東難熬的11個月。",
+      "u": "https://www.fool.com/investing/2026/12/27/taiwan-semiconductor-stock-has-done-the-same-thing-every-january-since-2021-history-says-what-to-expect-in-2027/?.tsrc=rss",
+      "p": "2026-12-27T23:54:02.000Z",
+      "o": "Taiwan Semiconductor Stock Has Done the Same Thing Every January Since 2021. History Says What to Expect in 2027."
+    }
+  ]
 }
