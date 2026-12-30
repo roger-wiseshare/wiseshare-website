@@ -36,7 +36,7 @@ h2{font-size:16px;margin:0 0 6px;font-weight:600}h2 i{display:inline-block;width
 footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
 @media(max-width:760px){body{font-size:16px}h1{font-size:25px}.mut,footer{font-size:14px}.g>span{font-size:14px}.x.h{font-size:13px}.tag{font-size:12px}.pk h3{font-size:17px}.pk p,.li p{font-size:15px}.g button{font-size:15px}h2{font-size:17px}.r.h{font-size:13px}.n{font-size:14px}.r small,.c small{font-size:13px}.c.h{font-size:13px}.v{font-size:13px}.cd{font-size:13px}.d{font-size:13px}.o.h{font-size:13px}.pk{grid-template-columns:minmax(0,1fr)}.x{grid-template-columns:18px minmax(0,1fr) 38px 38px 38px 38px;gap:0 5px}.two{grid-template-columns:minmax(0,1fr)}main,header,footer,nav>div{padding-left:12px;padding-right:12px}.g button{padding:8px 9px;font-size:14.5px}.g{gap:5px}.r{grid-template-columns:18px minmax(0,1fr) 64px 52px 52px;gap:0 5px}.r .n{font-size:13.5px}.r.h .n{font-size:12.5px}.r small{font-size:12px}.c .dot{display:block;height:0;overflow:hidden}section{padding:12px 10px}.c{grid-template-columns:66px repeat(3,minmax(0,1fr));gap:6px}.c .v{grid-column:2/-1;grid-template-columns:44px minmax(0,1fr) 64px}.c.h .tv{display:none}.c .v .av{display:inline}.o{grid-template-columns:minmax(0,1fr) 86px minmax(0,1fr);gap:7px}}
 </style></head><body>
-<header><h1>法人主力買賣超看板</h1><p class="mut">資料日期 2026/12/29｜上市個股、不含 ETF｜單位：張｜<span class="b">紅＝買超</span>、<span class="s">綠＝賣超</span>｜點個股可開啟 HiStock</p></header>
+<header><h1>法人主力買賣超看板</h1><p class="mut">資料日期 2026/12/29｜上市個股、不含 ETF｜單位：張｜<span class="b">紅＝買超</span>、<span class="s">綠＝賣超</span>｜點個股可開啟 FinLab</p></header>
 <nav aria-label="篩選"><div><div class="g" id="who" role="group" aria-label="身分"><span>身分</span></div><div class="g" id="per" role="group" aria-label="期間"><span>期間</span></div><div class="g" id="met" role="group" aria-label="排序依據"><span>排序</span></div></div></nav>
 <main><p class="mut" id="note" aria-live="polite" style="margin-top:10px"></p><div id="out" class="two"></div></main>
 <footer>
@@ -55,7 +55,7 @@ const O={who:[['外資','外資'],['投信','投信'],['外投','外資＋投信
 const WN={外投:'外資＋投信'},wn=w=>WN[w]||w,SS={};for(const x in DB.sync)SS[x]=new Set(DB.sync[x].map(r=>r[0]));
 const st={who:'外資',per:'1',met:'q'},$=i=>document.getElementById(i);
 for(const id in O)O[id].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.onclick=()=>{st[id]=v;if(st.who==='對做'&&st.per==='共同'){if(id==='who')st.per='1';else st.who='外資'}draw()};$(id).append(b)});
-const lk=(c,h)=>`<a class="sk" href="https://histock.tw/stock/${c}" target="_blank" rel="noopener">${h}</a>`;
+const lk=(c,h)=>`<a class="sk" href="https://finlab.finance/stocks/${c}" target="_blank" rel="noopener">${h}</a>`;
 const on=k=>st.met===k?' k':'',i=(w,d)=>`<i class="b${cl(d)}" style="width:${w}%"></i>`;
 const tri=(x,d)=>`<div class="d"><span class="${on('q')}">${Q(x,d)}</span><br><span class="${on('t')}">${A(x)}</span><span class="dot">・</span><span class="${on('s')}">${B(x)}</span></div>`;
 const hd=(d,t)=>`<h2><i class="b${cl(d)}"></i>${t}</h2>`;
@@ -87,7 +87,7 @@ o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`$
 if(location.hash==='#strength')st.who='強弱';
 draw();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));
-const V='2026-12-29-87cf369cd9';let last=0;
+const V='2026-12-29-3d0937884a';let last=0;
 const chk=async()=>{if(document.hidden||Date.now()-last<5000)return;last=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==V&&sessionStorage.getItem('le_v')!==v){sessionStorage.setItem('le_v',v);location.reload()}}catch(e){}};
 addEventListener('load',chk);document.addEventListener('visibilitychange',chk);
 </script></body></html>
