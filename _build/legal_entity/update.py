@@ -67,17 +67,19 @@ for d in reversed(D):
     r=tw('fund/MI_QFIIS?selectType=ALLBUT0999',d)
     if r: sh={q['證券代號'].strip():num(q['發行股數']) for q in r};sd=d;break
 if not sh: die('讀不到發行股數')
-# 4. 主力：先直接讀富邦，讀不到就用 main.json
-def fubon():
+# 4. 主力：依序直接讀永豐金、富邦（同一套嘉實系統、同一份資料），都讀不到才用 --main 資料檔
+MAJOR=(('永豐金','https://stockchannelnew.sinotrade.com.tw'),('富邦','https://fubon-ebrokerdj.fbs.com.tw'))
+def major(host):
     M={'date':iso[-1]}
     for side,p in (('買','F'),('賣','FA')):
         for n in (1,3,5):
-            h=curl(f'https://fubon-ebrokerdj.fbs.com.tw/z/zg/zg_{p}_0_{n}.djhtm','big5',1).replace('&nbsp;',' ')
-            if f'{D[-1]:%m/%d}' not in h: raise RuntimeError('富邦資料日期不符')
+            h=curl(f'{host}/z/zg/zg_{p}_0_{n}.djhtm','big5',1).replace('&nbsp;',' ')
+            if f'日期：{D[-1]:%m/%d}' not in h: raise RuntimeError(f'{side}{n} 資料日期不是 {D[-1]:%m/%d}')
             L=[]
             for tr in re.findall(r'<tr[^>]*>(.*?)</tr>',h,re.S|re.I):
                 m=re.search(r"GenLink2stk\('(?:AS)?(\w+)'",tr) or re.search(r"Link2Stk\('(\w+)'",tr);q=re.findall(r'<td[^>]*>\s*([-+\d,.%\s]+?)\s*</td>',tr)
                 if m and len(q)>=5: L.append([m[1],num(q[1]),abs(int(num(q[-1])))])
+            if len(L)<40: raise RuntimeError(f'{side}{n} 頁面解析不完整，只有 {len(L)} 列')
             M[f'{side}{n}']=L
     return M
 def readmain(f):
@@ -88,12 +90,11 @@ def readmain(f):
         if int(r)!=len(M[k])+1: die(f'主力{k} 名次不連續：{x}')
         M[k].append([c,float(cl),abs(int(q))])
     return M
-try:
-    M=fubon()
-    if any(len(M[k])<40 for k in M if k!='date'): raise RuntimeError('富邦頁面解析不完整')
-    print('主力：直接讀取富邦')
-except Exception as e:
-    print('主力無法直接讀取：',str(e)[:160])
+M=None
+for w,host in MAJOR:
+    try: M=major(host);print('主力：直接讀取',w);break
+    except Exception as e: print(f'主力無法直接讀取{w}：',str(e)[:160])
+if not M:
     if '--main' not in sys.argv: print(f'需要 {iso[-1]} 的主力資料檔');sys.exit(4)
     M=readmain(sys.argv[sys.argv.index('--main')+1])
     if M['date']!=iso[-1]: die(f"主力資料檔日期 {M['date']} 不是 {iso[-1]}")
