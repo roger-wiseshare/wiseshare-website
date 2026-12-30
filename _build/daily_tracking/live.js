@@ -29,12 +29,14 @@ function sar(b){ // 拋物線指標：加速因子 0.02，上限 0.2
   else if(up?b[i].high>ep:b[i].low<ep){ep=up?b[i].high:b[i].low;af=Math.min(.2,af+.02)}
   o.push({v:s,up,fl:up!==o[i-1].up})}
  return o}
+// 日 K 壓力／支撐：與首頁加權指數 K 線圖同一算法，近 120 日最近一個「前後各 3 日內最高（低），且之後未再超過（跌破）」的波段高（低）點；d 只含前一交易日（含）以前
+function levels(d){const W=d.slice(-120),f=(k,s)=>{for(let i=W.length-4;i>2;i--)if(W.slice(i-3).every(x=>s*x[k]<=s*W[i][k]))return{v:W[i][k],d:W[i].date.slice(0,10)};return null};return W.length<20||W.some(x=>!(x.high>0&&x.low>0))?null:[f('high',1),f('low',-1)]}
 async function past(c,date){ // 昨量、5 日均量，以及前一交易日 3 分 K（讓開盤後的均線與 SAR 有起始值）
  const k=c+date;if(cache[k])return cache[k];
- const I=c===IX,V=x=>I?x.turnover/1e8:x.volume/1000,d=await api(`historical/candles/${c}?timeframe=D&from=${shift(date,-25)}&to=${date}&fields=open,high,low,close,volume${I?',turnover':''}&sort=asc`),
+ const I=c===IX,V=x=>I?x.turnover/1e8:x.volume/1000,d=await api(`historical/candles/${c}?timeframe=D&from=${shift(date,-200)}&to=${date}&fields=open,high,low,close,volume${I?',turnover':''}&sort=asc`),
   a=d.data.filter(x=>x.date.slice(0,10)<date).sort((x,y)=>x.date<y.date?-1:1),l=a[a.length-1];let pre=[];
  try{if(l){const q=l.date.slice(0,10);pre=(await api(`historical/candles/${c}?timeframe=3&from=${q}&to=${q}&sort=asc`)).data.filter(x=>x.date.slice(0,10)===q).sort((x,y)=>x.date<y.date?-1:1)}}catch(e){if(e.status===429)throw e}
- return cache[k]={yc:l?l.close:null,yv:l?V(l):null,av:a.length>=5?a.slice(-5).reduce((s,x)=>s+V(x),0)/5:null,pre}}
+ return cache[k]={yc:l?l.close:null,yv:l?V(l):null,av:a.length>=5?a.slice(-5).reduce((s,x)=>s+V(x),0)/5:null,pre,lv:levels(a)}}
 const sl=b=>b.s??slot(b.date),slot=d=>Math.round((+d.slice(11,13)*60+ +d.slice(14,16)-540)/3);
 async function load(first){
  if(us())return loadU(first);
@@ -45,8 +47,8 @@ async function load(first){
   if(c!==IX&&q.total&&q.total.tradeVolumeAtBid==null){try{const d=(await api('intraday/volumes/'+c)).data||[];if(d.length){q.total.tradeVolumeAtBid=d.reduce((s,x)=>s+(x.volumeAtBid||0),0);q.total.tradeVolumeAtAsk=d.reduce((s,x)=>s+(x.volumeAtAsk||0),0)}}catch(e){if(e.status===429)throw e}} // 報價缺內外盤時，改用分價量表加總
   if(my!==run||c!==code||!dlg.open)return;
   const yi=x=>c===IX?{...x,volume:x.volume/1e8}:x,bars=(k.data||[]).filter(x=>{const i=slot(x.date);return i>=0&&i<SLOT}).map(yi),all=[...h.pre.map(yi),...bars],n=h.pre.length,cs=all.map(x=>x.close);
-  view={q,bars,h,ref:q.previousClose??q.referencePrice??h.yc,m5:ma(cs,5).slice(n),m10:ma(cs,10).slice(n),...(z=>({sar:z.map(x=>x.v),dir:z}))(sar(all).slice(n)),v5:ma(all.map(x=>x.volume),5).slice(n)};
-  $('.lb',dlg).hidden=false;$('.ls',dlg).hidden=true;stats();draw();
+  view={q,bars,h,lv:h.lv,ref:q.previousClose??q.referencePrice??h.yc,m5:ma(cs,5).slice(n),m10:ma(cs,10).slice(n),...(z=>({sar:z.map(x=>x.v),dir:z}))(sar(all).slice(n)),v5:ma(all.map(x=>x.volume),5).slice(n)};
+  $('.lb',dlg).hidden=false;$('.ls',dlg).hidden=true;stats();lvs(q.lastPrice??q.closePrice??(bars.length?bars[bars.length-1].close:view.ref));draw();
   msg((demo?'示範畫面：以下全部是模擬資料，不是實際行情。':'')+(trading()&&!q.isClose?`每 ${SEC} 秒更新一次，最近更新 ${hms(new Date())}`:`目前非交易時段，顯示 ${q.date.replace(/-/g,'/')} 的資料`));
   if(trading()&&!q.isClose)timer=setTimeout(()=>document.hidden?0:load(),SEC*1000);
  }catch(e){if(my!==run||!dlg.open)return;
@@ -65,8 +67,8 @@ function stats(){
  $('.lg2',dlg).innerHTML=R.map(([a,b,k])=>`<div><dt>${a}</dt><dd class="${k||''}">${b.replace(/^－ .*/,'－').replace('－%','－')}</dd></div>`).join('')}
 function draw(keep){
  if(!view)return;const box=$('.lsvg',dlg),w=Math.floor(box.clientWidth);if(!w)return;
- const{ref,bars:B,m5,m10,sar:P,dir:Z,v5}=view,sm=w<620,H=sm?220:290,VH=sm?70:90,T=26,gap=36,R=sm?46:56,pw=w-R,U=us(),N=sm?60:90,TS=Math.max(N,B.length?sl(B[B.length-1])+1:0),cw=pw/N,bw=Math.max(2,Math.floor(cw*.66)), _w=(W0=follow?TS-N:Math.min(W0,TS-N)),X=i=>(sl(B[i])-_w+.5)*cw,In=i=>sl(B[i])>=_w&&sl(B[i])<_w+N,VI=B.map((_,i)=>i).filter(In),VB=VI.map(i=>B[i]),cut=L=>VI.map(i=>L[i]);
- const v1=VB.flatMap(b=>[b.high,b.low]),h1=Math.max(...v1),l1=Math.min(...v1),rin=!v1.length||Math.max(ref-h1,l1-ref)<=(h1-l1)*.3,vs=[...(rin?[ref]:[]),...VB.flatMap(b=>[b.high,b.low]),...cut(m5),...cut(m10),...cut(P)].filter(v=>v!=null),mx=Math.max(...vs),mn=Math.min(...vs),pd=(mx-mn||mx*.01)*.06,a=mx+pd,b0=mn-pd,Y=v=>T+(a-v)/(a-b0)*H,v0=T+H+gap,vm=Math.max(ix()||U?.01:1,...VB.map(b=>b.volume))*1.06,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+36;
+ const{ref,bars:B,m5,m10,sar:P,dir:Z,v5}=view,sm=w<620,H=sm?220:290,VH=sm?70:90,T=view.lv&&view.lv[0]?50:26,gap=view.lv&&view.lv[1]?64:36,R=sm?46:56,pw=w-R,U=us(),N=sm?60:90,TS=Math.max(N,B.length?sl(B[B.length-1])+1:0),cw=pw/N,bw=Math.max(2,Math.floor(cw*.66)), _w=(W0=follow?TS-N:Math.min(W0,TS-N)),X=i=>(sl(B[i])-_w+.5)*cw,In=i=>sl(B[i])>=_w&&sl(B[i])<_w+N,VI=B.map((_,i)=>i).filter(In),VB=VI.map(i=>B[i]),cut=L=>VI.map(i=>L[i]);
+ const v1=VB.flatMap(b=>[b.high,b.low]),h1=Math.max(...v1),l1=Math.min(...v1),rin=!v1.length||Math.max(ref-h1,l1-ref)<=(h1-l1)*.3,LV=(view.lv||[]).map((v,i)=>v&&{...v,i,on:v1.length&&Math.max(v.v-h1,l1-v.v)<=(h1-l1)*.6}).filter(Boolean),vs=[...(rin?[ref]:[]),...LV.filter(v=>v.on).map(v=>v.v),...VB.flatMap(b=>[b.high,b.low]),...cut(m5),...cut(m10),...cut(P)].filter(v=>v!=null),mx=Math.max(...vs),mn=Math.min(...vs),pd=(mx-mn||mx*.01)*.06,a=mx+pd,b0=mn-pd,Y=v=>T+(a-v)/(a-b0)*H,v0=T+H+gap,vm=Math.max(ix()||U?.01:1,...VB.map(b=>b.volume))*1.06,VY=v=>v0+VH-v/vm*VH,tot=v0+VH+36;
  const step=(r,n)=>{const p=10**Math.floor(Math.log10(r/n));return[1,2,2.5,5,10].map(k=>k*p).find(s=>r/s<=n)};let o='';
  const st=step(a-b0,5);for(let v=Math.ceil(b0/st)*st;v<a;v+=st)o+=`<line class="g" x1="0" x2="${pw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pw+5}" y="${Y(v)+4}">${ix()?nf(v,0):px(v)}</text>`;
  const sv=step(vm,2);for(let v=sv;v<vm*.95;v+=sv)o+=`<line class="g" x1="0" x2="${pw}" y1="${VY(v)}" y2="${VY(v)}"/><text x="${pw+5}" y="${VY(v)+4}">${nf(v,sv<1?1:0)}</text>`;
@@ -75,6 +77,8 @@ function draw(keep){
  VI.forEach(i=>{const b=B[i],c=b.close>=b.open?'u':'d',x=X(i);o+=`<line class="${c}" x1="${x}" x2="${x}" y1="${Y(b.high)}" y2="${Y(b.low)}"/><rect class="${c}" x="${x-bw/2}" y="${Y(Math.max(b.open,b.close))}" width="${bw}" height="${Math.max(1,Math.abs(Y(b.open)-Y(b.close)))}"/><rect class="${c} vo${b.part?' pa':''}" x="${x-bw/2}" y="${VY(b.volume)}" width="${bw}" height="${v0+VH-VY(b.volume)}"/>`;if(P[i]!=null)o+=`<circle class="sr" cx="${x}" cy="${Y(P[i])}" r="${sm?1.4:1.9}"/>`});
  Z.forEach((z,i)=>{if(!z.fl||!In(i))return;const x=X(i),y=v0+VH+4,s=sm?4:5;o+=`<path class="${z.up?'fu':'fd'}" d="${z.up?`M${x} ${y}l${s} ${s*1.7}h${-2*s}z`:`M${x-s} ${y}h${2*s}l${-s} ${s*1.7}z`}"><title>${B[i].date.slice(11,16)} SAR ${z.up?'翻多':'翻空'}</title></path>`});
  const line=(L,y,c)=>`<polyline class="${c}" points="${L.map((v,i)=>v==null||!In(i)?'':X(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
+ const mid=k=>VI.length&&X(VI.reduce((m,j)=>(k?B[j].low<B[m].low:B[j].high>B[m].high)?j:m,VI[0]))<pw/2; // 標籤放在離最高／最低點較遠的一側
+ LV.forEach(v=>{const n=v.i?'支撐':'壓力',up=v.v>h1,y=v.on?Y(v.v):up?T-14:T+H+14,e=v.on&&mid(v.i);o+=`<line class="lv" x1="0" x2="${pw}" y1="${y}" y2="${y}"${v.on?'':' opacity=".45"'}/><text class="tg" x="${e?pw-2:2}" y="${v.on||up?y-7:y+16}" text-anchor="${e?'end':'start'}">${n} ${px(v.v)}${v.on?'':up?' ↑（在畫面上方）':' ↓（在畫面下方）'}</text>`});
  o+=line(m10,Y,'l10')+line(m5,Y,'l5')+line(v5,VY,'l5');
  if(VI.length){let hi=VI[0],lo=hi;VI.forEach(i=>{const b=B[i];if(b.high>B[hi].high)hi=i;if(b.low<B[lo].low)lo=i});const dh=Math.max(...B.map(b=>b.high)),dl=Math.min(...B.map(b=>b.low));const tag=(i,v,t,up)=>{const x=X(i),y=Y(v);return`<circle class="pt" cx="${x}" cy="${y}" r="3"/><text class="tg" x="${x}" y="${up?y-9:y+18}" text-anchor="${x<85?'start':x>pw-85?'end':'middle'}">${t} ${px(v)}（${B[i].date.slice(11,16)}）</text>`};o+=tag(hi,B[hi].high,B[hi].high<dh?'本頁最高':'最高',1)+tag(lo,B[lo].low,B[lo].low>dl?'本頁最低':'最低',0)}
  o+=`<g class="cr" visibility="hidden"><line class="cx" y1="${T}" y2="${v0+VH}"/><line class="cx" x1="0" x2="${pw}"/></g><text class="ti" x="0" y="${v0-10}">${ix()?'成交金額（億元）':U?'成交量（萬股）':'成交量（張）'}<tspan class="t5" dx="6">━ MA5</tspan><tspan class="rv"></tspan></text>`;
@@ -83,13 +87,14 @@ function draw(keep){
  const z=$('.lz',dlg);z.hidden=!sc;if(sc&&VI.length){$('span',z).textContent=`顯示 ${t(VI[0])}～${t(VI[VI.length-1])}，左右滑動看其他時段`;$('button',z).style.visibility=follow?'hidden':'visible'}}
 sq.addEventListener('scroll',()=>{if(!view||!geo||!sq.classList.contains('on'))return;const n=Math.round(sq.scrollLeft/geo.cw);follow=sq.scrollLeft>=sq.scrollWidth-sq.clientWidth-Math.max(2,geo.cw/2);if(n!==W0||follow!==($('.lz button',dlg).style.visibility==='hidden')){W0=n;draw(1)}});
 $('.lz button',dlg).onclick=()=>{follow=true;draw()};
+function lvs(p){const el=$('.lvt',dlg),L=view.lv;el.innerHTML=!L?'日 K 資料不足，無法計算壓力與支撐':L.map((v,i)=>{const n=i?'支撐':'壓力';if(!v)return`<span>${n} <b>近 120 日無符合的價位</b></span>`;const x=i?p<v.v:p>v.v;return`<span>${n} <b>${px(v.v)}</b>（${+v.d.slice(5,7)}/${+v.d.slice(8)} ${i?'低':'高'}點，${x?(i?'已跌破 ':'已站上 '):'距現價 '}${sg(v.v-p)}${nf((v.v/p-1)*100,2)}%）</span>`}).join('')}
 function info(i){
  const{bars:B,m5,m10,sar:P,dir:Z,v5}=view,b=B[i],el=$('.lr',dlg);
  if(!b){el.textContent='尚無成交';return}
  el.innerHTML=`<span class="kt">3 分 K <i class="m5">━ MA5</i> <i class="m10">━ MA10</i> <i class="ms">● SAR</i></span><b>${b.date.slice(11,16)}</b><span>開 ${px(b.open)}</span><span>高 ${px(b.high)}</span><span>低 ${px(b.low)}</span><span>收 <b class="${cl(b.close-b.open)}">${px(b.close)}</b></span><span class="m5">MA5 ${nf(m5[i],2)}</span><span class="m10">MA10 ${nf(m10[i],2)}</span><span class="ms">SAR ${nf(P[i],2)}${Z[i].fl?`<b class="${Z[i].up?'pu':'pd'}"> ${Z[i].up?'▲ 翻多':'▼ 翻空'}</b>`:''}</span>`;
  $('.rv',dlg).innerHTML=`<tspan class="tw" dx="14">${nf(b.volume,ix()||us()?1:0)}${b.part?'（僅 IEX）':''}</tspan><tspan class="t5" dx="10">MA5 ${nf(v5[i],ix()||us()?1:0)}</tspan>`}
 function setup(t){clearTimeout(timer);run++;const U=us();$('.s1',dlg).hidden=U;$('.s2',dlg).hidden=!U;$('.lb',dlg).hidden=true;$('.ls',dlg).hidden=false;$('.lp',dlg).textContent='';msg(t||'',!!t);dlg.querySelectorAll('.ls input').forEach(x=>x.value='');$(U?'#ak':'#fk',dlg).focus()}
-function open(c){code=c;view=null;follow=true;W0=0;sq.classList.remove('on');$('.lz',dlg).hidden=true;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':us()?`https://tw.stock.yahoo.com/quote/${c}`:`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix()||us();$('.n3',dlg).hidden=!us();$('.sc',dlg).textContent=us()?'Alpaca（IEX 即時＋全市場延遲 15 分鐘）':'富果 Fugle';$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lsvg',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.io',dlg).hidden=true;$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
+function open(c){code=c;view=null;follow=true;W0=0;sq.classList.remove('on');$('.lz',dlg).hidden=true;const s=S[c];$('.lt',dlg).textContent=ix()?s.name:`${c} ${s.name}`;$('.ly',dlg).href=ix()?'https://tw.stock.yahoo.com/quote/%5ETWII':us()?`https://tw.stock.yahoo.com/quote/${c}`:`https://tw.stock.yahoo.com/quote/${c}.TW`;$('.ly',dlg).textContent=ix()?'到 Yahoo 股市看加權指數':'到 Yahoo 股市看這檔';$('.n1',dlg).hidden=ix()||us();$('.n3',dlg).hidden=!us();$('.sc',dlg).textContent=us()?'Alpaca（IEX 即時＋全市場延遲 15 分鐘）':'富果 Fugle';$('.n2',dlg).hidden=!ix();$('.lp',dlg).textContent='';$('.lsvg',dlg).innerHTML='';$('.lr',dlg).textContent='';$('.lvt',dlg).textContent='';$('.io',dlg).hidden=true;$('.lg2',dlg).innerHTML='';if(!dlg.open)dlg.showModal();demo||store.get()?(($('.ls',dlg).hidden=true),($('.lb',dlg).hidden=false),load(1)):setup()}
 document.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>open(b.dataset.code));
 $('.lx',dlg).onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{clearTimeout(timer);run++});
 dlg.querySelectorAll('.ls form').forEach(f=>f.onsubmit=e=>{e.preventDefault();let v=$('#fk',dlg).value.trim();if(us()){const id=$('#ak',dlg).value.trim(),sec=$('#as',dlg).value.trim();if(/^AK/i.test(id))return msg('這看起來是真實交易帳戶的金鑰，為了安全請改用 Paper（模擬）帳戶的金鑰',1);v=id&&sec?{id,sec}:''}if(!v)return msg('請先貼上金鑰',1);store.set(v);$('.ls',dlg).hidden=true;$('.lb',dlg).hidden=false;load(1)});
@@ -121,7 +126,7 @@ async function loadU(first){
  try{
   const now=nowU(),T=pt(nyF,now).d,cut=+now-16*MN,live=liveU(),key='U'+c+T+(live?'L':Math.floor(+now/6e5));
   let H=cache[key];
-  if(!H){const g=async f=>{const e=iso(f==='sip'?cut:now),st=shift(T,-16);const[m,d]=await Promise.all([barsU(c,'3Min',f,st,e),barsU(c,'1Day',f,st,e)]);return{f,D:days(m),C:Object.fromEntries(d.map(x=>[pt(nyF,new Date(x.t)).d,x.c]))}};
+  if(!H){const g=async f=>{const e=iso(f==='sip'?cut:now),st=shift(T,-16);const[m,d]=await Promise.all([barsU(c,'3Min',f,st,e),barsU(c,'1Day',f,shift(T,-200),e)]);return{f,D:days(m),day:d.map(x=>({date:pt(nyF,new Date(x.t)).d,high:x.h,low:x.l})),C:Object.fromEntries(d.map(x=>[pt(nyF,new Date(x.t)).d,x.c]))}};
    try{H=await g('sip')}catch(e){if(e.status!==403)throw e;H=await g('iex')}cache[key]=H}
   const D={...H.D};let tr=null;
   if(live){const sip=H.f==='sip',[a,b,l]=await Promise.all([sip&&pt(nyF,new Date(cut)).n>=573?barsU(c,'3Min','sip',T,iso(cut)):[],barsU(c,'3Min','iex',T,iso(now)),apiU(`trades/latest?symbols=${c}&feed=iex`)]);
@@ -132,10 +137,10 @@ async function loadU(first){
   const g=D[d],B=g.b,P=ks.map(k=>D[k]),L=P[P.length-1],vol=x=>x.b.reduce((s,y)=>s+y.volume,0)+x.auc,pre=L?L.b:[],all=[...pre,...B],n=pre.length,cs=all.map(x=>x.close),on=live&&d===T,W=B.filter(x=>!x.part),five=ks.slice(-5);
   let lt=null;if(on&&tr){const e=pt(nyF,new Date(tr.t));if(e.d===T&&e.n>=570&&e.n<570+NS(T)*3)lt=tr}
   const last=B[B.length-1],end=pt(nyF,now).n>=570+NS(T)*3,p=on&&!end?(lt?lt.p:last.close):((d!==T||!live)&&H.C[d]||last.close),sv=W.reduce((s,x)=>s+x.volume,0);
-  view={us:1,d,bars:B,lt,p,ref:(ks.length&&H.C[ks[ks.length-1]])||(L?L.b[L.b.length-1].close:B[0].open),tv:W.length?sv+g.auc:null,el:on&&!end?W.length&&(W[W.length-1].s+1)*3:NS(d)*3,yv:L?vol(L):null,am:five.length===5?five.reduce((s,k)=>s+vol(D[k]),0)/five.reduce((s,k)=>s+NS(k)*3,0):null,
+  view={us:1,lv:levels(H.day.filter(x=>x.date<d)),d,bars:B,lt,p,ref:(ks.length&&H.C[ks[ks.length-1]])||(L?L.b[L.b.length-1].close:B[0].open),tv:W.length?sv+g.auc:null,el:on&&!end?W.length&&(W[W.length-1].s+1)*3:NS(d)*3,yv:L?vol(L):null,am:five.length===5?five.reduce((s,k)=>s+vol(D[k]),0)/five.reduce((s,k)=>s+NS(k)*3,0):null,
    avg:sv?W.reduce((s,x)=>s+x.vw*x.volume,0)/sv:null,cnt:W.reduce((s,x)=>s+x.n,0),iex:H.f==='iex',at:lt?new Date(lt.t):new Date(last.t+3*MN),
    m5:ma(cs,5).slice(n),m10:ma(cs,10).slice(n),...(z=>({sar:z.map(x=>x.v),dir:z}))(sar(all).slice(n)),v5:ma(all.map(x=>x.volume),5).slice(n).map((v,i)=>B[i].part?null:v)};
-  $('.lb',dlg).hidden=false;$('.ls',dlg).hidden=true;statsU();draw();
+  $('.lb',dlg).hidden=false;$('.ls',dlg).hidden=true;statsU();lvs(p);draw();
   msg((demo?'示範畫面：以下全部是模擬資料，不是實際行情。':'')+(on?`每 ${SEC} 秒更新一次，最近更新 ${hms(new Date())}`:`目前非交易時段，顯示美東 ${d.replace(/-/g,'/')} 的資料`)+(view.iex?'。您的金鑰只能讀 IEX，成交量只是全市場的一小部分':''));
   if(live)timer=setTimeout(()=>document.hidden?0:loadU(),SEC*1000);
  }catch(e){if(my!==run||!dlg.open)return;
@@ -153,14 +158,15 @@ function simU(p){
  const e0=Date.parse(q.get('end')),iex=q.get('feed')==='iex',D=[];let z=[...c].reduce((s,x)=>s*31+x.charCodeAt(0),7)%2147483647;const rnd=()=>(z=z*48271%2147483647)/2147483647;
  let d=shift(T,-13),v=base*.985;for(;d<=T;d=shift(d,1))if(dow(d)%6)D.push(d);
  const out=[],dy=[];D.forEach(x=>{const n=NS(x),o0=Date.parse(x+'T14:30:00Z');let V=0;if(x===T)v=base*1.004;for(let s=0;s<n;s++){const o=v;v*=1+(rnd()-.495)*.0032;const h=Math.max(o,v)*(1+rnd()*.0007),l=Math.min(o,v)*(1-rnd()*.0007),k=Math.round((3e4+rnd()*9e4)*(s<8||s>n-8?2.6:1)*(c==='NVDA'?9:1)),t=o0+s*18e4;V+=k;if(t<=e0)out.push({t:iso(t),o:+o.toFixed(2),h:+h.toFixed(2),l:+l.toFixed(2),c:+v.toFixed(2),v:iex?Math.round(k*.03):k,n:Math.round(k/90),vw:+((h+l+v)/3).toFixed(2)})}
-  if(D.indexOf(x)===D.length-2)v=base;dy.push({t:x+'T05:00:00Z',c:+v.toFixed(2),v:V})});
+  if(D.indexOf(x)===D.length-2)v=base;dy.push({t:x+'T05:00:00Z',c:+v.toFixed(2),h:+(v*1.012).toFixed(2),l:+(v*.988).toFixed(2),v:V})});
+ const od=[];for(let i=190,e=shift(T,-14);i>=0;i--){const x=shift(e,-i),m=base*(.99+.05*Math.sin(i/9));if(dow(x)%6)od.push({t:x+'T05:00:00Z',c:m,h:+(m*1.01).toFixed(2),l:+(m*.99).toFixed(2),v:1e7})}dy.unshift(...od);
  return{bars:{[c]:q.get('timeframe')==='1Day'?dy.filter(x=>x.t.slice(0,10)<T):out.filter(x=>x.t>=q.get('start'))}}}
 // 以下只供預覽示範：產生與富果回傳格式相同的模擬資料
 function sim(p){
  const c=code,base=S[c].close,D=today(),Y=shift(D,-1);let z=+c.replace(/\D/g,'')*7919%2147483647;const rnd=()=>(z=z*48271%2147483647)/2147483647,I=c===IX,tk=v=>{if(I)return+v.toFixed(2);const t=v>=1000?5:v>=500?1:v>=100?.5:v>=50?.1:.05;return+(Math.round(v/t)*t).toFixed(2)};
  const day=(d,s,n)=>{let v=s;const r=[];for(let i=0;i<n;i++){const o=tk(v);v*=1+(rnd()-.49)*(I?.0025:.006);const k=tk(v),h=tk(Math.max(o,k)*(1+rnd()*(I?.0007:.002))),l=tk(Math.min(o,k)*(1-rnd()*(I?.0007:.002))),m=540+i*3;r.push({date:`${d}T${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}:00.000+08:00`,open:o,high:h,low:l,close:k,volume:Math.round((60+rnd()*300)*(i<6?3:1))*(I?25e6:1)})}return r};
  const pre=day(Y,base*.99,90),bars=day(D,base*1.003,91);
- if(p.includes('timeframe=D'))return{data:[6,5,4,3,2,1].map(n=>({date:shift(D,-n),volume:(14000+n*900)*1000,turnover:(6200+n*300)*1e8}))};
+ if(p.includes('timeframe=D'))return{data:Array.from({length:130},(_,i)=>130-i).map(n=>{const m=base*(.99+(I?.022:.045)*Math.sin(n/7));return{date:shift(D,-n),high:tk(m*1.006),low:tk(m*.994),close:n===1?base:tk(m),volume:(14000+n%6*900)*1000,turnover:(6200+n%6*300)*1e8}})};
  if(p.startsWith('historical'))return{data:pre};if(p.includes('candles'))return{data:bars};
  const l=bars[90],hi=Math.max(...bars.map(b=>b.high)),lo=Math.min(...bars.map(b=>b.low)),tv=bars.reduce((s,b)=>s+b.volume,0);
  return{date:D,previousClose:base,openPrice:bars[0].open,highPrice:hi,lowPrice:lo,lastPrice:l.close,change:l.close-base,changePercent:(l.close-base)/base*100,amplitude:(hi-lo)/base*100,total:I?{tradeValue:tv,bidVolume:9876543,askVolume:10234567}:{tradeVolume:tv,tradeVolumeAtBid:Math.round(tv*.47),tradeVolumeAtAsk:Math.round(tv*.51)},closeTime:Date.parse(D+'T13:30:00+08:00')*1000,...(I?{}:{lastTrade:{price:l.close,size:12,time:Date.parse(D+'T13:30:00+08:00')*1000}})}}
