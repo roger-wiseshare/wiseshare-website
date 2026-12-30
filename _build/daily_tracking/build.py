@@ -74,7 +74,7 @@ need(all(O.get(k) for k in('lead','risk')) and all(1<=len(O.get(k,[]))<=4 for k 
 need(all(f'{v[1]:,.0f}' in ot for v in LV if v),'outlook 未提到目前的壓力或支撐價位（四捨五入到整數）')
 UL=('TSM','GOOG','NVDA')
 TX='<dt><button type="button" class="ix" data-code="IX0001" title="看加權指數即時 3 分 K">加權指數<i>即時 ›</i></button></dt>'
-LN='黃色虛線是日 K 的壓力與支撐：取近 120 個交易日（到前一交易日為止）最近一個「前後各 3 日內最高（或最低），且之後未再超過（或跌破）」的價位，未還原除權息；離目前畫面太遠時改以較淡的虛線標在圖的上方或下方，僅供參考。'
+LN='黃色虛線是日 K 的壓力與支撐：取近 120 個交易日（到前一交易日為止）最近一個「前後各 3 日內最高（或最低），且之後未再超過（或跌破）」的價位，未還原除權息；離目前畫面太遠時改以較淡的虛線標在圖的上方或下方，僅供參考。橘色虛線是現價，旁邊的百分比是現價在支撐與壓力之間的位置，算法為（現價－支撐）÷（壓力－支撐）：0% 在支撐、100% 在壓力，超過 100% 是已站上壓力，負值是已跌破支撐。右側直立長條以現價線為界，上紅下綠；壓力或支撐不在畫面內時，長條長度不按比例，請以百分比為準。'
 LS=json.dumps({'IX0001':{'name':'加權指數','close':K[-1][4],'eps':None}}|{x['code']:{'name':x['name'],'close':float(x['close'].replace(',','')),'eps':EP['eps'].get(x['code'])} for x in D['tw']}|{x['code']:{'name':x['name'],'close':float(x['close'].replace(',','')),'eps':EP['us']['eps'].get(x['code']),'us':1} for x in D['us'] if x['code'] in UL},ensure_ascii=False) if not err else ''
 def outlook():
   ul=lambda t,k:f'<div><h4>{t}</h4><ul>'+''.join('<li>'+(f'<b>{html.escape(a)}</b>：{f(b)}' if b else f(a))+'</li>' for a,_,b in (x.partition('：') for x in O[k]))+'</ul></div>'
@@ -130,7 +130,7 @@ page=f'''<!DOCTYPE html>
 <section id="brief"><h2>四、五大領域精簡摘要（{D['next_session'].replace('-','/')} 開盤前參考）</h2><ul>{''.join(f'<li><strong>{html.escape(b["t"])}</strong><span class="x">{f(b["text"])}</span></li>' for b in D['brief'])}</ul></section>
 <section id="open"><h2>五、資料備註</h2><ul>{''.join('<li>'+f(n)+'</li>' for n in D['notes'])}</ul></section>
 <section id="src"><h2>資料來源</h2><ul class="src">{''.join(f'<li><a href="{html.escape(s["u"])}">{html.escape(s["t"])}</a></li>' for s in D['sources'])}</ul></section></main>
-<footer><p>作者：Roger Wang｜版本 v2.3（2026/12/30）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
+<footer><p>作者：Roger Wang｜版本 v2.4（2026/12/30）</p><p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p></footer>
 <script>{(here/'kline.js').read_text(encoding='utf-8').strip().replace('/*DATA*/[]',json.dumps(K[-130:],separators=(',',':'))).replace('/*LV*/[]',json.dumps(LV))}</script>
 <dialog id="live" aria-labelledby="live-t"><div class="lw"><div class="lh"><h3 id="live-t" class="lt"></h3><p class="lp" aria-live="polite"></p><button type="button" class="lx" aria-label="關閉">✕</button></div>
 <p class="lm" role="status"></p>
