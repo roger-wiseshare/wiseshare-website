@@ -72,7 +72,7 @@ def fubon():
     M={'date':iso[-1]}
     for side,p in (('買','F'),('賣','FA')):
         for n in (1,3,5):
-            h=curl(f'https://fubon-ebrokerdj.fbs.com.tw/z/zg/zg_{p}_0_{n}.djhtm','big5',1)
+            h=curl(f'https://fubon-ebrokerdj.fbs.com.tw/z/zg/zg_{p}_0_{n}.djhtm','big5',1).replace('&nbsp;',' ')
             if f'{D[-1]:%m/%d}' not in h: raise RuntimeError('富邦資料日期不符')
             L=[]
             for tr in re.findall(r'<tr[^>]*>(.*?)</tr>',h,re.S|re.I):
