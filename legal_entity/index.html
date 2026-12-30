@@ -42,7 +42,7 @@ footer{padding-top:18px;padding-bottom:28px}footer a{color:#8ab8f0}
 <footer>
 <p>交易佔比＝買賣超 ÷ 同期總成交量。流通佔比＝買賣超 ÷ 總發行量，含大股東長期持有的部分。</p>
 <p>3 日為 12/24、12/28、12/29；5 日為 12/22、12/23、12/24、12/28、12/29。發行股數採 12/29 資料。名單依張數取前 30 名，上櫃個股未納入。主力來源只公布前 50 名（含 ETF），扣除 ETF 後個股可能不足 30 檔。主力為券商依分點進出統計，各平台算法可能不同。</p>
-<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://fubon-ebrokerdj.fbs.com.tw/Z/ZG/ZGK_D.djhtm">富邦證券</a>（主力買賣超）、<a href="https://www.cna.com.tw/news/afe/202612160315.aspx">中央社（00919 換股）</a>、<a href="https://udn.com/news/story/123006/9952418">聯合新聞網（0056 換股）</a>。</p>
+<p>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html">臺灣證券交易所</a>（成交量、發行股數）、<a href="https://stockchannelnew.sinotrade.com.tw/Z/ZG/ZG_F.djhtm">永豐金證券</a>（主力買賣超）、<a href="https://www.cna.com.tw/news/afe/202612160315.aspx">中央社（00919 換股）</a>、<a href="https://udn.com/news/story/123006/9952418">聯合新聞網（0056 換股）</a>。</p>
 <p>以上為市場資料整理，不構成投資建議，投資決策請自行判斷並承擔風險。</p>
 <p>作者：Roger Wang｜版本 v1.1（2026/12/29 資料）</p></footer>
 <script>
@@ -87,7 +87,7 @@ o.innerHTML=['買','賣'].map((d,j)=>{const c=com(W,d);return'<section>'+hd(d,`$
 if(location.hash==='#strength')st.who='強弱';
 draw();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));
-const V='2026-12-29-c5191919f0';let last=0;
+const V='2026-12-29-87cf369cd9';let last=0;
 const chk=async()=>{if(document.hidden||Date.now()-last<5000)return;last=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==V&&sessionStorage.getItem('le_v')!==v){sessionStorage.setItem('le_v',v);location.reload()}}catch(e){}};
 addEventListener('load',chk);document.addEventListener('visibilitychange',chk);
 </script></body></html>
