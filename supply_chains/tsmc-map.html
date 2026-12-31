@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>台積電供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 270px; width: 270px; height: 96px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: 180px minmax(220px, 1fr) auto; gap: 14px; align-items: end; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 2px 14px; }
+.layer-label { grid-column: 1 / -1; margin: 4px 0 -5px; padding: 8px 12px; border-left: 4px solid var(--accent); color: var(--text); background: var(--surface-alt); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.layer-note { grid-column: 1 / -1; margin: -7px 0 0; color: var(--muted); font-size: 13px; }
+.segment { position: relative; min-width: 0; padding: 14px 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-location { display: inline-block; margin: 0 0 7px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
+.segment-desc { min-height: 56px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 5px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-width: 0; min-height: 50px; padding: 6px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.segment[data-segment="tsmc"] { grid-column: 1 / -1; padding: 16px 18px; border: 2px solid var(--accent); background: var(--surface-alt); }
+.segment[data-segment="tsmc"] .segment-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; }
+.segment[data-segment="tsmc"] .segment-top { grid-column: 1; grid-row: 1 / span 2; display: grid; justify-items: center; gap: 5px; }
+.segment[data-segment="tsmc"] .segment-number { width: 38px; height: 38px; font-size: 15px; }
+.segment[data-segment="tsmc"] h3 { grid-column: 2; margin: 0; font-size: 22px; }
+.segment[data-segment="tsmc"] .segment-desc { grid-column: 2; min-height: 0; margin: 0; font-size: 14px; }
+.segment[data-segment="tsmc"] .company-list { margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
+.segment[data-segment="tsmc"] .company-button { min-height: 60px; padding: 10px 14px; }
+.segment[data-segment="tsmc"] .company-name { font-size: 18px; }
+.segment[data-segment="tsmc"] .segment-location { display: none; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .segment-desc { min-height: 0; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="tsmc"] { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 12px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 96px; width: 96px; height: 40px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :first-child { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .layer-label, .layer-note { grid-column: 1 / -1; }
+  .segment { padding: 14px 10px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 13px; }
+  .company-button { min-width: 0; }
+  .segment[data-segment="tsmc"] { grid-column: 1 / -1; padding: 14px 12px; }
+  .segment[data-segment="tsmc"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="tsmc"] .company-name { font-size: 16px; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+#map .segment::after { display: none; }
+.summary ul { column-gap: 34px; }
+.layer-label { margin-bottom: -4px; }
+.layer-note { margin-top: 0; }
+.segment[data-segment="tsmc"] .company-button { background: var(--surface); border-color: var(--line); }
+.segment[data-segment="tsmc"] .company-button:hover { border-color: var(--accent); }
+@media (min-width: 601px) {
+  .segment[data-segment="tsmc"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); align-items: center; gap: 18px; }
+  .segment[data-segment="tsmc"] .company-list { margin-top: 0; }
+}
+@media (min-width: 1101px) {
+  .map { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+  .segment { grid-column: span 3; }
+  .segment[data-segment="pack"], .segment[data-segment="test"], .segment[data-segment="cust"] { grid-column: span 5; }
+  .segment[data-segment="pack"] .segment-desc, .segment[data-segment="test"] .segment-desc, .segment[data-segment="cust"] .segment-desc { min-height: 0; }
+  .segment[data-segment="pack"] .company-list, .segment[data-segment="test"] .company-list, .segment[data-segment="cust"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+}
+@media (min-width: 601px) and (max-width: 1100px) {
+  .map { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .segment { grid-column: span 2; }
+  .segment[data-segment="chem"], .segment[data-segment="build"] { grid-column: span 3; }
+  .segment[data-segment="chem"] .company-list, .segment[data-segment="build"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 601px) and (max-width: 860px) {
+  .segment, .segment[data-segment="chem"], .segment[data-segment="build"] { grid-column: 1 / -1; }
+  .segment .company-list, .segment[data-segment="chem"] .company-list, .segment[data-segment="build"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="tsmc"] .company-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .map { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" id="hero-art" viewBox="0 0 270 96" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">晶圓製造供應鏈線條示意圖</title>
+      <desc id="art-desc">中央是帶有晶粒格線的圓形晶圓，左側有廠房、製造機台與化學品瓶，右側是封裝晶片；線條連接各個環節。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 72h48m-42 0V48h35v24M16 48V38h20v10m-17-4v-6m8 6v-6m8 6v-6"/>
+        <path d="M12 72v-9h9v9m8 0V58h12v14"/>
+        <path d="M57 51h28m-7-6 7 6-7 6" stroke-width="2.2"/>
+        <rect x="60" y="20" width="22" height="27" rx="3"/>
+        <path d="M65 25h12v11H65zM68 41h6"/>
+        <path d="M88 47h20m-6-6 6 6-6 6" stroke-width="2.2"/>
+        <path d="M100 69h17m-6-5 6 5-6 5" stroke-width="2.2"/>
+        <circle cx="145" cy="48" r="37"/>
+        <path d="M121 20v56M133 13v70M145 11v74M157 13v70M169 20v56M117 24h56M110 36h70M108 48h74M110 60h70M117 72h56" stroke-width="1.2"/>
+        <path d="M182 48h22m-6-6 6 6-6 6" stroke-width="2.2"/>
+        <path d="M207 28h48v40h-48zM214 35h34v26h-34z"/>
+        <path d="M220 41h22v14h-22zM225 46h12m-6-5v14"/>
+        <path d="M213 72h36m-28 5h20"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>同層環節彼此並列，並非單一直線；客戶是下單的人，不是供應商。圖示不代表供應商直接供貨給客戶。選取公司查看查核資料。</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"tsmc","title":"台積電供應鏈地圖","intro":"以台積電為中心：誰供應設備、材料和廠房，誰幫忙封裝測試，又有哪些公司把晶片交給它生產。","asOf":"2026-12-31","summary":["擴產仍在加速：2026 年資本支出估 600 億到 640 億美元，公司說未來三年會明顯高於過去三年。","2026 年有 35 家公司獲優良供應商獎，其中 13 家是台廠；從設備、材料到蓋廠房都有。","客戶很集中：前十大客戶占 2025 年營收 78%，最大一家占 19%。"],"status":[{"stage":"已出貨","text":"2 奈米已量產，占第三季晶圓營收 8%；3 奈米占 33%。","sources":["tsm"]},{"stage":"已宣布","text":"將在德州興建 2 奈米晶圓廠，投資估約 226 億美元。","sources":["tx"]},{"stage":"已宣布","text":"2026 年資本支出維持 600 億到 640 億美元。","sources":["call","call2"]},{"stage":"市場預期","text":"先進封裝仍供不應求，2 奈米產能明年估再增加逾一倍。","sources":["call","rich"]}],"risks":[{"text":"客戶集中：前十大客戶占營收 78%，大客戶若放慢 AI 投資，整條供應鏈都會受影響。","sources":["tsmk"]},{"text":"海外廠成本較高：公司預期對毛利率的稀釋會擴大到 3 到 4 個百分點。","sources":["rich"]},{"text":"得獎不等於大訂單：獎項是台積電對當年表現的肯定，沒有公布採購金額，也不保證明年續單。","sources":["aw26","aw25"]},{"text":"設備與零件供應吃緊：公司法說會被問到設備供應問題，交貨延後會拖慢擴產。","sources":["call2"]}],"segments":[{"id":"design","name":"設計工具與矽智財","desc":"幫晶片公司把設計圖做成能交給台積電生產的樣子。"},{"id":"equip","name":"晶圓製造設備","desc":"曝光、鍍膜、蝕刻、清洗與檢查用的機器。"},{"id":"parts","name":"零組件、載具與耗材","desc":"光罩盒、研磨耗材、再生晶圓等持續要補充的東西。"},{"id":"chem","name":"矽晶圓、化學品與材料","desc":"做晶片的底材，以及光阻、氣體、溶劑。"},{"id":"build","name":"建廠、無塵室與廠區服務","desc":"蓋廠房、裝管線、自動搬運與資訊服務。"},{"id":"tsmc","name":"台積電","desc":"晶圓代工與先進封裝，這張地圖的中心。"},{"id":"pack","name":"先進封裝設備與材料","desc":"把多顆晶片裝在一起所需的機器和材料。"},{"id":"test","name":"封裝測試與測試零件","desc":"協力封裝、檢查晶片好壞的公司與工具。"},{"id":"cust","name":"主要客戶","desc":"設計晶片、交給台積電生產的公司。"}],"evidence":{"A":{"label":"官方文件","desc":"台積電得獎名單、台積電年報，或公司自己的公告與年報寫明與台積電的關係。不代表訂單金額。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體或法人指出與台積電有關，但沒有台積電或公司的正式文件點名。"},"C":{"label":"間接或未證實","desc":"透過其他公司間接供應，或找不到直接供應台積電的證據。"}},"companies":[{"name":"台積電","ticker":"2330","market":"台股","segments":["tsmc"],"evidence":"A","checked":true,"disputed":"","relation":"全球最大晶圓代工廠，這張地圖的中心。第三季營收 1 兆 4,942 億元，每股賺 29.43 元，毛利率 66.4%；2 奈米占晶圓營收 8%，3 奈米占 33%。前三季營收 38,987.3 億元、每股賺 78.75 元。","note":"前十大客戶占 2025 年營收 78%，最大客戶占 19%。海外廠與 2 奈米初期成本會壓低毛利率。","sources":["tsm","tsmk","mops"]},{"name":"新思科技 Synopsys","ticker":"SNPS","market":"美股","segments":["design"],"evidence":"A","checked":true,"disputed":"","relation":"供應晶片設計軟體與現成電路設計，2026 年獲台積電五項開放創新平台夥伴獎。8 到 10 月營收 26.12 億美元。","note":"台積電是合作夥伴，付錢的主要是晶片設計公司；買下 Ansys 也墊高了成長率。","sources":["oips","snps"]},{"name":"益華電腦 Cadence","ticker":"CDNS","market":"美股","segments":["design"],"evidence":"A","checked":true,"disputed":"","relation":"供應晶片設計軟體，2026 年獲台積電五項開放創新平台夥伴獎。第三季營收 16.33 億美元。","note":"同樣是合作夥伴，不是賣設備或材料給台積電；中國占第三季營收 16%。","sources":["oipc","cdns"]},{"name":"力旺","ticker":"3529","market":"台股","segments":["design"],"evidence":"A","checked":true,"disputed":"","relation":"授權晶片內建記憶體與防偽設計，獲台積電 2026 年開放創新平台夥伴獎，晶片在台積電量產時收權利金。第三季每股賺 8.56 元。前三季營收 34.0 億元、每股賺 24.3 元。","note":"權利金要等客戶晶片量產才會進帳，時間差可能很長。","sources":["oipe","s5","mops"]},{"name":"創意","ticker":"3443","market":"台股","segments":["design"],"evidence":"A","checked":true,"disputed":"","relation":"晶片設計服務公司，台積電持股約 34.8%。第三季營收 187.55 億元，每股賺 16.95 元。前三季營收 441.0 億元、每股賺 40.84 元。","note":"量產比重高，毛利率降到 20.6%；存貨增至 205 億元。","sources":["tsmk","s89","mops"]},{"name":"世芯-KY","ticker":"3661","market":"台股","segments":["design"],"evidence":"B","checked":true,"disputed":"","relation":"替客戶設計專用 AI 晶片，交由台積電生產。公司公告過向台積電取得設備，媒體研判是替客戶準備光罩產能。第三季每股賺 37.68 元。前三季營收 378.8 億元、每股賺 75.94 元。","note":"量產比重上升，毛利率從第一季約 50% 掉到第三季約 18%。","sources":["al","s108","mops"]},{"name":"ASML 艾司摩爾","ticker":"ASML","market":"美股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（技術與量產支援、全球化支援）。供應先進製程必備的極紫外光曝光機。第三季營收 117 億歐元。","note":"荷蘭公司，也在美國掛牌。年報沒有點名台積電占營收多少。","sources":["aw26","asml"]},{"name":"應用材料 Applied Materials","ticker":"AMAT","market":"美股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（技術與量產支援）。供應鍍膜、蝕刻等設備。截至 10 月的一季營收 104.1 億美元，年增 53%。","note":"設備需求跟著晶圓廠投資循環走，反轉時下滑也快。","sources":["aw26","amat"]},{"name":"科林研發 Lam Research","ticker":"LRCX","market":"美股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（技術與量產支援、全球化支援）。供應蝕刻與鍍膜設備，年報把台積電列為主要客戶之一。7 到 9 月營收 82.2 億美元。","note":"中國占該季營收 35%，出口管制是主要風險。","sources":["aw26","kLRCX","lrcx"]},{"name":"科磊 KLA","ticker":"KLAC","market":"美股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（技術與量產支援、綠色製造）。供應檢查晶片缺陷的設備，年報揭露台積電連續三年占營收逾一成。7 到 9 月營收 41.4 億美元。","note":"大客戶集中，台積電投資節奏會直接影響營收。","sources":["aw26","kKLAC","klac"]},{"name":"東京威力科創","ticker":"8035.T","market":"其他","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應塗佈顯影、蝕刻與清洗設備。4 到 9 月營收 1.67 兆日圓，年增 41.3%。","note":"在東京掛牌；公司沒有在此資料中單獨揭露台積電占比。","sources":["aw26","tel"]},{"name":"先藝 ASM International","ticker":"ASM.AS","market":"其他","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援、綠色製造）。供應原子級薄膜沉積設備。第三季營收 11.59 億歐元，年增 45%，創新高。","note":"在荷蘭阿姆斯特丹掛牌，和台灣的日月光、美國的 ASML 都不是同一家公司。","sources":["aw26","asmi"]},{"name":"迪恩士 SCREEN","ticker":"7735.T","market":"其他","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應晶圓清洗設備。4 到 9 月營收 3,084.5 億日圓，年增 12.5%。","note":"在東京掛牌；這半年的成長主要來自記憶體客戶，不是晶圓代工。","sources":["aw26","scr"]},{"name":"迪思科 DISCO","ticker":"6146.T","market":"其他","segments":["equip","pack"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應晶圓切割與研磨設備，先進封裝也會用到。4 到 9 月營收 2,570.6 億日圓，年增 32.1%。","note":"在東京掛牌；客戶也包括記憶體廠與封測廠。","sources":["aw26","disco"]},{"name":"雷泰光電 Lasertec","ticker":"6920.T","market":"其他","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應極紫外光光罩的檢查設備。","note":"在東京掛牌。7 到 9 月營收 403.7 億日圓，年減 25.5%；公司上調接單預估，但接單變成營收需要時間。","sources":["aw26","las"]},{"name":"昂圖 Onto Innovation","ticker":"ONTO","market":"美股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","relation":"2025 年台積電優良供應商（量產支援）。供應量測與檢查設備，年報寫明有相當營收來自台積電等晶圓代工廠。第三季營收 4.1 億美元，年增 88%。","note":"2026 年名單沒有列入，但不代表停止供貨。","sources":["aw25","kONTO","eONTO"]},{"name":"倍利科","ticker":"7822","market":"台股","segments":["equip","pack"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應用 AI 判讀的晶片檢查與量測設備。前三季營收 23.1 億元、每股賺 16.39 元。","note":"上半年 67.78% 營收來自晶圓代工客戶，相當集中；公司坦言客戶可能要求降價。","sources":["aw26","blk","mops"]},{"name":"家登","ticker":"3680","market":"台股","segments":["parts"],"evidence":"B","checked":true,"disputed":"","relation":"供應極紫外光光罩盒與晶圓傳送盒。公司說大客戶 2 奈米量產帶動出貨，市場普遍指台積電。第三季每股賺 4.45 元。前三季營收 68.9 億元、每股賺 12.54 元。","note":"公司只說「大客戶」，沒有點名；第三季獲利比上季少 19.3%。","sources":["jd1","jd3","mops"]},{"name":"中砂","ticker":"1560","market":"台股","segments":["parts"],"evidence":"B","checked":true,"disputed":"","relation":"供應研磨晶圓用的鑽石碟與再生晶圓。媒體報導受惠台積電亞利桑那廠；研究機構估它在主要大客戶 2 奈米的鑽石碟市占約八成。前三季營收 74.8 億元、每股賺 10.35 元。","note":"市占率是研究機構估計，不是公司或台積電公布的數字。","sources":["usm","kn","mops"]},{"name":"昇陽半導體","ticker":"8028","market":"台股","segments":["parts"],"evidence":"B","checked":true,"disputed":"","relation":"把用過的測試晶圓處理後再使用，法人估先進製程市占逾七成。第三季營收 15.32 億元，每股賺 1.71 元。前三季營收 42.6 億元、每股賺 5.04 元。","note":"市占為法人說法，所引資料沒有點名台積電，請把客戶關係當作市場推論。","sources":["sy3","sy1","mops"]},{"name":"英特格 Entegris","ticker":"ENTG","market":"美股","segments":["parts","chem"],"evidence":"A","checked":true,"disputed":"","relation":"供應過濾、晶圓載具與製程化學品。年報揭露台積電占 2025 年營收 16%，是最大客戶。第三季營收 10.06 億美元。","note":"前十大客戶占營收 50%，相當集中。","sources":["kENTG","eENTG"]},{"name":"京鼎","ticker":"3413","market":"台股","segments":["parts"],"evidence":"C","checked":true,"disputed":"","relation":"主要替美國設備大廠代工零組件與模組，再由設備廠賣給晶圓廠，與台積電多為間接關係。前三季營收 186.3 億元、每股賺 15.39 元。","note":"媒體稱它是台積電次世代製程夥伴，但沒有台積電官方文件可證實直接供應。","sources":["jt","mops"]},{"name":"信越化學","ticker":"4063.T","market":"其他","segments":["chem"],"evidence":"A","checked":true,"disputed":"","relation":"旗下信越半導體是2026 年台積電優良供應商（技術與量產支援）。供應矽晶圓與光阻。4 到 9 月電子材料營收 5,777 億日圓，年增 16%。","note":"得獎的是子公司信越半導體；母公司還有塑膠等其他業務。","sources":["aw26","shin"]},{"name":"勝高 SUMCO","ticker":"3436.T","market":"其他","segments":["chem"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援）。供應 12 吋矽晶圓。第三季營收 1,175 億日圓。","note":"前三季仍淨損 74 億日圓；得獎不等於公司賺錢。","sources":["aw26","sumco"]},{"name":"環球晶","ticker":"6488","market":"台股","segments":["chem"],"evidence":"C","checked":true,"disputed":"","relation":"全球主要矽晶圓廠，德州新廠已出貨。公司曾說會與台積電等在美廠商合作，但沒有公布供應合約。前三季營收 440.7 億元、每股賺 15 元。","note":"已公開的長約對象是美光，不是台積電；直接供應台積電的證據還不足。","sources":["gw","usm","mops"]},{"name":"東京應化 TOK","ticker":"4186.T","market":"其他","segments":["chem"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（技術與量產支援、全球化支援）。供應光阻。前三季營收 2,175 億日圓，年增 25.9%。","note":"在東京掛牌；客戶不只台積電。","sources":["aw26","tok"]},{"name":"崇越","ticker":"5434","market":"台股","segments":["chem","build"],"evidence":"B","checked":true,"disputed":"","relation":"代理信越的光阻與矽晶圓，也承接廠務工程。法人指出受惠台積電 5 奈米以下製程滿載。第三季每股賺 10.39 元。前三季營收 630.3 億元、每股賺 25.19 元。","note":"以代理為主，要看原廠是否續約；法人說法不是公司公告。","sources":["cy","s146","mops"]},{"name":"台特化","ticker":"4772","market":"台股","segments":["chem"],"evidence":"B","checked":true,"disputed":"","relation":"供應先進製程用的特殊氣體矽乙烷。媒體指台積電是重要客戶，2019 年曾獲台積電優良供應商。前三季營收 27.6 億元、每股賺 4.48 元。","note":"近年得獎名單沒有列入；產品集中，客戶也集中。","sources":["tt1","tt2","mops"]},{"name":"新應材","ticker":"4749","market":"台股","segments":["chem"],"evidence":"B","checked":true,"disputed":"","relation":"供應表面改質劑、洗邊劑等微影材料，已用於客戶的先進製程。法人以大客戶 2 奈米擴廠估算成長。前三季營收 38.1 億元、每股賺 12.83 元。","note":"所引報導只寫「大客戶」，沒有點名台積電；公司營收高度依賴少數客戶。","sources":["ae","aem","mops"]},{"name":"勝一","ticker":"1773","market":"台股","segments":["chem"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（綠色製造）。供應高純度溶劑，也做溶劑回收再利用。前三季營收 106.7 億元、每股賺 6.82 元。","note":"溶劑也賣給面板與其他產業，不能全算成台積電需求。","sources":["aw26","mops"]},{"name":"光洋科","ticker":"1785","market":"台股","segments":["chem"],"evidence":"B","checked":true,"disputed":"","relation":"供應鍍膜用的金屬靶材。媒體報導已供應台積電先進製程的關鍵靶材。前三季營收 456.2 億元、每股賺 6.34 元。","note":"營收含貴金屬買賣，會跟著金價起伏，營收成長不等於靶材成長。","sources":["jt","mops"]},{"name":"漢唐","ticker":"2404","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（全球化支援），是該獎項唯一台廠。承接台積電亞利桑那廠工程，第二座廠完成率逾五成。第三季每股賺 24.19 元。前三季營收 739.1 億元、每股賺 60.42 元。","note":"很依賴台積電的擴廠進度；海外人力調度是考驗。","sources":["aw26","usf","s173","mops"]},{"name":"帆宣","ticker":"6196","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2025 年台積電優良供應商（建廠安全）。承接台積電美國廠的無塵室與氣體系統工程。12 月在手訂單 1,709 億元，創新高。前三季營收 574.2 億元、每股賺 18.52 元。","note":"毛利率約 12.8%，屬於利潤較薄的工程業。","sources":["aw25","usf","s176","mops"]},{"name":"聖暉*","ticker":"5536","market":"台股","segments":["build"],"evidence":"B","checked":true,"disputed":"","relation":"承接無塵室與機電工程，子公司銳澤拿下台積電鳳凰城第二座廠的設備管線工程。9 月報導在手訂單逾 600 億元。前三季營收 392.6 億元、每股賺 36.59 元。","note":"完整的鳳凰城執照預計 2027 年第一季才到位；訂單也來自其他客戶。","sources":["usf","five","mops"]},{"name":"洋基工程","ticker":"6691","market":"台股","segments":["build"],"evidence":"B","checked":true,"disputed":"","relation":"承接無塵室與空調工程，法人列為台積電擴廠受惠公司，也在拓展美國市場。前三季營收 327.6 億元、每股賺 30.62 元。","note":"所引資料沒有寫出台積電占訂單多少。","sources":["fac","usf","mops"]},{"name":"信紘科","ticker":"6667","market":"台股","segments":["build"],"evidence":"B","checked":true,"disputed":"","relation":"供應廠務水氣化系統，法人列為台積電擴廠受惠公司，2023 年成立美國子公司。9 月報導在手訂單約 230 億元。前三季營收 56.5 億元、每股賺 15.94 元。","note":"公司公開說法多為「晶圓代工大廠」，沒有揭露台積電占比。","sources":["fac","usf","xh","mops"]},{"name":"達欣工","ticker":"2535","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（新廠建置）。負責廠房土建工程。前三季營收 205.4 億元、每股賺 8.52 元。","note":"也蓋住宅與公共工程；完工認列時間會讓各季獲利起伏。","sources":["aw26","mops"]},{"name":"根基","ticker":"2546","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（新廠建置）。負責廠房土建工程。前三季營收 169.3 億元、每股賺 10.46 元。","note":"工程案集中認列，單季成長不宜直接推算全年。","sources":["aw26","mops"]},{"name":"中鋼構","ticker":"2013","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2025 年台積電優良供應商（新廠建置）。供應廠房與大樓的鋼結構。前三季營收 146.7 億元、每股賺 2.3 元。","note":"2026 年名單沒有列入；毛利率約 5%，利潤薄。","sources":["aw25","mops"]},{"name":"大福 Daifuku","ticker":"6383.T","market":"其他","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（工廠自動化）。供應無塵室內自動搬運晶圓的系統。前三季營收 5,537.8 億日圓，年增 13.9%。","note":"也做倉儲與機場設備，半導體只是其中一塊。","sources":["aw26","dfk"]},{"name":"和碩","ticker":"4938","market":"台股","segments":["build"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（資訊服務）。前三季營收 9,076.3 億元、每股賺 3.74 元。","note":"本業是電子代工，資訊服務占營收很小；不能因得獎就把它當成半導體股。","sources":["aw26","aw26b","mops"]},{"name":"萬潤","ticker":"6187","market":"台股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援），連兩年得獎。供應先進封裝的點膠、貼合與檢測設備。第三季營收 33.24 億元，年增 94.6%。前三季營收 70.9 億元、每股賺 20.38 元。","note":"毛利率從 54.8% 掉到 48.5%，營收增加但獲利持平。","sources":["aw26","s164","mops"]},{"name":"弘塑","ticker":"3131","market":"台股","segments":["pack"],"evidence":"B","checked":true,"disputed":"","relation":"供應先進封裝用的清洗、蝕刻設備，媒體點名受惠台積電先進封裝擴產。第三季每股賺 13.39 元。前三季營收 55.4 億元、每股賺 40.65 元。","note":"原料漲價，毛利率降到 36.6%。","sources":["hw","pk","s155","mops"]},{"name":"辛耘","ticker":"3583","market":"台股","segments":["pack","parts"],"evidence":"B","checked":true,"disputed":"","relation":"自製先進封裝清洗設備，也做再生晶圓，媒體點名受惠台積電先進封裝擴產。前三季營收 92.0 億元、每股賺 14.42 元。","note":"另有設備代理業務，自製與代理的利潤不同。","sources":["hw","pk","mops"]},{"name":"志聖","ticker":"2467","market":"台股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","relation":"2025 年台積電優良供應商（量產支援）。供應先進封裝的壓膜與烘烤設備。第三季營收 29.78 億元，年增 93.9%，每股賺 3.51 元。前三季營收 80.2 億元、每股賺 10.67 元。","note":"2026 年名單沒有列入；第三季獲利比上季少 13%。","sources":["aw25","cs","mops"]},{"name":"均華","ticker":"6640","market":"台股","segments":["pack"],"evidence":"B","checked":true,"disputed":"","relation":"供應晶片挑揀機與黏晶機，媒體指用於台積電先進封裝。第三季營收 16.55 億元，每股賺 9.38 元。前三季營收 33.1 億元、每股賺 18.94 元。","note":"單季營收跳升逾一倍，設備交貨時間會讓各季起伏很大。","sources":["jh","pk","mops"]},{"name":"健策","ticker":"3653","market":"台股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援），連兩年得獎。供應晶片的均熱片。第三季營收 94.93 億元，年增 87.3%，毛利率 49.97%。前三季營收 220.7 億元、每股賺 45.03 元。","note":"新設計的可拆式上蓋能否如期量產，會影響後續成長。","sources":["aw26","kc","mops"]},{"name":"力森諾科 Resonac","ticker":"4004.T","market":"其他","segments":["pack","chem"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援），連兩年得獎。供應封裝材料與研磨液。前三季營收 8,718.5 億日圓，年增 14.2%。","note":"在東京掛牌；還有石墨電極等其他業務。","sources":["aw26","reso"]},{"name":"日月光投控","ticker":"3711","market":"台股","segments":["test"],"evidence":"A","checked":true,"disputed":"","relation":"旗下矽品是2026 年台積電優良供應商（先進封測量產支援）。承接封裝與測試。第三季營收 2,441.61 億元，年增 44.8%。前三季營收 6,088.9 億元、每股賺 14.17 元。","note":"和台積電既合作也有部分競爭；營收含約四成電子代工。","sources":["aw26","ase","mops"]},{"name":"艾克爾 Amkor","ticker":"AMKR","market":"美股","segments":["test"],"evidence":"A","checked":true,"disputed":"","relation":"2024 年與台積電簽約，在亞利桑那提供先進封裝與測試。第三季營收 19.9 億美元。","note":"亞利桑那新廠仍在建設，合作不等於已有大量營收。","sources":["amk0","eAMKR"]},{"name":"采鈺","ticker":"6789","market":"台股","segments":["test"],"evidence":"A","checked":true,"disputed":"","relation":"台積電持股約 67.2% 的子公司，做影像感測器的彩色濾光片與光學元件。前三季營收 75.0 億元、每股賺 4.82 元。","note":"主要是影像感測業務，和 AI 晶片的直接關係有限。","sources":["tsmk","mops"]},{"name":"精材","ticker":"3374","market":"台股","segments":["test"],"evidence":"A","checked":true,"disputed":"","relation":"台積電持股約 41% 的公司，做晶圓級封裝與晶圓測試。前九個月營收年增 31.5%。前三季營收 68.0 億元、每股賺 5.12 元。","note":"業務高度依賴台積電集團的分工安排。","sources":["tsmk","xt","mops"]},{"name":"愛德萬測試 Advantest","ticker":"6857.T","market":"其他","segments":["test"],"evidence":"A","checked":true,"disputed":"","relation":"2026 年台積電優良供應商（量產支援），連兩年得獎。供應 AI 晶片測試機。4 到 9 月營收 8,452 億日圓，年增 60.5%。","note":"在東京掛牌；AI 晶片測試需求已推高業績，基期很高。","sources":["aw26","adv"]},{"name":"旺矽","ticker":"6223","market":"台股","segments":["test"],"evidence":"C","checked":true,"disputed":"","relation":"供應晶圓測試用的探針卡。媒體指台積電推動台灣探針卡產業發展。前三季營收 150.7 億元、每股賺 47.26 元。","note":"探針卡常由晶片設計公司指定或採購，不能直接當成台積電訂單。","sources":["pc","w6223","mops"]},{"name":"精測","ticker":"6510","market":"台股","segments":["test"],"evidence":"C","checked":true,"disputed":"","relation":"供應晶片測試用的探針卡與電路板。第三季每股賺 16.75 元。前三季營收 49.0 億元、每股賺 42.2 元。","note":"直接客戶多是晶片設計公司，和台積電多為間接關係。","sources":["pc","w6510","s1","mops"]},{"name":"穎崴","ticker":"6515","market":"台股","segments":["test"],"evidence":"C","checked":true,"disputed":"","relation":"供應晶片測試座與探針卡。媒體指台積電推動台灣探針卡產業發展。前三季營收 110.6 億元、每股賺 66.85 元。","note":"直接客戶多是晶片設計與封測公司，和台積電多為間接關係。","sources":["pc","mops"]},{"name":"蘋果 Apple","ticker":"AAPL","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"蘋果官網寫明，它是台積電亞利桑那廠第一個、也是最大的客戶。7 到 9 月營收 1,145 億美元，年增 12%。","note":"台積電年報沒有點名最大客戶是誰，不能直接說蘋果就是占 19% 的那一家。","sources":["aap","eAAPL"]},{"name":"輝達 NVIDIA","ticker":"NVDA","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"年報寫明使用台積電代工晶片與先進封裝。8 到 10 月營收 1,158 億美元，年增 103%。","note":"也使用三星代工；AI 投資若放慢，會同時影響台積電。","sources":["kNVDA","nv"]},{"name":"超微 AMD","ticker":"AMD","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"年報寫明高效能運算晶片由台積電生產。第三季營收 134 億美元，年增 45%。","note":"較舊的製程另由格羅方德生產。","sources":["kAMD","amd"]},{"name":"博通 Broadcom","ticker":"AVGO","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"年報寫明 2026 會計年度絕大多數晶圓由台積電生產。8 到 10 月營收 354 億美元，年增 97%。","note":"公司自己也說，太依賴單一代工廠是風險。","sources":["kAVGO","avgo"]},{"name":"高通 Qualcomm","ticker":"QCOM","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"年報列出台積電是主要晶圓代工廠之一。7 到 9 月營收 103.2 億美元，年減 8%。","note":"也使用三星與格羅方德；手機需求疲弱。","sources":["kQCOM","eQCOM"]},{"name":"英特爾 Intel","ticker":"INTC","market":"美股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"部分產品委託台積電生產，年報寫明會繼續使用。第三季營收 165 億美元，年增 21%。","note":"它同時是台積電的競爭對手，自家製程順利的話，委外可能減少。","sources":["kINTC","intc"]},{"name":"聯發科","ticker":"2454","market":"台股","segments":["cust"],"evidence":"A","checked":true,"disputed":"","relation":"公司公告採用台積電 2 奈米製程開發晶片，預計 2026 年底量產。第三季營收 1,680.58 億元，每股賺 17.5 元。前三季營收 4,693.9 億元、每股賺 47.94 元。","note":"手機晶片仍是大宗，先進製程成本上升會考驗毛利率。","sources":["mtk","s19","mops"]}],"sources":{"tsm":{"title":"台積電 2026 年第三季財報（美國證管會文件）","date":"2026-10-15","url":"https://www.sec.gov/Archives/edgar/data/1046179/000104617926000726/a3q26e_withguidancexfinal.htm"},"tsmk":{"title":"台積電年報（美國證管會文件）","date":"2026-04-16","url":"https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"oips":{"title":"新思科技獲五項 2026 年台積電開放創新平台夥伴獎（公司官網）","date":"2026-10-01","url":"https://www.synopsys.com/blogs/chip-design/tsmc-awards-ai-semiconductor-innovation.html"},"snps":{"title":"新思科技 2026 會計年度第四季財報（美國證管會文件）","date":"2026-12-08","url":"https://www.sec.gov/Archives/edgar/data/883241/000119312526491035/d165275dex991.htm"},"oipc":{"title":"益華電腦獲五項 2026 年台積電開放創新平台夥伴獎（I-Connect007 轉載公司公告）","date":"2026-10-15","url":"https://iconnect007.com/article/151996/cadence-wins-five-2026-tsmc-oip-partner-of-the-year-awards/151993/ein"},"cdns":{"title":"益華電腦 2026 年第三季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/813672/000081367226000116/cdns10262026ex9901.htm"},"oipe":{"title":"力旺獲台積電開放創新平台年度夥伴獎（Design-Reuse 轉載公司公告）","date":"2026-09-29","url":"https://www.design-reuse.com/news/202531193-ememory-recognized-with-tsmc-open-innovation-platform-oip-partner-of-the-year-award-for-ip-solutions/"},"s5":{"title":"力旺（3529）2026 Q3 EPS 8.56 元創歷史新高（AI郵報）","date":"2026-11-23","url":"https://www.aiposthub.com/ememory-3529-q3-record-security-ip-2nm/"},"s89":{"title":"創意2026 Q3營收與現金流分析（口袋證券）","date":"2026","url":"https://www.pocket.tw/school/articles/article-mwembkd3/"},"al":{"title":"世芯公告向台積電取得設備（工商時報）","date":"2026-01-01","url":"https://www.ctee.com.tw/news/20260101700212-439901"},"s108":{"title":"世芯-KY第3季EPS 37.68元毛利率跌破20%（優分析UAnalyze）","date":"2026-11-07","url":"https://uanalyze.com.tw/articles/4032658624"},"aw26":{"title":"台積電 2026 年優良供應商 35 家完整名單（聯合報系轉載官方名單）","date":"2026-11-18","url":"https://blog.104.com.tw/tsmc-2026-excellent-supplier-awards-35/"},"asml":{"title":"ASML 2026 年第三季業績簡報（美國證管會文件）","date":"2026-10-14","url":"https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/a2026_10x14xpresentation.htm"},"amat":{"title":"應用材料 2026 會計年度第四季財報（美國證管會文件）","date":"2026-11-12","url":"https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm"},"kLRCX":{"title":"科林研發年報（美國證管會文件）","date":"2026-08-07","url":"https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm"},"lrcx":{"title":"科林研發 2026 年 9 月季財報（美國證管會文件）","date":"2026-10-21","url":"https://www.sec.gov/Archives/edgar/data/707549/000070754926000052/lrcx_exhibitx991xq1x2027.htm"},"kKLAC":{"title":"科磊年報（美國證管會文件）","date":"2026-08-06","url":"https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm"},"klac":{"title":"科磊 2027 會計年度第一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/319201/000031920126000032/exhibit991earningsrelease0.htm"},"tel":{"title":"東京威力科創 2027 會計年度第二季財報（公司官網）","date":"2026-10-30","url":"https://www.tel.com/ir/library/report/i61j9u00000000gf-att/fy27q2tanshin-e.pdf"},"asmi":{"title":"ASM International 2026 年第三季財報（轉載公司公告）","date":"2026-10-27","url":"https://www.generation-nt.com/communiques-presse/asm-reports-third-quarter-2026-results-2083527"},"scr":{"title":"SCREEN 2026 年 4–9 月財報摘要（Quartr）","date":"2026-10-30","url":"https://quartr.com/events/screen-holdings-co-ltd-7735-q2-2027_F9tkqQ5L"},"disco":{"title":"DISCO 2026 年 4–9 月財報摘要（Quartr）","date":"2026-10-22","url":"https://quartr.com/events/disco-corporation-6146-q2-2027_F91hnBuu"},"las":{"title":"Lasertec 2026 年 7–9 月財報摘要（Quartr）","date":"2026-10-30","url":"https://quartr.com/events/lasertec-corporation-6920-q1-2027_F9eXYsXf"},"aw25":{"title":"台積電 2025 年優良供應商得獎名單（科技新報轉載官方名單）","date":"2025-11-26","url":"https://technews.tw/2025/11/26/tsmc-recognizes-outstanding-supplier-performance/"},"kONTO":{"title":"昂圖年報（美國證管會文件）","date":"2026-02-24","url":"https://www.sec.gov/Archives/edgar/data/704532/000119312526066937/onto-20260103.htm"},"eONTO":{"title":"昂圖最新一季財報（美國證管會文件）","date":"2026-11-09","url":"https://www.sec.gov/Archives/edgar/data/704532/000119312526453582/onto-ex99_1.htm"},"blk":{"title":"倍利科前三季財報與法說重點（工商時報）","date":"2026-12-29","url":"https://www.ctee.com.tw/news/20261229701084-430201"},"jd1":{"title":"家登 2025 年財報與展望（工商時報）","date":"2026-03-12","url":"https://www.ctee.com.tw/news/20260312701709-430201"},"jd3":{"title":"家登第三季獲利（經濟日報）","date":"2026-11-11","url":"https://money.udn.com/money/story/11074/9872006"},"usm":{"title":"半導體材料廠赴美布局（自由時報）","date":"2026-12-13","url":"https://ec.ltn.com.tw/article/breakingnews/5671184"},"kn":{"title":"中砂鑽石碟市占分析（優分析）","date":"2026","url":"https://uanalyze.com.tw/articles/5723255790"},"sy3":{"title":"昇陽半導體再生晶圓市占分析（經濟日報）","date":"2026-06-01","url":"https://money.udn.com/money/story/5607/9537923"},"sy1":{"title":"昇陽半導體 2026 Q3 法說會重點（富果）","date":"2026-11-19","url":"https://blog.fugle.tw/post/earnings-call-8028-2026-11-19"},"kENTG":{"title":"英特格年報（美國證管會文件）","date":"2026-02-11","url":"https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm"},"eENTG":{"title":"英特格最新一季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/1101302/000110130226000159/entgq32026ex991.htm"},"jt":{"title":"台積電新世代材料與設備夥伴：光洋科、京鼎（經濟日報）","date":"2026-05-12","url":"https://udn.com/news/story/7240/9498827"},"shin":{"title":"信越化學 2026 年 4–9 月財報報導（VZ）","date":"2026-10","url":"https://www.vermoegenszentrum.ch/en/stock-exchange-and-markets/news/shin-etsu-profit-climbs-amid-historic-ai-related-investment"},"sumco":{"title":"SUMCO 2026 年第三季財報摘要（Quartr）","date":"2026-11-11","url":"https://quartr.com/events/sumco-corporation-3436-q3-2026_F9MgabgZ"},"gw":{"title":"環球晶美國廠與在美客戶（科技新報）","date":"2025-08-18","url":"https://technews.tw/2025/08/18/globalwafers-becomes-the-first-frim-to-produce-silicon-wafer/"},"tok":{"title":"東京應化 2026 年前三季財報摘要（Quartr）","date":"2026-11-10","url":"https://quartr.com/events/tokyo-ohka-kogyo-co-ltd-4186-q3-2026_Feyfdz0a"},"cy":{"title":"崇越代理信越光阻、受惠台積電先進製程（經濟日報）","date":"2026-04-07","url":"https://money.udn.com/money/story/5607/9426040"},"s146":{"title":"崇越與中砂2026 Q3法說會重點（FFRich）","date":"2026","url":"https://www.ffrich.com/%E6%B3%95%E8%AA%AA%E6%9C%83%E6%95%B4%E7%90%86/5434-topco-scientific-earnings-call-2026q3/"},"tt1":{"title":"台特化矽乙烷與台積電（優分析）","date":"2026-08-11","url":"https://uanalyze.com.tw/articles/8556653198"},"tt2":{"title":"台特化打入台積電供應鏈首年獲獎（鉅亨網）","date":"2019-12-17","url":"https://news.cnyes.com/news/id/4423576"},"ae":{"title":"新應材第二季獲利與展望（經濟日報）","date":"2026-08-03","url":"https://money.udn.com/money/story/5607/9667321"},"aem":{"title":"新應材法說會重點（富果）","date":"2026-03-12","url":"https://blog.fugle.tw/post/earnings-call-4749-2026-03-12"},"usf":{"title":"廠務工程廠赴美布局（自由時報）","date":"2026-12-13","url":"https://ec.ltn.com.tw/article/breakingnews/5671181"},"s173":{"title":"漢唐（2404）2026 Q3法說個股頁（RichJourney）","date":"2026-12-22","url":"https://richjourney.com.tw/earnings/2026q3/2404"},"s176":{"title":"帆宣（6196）2026 Q3法說個股頁（RichJourney）","date":"2026-12-29","url":"https://richjourney.com.tw/earnings/2026q3/6196"},"five":{"title":"廠務工程五強在手訂單（經濟日報）","date":"2026-09-07","url":"https://blog.104.com.tw/?p=247551"},"fac":{"title":"台積電資本支出與廠務工程股（經濟日報）","date":"2026-10-22","url":"https://money.udn.com/money/story/5607/9830966"},"xh":{"title":"信紘科 8 月營收與在手訂單（優分析）","date":"2026-09-18","url":"https://uanalyze.com.tw/articles/7666655582"},"dfk":{"title":"大福 2026 年前三季財報報導（LNEWS）","date":"2026-11-11","url":"https://www.lnews.jp/2026/11/s1111705.html"},"aw26b":{"title":"台積電優良供應商 35 家出爐，13 家台廠入列（台視財經）","date":"2026-11-17","url":"https://www.ttv.com.tw/finance/view/112026171644B12FD7216B164FF9852C86832D8AC5DD7A2B/587"},"s164":{"title":"萬潤（6187）2026 Q3法說個股頁（RichJourney）","date":"2026-11","url":"https://richjourney.com.tw/earnings/2026q3/6187"},"hw":{"title":"台積電擴產，辛耘、弘塑訂單（經濟日報）","date":"2026-07-19","url":"https://udn.com/news/story/7240/9636530"},"pk":{"title":"台積電與封測廠先進封裝設備拉貨（經濟日報）","date":"2026-08-12","url":"https://money.udn.com/money/story/5607/9686785"},"s155":{"title":"弘塑2026 Q3櫃買業績發表會（BigGo財經）","date":"2026-11-30","url":"https://finance.biggo.com.tw/news/TW_3131.TW_2026-11-30"},"cs":{"title":"志聖前三季獲利（優分析）","date":"2026-10-13","url":"https://uanalyze.com.tw/articles/9206757000"},"jh":{"title":"均華第三季財報與先進封裝設備（AI郵報）","date":"2026","url":"https://www.aiposthub.com/gpm-6640-q3-eps-9-38-die-bonder-cowos/"},"kc":{"title":"健策第三季毛利率與可拆式上蓋（優分析）","date":"2026-11-13","url":"https://uanalyze.com.tw/articles/4472559170"},"reso":{"title":"力森諾科 2026 年前三季財報報導（EE Times Japan）","date":"2026-11-12","url":"https://eetimes.itmedia.co.jp/ee/articles/2611/12/news038.html"},"ase":{"title":"日月光投控 2026 年第三季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/1122411/000095010326016324/dp255760_6k.htm"},"amk0":{"title":"台積電與艾克爾擴大亞利桑那先進封裝合作（台積電公告）","date":"2024-10-03","url":"https://pr.tsmc.com/english/news/3174"},"eAMKR":{"title":"艾克爾最新一季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/1047127/000104712726000049/amkr9302026erex-991.htm"},"xt":{"title":"精材 9 月營收（科技新報）","date":"2026-10-08","url":"https://finance.technews.tw/2026/10/08/xintec-3374-202609-financial-report/"},"adv":{"title":"愛德萬測試 2026 年 4–9 月財報（公司官網）","date":"2026-10-28","url":"https://www.advantest.com/en/investors/financial-highlights/review"},"pc":{"title":"台積電推動台灣探針卡產業（今周刊）","date":"2026-04-02","url":"https://www.businesstoday.com.tw/article/category/183008/post/202604020006/"},"w6223":{"title":"旺矽官網：產品與服務","date":"未標日期","url":"https://www.mpi.com.tw/"},"w6510":{"title":"精測官網：產品與服務","date":"未標日期","url":"https://www.chpt.com/"},"s1":{"title":"力旺前三季EPS 24.3元三引擎熱轉（經濟日報）","date":"2026-10-28","url":"https://money.udn.com/money/story/11074/9843043"},"aap":{"title":"蘋果美國製造計畫：台積電亞利桑那廠最大客戶（公司官網）","date":"2025-08","url":"https://www.apple.com/newsroom/2025/08/apple-increases-us-commitment-to-600-billion-usd-announces-ambitious-program/"},"eAAPL":{"title":"蘋果最新一季財報（美國證管會文件）","date":"2026-11-02","url":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm"},"kNVDA":{"title":"輝達年報（美國證管會文件）","date":"2026-02-25","url":"https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"},"nv":{"title":"輝達 2027 會計年度第三季財報（美國證管會文件）","date":"2026-11-17","url":"https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"},"kAMD":{"title":"AMD 年報（美國證管會文件）","date":"2026-02-04","url":"https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"},"amd":{"title":"AMD 2026 年第三季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"},"kAVGO":{"title":"博通年報（美國證管會文件）","date":"2026-12-16","url":"https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"},"avgo":{"title":"博通 2026 會計年度第四季財報（美國證管會文件）","date":"2026-12-09","url":"https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"},"kQCOM":{"title":"高通年報（美國證管會文件）","date":"2026-11-04","url":"https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm"},"eQCOM":{"title":"高通最新一季財報（美國證管會文件）","date":"2026-11-04","url":"https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom092726erex991.htm"},"kINTC":{"title":"英特爾年報（美國證管會文件）","date":"2026-01-23","url":"https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"},"intc":{"title":"英特爾 2026 年第三季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"},"mtk":{"title":"聯發科採用台積電 2 奈米製程（公司官網）","date":"2025-09-16","url":"https://www.mediatek.com/zh-tw/press-room/mediatek-develops-chip-utilizing-tsmcs-2nm-process-achieving-milestones-in-performance-and-power-efficiency"},"s19":{"title":"聯發科（2454）Q3 EPS 17.5 元（含Google TPU更正聲明）（AI郵報）","date":"2026-11-21","url":"https://www.aiposthub.com/mediatek-2454-q3-eps-google-tpu-asic/"},"tx":{"title":"台積電宣布興建德州 2 奈米廠（美國證管會文件）","date":"2026-12-17","url":"https://www.sec.gov/Archives/edgar/data/0001046179/000104617926000878/a20261217.htm"},"call":{"title":"台積電第三季法說會重點（財報狗）","date":"2026-10-15","url":"https://statementdog.com/news/17898"},"call2":{"title":"台積電法說會 10 大重點（工商時報）","date":"2026-10-15","url":"https://www.ctee.com.tw/news/20261015701496-430501"},"rich":{"title":"台積電 2026 Q3 法說個股頁（RichJourney）","date":"2026-10-15","url":"https://richjourney.com.tw/earnings/2026q3/2330"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["design", "equip", "parts", "chem", "build", "tsmc", "pack", "test", "cust"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.title = String(data.title || "供應鏈地圖");
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  const locationLabels = {
+    design: "設計支援",
+    equip: "製造機台",
+    parts: "零件耗材",
+    chem: "晶圓與材料",
+    build: "廠房建置",
+    tsmc: "晶圓代工中心",
+    pack: "封裝設備材料",
+    test: "協力封測",
+    cust: "下單客戶"
+  };
+  const layerNames = {
+    design: "誰供應台積電｜設計、設備、零件、材料與建廠",
+    tsmc: "晶片由誰生產｜台積電",
+    pack: "晶片做好之後｜封裝、測試與下單客戶"
+  };
+  const layerNotes = {
+    design: "五個環節是並列的支援角色。",
+    pack: "封裝設備與材料供應商、協力封測公司，以及把晶片交給台積電生產的客戶，角色各不相同。"
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else {
+      item.textContent = label || source?.title || "";
+    }
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref";
+        ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      if (segment.id === "design" || segment.id === "pack" || segment.id === "tsmc") {
+        map.append(el("h3", "layer-label", layerNames[segment.id]));
+        if (layerNotes[segment.id]) map.append(el("p", "layer-note", layerNotes[segment.id]));
+      }
+      const section = el("section", "segment");
+      section.dataset.segment = segment.id;
+      section.id = segment.id;
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title);
+      if (locationLabels[segment.id]) head.append(el("span", "segment-location", locationLabels[segment.id]));
+      head.append(el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+        button.append(meta, makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const noStockPage = ["7965", "GILT"];
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (stockPath !== undefined && company.ticker && !noStockPage.includes(company.ticker)) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("說法不一", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"tsmc","date":"2026-12-31","in":27.62,"out":90.91,"count":37,"missing":[],"topIn":[["環球晶",11.69],["力旺",8.69],["聖暉*",2.9]],"topOut":[["台積電",65.44],["聯發科",8.54],["日月光投控",5.15]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"台股:2330":{"c":2150,"p":-1.15,"d":"2026-12-31"},"美股:SNPS":{"c":411.41,"p":-1.97,"d":"2026-12-30"},"美股:CDNS":{"c":272.15,"p":-2.46,"d":"2026-12-30"},"台股:3529":{"c":4035,"p":1.38,"d":"2026-12-31"},"台股:3443":{"c":6810,"p":-0.66,"d":"2026-12-31"},"台股:3661":{"c":3965,"p":1.15,"d":"2026-12-31"},"美股:ASML":{"c":1367.67,"p":-0.55,"d":"2026-12-30"},"美股:AMAT":{"c":291.13,"p":-2.32,"d":"2026-12-30"},"美股:LRCX":{"c":175.84,"p":-2.97,"d":"2026-12-30"},"美股:KLAC":{"c":137.29,"p":-1.53,"d":"2026-12-30"},"其他:8035.T":{"c":8136,"p":-1.02,"d":"2026-12-30"},"其他:ASM.AS":{"c":623.2,"p":-0.16,"d":"2026-12-30"},"其他:7735.T":{"c":7415,"p":-0.94,"d":"2026-12-30"},"其他:6146.T":{"c":46500,"p":-0.34,"d":"2026-12-30"},"其他:6920.T":{"c":37700,"p":-0.4,"d":"2026-12-30"},"美股:ONTO":{"c":168.72,"p":0.92,"d":"2026-12-30"},"台股:7822":{"c":464.5,"p":1.75,"d":"2026-12-31"},"台股:3680":{"c":386,"p":-1.66,"d":"2026-12-31"},"台股:1560":{"c":587,"p":0,"d":"2026-12-31"},"台股:8028":{"c":136,"p":0,"d":"2026-12-31"},"美股:ENTG":{"c":141.54,"p":-1.48,"d":"2026-12-30"},"台股:3413":{"c":244,"p":1.46,"d":"2026-12-31"},"其他:4063.T":{"c":5590,"p":-0.04,"d":"2026-12-30"},"其他:3436.T":{"c":2397,"p":-0.62,"d":"2026-12-30"},"台股:6488":{"c":604,"p":5.78,"d":"2026-12-31"},"其他:4186.T":{"c":7312,"p":-1.67,"d":"2026-12-30"},"台股:5434":{"c":407.5,"p":-0.97,"d":"2026-12-31"},"台股:4772":{"c":173.5,"p":1.46,"d":"2026-12-31"},"台股:4749":{"c":610,"p":2.52,"d":"2026-12-31"},"台股:1773":{"c":138.5,"p":1.47,"d":"2026-12-31"},"台股:1785":{"c":81,"p":0,"d":"2026-12-31"},"台股:2404":{"c":946,"p":0.21,"d":"2026-12-31"},"台股:6196":{"c":312.5,"p":0.32,"d":"2026-12-31"},"台股:5536":{"c":807,"p":2.8,"d":"2026-12-31"},"台股:6691":{"c":564,"p":-0.53,"d":"2026-12-31"},"台股:6667":{"c":259,"p":2.98,"d":"2026-12-31"},"台股:2535":{"c":94.9,"p":-0.63,"d":"2026-12-31"},"台股:2546":{"c":90.3,"p":-0.11,"d":"2026-12-31"},"台股:2013":{"c":39.15,"p":0.64,"d":"2026-12-31"},"其他:6383.T":{"c":4705,"p":-0.72,"d":"2026-12-30"},"台股:4938":{"c":92.4,"p":-2.22,"d":"2026-12-31"},"台股:6187":{"c":625,"p":0.16,"d":"2026-12-31"},"台股:3131":{"c":1140,"p":0.44,"d":"2026-12-31"},"台股:3583":{"c":362,"p":0.42,"d":"2026-12-31"},"台股:2467":{"c":249,"p":-1.19,"d":"2026-12-31"},"台股:6640":{"c":587,"p":0.34,"d":"2026-12-31"},"台股:3653":{"c":5460,"p":-1.97,"d":"2026-12-31"},"其他:4004.T":{"c":14480,"p":0.28,"d":"2026-12-30"},"台股:3711":{"c":511,"p":-0.58,"d":"2026-12-31"},"美股:AMKR":{"c":29.83,"p":-1.36,"d":"2026-12-30"},"台股:6789":{"c":302,"p":0,"d":"2026-12-31"},"台股:3374":{"c":277,"p":0.36,"d":"2026-12-31"},"其他:6857.T":{"c":27210,"p":0.04,"d":"2026-12-30"},"台股:6223":{"c":3040,"p":-0.65,"d":"2026-12-31"},"台股:6510":{"c":1705,"p":-2.01,"d":"2026-12-31"},"台股:6515":{"c":2625,"p":-0.76,"d":"2026-12-31"},"美股:AAPL":{"c":339.98,"p":-1,"d":"2026-12-30"},"美股:NVDA":{"c":136.67,"p":-2.46,"d":"2026-12-30"},"美股:AMD":{"c":473.05,"p":-0.82,"d":"2026-12-30"},"美股:AVGO":{"c":393.69,"p":-1.08,"d":"2026-12-30"},"美股:QCOM":{"c":160.38,"p":-1.66,"d":"2026-12-30"},"美股:INTC":{"c":56.57,"p":-1.62,"d":"2026-12-30"},"台股:2454":{"c":3740,"p":0.54,"d":"2026-12-31"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
+</body>
+</html>
