@@ -478,6 +478,20 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
       ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
       ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
     ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    // 個股訊息：台股、美股連到 FinLab；其他市場不放。noStockPage 是 FinLab 查無頁面的代號
+    const noStockPage = ["7965", "GILT"];
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (stockPath !== undefined && company.ticker && !noStockPage.includes(company.ticker)) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
     addDetailSection("公司資料", details);
     const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
     if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
