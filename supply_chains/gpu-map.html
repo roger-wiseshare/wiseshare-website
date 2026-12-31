@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GPU 供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+  --side-amd:#b4560a;
+  --side-nvidia:#1b7a94;
+  --side-both:#8f7300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+    --side-amd:#d9802f;
+    --side-nvidia:#3fa3bf;
+    --side-both:#c9a82c;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 270px; width: 270px; height: 96px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: 180px minmax(220px, 1fr) auto; gap: 14px; align-items: end; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.side-legend { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0 0 12px; }
+.side-filter { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 2px 9px; align-items: start; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface); text-align: left; }
+.side-filter[aria-pressed="true"] { background: var(--surface-alt); box-shadow: 0 0 0 2px var(--accent); }
+.side-sample { grid-row: 1 / span 2; width: 22px; height: 22px; margin-top: 2px; border: 2px solid; border-radius: 5px; background: var(--surface-alt); }
+.side-filter[data-side="amd"] .side-sample, .side-chip[data-side="amd"] { border-color: var(--side-amd); }
+.side-filter[data-side="nvidia"] .side-sample, .side-chip[data-side="nvidia"] { border-color: var(--side-nvidia); }
+.side-filter[data-side="both"] .side-sample, .side-chip[data-side="both"] { border-color: var(--side-both); }
+.side-filter[data-side="amd"] .side-sample { color: var(--side-amd); }
+.side-filter[data-side="nvidia"] .side-sample { color: var(--side-nvidia); }
+.side-filter[data-side="both"] .side-sample { color: var(--side-both); }
+.side-filter strong { font-size: 14px; }
+.side-filter small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.side-filter .side-count { color: var(--text); font-weight: 700; white-space: nowrap; }
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 2px 14px; }
+.layer-label { grid-column: 1 / -1; margin: 4px 0 -5px; padding: 8px 12px; border-left: 4px solid var(--accent); color: var(--text); background: var(--surface-alt); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.layer-note { grid-column: 1 / -1; margin: -7px 0 0; color: var(--muted); font-size: 13px; }
+.segment { position: relative; min-width: 0; padding: 14px 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-desc { min-height: 56px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 5px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-width: 0; min-height: 50px; padding: 6px; text-align: left; background: var(--surface-alt); border: 2px solid transparent; border-radius: 8px; }
+.company-button[data-side="amd"] { border-color: var(--side-amd); }
+.company-button[data-side="nvidia"] { border-color: var(--side-nvidia); }
+.company-button[data-side="both"] { border-color: var(--side-both); }
+.company-button:hover { background: var(--surface); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.segment[data-segment="gpu"] { grid-column: 1 / -1; padding: 16px 18px; border: 2px solid var(--accent); background: var(--surface-alt); }
+.segment[data-segment="gpu"] .segment-head { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 4px 14px; }
+.segment[data-segment="gpu"] .segment-top { grid-column: 1; grid-row: 1 / span 2; display: grid; justify-items: center; gap: 5px; }
+.segment[data-segment="gpu"] .segment-number { width: 38px; height: 38px; font-size: 15px; }
+.segment[data-segment="gpu"] h3 { grid-column: 2; margin: 0; font-size: 22px; }
+.segment[data-segment="gpu"] .segment-desc { grid-column: 2; min-height: 0; margin: 0; font-size: 14px; }
+.segment[data-segment="gpu"] .company-list { margin-top: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.segment[data-segment="gpu"] .company-button { min-height: 60px; padding: 10px 14px; background: var(--surface); }
+.segment[data-segment="gpu"] .company-name { font-size: 18px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.side-chip { display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px; border: 2px solid; border-radius: 999px; font-weight: 750; }
+.side-chip[data-side="amd"] { color: var(--side-amd); }
+.side-chip[data-side="nvidia"] { color: var(--side-nvidia); }
+.side-chip[data-side="both"] { color: var(--side-both); }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+  .segment-desc { min-height: 0; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+}
+@media (max-width: 860px) {
+  .segment { grid-column: span 6; }
+  .segment[data-segment="gpu"] { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 12px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 96px; width: 96px; height: 40px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :first-child { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .side-legend { grid-template-columns: 1fr; gap: 7px; }
+  .map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .layer-label, .layer-note { grid-column: 1 / -1; }
+  .segment { grid-column: span 1; padding: 14px 10px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 13px; }
+  .company-button { min-width: 0; }
+  .segment[data-segment="gpu"] { grid-column: 1 / -1; padding: 14px 12px; }
+  .segment[data-segment="gpu"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="gpu"] .company-name { font-size: 16px; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.summary ul { column-gap: 34px; }
+.layer-label { margin-bottom: -4px; }
+.layer-note { margin-top: 0; }
+.map .segment-desc { min-height: 0; }
+@media (min-width: 1270px) {
+  .segment[data-segment="fab"], .segment[data-segment="mem"], .segment[data-segment="design"] { grid-column: span 2; }
+  .segment[data-segment="fab"] .company-list, .segment[data-segment="mem"] .company-list, .segment[data-segment="design"] .company-list { grid-template-columns: repeat(1, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="test"], .segment[data-segment="pcb"] { grid-column: span 3; }
+  .segment[data-segment="test"] .company-list, .segment[data-segment="pcb"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="cool"] { grid-column: span 4; }
+  .segment[data-segment="cool"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="power"] { grid-column: span 8; }
+  .segment[data-segment="power"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="net"] { grid-column: span 5; }
+  .segment[data-segment="net"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="server"] { grid-column: span 7; }
+  .segment[data-segment="server"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="card"], .segment[data-segment="buy"] { grid-column: span 6; }
+  .segment[data-segment="card"] .company-list, .segment[data-segment="buy"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
+}
+@media (min-width: 960px) and (max-width: 1269px) {
+  .segment[data-segment="fab"], .segment[data-segment="mem"], .segment[data-segment="design"] { grid-column: span 4; }
+  .segment[data-segment="fab"] .company-list, .segment[data-segment="mem"] .company-list, .segment[data-segment="design"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="test"], .segment[data-segment="pcb"], .segment[data-segment="card"], .segment[data-segment="buy"] { grid-column: span 6; }
+  .segment[data-segment="test"] .company-list, .segment[data-segment="pcb"] .company-list, .segment[data-segment="card"] .company-list, .segment[data-segment="buy"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="cool"] { grid-column: span 5; }
+  .segment[data-segment="cool"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="power"] { grid-column: span 7; }
+  .segment[data-segment="power"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="net"] { grid-column: 1 / -1; }
+  .segment[data-segment="net"] .company-list { grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="server"] { grid-column: 1 / -1; }
+  .segment[data-segment="server"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .segment[data-segment="fab"], .segment[data-segment="mem"] { grid-column: span 6; }
+  .segment[data-segment="fab"] .company-list, .segment[data-segment="mem"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .segment[data-segment="design"], .segment[data-segment="test"], .segment[data-segment="pcb"], .segment[data-segment="cool"], .segment[data-segment="power"], .segment[data-segment="net"], .segment[data-segment="server"], .segment[data-segment="card"], .segment[data-segment="buy"] { grid-column: 1 / -1; }
+  .segment[data-segment="design"] .company-list, .segment[data-segment="test"] .company-list, .segment[data-segment="pcb"] .company-list, .segment[data-segment="cool"] .company-list, .segment[data-segment="power"] .company-list, .segment[data-segment="net"] .company-list, .segment[data-segment="server"] .company-list, .segment[data-segment="card"] .company-list, .segment[data-segment="buy"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
+}
+@media (max-width: 699px) {
+  .map { grid-template-columns: minmax(0, 1fr); }
+  .segment { grid-column: 1 / -1; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .map .company-list { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 270 96" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">GPU 晶片與供應鏈線條示意圖</title>
+      <desc id="art-desc">中央是一片 GPU 晶片，旁邊有四顆記憶體；左側以線條連接晶圓，右側以線條連接伺服器機櫃。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="48" r="17"/>
+        <path d="M12 39h24M9 46h30M10 53h28M17 34l-5 27m14-30-5 34m14-30-5 28"/>
+        <path d="M42 48h26m-7-6 7 6-7 6" stroke-width="2.2"/>
+        <rect x="83" y="22" width="102" height="52" rx="6"/>
+        <rect x="101" y="31" width="66" height="34" rx="4"/>
+        <path d="M111 39h46v18h-46zM119 46h30m-15-7v18"/>
+        <rect x="70" y="29" width="10" height="14" rx="2"/>
+        <rect x="70" y="53" width="10" height="14" rx="2"/>
+        <rect x="188" y="29" width="10" height="14" rx="2"/>
+        <rect x="188" y="53" width="10" height="14" rx="2"/>
+        <path d="M199 48h22m-7-6 7 6-7 6" stroke-width="2.2"/>
+        <rect x="226" y="17" width="36" height="61" rx="3"/>
+        <path d="M232 24h24v12h-24zM232 42h24v12h-24zM232 60h24v11h-24z"/>
+        <circle cx="251" cy="30" r="1.5"/><circle cx="251" cy="48" r="1.5"/><circle cx="251" cy="65" r="1.5"/>
+        <path d="M232 83h24"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter"><option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option></select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>同層環節彼此並列，不是單一直線；買家是下單的人，不是供應商。選取公司查看查核資料。</p>
+    </div>
+    <div class="side-legend" id="side-legend" role="group" aria-label="供應鏈歸屬篩選"></div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2><ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2><ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"gpu","title":"GPU 供應鏈地圖","intro":"把輝達與 AMD 的供應鏈合在一張圖：誰做晶片、記憶體、散熱、電源與機櫃，誰賣顯示卡，誰是大買家。外框顏色代表屬於哪一家的供應鏈。","asOf":"2026-12-31","summary":["輝達規模仍遠大於 AMD：最近一季營收 1,158 億美元，AMD 是 134 億美元。","兩家都從賣晶片走向賣整座機櫃，散熱、電源、連接器和組裝廠的角色變重要。","很多台廠同時供應兩家，但關係深淺不同；AMD 這邊有不少仍是法人推估。"],"status":[{"stage":"已出貨","text":"輝達 Vera Rubin 機櫃已出貨，8 到 10 月資料中心營收 1,076 億美元。","sources":["eNVDA"]},{"stage":"已出貨","text":"AMD 首批 Helios 機櫃已在 Anthropic、Meta、微軟、OpenAI 與甲骨文運作。","sources":["amdq3o"]},{"stage":"已宣布","text":"AMD 將在台灣投資逾 100 億美元，合作先進封裝、載板與機櫃。","sources":["amdtw"]},{"stage":"市場預期","text":"法人估 Vera Rubin 機櫃的電路板成本是上一代的三倍多，散熱與載板價值也提高。","sources":["vr"]}],"risks":[{"text":"買家集中：輝達年報揭露，最大的兩家直接客戶合計占營收 36%。大客戶放慢投資，整條供應鏈都會受影響。","sources":["kNVDA"]},{"text":"自研晶片競爭：Google、亞馬遜與微軟都在做自己的 AI 晶片，博通等公司因此受惠，GPU 需求可能被分走。","sources":["eGOOGL","eAMZN","eAVGO"]},{"text":"AMD 追趕仍有變數：研究機構估 2026 年中 AMD 在資料中心 GPU 的市占約 4.5%，相關台廠的實際訂單量多未公開。","sources":["ln","pocket"]},{"text":"名單不等於訂單：列入官方夥伴只代表有合作，沒有公布金額，也不保證下一代產品繼續供貨。","sources":["nvfull","amdtw"]}],"segments":[{"id":"gpu","name":"輝達與 AMD","desc":"設計 GPU 的兩家公司，這張地圖的中心。"},{"id":"fab","name":"晶圓代工","desc":"把設計圖做成晶片。"},{"id":"mem","name":"高頻寬記憶體","desc":"貼在 GPU 旁邊、負責快速送資料。"},{"id":"design","name":"設計工具與晶片設計","desc":"設計軟體、客製化晶片與管理晶片。"},{"id":"test","name":"封裝測試與測試設備","desc":"把晶片包裝好，再檢查好壞。"},{"id":"pcb","name":"載板、電路板與材料","desc":"承載晶片、連接各零件的板子。"},{"id":"cool","name":"散熱","desc":"均熱片、水冷板、風扇與快接頭。"},{"id":"power","name":"電源、連接器、機殼與滑軌","desc":"把電與訊號送進機櫃，並支撐整座機櫃。"},{"id":"net","name":"網路與光通訊","desc":"讓成千上萬顆 GPU 一起工作。"},{"id":"server","name":"伺服器與機櫃組裝","desc":"把零件組成伺服器與整座機櫃。"},{"id":"card","name":"顯示卡品牌","desc":"賣給電玩玩家與專業繪圖使用者。"},{"id":"buy","name":"主要買家","desc":"大量採購 GPU 的雲端公司。"}],"sides":{"AMD":{"label":"AMD 供應鏈","desc":"只查到與 AMD 的公開合作或供貨證據。"},"輝達":{"label":"輝達供應鏈","desc":"只查到與輝達的公開合作或供貨證據。"},"兩者":{"label":"兩者都是","desc":"輝達與 AMD 兩邊各有證據；證據等級取較弱的一邊。"}},"evidence":{"A":{"label":"官方文件","desc":"輝達、AMD 或公司自己的公告與年報寫明合作或供貨。不代表訂單金額。"},"B":{"label":"媒體、法人或法說會說法","desc":"媒體、法人或法說會整理指出有關係，至少有一邊沒有官方文件點名。"},"C":{"label":"推估或未證實","desc":"至少有一邊只是法人推估受惠，還沒有證據顯示已供貨。"}},"companies":[{"name":"輝達 NVIDIA","ticker":"NVDA","market":"美股","segments":["gpu"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"AI 晶片與整櫃系統龍頭。8 到 10 月營收 1,158 億美元，年增 103%；下一季預估約 1,300 億美元。","nvidia":"地圖的中心之一。Vera Rubin 機櫃已出貨。","amd":"","note":"客戶集中，年報揭露最大的一家直接客戶占營收 22%；也受出口管制影響。","sources":["eNVDA","kNVDA"]},{"name":"超微 AMD","ticker":"AMD","market":"美股","segments":["gpu"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"從賣晶片走向賣整櫃系統。第三季營收 134 億美元，年增 45%；資料中心 85 億美元，年增 97%。","nvidia":"","amd":"地圖的中心之一。首批 Helios 機櫃已在客戶端運作。","note":"資料中心數字含伺服器 CPU，公司沒有單獨公布 GPU 營收。","sources":["amdq3o","eAMD","kAMD"]},{"name":"台積電","ticker":"2330","market":"台股","segments":["fab"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"替兩家生產最先進的晶片，並做先進封裝。前三季營收 38,987.3 億元、每股賺 78.75 元。","nvidia":"年報列為主要晶圓代工廠，也使用它的先進封裝。","amd":"年報寫明 7 奈米以下晶片全由它生產。","note":"同時掌握兩家的產能；兩家一起放慢下單時，影響也會加倍。","sources":["kNVDA","kAMD","nvtw","mops"]},{"name":"三星電子","ticker":"005930.KS","market":"其他","segments":["fab","mem"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"同時做晶圓代工和高頻寬記憶體。","nvidia":"年報列為晶圓代工廠與記憶體供應商。","amd":"2026 年 3 月簽合作備忘錄，為 MI455X 主要 HBM4 供應來源；年報也列為部分產品代工廠。","note":"在韓國掛牌；備忘錄不等於已公布採購金額。","sources":["kNVDA","kAMD","smsamd","sam"]},{"name":"格羅方德 GlobalFoundries","ticker":"GFS","market":"美股","segments":["fab"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"生產較成熟製程的晶片。","nvidia":"","amd":"年報列為 12、14 奈米以上產品的代工廠。","note":"不做最先進的 AI 運算晶片，受惠程度和台積電不同。","sources":["kAMD","kGFS"]},{"name":"SK 海力士","ticker":"000660.KS","market":"其他","segments":["mem"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"AI 晶片用高頻寬記憶體的主要供應商。第三季營收 104.6 兆韓元。","nvidia":"年報列為記憶體供應商。","amd":"","note":"在韓國掛牌；這次沒有查到它供應 AMD 新一代產品的公開文件，所以只歸輝達。","sources":["kNVDA","hyn"]},{"name":"美光 Micron","ticker":"MU","market":"美股","segments":["mem"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"供應高頻寬記憶體與伺服器記憶體。9 到 11 月營收 636.1 億美元。","nvidia":"年報列為記憶體供應商。","amd":"公司公告 HBM3E 用於 MI350 系列。","note":"AMD 證據是上一代產品；記憶體價格反轉時獲利會快速縮水。","sources":["kNVDA","mub","eMU"]},{"name":"新思科技 Synopsys","ticker":"SNPS","market":"美股","segments":["design"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應晶片設計軟體。8 到 10 月營收 26.12 億美元。","nvidia":"雙方宣布多年合作，輝達投資 20 億美元；也是 NVLink Fusion 夥伴。","amd":"","note":"公司強調仍會服務 AMD，但這次沒有查到具體合作文件，所以只歸輝達。","sources":["snpsnv","nvlf","kSNPS","eSNPS"]},{"name":"益華電腦 Cadence","ticker":"CDNS","market":"美股","segments":["design"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應晶片設計軟體。第三季營收 16.33 億美元。","nvidia":"NVLink Fusion 官方夥伴，並共同開發 M2000 超級電腦。","amd":"","note":"晶片公司多半都會用到它的工具，但沒查到 AMD 的公開文件。","sources":["nvlf","kCDNS","eCDNS"]},{"name":"世芯-KY","ticker":"3661","market":"台股","segments":["design"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"替客戶設計專用 AI 晶片。前三季營收 378.8 億元、每股賺 75.94 元。","nvidia":"NVLink Fusion 官方夥伴，協助客戶做能接上輝達系統的晶片。","amd":"","note":"賺的是客戶自研晶片的錢，不是直接供應輝達 GPU。","sources":["nvlf","mops"]},{"name":"聯發科","ticker":"2454","market":"台股","segments":["design"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"手機晶片大廠，也跨入客製化 AI 晶片。前三季營收 4,693.9 億元、每股賺 47.94 元。","nvidia":"NVLink Fusion 官方夥伴。","amd":"","note":"手機晶片仍是大宗，GPU 供應鏈的比重不高。","sources":["nvlf","mops"]},{"name":"信驊","ticker":"5274","market":"台股","segments":["design"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應伺服器的遠端管理晶片，每台伺服器幾乎都要用。前三季營收 118.0 億元、每股賺 126.41 元。","nvidia":"供應鏈消息指 Rubin 平台可望採用，輝達沒有官方點名。","amd":"媒體列為 AMD 台灣供應鏈，主要跟著伺服器 CPU 成長。","note":"兩邊都是媒體與法人說法，不是官方名單。","sources":["mg","hl","mops"]},{"name":"日月光投控","ticker":"3711","market":"台股","segments":["test"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"全球最大封測廠，旗下矽品是重點。前三季營收 6,088.9 億元、每股賺 14.17 元。","nvidia":"矽品獲官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"日月光與矽品都在官方公告列為台灣合作夥伴之列；年報也列出與矽品的合作。","note":"營收含約四成電子代工，不全是 AI 封測。","sources":["nvtw","amdtw","kAMD","mops"]},{"name":"京元電子","ticker":"2449","market":"台股","segments":["test"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"專做晶片測試，AI 晶片測試時間愈長愈受惠。前三季營收 334.8 億元、每股賺 5.78 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"年報列為後段封測服務商。","note":"AMD 沒有說明它測試哪一款產品；大客戶集中。","sources":["nvtw","kAMD","pocket","mops"]},{"name":"力成","ticker":"6239","market":"台股","segments":["test"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"記憶體封測廠，跨入面板級先進封裝。前三季營收 697.6 億元、每股賺 9.05 元。","nvidia":"","amd":"AMD 公告雙方完成業界首個 2.5D 面板級互連技術驗證。","note":"驗證完成不等於已經大量生產。","sources":["amdtw","pocket","mops"]},{"name":"艾克爾 Amkor","ticker":"AMKR","market":"美股","segments":["test"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"美國掛牌的封測大廠。第三季營收 19.9 億美元。","nvidia":"官方說明在亞利桑那由它負責封裝與測試。","amd":"","note":"美國新廠仍在建設，營收貢獻需要時間。","sources":["usm","eAMKR"]},{"name":"致茂","ticker":"2360","market":"台股","segments":["test"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應晶片系統級測試設備。前三季營收 433.2 億元、每股賺 34.61 元。","nvidia":"法說會說明輝達採用它的測試設備。","amd":"法說會說明 AMD 也是客戶，2026 年訂單增加。","note":"來源是法說會整理，不是輝達或 AMD 的官方文件。","sources":["slt","hl","mops"]},{"name":"鴻勁","ticker":"7769","market":"台股","segments":["test"],"side":"AMD","evidence":"B","checked":true,"disputed":"","relation":"供應晶片測試用的分類機與溫控設備。前三季營收 407.1 億元、每股賺 93.47 元。","nvidia":"","amd":"媒體列為 AMD 台灣供應鏈，沒有交代產品與金額。","note":"媒體另把它放在輝達潛在名單，但沒有說明供貨關係，所以只歸 AMD。","sources":["hl","mops"]},{"name":"旺矽","ticker":"6223","market":"台股","segments":["test"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"供應晶圓測試用的探針卡。前三季營收 150.7 億元、每股賺 47.26 元。","nvidia":"市場報導已切入輝達供應鏈。","amd":"","note":"公司說法較保守；探針卡常透過測試廠採購，不一定是輝達直接下單。","sources":["t1","mg","mops"]},{"name":"穎崴","ticker":"6515","market":"台股","segments":["test"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"供應晶片測試座與探針卡。前三季營收 110.6 億元、每股賺 66.85 元。","nvidia":"市場報導已切入輝達供應鏈。","amd":"","note":"客戶集中在少數 AI 晶片，單季起伏大。","sources":["t1","mg","mops"]},{"name":"欣興","ticker":"3037","market":"台股","segments":["pcb"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"供應承載晶片的高階載板。前三季營收 1,329.9 億元、每股賺 17.85 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"官方公告列為台灣合作夥伴，說明先進封裝載板合作。","note":"擴產支出大，折舊會影響獲利。","sources":["nvtw","amdtw","mops"]},{"name":"景碩","ticker":"3189","market":"台股","segments":["pcb"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"供應承載晶片的高階載板。前三季營收 381.4 億元、每股賺 8.38 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"官方公告列為台灣合作夥伴，說明先進封裝載板合作。","note":"載板價格有循環，漲價不會永遠持續。","sources":["nvtw","amdtw","mops"]},{"name":"南電","ticker":"8046","market":"台股","segments":["pcb"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"供應承載晶片的高階載板。前三季營收 411.3 億元、每股賺 10.63 元。","nvidia":"","amd":"官方公告列為台灣合作夥伴，說明先進封裝載板合作。","note":"媒體有把它列進輝達概念股，但註明只是依業務列入，所以只歸 AMD。","sources":["amdtw","mops"]},{"name":"台光電","ticker":"2383","market":"台股","segments":["pcb"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"供應高速電路板用的銅箔基板。前三季營收 1,412.3 億元、每股賺 82.92 元。","nvidia":"媒體整理的 2026 年 MGX 機櫃供應鏈名單有列入；法人看好 Rubin 用料升級。","amd":"","note":"市場也常列它為 AMD 概念股，但沒有查到具體供貨說法。","sources":["mg","ccl1","mops"]},{"name":"台燿","ticker":"6274","market":"台股","segments":["pcb"],"side":"兩者","evidence":"C","checked":true,"disputed":"","relation":"供應高速電路板用的銅箔基板。前三季營收 423.0 億元、每股賺 25.41 元。","nvidia":"法人列為 Rubin 用料升級的受惠公司。","amd":"法人認為受惠 Helios 高速訊號用料需求。","note":"兩邊都只是法人看法，沒有公司或官方文件證實供貨。","sources":["ccl1","th6","mops"]},{"name":"金像電","ticker":"2368","market":"台股","segments":["pcb"],"side":"輝達","evidence":"C","checked":true,"disputed":"","relation":"供應多層伺服器電路板。前三季營收 731.6 億元、每股賺 28.41 元。","nvidia":"法人列為 Rubin 電路板受惠公司。","amd":"","note":"主要動能來自雲端業者的伺服器與交換器，和輝達的關係多為推論。","sources":["ccl2","mg","mops"]},{"name":"臻鼎-KY","ticker":"4958","market":"台股","segments":["pcb"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"全球主要電路板廠，擴大 AI 伺服器板。前三季營收 1,537.8 億元、每股賺 7.66 元。","nvidia":"媒體整理的 2026 年 MGX 機櫃供應鏈名單有列入。","amd":"","note":"手機板仍占大宗，AI 比重還在拉高。","sources":["mg","ccl2","mops"]},{"name":"奇鋐","ticker":"3017","market":"台股","segments":["cool"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應水冷板與散熱模組，也做機殼。前三季營收 1,572.5 億元、每股賺 73.86 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴；媒體指 VR200 出貨放大。","amd":"法說會把 AMD 列為重要客戶之一。","note":"沒有交代是否供應 Helios；自研晶片客戶的比重正在提高。","sources":["ocp24b","avc","avc1","pocket","mops"]},{"name":"雙鴻","ticker":"3324","market":"台股","segments":["cool"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應水冷板與散熱模組。前三季營收 270.4 億元、每股賺 34.59 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴；公司說 VR 水冷板已拉貨。","amd":"董事長說 AMD 需求第四季轉強。","note":"沒有交代是否供應 Helios。","sources":["ocp24b","aur","pocket","mops"]},{"name":"健策","ticker":"3653","market":"台股","segments":["cool"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應晶片均熱片，也跨入水冷板。前三季營收 220.7 億元、每股賺 45.03 元。","nvidia":"媒體指供應 Rubin 均熱片，並列入 MGX 名單。","amd":"媒體稱它是 AMD 長期均熱片供應商。","note":"晶片散熱設計一改，單價與訂單就會變動。","sources":["jc2","jc1","mg","hl","mops"]},{"name":"富世達","ticker":"6805","market":"台股","segments":["cool"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"供應水冷快接頭與伺服器滑軌。前三季營收 124.3 億元、每股賺 43.88 元。","nvidia":"媒體指 VR200 快接頭已陸續出貨。","amd":"","note":"原本以手機轉軸為主，轉型仍在進行。","sources":["mg","mops"]},{"name":"建準","ticker":"2421","market":"台股","segments":["cool"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應風扇與散熱模組。前三季營收 165.8 億元、每股賺 7.93 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"","note":"新一代機櫃走向全水冷，風扇用量可能減少。","sources":["ocp24b","mops"]},{"name":"台達電","ticker":"2308","market":"台股","segments":["power","cool"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應機櫃電源與水冷設備。前三季營收 5,396.7 億元、每股賺 26.64 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴，也是 800 伏特供電夥伴。","amd":"年報列有 AMD 平台散熱方案。","note":"AMD 部分是散熱，沒有查到 Helios 電源供貨說明。","sources":["ocp24b","nv800","pocket","mops"]},{"name":"光寶科","ticker":"2301","market":"台股","segments":["power"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應伺服器電源與備援電池。前三季營收 1,535.1 億元、每股賺 8.08 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴，也是 800 伏特供電夥伴。","amd":"","note":"市場列為 AMD 概念股，但沒有查到具體供貨說法。","sources":["ocp24b","nv800","mops"]},{"name":"貿聯-KY","ticker":"3665","market":"台股","segments":["power"],"side":"兩者","evidence":"C","checked":true,"disputed":"","relation":"供應高速傳輸線與電源線。前三季營收 720.2 億元、每股賺 48.77 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"法人認為受惠 Helios 的銅線架構。","note":"AMD 部分只是法人推估。","sources":["ocp24b","th6","mops"]},{"name":"嘉澤","ticker":"3533","market":"台股","segments":["power"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應處理器插槽與連接器。前三季營收 288.5 億元、每股賺 56.11 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"公司法說簡報把自己列為新一代 Venice 平台插槽供應商之一。","note":"AMD 部分是 CPU 插槽，不是 GPU 零件。","sources":["ocp24b","pocket","lot","mops"]},{"name":"川湖","ticker":"2059","market":"台股","segments":["power"],"side":"兩者","evidence":"C","checked":true,"disputed":"","relation":"供應伺服器滑軌，毛利率很高。前三季營收 336.2 億元、每股賺 233.75 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴；媒體指重回新機櫃建議供應名單。","amd":"媒體引述法人說法，指它已與 AMD 合作。","note":"AMD 部分沒有公司或官方文件證實。","sources":["ocp24b","ks","hpt","mops"]},{"name":"勤誠","ticker":"8210","market":"台股","segments":["power"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應伺服器機殼與機櫃。前三季營收 223.2 億元、每股賺 29.89 元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"法人指 Helios 機櫃的主要貢獻落在 2027 年。","note":"AMD 訂單仍是未來預期，不是已入帳營收。","sources":["ocp24b","cb","mops"]},{"name":"良維","ticker":"6290","market":"台股","segments":["power"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"供應大電流電源線。前三季營收 82.4 億元、每股賺 8.48 元。","nvidia":"媒體指 Vera Rubin 相關產品已通過認證。","amd":"","note":"通過認證不等於大量出貨。","sources":["mg","mops"]},{"name":"安費諾 Amphenol","ticker":"APH","market":"美股","segments":["power"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應高速連接器與線束。第三季營收 102.3 億美元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"","note":"營收來自很多產業，不只 GPU。","sources":["ocp24b","comp24","eAPH"]},{"name":"泰科電子 TE Connectivity","ticker":"TEL","market":"美股","segments":["power"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應連接器與線束。7 到 9 月營收 53 億美元。","nvidia":"官方列為 GB200 機櫃零組件夥伴。","amd":"","note":"車用與工業仍是重要業務。","sources":["ocp24b","eTEL"]},{"name":"維諦 Vertiv","ticker":"VRT","market":"美股","segments":["power","cool"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應資料中心的供電與冷卻設備。第三季營收 43.13 億美元，年增 61%。","nvidia":"官方列為 GB200 機櫃零組件夥伴；年報寫明與輝達合作。","amd":"","note":"訂單看資料中心興建進度，工程延後會影響認列。","sources":["ocp24b","kVRT","eVRT"]},{"name":"施耐德電機 Schneider","ticker":"SU.PA","market":"其他","segments":["power","cool"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應資料中心配電與冷卻設備。","nvidia":"官方列為 GB200 機櫃與 800 伏特供電夥伴。","amd":"研究機構指雙方推出 Helios 機房參考設計。","note":"在巴黎掛牌；參考設計不等於訂單。","sources":["ocp24b","nv800","abi"]},{"name":"伊頓 Eaton","ticker":"ETN","market":"美股","segments":["power"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應資料中心配電設備。第三季營收 89 億美元，年增 28%。","nvidia":"官方列為 800 伏特供電夥伴。","amd":"","note":"也做航太與車輛零件，AI 只是其中一塊。","sources":["nv800","eETN"]},{"name":"芯源系統 MPS","ticker":"MPWR","market":"美股","segments":["power"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應電源管理晶片。第三季營收約 12 億美元，年增 63.1%。","nvidia":"官方列為 800 伏特供電夥伴。","amd":"","note":"電源晶片競爭者多，份額會隨世代改變。","sources":["nv800","eMPWR"]},{"name":"博通 Broadcom","ticker":"AVGO","market":"美股","segments":["net"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"供應交換器晶片。8 到 10 月營收 354 億美元，年增 97%。","nvidia":"","amd":"HPE 公告的 Helios 機櫃網路採用博通晶片。","note":"它也幫雲端業者做自研 AI 晶片，同時是 GPU 的對手。","sources":["hpe","th6","eAVGO"]},{"name":"邁威爾 Marvell","ticker":"MRVL","market":"美股","segments":["net"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"供應高速連線晶片與客製化晶片。8 到 10 月營收 31.55 億美元，年增 52%。","nvidia":"NVLink Fusion 夥伴，輝達投資 20 億美元。","amd":"AMD 公告列為 AI 解決方案合作夥伴。","note":"同時與兩家晶片公司競爭部分業務。","sources":["mrv","nvlf","amdhbm","eMRVL"]},{"name":"Astera Labs","ticker":"ALAB","market":"美股","segments":["net"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"供應伺服器內部的高速連線晶片。第三季營收 5.85 億美元，年增 154%。","nvidia":"NVLink Fusion 官方夥伴。","amd":"AMD 公告列為合作夥伴，公司財報文件也寫明與 AMD 合作。","note":"營收集中在少數雲端客戶。","sources":["nvlf","amdhbm","eALAB"]},{"name":"思科 Cisco","ticker":"CSCO","market":"美股","segments":["net","server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"供應網路設備與伺服器。8 到 10 月營收 185 億美元，年增 24%。","nvidia":"官方列為 Vera Rubin 系統夥伴。","amd":"媒體報導它支援 AMD Helion 機櫃。","note":"傳統網路仍是主業。","sources":["nvopen2","hel","eCSCO"]},{"name":"Arista Networks","ticker":"ANET","market":"美股","segments":["net"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"供應資料中心交換器。第三季營收 36.6 億美元。","nvidia":"","amd":"公司財報文件寫明與 AMD 等夥伴推出開放機櫃架構。","note":"和輝達的網路產品直接競爭。","sources":["eANET"]},{"name":"天弘 Celestica","ticker":"CLS","market":"美股","segments":["net","server"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"代工網路交換器與伺服器。第三季營收 58.3 億美元，年增 83%。","nvidia":"","amd":"AMD 公告由它設計製造 Helios 的機櫃內交換器。","note":"營收集中在少數大型雲端客戶。","sources":["cls","eCLS"]},{"name":"智邦","ticker":"2345","market":"台股","segments":["net"],"side":"AMD","evidence":"C","checked":true,"disputed":"","relation":"代工資料中心交換器。前三季營收 2,864.0 億元、每股賺 58.09 元。","nvidia":"","amd":"法人認為未來可望取得 Helios 類交換器訂單。","note":"還是「可望」階段，不能當成已有訂單。","sources":["th6","mops"]},{"name":"波若威","ticker":"3163","market":"台股","segments":["net"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應光纖元件。前三季營收 19.1 億元、每股賺 4.92 元。","nvidia":"官方列為矽光子交換器夥伴。","amd":"","note":"營收規模小，量產時程一延後影響就很大。","sources":["cpo","mops"]},{"name":"Coherent","ticker":"COHR","market":"美股","segments":["net"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應雷射與光通訊元件。7 到 9 月營收 23.7 億美元。","nvidia":"年報寫明與輝達簽下多年供貨協議。","amd":"","note":"擴產支出大，光通訊價格也有循環。","sources":["cpo","kCOHR","eCOHR"]},{"name":"Lumentum","ticker":"LITE","market":"美股","segments":["net"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應雷射光源。7 到 9 月營收 12.6 億美元。","nvidia":"官方列為矽光子夥伴；輝達買下 20 億美元特別股。","amd":"","note":"對少數大客戶依賴度高。","sources":["cpo","kLITE","eLITE"]},{"name":"康寧 Corning","ticker":"GLW","market":"美股","segments":["net"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"供應光纖與連接方案。第三季核心營收 50.8 億美元，年增 19%。","nvidia":"官方列為矽光子交換器夥伴。","amd":"","note":"也做顯示器與手機玻璃。","sources":["cpo","eGLW"]},{"name":"Fabrinet","ticker":"FN","market":"美股","segments":["net"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"代工光通訊模組。7 到 9 月營收 14.7 億美元。","nvidia":"年報揭露輝達是占營收逾一成的客戶，也是矽光子夥伴。","amd":"","note":"輝達占比已比前兩年下降，但仍是大客戶。","sources":["cpo","kFN","eFN"]},{"name":"鴻海","ticker":"2317","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"全球最大電子代工廠，負責整櫃組裝。前三季營收 76,610.6 億元、每股賺 13.35 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴，負責整櫃製造。","amd":"大會背板列為 Instinct 夥伴，也參與 Helion 機櫃。","note":"毛利率只有約 6%，營收大不等於利潤高。","sources":["nvtw","nvfull","kNVDA","hel","amdai","mops"]},{"name":"廣達","ticker":"2382","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"旗下雲達供應 AI 伺服器與機櫃。前三季營收 29,613.6 億元、每股賺 20.03 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"大會背板列為 Instinct 夥伴，也列在 Helion 機櫃夥伴名單。","note":"毛利率約 5%，需要大量營運資金。","sources":["nvtw","nvfull","hel","amdai","mops"]},{"name":"緯創","ticker":"3231","market":"台股","segments":["server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"組裝 GPU 基板與伺服器。前三季營收 28,908.4 億元、每股賺 13.54 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴；年報也列為代工廠。","amd":"官方公告列為台灣合作夥伴，協助打造 Helios。","note":"合併營收含緯穎，不能把兩家的成長重複計算。","sources":["nvtw","kNVDA","amdtw","mops"]},{"name":"緯穎","ticker":"6669","market":"台股","segments":["server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"專做雲端資料中心伺服器。前三季營收 9,892.8 億元、每股賺 94.04 元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"官方公告列為台灣合作夥伴，協助打造 Helios。","note":"客戶集中在少數雲端業者，自研晶片伺服器占比也高。","sources":["nvfull","amdtw","mops"]},{"name":"英業達","ticker":"2356","market":"台股","segments":["server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"代工伺服器主機板與整機。前三季營收 7,422.6 億元、每股賺 2.47 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"官方公告列為台灣合作夥伴，協助打造 Helios。","note":"毛利率約 4%，筆電仍是重要業務。","sources":["nvtw","amdtw","mops"]},{"name":"和碩","ticker":"4938","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"電子代工廠，擴大 AI 伺服器業務。前三季營收 9,076.3 億元、每股賺 3.74 元。","nvidia":"官方部落格點名為 Vera Rubin 的台灣夥伴。","amd":"大會背板列為 Instinct 夥伴。","note":"AI 伺服器占比仍低。","sources":["nvtw","nvfull","amdai","mops"]},{"name":"神達","ticker":"3706","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"旗下神雲供應伺服器。前三季營收 1,181.2 億元、每股賺 3.77 元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"列在 Helion 機櫃夥伴名單，也在大會背板列為 Instinct 夥伴。","note":"上市的是神達控股，還有車用等其他業務。","sources":["nvfull","hel","amdai","mops"]},{"name":"仁寶","ticker":"2324","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"筆電代工廠，正在擴大伺服器業務。前三季營收 6,823.8 億元、每股賺 1.78 元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"大會背板列為 Instinct 夥伴。","note":"筆電仍是主業，伺服器占比還小。","sources":["nvfull","amdai","mops"]},{"name":"營邦","ticker":"3693","market":"台股","segments":["server","power"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"從機殼廠轉型為 AI 伺服器系統商。前三季營收 81.3 億元、每股賺 20.19 元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴，主要做儲存系統。","amd":"官方公告列為台灣合作夥伴，負責 Helios 的機構設計。","note":"規模比大型代工廠小很多，單一專案影響大。","sources":["nvfull","amdtw","biz","mops"]},{"name":"永擎","ticker":"7711","market":"台股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"華擎旗下的伺服器公司。前三季營收 275.3 億元、每股賺 37.27 元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"大會背板列為 Instinct 夥伴，也列在 Helion 機櫃夥伴名單。","note":"母公司華擎也列在地圖上，兩家成長不要重複計算。","sources":["nvfull","hel","amdai","mops"]},{"name":"Sanmina","ticker":"SANM","market":"美股","segments":["server"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"買下 AMD 旗下 ZT 系統的製造業務。7 到 9 月營收 38.6 億美元。","nvidia":"","amd":"年報寫明向 AMD 買下 ZT Systems 製造業務；AMD 公告列為 Helios 製造夥伴。","note":"併購後的整合與擴產都需要資金。","sources":["kSANM","amdtw","eSANM"]},{"name":"戴爾 Dell","ticker":"DELL","market":"美股","segments":["server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"AI 伺服器品牌大廠。8 到 10 月營收 549 億美元，年增 103%。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"媒體報導將支援 AMD Helion 機櫃。","note":"AI 伺服器利潤率低於傳統伺服器。","sources":["nvfull","hel","eDELL"]},{"name":"慧與 HPE","ticker":"HPE","market":"美股","segments":["server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"企業伺服器與網路設備商。8 到 10 月營收 145 億美元，年增 50%。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴。","amd":"公司公告推出 Helios 機櫃，Vultr 將首批部署。","note":"併購瞻博網路墊高了成長率。","sources":["nvfull","hpe","amdq3o","eHPE"]},{"name":"美超微 Supermicro","ticker":"SMCI","market":"美股","segments":["server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"AI 伺服器與水冷機櫃商。7 到 9 月營收 199 億美元。","nvidia":"官方名單列為 Vera Rubin 量產系統夥伴；年報列出 GB300 機櫃產品。","amd":"年報列出搭載 MI350 系列 GPU 的產品。","note":"毛利率低，客戶集中。","sources":["nvfull","kSMCI","eSMCI"]},{"name":"華碩","ticker":"2357","market":"台股","segments":["card","server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"顯示卡與電腦品牌，也賣 AI 伺服器。前三季營收 7,424.3 億元、每股賺 67.96 元。","nvidia":"RTX 50 系列官方顯示卡夥伴，也是伺服器夥伴。","amd":"RX 9070 系列官方顯示卡夥伴。","note":"顯示卡只是業務之一，電腦買氣仍會影響獲利。","sources":["rtx50","nvfull","rx9070","amdai","mops"]},{"name":"技嘉","ticker":"2376","market":"台股","segments":["card","server"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"顯示卡與主機板品牌，AI 伺服器成長快。前三季營收 4,039.8 億元、每股賺 30.52 元。","nvidia":"RTX 50 系列官方顯示卡夥伴，也是伺服器夥伴。","amd":"RX 9070 系列官方顯示卡夥伴。","note":"伺服器比重上升，毛利率比顯示卡低。","sources":["rtx50","nvfull","rx9070","amdai","mops"]},{"name":"微星","ticker":"2377","market":"台股","segments":["card","server"],"side":"兩者","evidence":"B","checked":true,"disputed":"","relation":"電競顯示卡與筆電品牌，也做伺服器。前三季營收 1,631.2 億元、每股賺 12.37 元。","nvidia":"RTX 50 系列官方顯示卡夥伴，也是伺服器夥伴。","amd":"伺服器大會背板列為 Instinct 夥伴。","note":"RX 9070 官方顯示卡名單沒有列入它；AMD 關係在伺服器。","sources":["rtx50","nvfull","amdai","mops"]},{"name":"華擎","ticker":"3515","market":"台股","segments":["card"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"主機板與顯示卡品牌，旗下有伺服器公司永擎。前三季營收 404.1 億元、每股賺 13.64 元。","nvidia":"子公司永擎是 Vera Rubin 系統夥伴。","amd":"RX 9070 系列官方顯示卡夥伴。","note":"輝達關係來自子公司永擎，不是顯示卡。","sources":["nvfull","rx9070","mops"]},{"name":"撼訊","ticker":"6150","market":"台股","segments":["card"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"旗下 PowerColor 專賣 AMD 顯示卡。前三季營收 42.9 億元、每股賺 4.02 元。","nvidia":"","amd":"RX 9070 系列官方顯示卡夥伴。","note":"高度依賴單一品牌與遊戲市場，起伏很大。","sources":["rx9070","mops"]},{"name":"宏碁","ticker":"2353","market":"台股","segments":["card"],"side":"AMD","evidence":"A","checked":true,"disputed":"","relation":"電腦品牌，也推出 AMD 顯示卡。前三季營收 2,495.5 億元、每股賺 1.67 元。","nvidia":"","amd":"RX 9070 系列官方顯示卡夥伴。","note":"顯示卡占營收很小，主要還是電腦。","sources":["rx9070","mops"]},{"name":"麗臺","ticker":"2465","market":"台股","segments":["card"],"side":"輝達","evidence":"B","checked":true,"disputed":"","relation":"專業繪圖卡與顯示卡品牌。前三季營收 73.9 億元、每股賺 6.82 元。","nvidia":"媒體報導推出 RTX 50 系列，並參與輝達專業繪圖卡業務。","amd":"","note":"輝達 RTX 50 首發公告的夥伴名單沒有列入它。","sources":["ltk","mops"]},{"name":"微軟 Microsoft","ticker":"MSFT","market":"美股","segments":["buy"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"全球主要雲端業者。7 到 9 月營收 923 億美元。","nvidia":"官方列為 Vera Rubin 採用客戶。","amd":"AMD 公告列為首批 Helios 使用者。","note":"也在開發自研晶片，長期可能減少採購。","sources":["nvopen2","amdq3o","eMSFT"]},{"name":"Meta","ticker":"META","market":"美股","segments":["buy"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"社群平台，大量採購 AI 晶片。第三季營收 646 億美元，年增 26%。","nvidia":"官方列為將採用 Vera Rubin 的 AI 開發公司。","amd":"AMD 公告列為首批 Helios 使用者。","note":"AI 支出大增，第三季營業利益比去年同期少 37%，其中含一筆約 99 億美元的費用。","sources":["nvopen2","amdq3o","eMETA"]},{"name":"甲骨文 Oracle","ticker":"ORCL","market":"美股","segments":["buy"],"side":"兩者","evidence":"A","checked":true,"disputed":"","relation":"雲端算力出租快速成長。9 到 11 月營收 221 億美元，年增 38%。","nvidia":"官方列為 Vera Rubin 採用客戶。","amd":"AMD 公告列為首批 Helios 使用者。","note":"擴建資料中心需要大量借款。","sources":["nvopen2","amdq3o","eORCL"]},{"name":"Alphabet Google","ticker":"GOOGL","market":"美股","segments":["buy"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"搜尋與雲端業者。第三季營收 1,276 億美元，年增 25%。","nvidia":"官方列為 Rubin 預計採用客戶。","amd":"","note":"雲端也用 AMD 的 CPU，但沒查到採用 AMD 的 AI GPU；自研 TPU 是 GPU 的對手。","sources":["nvopen3","nvopen2","eGOOGL"]},{"name":"亞馬遜 Amazon","ticker":"AMZN","market":"美股","segments":["buy"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"全球最大雲端業者。第三季營收 2,019 億美元，年增 12%。","nvidia":"官方列為 Rubin 預計採用客戶。","amd":"","note":"沒有查到採用 AMD 最新 AI GPU 的官方文件；自研 Trainium 是 GPU 的對手。","sources":["nvopen3","eAMZN"]},{"name":"CoreWeave","ticker":"CRWV","market":"美股","segments":["buy"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"專門出租 GPU 算力。第三季營收 36.6 億美元。","nvidia":"公司財報說明 Vera Rubin 機櫃已上線，輝達也宣布擴大合作。","amd":"","note":"高度舉債擴張，算力租金下跌時壓力很大。","sources":["cw","eCRWV"]},{"name":"Nebius","ticker":"NBIS","market":"美股","segments":["buy"],"side":"輝達","evidence":"A","checked":true,"disputed":"","relation":"專門出租 GPU 算力的歐洲雲端公司。","nvidia":"年報寫明與輝達建立策略合作；官方也列為 Vera Rubin 採用客戶。","amd":"","note":"高度依賴輝達供貨與外部資金。","sources":["kNBIS","nvfull"]}],"sources":{"eNVDA":{"title":"輝達最新一季財報（美國證管會文件）","date":"2026-11-17","url":"https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"},"kNVDA":{"title":"輝達年報（美國證管會文件）","date":"2026-02-25","url":"https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"},"amdq3o":{"title":"AMD 公布 2026 年第三季財報（公司新聞稿）","date":"2026-11-04","url":"https://www.amd.com/zh-tw/newsroom/press-releases/2026-11-4-amd-reports-third-quarter-2026-earnings.html"},"eAMD":{"title":"AMD 最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/amdq32026earningsslidesf.htm"},"kAMD":{"title":"AMD 年報（美國證管會文件）","date":"2026-02-04","url":"https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"},"nvtw":{"title":"輝達官方部落格：台灣夥伴量產 Vera Rubin","date":"2026-05-31","url":"https://blogs.nvidia.com/blog/taiwan-ecosystem-ai-infrastructure"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"smsamd":{"title":"三星與 AMD 擴大 AI 記憶體合作（三星新聞室）","date":"2026-03-18","url":"https://news.samsung.com/global/samsung-and-amd-expand-strategic-collaboration-on-next-generation-ai-memory-solutions"},"sam":{"title":"三星電子 2026 年第三季業績（公司新聞室）","date":"2026-10-29","url":"https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results"},"kGFS":{"title":"格羅方德年報（美國證管會文件）","date":"2026-02-27","url":"https://www.sec.gov/Archives/edgar/data/1709048/000170904826000022/gfs-20251231.htm"},"hyn":{"title":"SK hynix Announces 3Q26 Financial Results（公司新聞稿，PR Newswire）","date":"2026-10-28","url":"https://www.tradingview.com/news/prnewswire:10159c85e082e:0-sk-hynix-announces-3q26-financial-results/"},"mub":{"title":"美光高頻寬記憶體用於 AMD AI 平台（公司公告，Nasdaq 刊登）","date":"2025-06-12","url":"https://www.nasdaq.com/press-release/micron-hbm-designed-leading-amd-ai-platform-2025-06-12"},"eMU":{"title":"美光最新一季財報（美國證管會文件）","date":"2026-12-17","url":"https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"},"snpsnv":{"title":"輝達與新思科技宣布策略合作（TechPowerUp 轉載公司公告）","date":"2025-12-01","url":"https://www.techpowerup.com/343499/nvidia-and-synopsys-announce-strategic-partnership-to-revolutionize-engineering-and-design"},"nvlf":{"title":"輝達公告：NVLink Fusion 夥伴","date":"2025-05-18","url":"https://nvidianews.nvidia.com/news/nvidia-nvlink-fusion-semi-custom-ai-infrastructure-partner-ecosystem"},"kSNPS":{"title":"新思科技年報（美國證管會文件）","date":"2026-12-17","url":"https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm"},"eSNPS":{"title":"新思科技最新一季財報（美國證管會文件）","date":"2026-12-08","url":"https://www.sec.gov/Archives/edgar/data/883241/000119312526491035/d165275dex991.htm"},"kCDNS":{"title":"益華電腦年報（美國證管會文件）","date":"2026-02-19","url":"https://www.sec.gov/Archives/edgar/data/813672/000081367226000016/cdns-20251231.htm"},"eCDNS":{"title":"益華電腦最新一季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/813672/000081367226000116/cdns10262026ex9901.htm"},"mg":{"title":"2026 年輝達台廠供應鏈整理（經濟日報）","date":"2026-10-08","url":"https://money.udn.com/money/story/124512/9802886"},"hl":{"title":"Vera Rubin 與 Helios 台灣供應鏈（經濟日報）","date":"2026-07-05","url":"https://money.udn.com/money/story/5612/9607253"},"amdtw":{"title":"AMD 公告：在台灣投資逾 100 億美元與合作夥伴","date":"2026-05-21","url":"https://www.amd.com/en/newsroom/press-releases/2026-5-20-amd-announces-more-than-10-billion-in-taiwan-ecos.html"},"pocket":{"title":"AMD 台灣供應鏈分工（口袋學堂）","date":"2026","url":"https://www.pocket.tw/school/report/perspective/7469/"},"usm":{"title":"輝達部落格：在美國製造 AI 超級電腦","date":"2025-04-14","url":"https://blogs.nvidia.com/blog/nvidia-manufacture-american-made-ai-supercomputers-us/"},"eAMKR":{"title":"艾克爾最新一季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/1047127/000104712726000049/amkr9302026erex-991.htm"},"slt":{"title":"致茂 2026 Q1 法說會重點（富果）","date":"2026-04-30","url":"https://blog.fugle.tw/post/earnings-call-2360-2026-04-30"},"t1":{"title":"AI 晶片測試供應鏈（口袋學堂）","date":"2026-05-04","url":"https://www.pocket.tw/school/report/SCHOOL/7424/"},"ccl1":{"title":"Vera Rubin 量產與 PCB、銅箔基板供應鏈（經濟日報）","date":"2026-07-31","url":"https://udn.com/news/story/7240/9662473"},"th6":{"title":"Helios 網路架構與台廠（經濟日報）","date":"2026-08-29","url":"https://money.udn.com/money/story/5607/9722103"},"ccl2":{"title":"Rubin 帶動 PCB 零件價值（經濟日報）","date":"2026-05-21","url":"https://udn.com/news/story/7240/9517107"},"ocp24b":{"title":"輝達開發者部落格：GB200 機櫃設計與零組件夥伴名單","date":"2024-10","url":"https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project/"},"avc":{"title":"奇鋐第三季營收與輝達、AMD 平台（經濟日報）","date":"2026-11-09","url":"https://money.udn.com/money/story/5739/9865748"},"avc1":{"title":"奇鋐法說會：持續支援輝達與 AMD 新產品（優分析）","date":"2026","url":"https://uanalyze.com.tw/articles/9857458877"},"aur":{"title":"雙鴻董事長談輝達、AMD 需求（自由時報）","date":"2026-09-01","url":"https://ec.ltn.com.tw/article/breakingnews/5559605"},"jc2":{"title":"健策第二季毛利率與 Rubin 均熱片（優分析）","date":"2026-09-21","url":"https://uanalyze.com.tw/articles/9930655676"},"jc1":{"title":"健策產品與客戶（口袋學堂）","date":"2026","url":"https://www.pocket.tw/school/report/SCHOOL/6817/"},"nv800":{"title":"輝達開發者部落格：800 伏特直流供電夥伴","date":"2025-05","url":"https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories/"},"lot":{"title":"嘉澤與 AMD Venice 插槽（經濟日報）","date":"2026-05-17","url":"https://money.udn.com/money/story/5739/9508790"},"ks":{"title":"川湖重列輝達 VR144 名單（經濟日報）","date":"2026-01-21","url":"https://money.udn.com/money/story/5607/9278828"},"hpt":{"title":"AMD 與 HPE 推出 Helios，法人點名台廠（科技新報）","date":"2025-12-03","url":"https://finance.technews.tw/2025/12/03/amd-and-hpe-jointly-launch-helios-rack-servers/"},"cb":{"title":"勤誠與 Helios 機櫃（經濟日報）","date":"2026-04-24","url":"https://money.udn.com/money/story/5607/9462170"},"comp24":{"title":"輝達公告：AI 工廠與零組件夥伴","date":"2024-06-02","url":"https://nvidianews.nvidia.com/news/computer-industry-ai-factories-data-centers"},"eAPH":{"title":"安費諾最新一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/820313/000110465926119421/aph-ex99d1.htm"},"eTEL":{"title":"泰科電子最新一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/1385157/000110465926119326/tel-ex99d1.htm"},"kVRT":{"title":"維諦年報（美國證管會文件）","date":"2026-02-13","url":"https://www.sec.gov/Archives/edgar/data/1674101/000167410126000008/vrt-20251231.htm"},"eVRT":{"title":"維諦最新一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/1674101/000162828026067707/q32026exhibit991vrt10282026.htm"},"abi":{"title":"AMD 與施耐德的 Helios 參考設計（ABI Research）","date":"2026-08-03","url":"https://www.abiresearch.com/market-research/insight/7788238-advancing-ai-2026-amd-and-schneider-electr"},"eETN":{"title":"伊頓最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1551182/000155118226000037/etn09302026exhibit99.htm"},"eMPWR":{"title":"芯源系統最新一季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/1280452/000162828026068202/mpwr-20260930xexx991.htm"},"hpe":{"title":"HPE 公告：Helios 機櫃與博通網路晶片","date":"2025-12-02","url":"https://www.hpe.com/us/en/newsroom/press-release/2025/12/hpe-accelerates-ai-deployments-with-first-amd-helios-ai-rack-scale-architecture-with-open-scale-up-networking-built-with-broadcom.html"},"eAVGO":{"title":"博通最新一季財報（美國證管會文件）","date":"2026-12-09","url":"https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"},"mrv":{"title":"輝達公告：與邁威爾合作並投資 20 億美元","date":"2026-03-31","url":"https://nvidianews.nvidia.com/news/nvidia-ai-ecosystem-expands-as-marvell-joins-forces-through-nvlink-fusion"},"amdhbm":{"title":"AMD 公告：開放 AI 生態系與合作夥伴","date":"2025-06-12","url":"https://www.amd.com/en/newsroom/press-releases/2025-6-12-amd-unveils-vision-for-an-open-ai-ecosystem-detai.html"},"eMRVL":{"title":"邁威爾最新一季財報（美國證管會文件）","date":"2026-12-01","url":"https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630963d1_ex99-1.htm"},"eALAB":{"title":"Astera Labs 最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1736297/000173629726000044/q326exhibit991.htm"},"nvopen2":{"title":"輝達公告：Vera Rubin 平台與採用客戶","date":"2026-03","url":"https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform"},"hel":{"title":"AMD Helion 機櫃與夥伴名單（StorageReview）","date":"2026-10-12","url":"https://www.storagereview.com/news/amd-helion-agentic-ai-rack-32768-epyc-cores"},"eCSCO":{"title":"思科最新一季財報（美國證管會文件）","date":"2026-11-12","url":"https://www.sec.gov/Archives/edgar/data/858877/000085887726000170/exhibit991pressrelease-q1f.htm"},"eANET":{"title":"Arista 最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm"},"cls":{"title":"AMD 與天弘宣布 Helios 合作","date":"2026-03-16","url":"https://www.amd.com/en/newsroom/press-releases/2026-3-16-amd-and-celestica-announce-collaboration-to-a.html"},"eCLS":{"title":"天弘最新一季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/1030894/000103089426000049/cls-20260930prcondensedfs.htm"},"cpo":{"title":"輝達公告：矽光子交換器合作夥伴","date":"2025-03-18","url":"https://nvidianews.nvidia.com/news/nvidia-spectrum-x-co-packaged-optics-networking-switches-ai-factories"},"kCOHR":{"title":"Coherent 年報（美國證管會文件）","date":"2026-08-14","url":"https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/iivi-20260630.htm"},"eCOHR":{"title":"Coherent 最新一季財報（美國證管會文件）","date":"2026-11-04","url":"https://www.sec.gov/Archives/edgar/data/820318/000119312526447200/d176836dex991.htm"},"kLITE":{"title":"Lumentum 年報（美國證管會文件）","date":"2026-08-17","url":"https://www.sec.gov/Archives/edgar/data/1633978/000162828026057358/lite-20260627.htm"},"eLITE":{"title":"Lumentum 最新一季財報（美國證管會文件）","date":"2026-11-02","url":"https://www.sec.gov/Archives/edgar/data/1633978/000162828026068655/lite_ex991xq1fy27.htm"},"eGLW":{"title":"康寧最新一季財報（美國證管會文件）","date":"2026-10-27","url":"https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027xex99xq32026.htm"},"kFN":{"title":"Fabrinet 年報（美國證管會文件）","date":"2026-08-18","url":"https://www.sec.gov/Archives/edgar/data/1408710/000140871026000028/fn-20260626.htm"},"eFN":{"title":"Fabrinet 最新一季財報（美國證管會文件）","date":"2026-11-02","url":"https://www.sec.gov/Archives/edgar/data/1408710/000140871026000034/fn-20261102xex991q127.htm"},"nvfull":{"title":"輝達公告：Vera Rubin 全面量產與系統夥伴名單","date":"2026-05-31","url":"https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory"},"amdai":{"title":"AMD 大會背板列出 Instinct 台灣夥伴（中央社）","date":"2026-07-24","url":"https://udn.com/news/story/6811/9647747"},"biz":{"title":"營邦法說會：AMD、輝達合作案放量（經濟日報）","date":"2026-10-23","url":"https://money.udn.com/money/story/5612/9833794"},"kSANM":{"title":"Sanmina 年報（美國證管會文件）","date":"2026-11-17","url":"https://www.sec.gov/Archives/edgar/data/897723/000089772326000048/sanm-20261003.htm"},"eSANM":{"title":"Sanmina 最新一季財報（美國證管會文件）","date":"2026-11-09","url":"https://www.sec.gov/Archives/edgar/data/897723/000089772326000044/sanmina_exx991xoctober32026.htm"},"eDELL":{"title":"戴爾最新一季財報（美國證管會文件）","date":"2026-11-24","url":"https://www.sec.gov/Archives/edgar/data/1571996/000157199626000050/exhibit991earnings8kq3fy27.htm"},"eHPE":{"title":"HPE 最新一季財報（美國證管會文件）","date":"2026-11-23","url":"https://www.sec.gov/Archives/edgar/data/1645590/000164559026000097/ex-991x11232026x8k.htm"},"kSMCI":{"title":"美超微年報（美國證管會文件）","date":"2026-08-31","url":"https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/smci-20260630.htm"},"eSMCI":{"title":"美超微最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1375365/000137536526000026/exhibit991_20260930.htm"},"rtx50":{"title":"輝達公告：GeForce RTX 50 系列與顯示卡夥伴","date":"2025-01-06","url":"https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics"},"rx9070":{"title":"AMD 公告：Radeon RX 9070 系列與顯示卡夥伴","date":"2025-02-28","url":"https://www.amd.com/en/newsroom/press-releases/2025-2-28-amd-unveils-next-generation-amd-rdna-4-architectu.html"},"ltk":{"title":"麗臺推出 RTX 50 系列顯示卡（TechPowerUp）","date":"2025-03-07","url":"https://techpowerup.com/333760/leadtek-reveals-winfast-rtx-50-series-hurricane-graphics-card-models"},"eMSFT":{"title":"微軟最新一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm"},"eMETA":{"title":"Meta 最新一季財報（美國證管會文件）","date":"2026-10-21","url":"https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm"},"eORCL":{"title":"甲骨文最新一季財報（美國證管會文件）","date":"2026-12-14","url":"https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm"},"nvopen3":{"title":"輝達公告：Rubin 平台與預計採用的公司","date":"2026-01","url":"https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer"},"eGOOGL":{"title":"Alphabet 最新一季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm"},"eAMZN":{"title":"亞馬遜最新一季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm"},"cw":{"title":"輝達公告：與 CoreWeave 擴大合作","date":"2026-01-26","url":"https://nvidianews.nvidia.com/news/nvidia-and-coreweave-strengthen-collaboration-to-accelerate-buildout-of-ai-factories"},"eCRWV":{"title":"CoreWeave 最新一季財報（美國證管會文件）","date":"2026-11-10","url":"https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm"},"kNBIS":{"title":"Nebius 年報（美國證管會文件）","date":"2026-04-30","url":"https://www.sec.gov/Archives/edgar/data/1513845/000110465926052948/nbis-20251231x20f.htm"},"vr":{"title":"Vera Rubin 機櫃成本拆解（口袋學堂整理法人報告）","date":"2026-05-25","url":"https://www.pocket.tw/school/report/SB/7470/"},"ln":{"title":"Helios 量產與市占估計（CMoney）","date":"2026-07-27","url":"https://today.line.me/tw/v3/article/zN8VgVD"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["gpu","fab","mem","design","test","pcb","cool","power","net","server","card","buy"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const sideKeys = ["AMD","輝達","兩者"];
+  const sideKinds = { "AMD":"amd", "輝達":"nvidia", "兩者":"both" };
+  const sideDefs = data.sides || {};
+  const layerGroups = [
+    { title:"設計 GPU 的兩家公司", ids:["gpu"], note:"地圖的中心：兩家 GPU 設計公司。" },
+    { title:"做出晶片", ids:["fab","mem","design","test","pcb"], note:"從晶圓、記憶體、設計支援到封裝測試與載板，這些環節彼此並列。" },
+    { title:"組成系統", ids:["cool","power","net","server"], note:"散熱、供電、網路與組裝共同構成伺服器和機櫃。" },
+    { title:"賣給誰", ids:["card","buy"], note:"顯示卡品牌與大買家角色不同；買家是下單的人，不是供應商。" }
+  ];
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const sideLegend = document.getElementById("side-legend");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+  let selectedSide = "";
+
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function sideKind(company) { return sideKinds[company.side] || ""; }
+  function sideLabel(key) { return sideDefs[key]?.label || key; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      item.append(link);
+    } else item.textContent = label || source?.title || "";
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref"; ref.title = source.title || ""; li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (selectedSide && company.side !== selectedSide) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    sideLegend.querySelectorAll(".side-filter").forEach(button => {
+      const n = companies.filter(company => company.side === button.dataset.sideKey).length;
+      button.querySelector(".side-count").textContent = n + " 家";
+      button.setAttribute("aria-pressed", String(selectedSide === button.dataset.sideKey));
+    });
+    map.replaceChildren();
+    layerGroups.forEach(group => {
+      map.append(el("h3", "layer-label", group.title));
+      map.append(el("p", "layer-note", group.note));
+      group.ids.forEach(id => {
+        const segment = segments.find(item => item.id === id);
+        if (!segment) return;
+        const index = expectedSegmentIds.indexOf(segment.id);
+        const section = el("section", "segment");
+        section.dataset.segment = segment.id;
+        section.id = segment.id;
+        section.setAttribute("aria-labelledby", "segment-title-" + index);
+        const top = el("div", "segment-top");
+        top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+        const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+        top.append(el("span", "segment-count", members.length + " 家"));
+        const head = el("div", "segment-head");
+        const title = el("h3", "", segment.name || "");
+        title.id = "segment-title-" + index;
+        head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+        section.append(head);
+        const list = el("div", "company-list");
+        members.forEach(company => {
+          const button = el("button", "company-button");
+          button.type = "button";
+          button.dataset.side = sideKind(company);
+          button.setAttribute("aria-label", [company.name, company.ticker, sideLabel(company.side), "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+          button.append(el("span", "company-name", company.name || ""));
+          const meta = el("span", "company-meta");
+          meta.append(el("span", "", company.ticker || ""));
+          if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+          button.append(meta, makeEvidenceBadge(company.evidence));
+          button.addEventListener("click", () => openDetails(company, button));
+          list.append(button);
+        });
+        if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+        section.append(list);
+        map.append(section);
+      });
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const side = el("span", "side-chip", sideLabel(company.side));
+    side.dataset.side = sideKind(company);
+    addDetailSection("供應鏈歸屬", side);
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const noStockPage = ["7965", "GILT"];
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (stockPath !== undefined && company.ticker && !noStockPage.includes(company.ticker)) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank"; stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    const isGpuCompany = Array.isArray(company.segments) && company.segments.includes("gpu");
+    [["nvidia","與輝達的關係"],["amd","與 AMD 的關係"]].forEach(([key,label]) => {
+      const value = typeof company[key] === "string" ? company[key] : "";
+      if (isGpuCompany && !value.trim()) return;
+      addDetailSection(label, el("p", "", value.trim() ? value : "沒有查到公開證據"));
+    });
+    if (hasDispute(company)) addDetailSection("說法不一", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = ""; searchInput.value = ""; disputedOnly.checked = false; checkedOnly.checked = false;
+    selectedSide = ""; render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox"; input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  sideKeys.forEach(key => {
+    const button = el("button", "side-filter");
+    button.type = "button"; button.dataset.side = sideKinds[key]; button.dataset.sideKey = key;
+    button.setAttribute("aria-pressed", "false");
+    const sample = el("span", "side-sample");
+    sample.setAttribute("aria-hidden", "true");
+    const name = el("strong", "", sideLabel(key));
+    const desc = el("small", "", (sideDefs[key]?.desc || "") + (key === "兩者" ? "「兩者」是獨立一類。" : ""));
+    const count = el("span", "side-count", "0 家");
+    button.append(sample, name, desc, count);
+    button.addEventListener("click", () => { selectedSide = selectedSide === key ? "" : key; render(); });
+    sideLegend.append(button);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  summary.forEach(text => document.getElementById("summary-list").append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"gpu","date":"2026-12-31","in":27.74,"out":155.81,"count":49,"missing":[],"topIn":[["智邦",16.12],["華碩",2.9],["臻鼎-KY",1.85]],"topOut":[["台積電",65.44],["欣興",10.58],["雙鴻",9.55]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"美股:NVDA":{"c":136.67,"p":-2.46,"d":"2026-12-30"},"美股:AMD":{"c":473.05,"p":-0.82,"d":"2026-12-30"},"台股:2330":{"c":2150,"p":-1.15,"d":"2026-12-31"},"其他:005930.KS":{"c":176100,"p":-2.76,"d":"2026-12-30"},"美股:GFS":{"c":38,"p":0.03,"d":"2026-12-30"},"其他:000660.KS":{"c":1124000,"p":-2.85,"d":"2026-12-30"},"美股:MU":{"c":698.22,"p":-1.98,"d":"2026-12-30"},"美股:SNPS":{"c":411.41,"p":-1.97,"d":"2026-12-30"},"美股:CDNS":{"c":272.15,"p":-2.46,"d":"2026-12-30"},"台股:3661":{"c":3965,"p":1.15,"d":"2026-12-31"},"台股:2454":{"c":3740,"p":0.54,"d":"2026-12-31"},"台股:5274":{"c":9915,"p":1.95,"d":"2026-12-31"},"台股:3711":{"c":511,"p":-0.58,"d":"2026-12-31"},"台股:2449":{"c":170,"p":1.19,"d":"2026-12-31"},"台股:6239":{"c":194.5,"p":-0.26,"d":"2026-12-31"},"美股:AMKR":{"c":29.83,"p":-1.36,"d":"2026-12-30"},"台股:2360":{"c":958,"p":1.91,"d":"2026-12-31"},"台股:7769":{"c":2510,"p":0.8,"d":"2026-12-31"},"台股:6223":{"c":3040,"p":-0.65,"d":"2026-12-31"},"台股:6515":{"c":2625,"p":-0.76,"d":"2026-12-31"},"台股:3037":{"c":627,"p":-0.63,"d":"2026-12-31"},"台股:3189":{"c":393.5,"p":-0.51,"d":"2026-12-31"},"台股:8046":{"c":484.5,"p":-1.32,"d":"2026-12-31"},"台股:2383":{"c":3370,"p":-1.32,"d":"2026-12-31"},"台股:6274":{"c":552,"p":-0.18,"d":"2026-12-31"},"台股:2368":{"c":619,"p":-0.48,"d":"2026-12-31"},"台股:4958":{"c":268.5,"p":-0.37,"d":"2026-12-31"},"台股:3017":{"c":2385,"p":-2.25,"d":"2026-12-31"},"台股:3324":{"c":775,"p":-4.79,"d":"2026-12-31"},"台股:3653":{"c":5460,"p":-1.97,"d":"2026-12-31"},"台股:6805":{"c":1325,"p":0,"d":"2026-12-31"},"台股:2421":{"c":129,"p":0.78,"d":"2026-12-31"},"台股:2308":{"c":1115,"p":2.29,"d":"2026-12-31"},"台股:2301":{"c":229.5,"p":1.55,"d":"2026-12-31"},"台股:3665":{"c":1200,"p":-0.41,"d":"2026-12-31"},"台股:3533":{"c":1775,"p":0.85,"d":"2026-12-31"},"台股:2059":{"c":6200,"p":-0.8,"d":"2026-12-31"},"台股:8210":{"c":438.5,"p":-0.68,"d":"2026-12-31"},"台股:6290":{"c":172.5,"p":0.29,"d":"2026-12-31"},"美股:APH":{"c":77.75,"p":-0.8,"d":"2026-12-30"},"美股:TEL":{"c":216.72,"p":-1.21,"d":"2026-12-30"},"美股:VRT":{"c":180.58,"p":-1.56,"d":"2026-12-30"},"其他:SU.PA":{"c":237.55,"p":-0.4,"d":"2026-12-30"},"美股:ETN":{"c":331.14,"p":-0.61,"d":"2026-12-30"},"美股:MPWR":{"c":1405.98,"p":-1.41,"d":"2026-12-30"},"美股:AVGO":{"c":393.69,"p":-1.08,"d":"2026-12-30"},"美股:MRVL":{"c":157.96,"p":-1.04,"d":"2026-12-30"},"美股:ALAB":{"c":195.03,"p":-1.38,"d":"2026-12-30"},"美股:CSCO":{"c":137.38,"p":1.8,"d":"2026-12-30"},"美股:ANET":{"c":233.24,"p":0.22,"d":"2026-12-30"},"美股:CLS":{"c":225.45,"p":-1.4,"d":"2026-12-30"},"台股:2345":{"c":1875,"p":9.97,"d":"2026-12-31"},"台股:3163":{"c":404.5,"p":3.59,"d":"2026-12-31"},"美股:COHR":{"c":244.52,"p":-1.48,"d":"2026-12-30"},"美股:LITE":{"c":620.41,"p":-1.04,"d":"2026-12-30"},"美股:GLW":{"c":104.44,"p":-1.39,"d":"2026-12-30"},"美股:FN":{"c":335.39,"p":-1.49,"d":"2026-12-30"},"台股:2317":{"c":224.5,"p":-0.44,"d":"2026-12-31"},"台股:2382":{"c":283.5,"p":-1.9,"d":"2026-12-31"},"台股:3231":{"c":150.5,"p":0.67,"d":"2026-12-31"},"台股:6669":{"c":1580,"p":-4.24,"d":"2026-12-31"},"台股:2356":{"c":40.65,"p":-0.97,"d":"2026-12-31"},"台股:4938":{"c":92.4,"p":-2.22,"d":"2026-12-31"},"台股:3706":{"c":71,"p":1,"d":"2026-12-31"},"台股:2324":{"c":26.2,"p":-0.95,"d":"2026-12-31"},"台股:3693":{"c":497.5,"p":-0.7,"d":"2026-12-31"},"台股:7711":{"c":352,"p":-1.81,"d":"2026-12-31"},"美股:SANM":{"c":171.99,"p":-1.43,"d":"2026-12-30"},"美股:DELL":{"c":359.36,"p":0.61,"d":"2026-12-30"},"美股:HPE":{"c":49.44,"p":0.69,"d":"2026-12-30"},"美股:SMCI":{"c":26.07,"p":-1.03,"d":"2026-12-30"},"台股:2357":{"c":801,"p":0.13,"d":"2026-12-31"},"台股:2376":{"c":255,"p":-1.54,"d":"2026-12-31"},"台股:2377":{"c":126,"p":-0.4,"d":"2026-12-31"},"台股:3515":{"c":187,"p":-0.8,"d":"2026-12-31"},"台股:6150":{"c":77.2,"p":-2.4,"d":"2026-12-31"},"台股:2353":{"c":31.15,"p":1.63,"d":"2026-12-31"},"台股:2465":{"c":95.9,"p":4.01,"d":"2026-12-31"},"美股:MSFT":{"c":462.17,"p":0.07,"d":"2026-12-30"},"美股:META":{"c":705.19,"p":-2.34,"d":"2026-12-30"},"美股:ORCL":{"c":113.42,"p":-1.6,"d":"2026-12-30"},"美股:GOOGL":{"c":282.05,"p":-1.23,"d":"2026-12-30"},"美股:AMZN":{"c":271.84,"p":-0.78,"d":"2026-12-30"},"美股:CRWV":{"c":53.82,"p":-4.68,"d":"2026-12-30"},"美股:NBIS":{"c":88.2,"p":-3.19,"d":"2026-12-30"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
+</body>
+</html>
