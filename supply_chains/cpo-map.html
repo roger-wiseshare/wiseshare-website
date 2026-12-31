@@ -414,6 +414,22 @@ header { padding: 32px 0 22px; }
 }
 </style>
 <!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
 </head>
 <body>
 <header class="wrap">
@@ -788,5 +804,86 @@ header { padding: 32px 0 22px; }
 }());
 </script>
 <!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"美股:NVDA":{"c":136.67,"p":-2.46,"d":"2026-12-30"},"美股:AVGO":{"c":393.69,"p":-1.08,"d":"2026-12-30"},"美股:MRVL":{"c":157.96,"p":-1.04,"d":"2026-12-30"},"美股:CSCO":{"c":137.38,"p":1.8,"d":"2026-12-30"},"美股:AMD":{"c":473.05,"p":-0.82,"d":"2026-12-30"},"美股:ANET":{"c":233.24,"p":0.22,"d":"2026-12-30"},"台股:2330":{"c":2150,"p":-1.15,"d":"2026-12-31"},"美股:GFS":{"c":38,"p":0.03,"d":"2026-12-30"},"美股:TSEM":{"c":127.83,"p":-1.27,"d":"2026-12-30"},"台股:3711":{"c":511,"p":-0.58,"d":"2026-12-31"},"台股:6451":{"c":197,"p":-0.76,"d":"2026-12-31"},"台股:6789":{"c":302,"p":0,"d":"2026-12-31"},"美股:LITE":{"c":620.41,"p":-1.04,"d":"2026-12-30"},"美股:COHR":{"c":244.52,"p":-1.48,"d":"2026-12-30"},"美股:AAOI":{"c":30.1,"p":-2.34,"d":"2026-12-30"},"美股:MTSI":{"c":229.15,"p":-0.6,"d":"2026-12-30"},"台股:3081":{"c":1370,"p":-2.14,"d":"2026-12-31"},"台股:2455":{"c":275,"p":-2.83,"d":"2026-12-31"},"台股:3450":{"c":287.5,"p":4.74,"d":"2026-12-31"},"美股:GLW":{"c":104.44,"p":-1.39,"d":"2026-12-30"},"其他:5802":{"c":1589,"p":-0.44,"d":"2026-12-30"},"其他:300394":{"c":126.57,"p":-1.27,"d":"2026-12-31"},"台股:3163":{"c":404.5,"p":3.59,"d":"2026-12-31"},"台股:3363":{"c":251,"p":-6.34,"d":"2026-12-31"},"台股:6442":{"c":988,"p":-0.8,"d":"2026-12-31"},"美股:TER":{"c":217.18,"p":-1.42,"d":"2026-12-30"},"其他:6857":{"c":27210,"p":0.04,"d":"2026-12-30"},"台股:6223":{"c":3040,"p":-0.65,"d":"2026-12-31"},"台股:6515":{"c":2625,"p":-0.76,"d":"2026-12-31"},"台股:2360":{"c":958,"p":1.91,"d":"2026-12-31"},"台股:6706":{"c":109,"p":-2.68,"d":"2026-12-31"},"美股:FN":{"c":335.39,"p":-1.49,"d":"2026-12-30"},"台股:2317":{"c":224.5,"p":-0.44,"d":"2026-12-31"},"台股:2345":{"c":1875,"p":9.97,"d":"2026-12-31"},"台股:2382":{"c":283.5,"p":-1.9,"d":"2026-12-31"},"台股:4979":{"c":305,"p":-3.17,"d":"2026-12-31"},"台股:4977":{"c":139.5,"p":0.36,"d":"2026-12-31"},"其他:300308":{"c":364.79,"p":-0.94,"d":"2026-12-31"},"其他:300502":{"c":153.7,"p":-1.1,"d":"2026-12-31"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
 </body>
 </html>
