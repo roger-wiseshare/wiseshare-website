@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>低軌衛星供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 150px; width: 150px; height: 100px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(140px, .65fr) minmax(210px, 1fr) minmax(130px, .7fr); gap: 14px; align-items: end; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding: 0 2px 14px; }
+.segment { position: relative; min-width: 0; padding: 14px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment:not(:last-child)::after { position: absolute; z-index: 2; top: 28px; right: -11px; width: 11px; height: 2px; background: var(--accent); content: ""; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.segment-number { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 13px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-location { display: inline-block; margin: 0 0 7px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
+.segment-desc { min-height: 80px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 6px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-height: 54px; padding: 7px 8px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding-left: 2px; font-size: 15px; }
+.info-list a { min-height: 44px; display: inline-flex; align-items: center; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: 1fr; gap: 12px; }
+  .segment { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 6px 20px; padding: 16px; }
+  .segment-desc { min-height: 0; margin: 0; }
+  .segment:not(:last-child)::after { top: auto; right: auto; bottom: -13px; left: 30px; width: 2px; height: 12px; }
+  .company-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 12px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 72px; width: 72px; height: 58px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; }
+  .segment { display: block; padding: 14px 12px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.filter-grid { grid-template-columns: 180px minmax(220px, 1fr) auto; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.company-name { word-break: keep-all; }
+.info-list li { padding-bottom: 4px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+@media (max-width: 600px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .filter-foot .clear-button { width: auto; }
+  .count { white-space: nowrap; }
+}
+@media (min-width: 1101px) {
+  .segment h3 { min-height: 2.7em; }
+  .segment-desc { min-height: 56px; }
+  #summary-list, .summary-list { column-gap: 32px; }
+  .map { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .segment { padding-left: 8px; padding-right: 8px; }
+  .segment-top { gap: 4px; }
+  .segment-number { width: 27px; height: 27px; }
+  .segment-count { font-size: 12px; }
+  .company-button { padding-left: 6px; padding-right: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" id="hero-art" viewBox="0 0 160 100" aria-hidden="true"></svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看有爭議</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈流程</h2>
+      <p>依產業流程排列，選取公司查看查核資料</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"leo","title":"低軌衛星供應鏈地圖","intro":"從電路板、衛星零件、火箭發射到上網服務：看懂低軌衛星由哪些公司供應。","asOf":"2026-12-31","summary":["SpaceX 仍遙遙領先：Starlink 在軌衛星超過 1.1 萬顆；Amazon Leo 約 450 顆，正在追趕。","台廠要看衛星占營收多少：昇達科、昆桐、萊德光電過半，華通與燿華約兩成以上，其他多半更低或沒有揭露。","手機直連衛星是下一個戰場，但 AST 的電信合作還沒簽正式合約，Amazon 收購 Globalstar 也還沒完成。"],"status":[{"stage":"已出貨","text":"昇達科、昆桐、萊德光電、華通與啟碁等公司，已有衛星或地面設備營收。","sources":["s183"]},{"stage":"已出貨","text":"燿華的衛星本體電路板已量產；過去主要供應地面設備。","sources":["n1"]},{"stage":"已宣布","text":"空中巴士再獲 229 顆 OneWeb 衛星訂單；MDA 的 Telesat 訂單擴大到 225 顆。","sources":["n7","n14"]},{"stage":"已宣布","text":"AT&T、T-Mobile 與 Verizon 的合資公司原則同意與 AST 合作，正式合約仍待簽署。","sources":["n8"]},{"stage":"市場預期","text":"SpaceX 太空資料中心衛星獲有條件核准，最多 100 萬顆，但何時變成零件訂單還不確定。","sources":["s183","s32"]}],"risks":[{"text":"換代會打亂訂單：SpaceX 換用新一代 V3 衛星時，昇達科第三季營收季減 6.55%，毛利率也下滑。","sources":["s183"]},{"text":"客戶集中：許多台廠高度依賴 SpaceX，且多半沒有客戶官方文件證實。","sources":["s183","s32"]},{"text":"發射可能失敗或延後：Amazon 的 Vulcan 任務在 11 月失敗，損失 40 顆衛星。","sources":["n11","n22"]},{"text":"題材跑在營收前面：有些概念股仍在研發或驗證，股價卻已跟著族群大漲。","sources":["s32","s41"]},{"text":"併購未完成：Amazon 收購 Globalstar、SpaceX 買 EchoStar 頻譜，都要到 2027 年才可能完成。","sources":["n12","s88"]}],"segments":[{"id":"material","name":"關鍵材料與高頻電路板","desc":"承載訊號的底板，要耐熱、耐輻射並減少訊號損失。"},{"id":"chip","name":"射頻與通訊晶片","desc":"負責收發、放大與處理無線訊號。"},{"id":"payload","name":"衛星酬載與零組件","desc":"裝在衛星上的通訊設備、雷射元件與金屬結構。"},{"id":"satellite","name":"衛星製造與系統整合","desc":"把所有零件組成一顆可以工作的衛星。"},{"id":"launch","name":"火箭發射服務","desc":"把衛星送上太空，是目前最容易卡關的一環。"},{"id":"ground","name":"地面站與用戶終端設備","desc":"地面上的天線、接收器與基地站。"},{"id":"operator","name":"衛星營運與通訊服務","desc":"經營衛星網路，向用戶收費。"}],"evidence":{"A":{"label":"官方文件","desc":"公司公告、官網或交易所資料寫明相關業務。不代表目前有大訂單。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體、法人整理或法說會說法，尚無客戶官方文件。"},"C":{"label":"間接或未證實","desc":"只有間接關聯或市場題材，找不到直接供應的證據。"}},"companies":[{"name":"華通","ticker":"2313","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星本體與地面設備用的高階電路板，媒體整理的客戶是 SpaceX。衛星約占 2026 年第三季營收 22%。","note":"客戶沒有官方文件證實；其餘營收仍受手機與資料中心影響。","sources":["s183","s32"]},{"name":"台光電","ticker":"2383","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星板、地面站與終端用的高頻銅箔基板，也就是電路板的底材。衛星約占營收 5% 到 6%。","note":"獲利主力是 AI 伺服器，不是衛星。","sources":["s183"]},{"name":"燿華","ticker":"2367","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"衛星本體用電路板已取得一家客戶認證並量產；地面接收設備用板是較早量產的產品。公司估 2026 年低軌衛星占營收 26%，2027 年有望達 35% 以上。","note":"占比是公司預估。12 月初的整理顯示近四季仍虧損；泰國廠要到 2027 年下半年才可望滿載。","sources":["n1","s183"]},{"name":"台燿","ticker":"6274","market":"台股","segments":["material"],"evidence":"C","checked":true,"disputed":"","relation":"銅箔基板廠，常被媒體列為低軌衛星概念股。","note":"目前只看到題材與評論，沒有找到公司揭露的衛星客戶或營收占比。","sources":["s36"]},{"name":"敬鵬","ticker":"2355","market":"台股","segments":["material"],"evidence":"C","checked":true,"disputed":"","relation":"電路板廠，股價常隨低軌衛星族群波動。","note":"沒有找到衛星產品、出貨進度或營收占比的具體資料。","sources":["s41"]},{"name":"穩懋","ticker":"3105","market":"台股","segments":["chip"],"evidence":"B","checked":true,"disputed":"","relation":"代工砷化鎵晶片，用在衛星通訊的訊號放大。法人估 2026 年衛星約占營收一成。","note":"公司沒有單獨揭露。常見的「四成」是衛星加點對點通訊占「基礎建設營收」的比例，不是占全公司。","sources":["s183","s205"]},{"name":"全新","ticker":"2455","market":"台股","segments":["chip"],"evidence":"C","checked":true,"disputed":"","relation":"提供砷化鎵磊晶材料，可用於衛星射頻元件。","note":"沒有找到低軌衛星客戶或營收占比；目前動能主要來自光通訊。","sources":["s32"]},{"name":"達發","ticker":"6526","market":"台股","segments":["chip","ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應地面接收設備用的乙太網晶片與衛星定位晶片。公司表示客戶需求強勁，晶片規格正由 1G 升級到 2.5G。","note":"客戶沒有具名；衛星占營收的比例未揭露。","sources":["n18","s32"]},{"name":"聯發科","ticker":"2454","market":"台股","segments":["chip"],"evidence":"B","checked":true,"disputed":"","relation":"研發手機直接連衛星的晶片技術，並透過旗下達發供應地面設備晶片。","note":"仍屬研發與合作階段，衛星對整體營收影響小。","sources":["s32"]},{"name":"宏觀","ticker":"6568","market":"台股","segments":["chip"],"evidence":"C","checked":true,"disputed":"","relation":"有衛星接收用的射頻晶片，但不代表都用在低軌衛星。","note":"媒體整理指出，先前的低軌晶片計畫曾經暫緩。","sources":["s32"]},{"name":"昇達科","ticker":"3491","market":"台股","segments":["payload","ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星與地面閘道器用的微波、毫米波元件。低軌衛星占 2026 年上半年營收 77%，是本圖台廠中占比最高者之一。","note":"更正：AI 初稿寫第三季毛利率 68.59%，那其實是萊德光電的數字；昇達科是 49.93%，比第一季的 57.98% 低，營收也季減 6.55%。","sources":["s183","s152"]},{"name":"萊德光電-KY","ticker":"7717","market":"台股","segments":["payload"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星雷射通訊設備裡的光纖被動元件，讓衛星之間用光傳資料。第三季衛星雷射占營收 57%。","note":"查核補充：AI 初稿的名單沒有這家公司。第三季毛利率 68.59% 含一次性美國關稅退款，排除後約 64.6%。","sources":["s183","n6"]},{"name":"昆桐","ticker":"7965","market":"台股","segments":["payload"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星本體的精密金屬件，低軌衛星占 2026 年前三季營收 67%。","note":"查核補充：AI 初稿的名單沒有這家公司。10 月 29 日才登錄興櫃；「美系營運商最大供應商」是公司自己的說法。","sources":["s183","n5"]},{"name":"同欣電","ticker":"6271","market":"台股","segments":["payload"],"evidence":"B","checked":true,"disputed":"","relation":"供應衛星射頻模組用的陶瓷封裝，產業資料把它列入 SpaceX 衛星供應鏈。","note":"衛星占比沒有單獨揭露；近期成長主要來自 AI 光通訊。","sources":["s183","s32"]},{"name":"事欣科","ticker":"4916","market":"台股","segments":["payload","ground"],"evidence":"B","checked":true,"disputed":"","relation":"已供應衛星本體線束與地面站電腦；另取得 AST SpaceMobile 下一代衛星的關鍵通訊模組試產訂單，排定 2026 年第四季出貨。","note":"仍是試產，不是大量訂單；後續取決於 AST 的發射進度。","sources":["s115","s120"]},{"name":"全訊","ticker":"5222","market":"台股","segments":["payload"],"evidence":"C","checked":true,"disputed":"","relation":"推出衛星用的訊號放大器，仍列在研發或驗證階段。","note":"沒有找到低軌衛星客戶或營收數字。","sources":["s32"]},{"name":"Redwire","ticker":"RDW","market":"美股","segments":["payload"],"evidence":"C","checked":false,"disputed":"","relation":"美國太空設備與元件商，市場常歸類為太空概念股。","note":"沒有找到低軌通訊衛星的供貨證據；報告引用的網頁也無法開啟核對。","sources":["s108"]},{"name":"鴻海","ticker":"2317","market":"台股","segments":["satellite","ground"],"evidence":"A","checked":true,"disputed":"","relation":"自製的第二代珍珠號兩顆低軌衛星，已在 2026 年 5 月由 SpaceX 火箭送上軌道。也展出衛星通訊模組、天線與使用者終端。","note":"屬於技術驗證，占集團營收比重很小。","sources":["s124"]},{"name":"MDA Space","ticker":"MDA","market":"其他","segments":["satellite"],"evidence":"A","checked":true,"disputed":"","relation":"加拿大衛星製造商，為 Telesat 製造 Lightspeed 低軌衛星；2026 年 8 月數量由 156 顆擴大到 225 顆，合約增加 4.74 億加幣。也為 Globalstar 製造新衛星。","note":"更正：AI 初稿寫由 198 顆增加，但報導寫的是 156 顆。","sources":["n23","n14","n12"]},{"name":"洛克希德馬丁 Lockheed Martin","ticker":"LMT","market":"美股","segments":["satellite"],"evidence":"B","checked":true,"disputed":"","relation":"美國國防大廠，承包軍用低軌衛星。市場研究估它 2025 年占全球衛星製造約 12.94%。","note":"主力是國防武器，不是商業通訊衛星；市占率是付費研究機構的估計。","sources":["s191","s189"]},{"name":"空中巴士 Airbus","ticker":"AIR","market":"其他","segments":["satellite"],"evidence":"A","checked":true,"disputed":"","relation":"為 Eutelsat 製造 OneWeb 低軌衛星：440 顆確定訂單，2026 年 9 月再加 229 顆。","note":"在歐洲上市。新增的 229 顆目前先授權初期生產；公司主力仍是客機。","sources":["n7","s189"]},{"name":"SpaceX","ticker":"SPCX","market":"美股","segments":["launch","satellite","operator"],"evidence":"A","checked":true,"disputed":"","relation":"自己造衛星、自己發射，也經營 Starlink。2026 年第三季訂戶 1,360 萬，在軌衛星超過 1.1 萬顆。2026 年 6 月上市。","note":"媒體整理指第三季資本支出約 84% 投入 AI 資料中心，不是只押注衛星。百萬顆太空資料中心衛星只是有條件核准。","sources":["s3","s25","s183"]},{"name":"Rocket Lab","ticker":"RKLB","market":"美股","segments":["launch","satellite","operator"],"evidence":"A","checked":true,"disputed":"","relation":"同時發射火箭、製造衛星平台，並在 2026 年 12 月 17 日完成收購 Iridium，取得 66 顆低軌衛星與超過 262 萬名用戶。","note":"收購約 80 億美元，後續整合需要觀察。","sources":["n21","s70","s58"]},{"name":"Firefly Aerospace","ticker":"FLY","market":"美股","segments":["launch"],"evidence":"A","checked":true,"disputed":"","relation":"營運小型火箭 Alpha，並與 Northrop Grumman 合作開發較大的 Eclipse 火箭。","note":"到 2026 年 10 月共發射 7 次，成功 4 次，可靠度仍待證明。","sources":["s101","s99"]},{"name":"啟碁","ticker":"6285","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"低軌衛星占營收的比例說法不一：AI 初稿引用的舊資料約 10%；12 月整理的法人估計約 15%；另一篇 10 月整理為 15% 到 20%。公司沒有公布統一數字。","relation":"Starlink 用戶終端的代工廠，越南廠正在擴產。","note":"終端代工毛利較低，第三季毛利率 12.23%。市場也傳出客戶尋找第二供應商。","sources":["s183","n24"]},{"name":"耀登","ticker":"3138","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應天線與量測服務。2026 年 4 月宣布北越產線由 3 條擴增到 15 條，因應低軌衛星與筆電需求。","note":"擴產同時包含筆電需求，無法看出衛星占多少。","sources":["s200"]},{"name":"金寶","ticker":"2312","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"","relation":"2026 年 1 月暫停低軌衛星業務，9 月宣布下半年重啟，轉向涵蓋低、中、高軌道的地面基地台產品。","note":"更正：AI 初稿寫「看好放量」，但沒有找到出貨數字，12 月法說仍把衛星列為未來方向。","sources":["n2","n3","s169"]},{"name":"聯德控股-KY","ticker":"4912","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應低軌衛星設備的沖壓機構件，估 2026 年出貨 550 萬片、占營收超過 7%，並參與新一代 Starlink 產品研發。","note":"由 C 改為 B：找到公司股東會後的具體數字。這些是公司預估。","sources":["n4"]},{"name":"乙盛-KY","ticker":"5243","market":"台股","segments":["ground","payload"],"evidence":"B","checked":true,"disputed":"","relation":"主力是地面接收設備的上下蓋、支架與散熱片；也供應少量衛星本體零件。媒體整理的客戶包括 SpaceX。","note":"衛星占比沒有單獨揭露。","sources":["s146","s183","s141"]},{"name":"萬泰科","ticker":"6190","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應地面接收設備的電源線，占 2026 年第三季營收 7.3%。太空用線預計 2027 年第一季首次出貨。","note":"更正：AI 初稿把它放在衛星零件，但目前出貨以地面設備為主。「火星用線」是 2025 年 12 月的說法。","sources":["s183","s118"]},{"name":"信錦","ticker":"1582","market":"台股","segments":["ground"],"evidence":"B","checked":true,"disputed":"","relation":"供應地面接收設備的降噪蓋與天線金屬件，公司表示第三季衛星占比明顯提升。","note":"查核補充：AI 初稿的名單沒有這家公司。實際占比沒有揭露。","sources":["s183"]},{"name":"Gilat","ticker":"GILT","market":"美股","segments":["ground"],"evidence":"A","checked":true,"disputed":"","relation":"以色列衛星通訊設備商。2026 年 2 月公告超過 1,000 萬美元訂單，供應某大型低軌星系地面站用的訊號放大器。","note":"由 B 改為 A：找到公司公告。客戶與星系都沒有具名。","sources":["n13"]},{"name":"Amazon（Amazon Leo）","ticker":"AMZN","market":"美股","segments":["operator","satellite"],"evidence":"A","checked":true,"disputed":"","relation":"自建低軌衛星網路 Amazon Leo，官網表示已有超過 450 顆衛星在軌。也正在收購 Globalstar，美國 FCC 已在 2026 年 10 月核准。","note":"進度受火箭拖累：11 月 Vulcan 首次任務失敗，40 顆衛星全數損失。收購預計 2027 年完成。","sources":["s11","n12","n22","n11"]},{"name":"AST SpaceMobile","ticker":"ASTS","market":"美股","segments":["operator","satellite"],"evidence":"A","checked":true,"disputed":"","relation":"讓一般手機直接連衛星。2026 年 12 月，AT&T、T-Mobile 與 Verizon 的合資公司原則同意選它為首家合作夥伴。","note":"還沒簽正式合約。目前在軌 13 顆，連續服務需要約 45 到 60 顆。","sources":["n8","n20","s7"]},{"name":"Globalstar","ticker":"GSAT","market":"美股","segments":["operator"],"evidence":"A","checked":true,"disputed":"收購金額說法不一：同一篇報導寫 115 億與 108 億美元，另有資料寫 115.7 億美元。差異可能來自計算方式。","relation":"經營低軌衛星通訊，正由 Amazon 收購。FCC 已核准，預計 2027 年完成。","note":"股價會受收購條件影響；剩餘監管審查尚未完成。","sources":["n10","n12"]},{"name":"Iridium","ticker":"已下市","market":"其他","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"擁有 66 顆低軌衛星與超過 262 萬名用戶，2026 年 12 月 17 日成為 Rocket Lab 旗下公司。","note":"股票已轉換為每股 27 美元現金加 0.4 股 Rocket Lab，不能再單獨買進。","sources":["n21"]},{"name":"EchoStar","ticker":"ECHO","market":"美股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"正把手機直連衛星要用的頻譜賣給 SpaceX，預計 2027 年 11 月 30 日前後完成。另一批頻譜已在 2026 年 7 月以約 230 億美元賣給 AT&T。","note":"價值與 SpaceX 交易高度相關，交易仍可能延後或無法完成。","sources":["s88","n15"]},{"name":"Eutelsat（OneWeb）","ticker":"ETL","market":"其他","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"經營 OneWeb 低軌衛星網路，向空中巴士訂購新衛星汰換。2026 年 12 月取得印度全國服務執照。","note":"在歐洲上市。「12 月 7 日發射 32 顆新衛星」目前只核對到一篇中文報導。","sources":["n7","s16","s18"]},{"name":"中華電信","ticker":"2412","market":"台股","segments":["operator"],"evidence":"B","checked":true,"disputed":"","relation":"引進 OneWeb 低軌衛星，2025 年取得商用許可，已鋪設 700 多個地面接收站。","note":"主要供企業、離島與救災備援使用，占營收比重小。","sources":["s49","n19"]}],"sources":{"s183":{"title":"12 家台廠低軌衛星營收占比一次看（財報狗）","date":"2026-12-01","url":"https://statementdog.com/news/18201"},"s32":{"title":"SpaceX 百萬衛星計畫掀太空商機！台灣 58 檔供應鏈全解密（台灣好新聞）","date":"2026-12-02","url":"https://www.taiwanhot.net/news/1155859/SpaceX+%E7%99%BE%E8%90%AC%E8%A1%9B%E6%98%9F%E8%A8%88%E7%95%AB%E6%8E%80%E5%A4%AA%E7%A9%BA%E5%95%86%E6%A9%9F%EF%BC%81%E6%98%87%E9%81%94%E7%A7%91%E7%87%9F%E6%94%B6%E4%B8%83%E6%88%90%E9%9D%A0%E4%BD%8E%E8%BB%8C+%E8%8F%AF%E9%80%9A%E3%80%81%E5%95%9F%E7%A2%81%E5%88%B0%E5%85%89%E8%81%96%EF%BC%9A%E5%8F%B0%E7%81%A3+58+%E6%AA%94%E4%BE%9B%E6%87%89%E9%8F%88%E5%85%A8%E8%A7%A3%E5%AF%86"},"n1":{"title":"燿華衛星本體板已量產 估明年低軌衛星營收占比達 35％ 以上（財報狗）","date":"2026-12-23","url":"https://statementdog.com/news/18443"},"s36":{"title":"SpaceX 星鏈營收翻倍！台燿、穩懋、華通漲停領攻（聯合新聞網）","date":"2026 年","url":"https://udn.com/news/story/7252/9671937"},"s41":{"title":"低軌衛星股掀漲停潮 昇達科攻上 1625 元（財報狗）","date":"2026 年","url":"https://statementdog.com/news/18184"},"s205":{"title":"穩懋攻低軌衛星／光通訊（MoneyDJ）","date":"2026-11-27","url":"https://www.ttv.com.tw/finance/view/112026270953F9C08D39C493474B96952BA3C092F1F0082A/587"},"n18":{"title":"達發法說會：低軌衛星地面設備帶動乙太網晶片（經濟日報）","date":"2026-02 法說會","url":"https://udn.com/news/story/7253/9347527"},"s152":{"title":"昇達科法說會重點備忘錄（富果）","date":"2026-08-28","url":"https://blog.fugle.tw/post/earnings-call-3491-2026-08-28"},"n6":{"title":"萊德光電靠衛星雷射通訊賺錢（萬寶週刊／經濟日報）","date":"2026-12-03","url":"https://money.udn.com/money/story/5607/9918229"},"n5":{"title":"昆桐卡位次世代衛星與手機直連（鉅亨網）","date":"2026-12-21","url":"https://news.cnyes.com/news/id/6700520"},"s115":{"title":"事欣科衝低軌衛星模組出貨，軍工控制案接力（MoneyDJ）","date":"2026-11-27","url":"https://www.ttv.com.tw/finance/view/1120262709511B4EE2175F264718B4067930B008FDE77AB2/587"},"s120":{"title":"事欣科轉向航太衛星與國防供應鏈（鉅亨網（優分析））","date":"2026-09-30","url":"https://news.cnyes.com/news/id/6618496"},"s108":{"title":"The Elon Musk Space Empire Forecast 2030（Tickeron）","date":"2026 年","url":"https://tickeron.com/trading-investing-101/the-elon-musk-space-empire-forecast-2030-what-spacex-going-public-means-for-defense-satellite-and-space-investors/"},"s124":{"title":"鴻海參展 TASTI 2026 第二代珍珠號雙星（鴻海官網）","date":"2026-11-08","url":"https://www.honhai.com/zh-tw/press-center/events/csr-events/2152"},"n23":{"title":"Communications Satellites（MDA Space 官網）","date":"讀取於 2026-12-31","url":"https://mda.space/satellite-systems"},"n14":{"title":"Telesat, MDA Space tapped for Arctic satellite buildout（BetaKit）","date":"2026-08-04","url":"https://betakit.com/telesat-mda-space-tapped-for-2-3-billion-arctic-satellite-buildout/"},"n12":{"title":"FCC Approves Amazon Acquisition of Globalstar（SatNews）","date":"2026-10-28","url":"https://satnews.com/2026/10/28/fcc-approves-amazon-acquisition-of-globalstar-to-advance-direct-to-device-capabilities/"},"s191":{"title":"Satellite Manufacturing Market Analysis（Global Market Insights）","date":"2026 年","url":"https://www.gminsights.com/industry-analysis/satellite-manufacturing-market"},"s189":{"title":"How big is the satellite manufacturing market minus SpaceX?（New Market Pitch）","date":"2026-10-16","url":"https://newmarketpitch.com/blogs/news/satellite-manufacturing-market-size"},"n7":{"title":"Eutelsat orders 229 additional OneWeb satellites（Airbus 官網）","date":"2026-09-10","url":"https://www.airbus.com/en/newsroom/press-releases/2026-09-eutelsat-orders-229-additional-oneweb-satellites-from-airbus"},"s3":{"title":"SpaceX Starlink Q3 2026（NextGComm）","date":"2026-10-21","url":"https://www.nextgcomm.com/market-insight-spacex-starlink-q3-2026-results-connectivity-briefing/"},"s25":{"title":"SpaceX風光封關：寫下857億美元IPO紀錄、首度雙箭回收，特斯拉合併案告吹（BigGo 財經）","date":"2026-12-25","url":"https://finance.biggo.com.tw/news/1cc0cd44-3ca6-46de-a1f6-e0098e4de734"},"n21":{"title":"Rocket Lab 完成收購 Iridium，Form 8-K 附件（美國證管會）","date":"2026-12-17","url":"https://www.sec.gov/Archives/edgar/data/0001819994/000175392626002444/g086077_ex99-1.htm"},"s70":{"title":"Key facts: Rocket Lab closes Iridium deal; Q3 revenue up 73%; wins Space Force contract（TradingView）","date":"2026-12-29","url":"https://www.tradingview.com/news/tradingview:77076eec1cdbf:0-key-facts-rocket-lab-closes-iridium-deal-q3-revenue-up-73-wins-space-force-contract/"},"s58":{"title":"Rocket Lab為MDA Space製造的8顆衛星平台入軌（TradingView（格隆匯））","date":"2026-08-17","url":"https://es.tradingview.com/news/gelonghui:c6b527649acdf:0/"},"s101":{"title":"Firefly Aerospace Form S-1/A（美國證管會）","date":"2025-07-28","url":"https://www.sec.gov/Archives/edgar/data/1860160/000119312525165856/d849748ds1a.htm"},"s99":{"title":"Firefly Aerospace vs ABL Space Systems: Small Launch 2026（SpaceNexus）","date":"2026-08-12","url":"https://spacenexus.us/compare/firefly-vs-abl-space"},"n24":{"title":"啟碁營收連五月創新高，低軌衛星與交換器雙引擎（優分析）","date":"2026-10-08","url":"https://uanalyze.com.tw/articles/5374756731"},"s200":{"title":"耀登法說會宣布北越擴產五倍（CMoney）","date":"2026-04-08","url":"https://cmnews.com.tw/article/newsyoudeservetoknow-1253dc7c-339b-11f1-a60e-8953db9b02d9"},"n2":{"title":"金寶低軌衛星業務喊暫停（財報狗）","date":"2026-01-23","url":"https://statementdog.com/news/15657"},"n3":{"title":"金寶法說：同步重啟低軌衛星業務（鉅亨網／優分析）","date":"2026-09-15","url":"https://uanalyze.com.tw/articles/2341955366"},"s169":{"title":"金寶法說會：多元布局新產品 打造第二條成長曲線（經濟日報）","date":"2026-12-03","url":"https://money.udn.com/money/story/5612/9918522"},"n4":{"title":"低軌衛星出貨升溫 聯德控股：營運逐季增（工商時報）","date":"2026-06-01","url":"https://www.ctee.com.tw/news/20260601700172-430502"},"s146":{"title":"乙盛-KY 衛星本體機構件已貢獻營收，主力仍是地面接收設備（優分析）","date":"2026-11-17","url":"https://uanalyze.com.tw/articles/4478859914"},"s141":{"title":"乙盛-KY 儲存產品添新單（MoneyDJ）","date":"2026-11-26","url":"https://www.ttv.com.tw/finance/view/1120262610172A4AF50D60444EF699F91722B65786E6379C/587"},"s118":{"title":"萬泰科法說會：低軌衛星要求開發火星用線（經濟日報）","date":"2025-12-18","url":"https://money.udn.com/money/story/5612/9212019"},"n13":{"title":"Gilat Receives Over $10 Million Order to Support LEO Constellation（公司公告）","date":"2026-02-04","url":"https://www.globenewswire.com/news-release/2026/02/04/3231924/11105/en/Gilat-Receives-Over-10-Million-Order-to-Support-LEO-Constellation.html"},"s11":{"title":"Amazon rebrands Project Kuiper as Amazon Leo: What to know（About Amazon）","date":"2025-11-13","url":"https://www.aboutamazon.com/news/amazon-leo/project-kuiper-becomes-amazon-leo"},"n22":{"title":"Amazon Leo to launch 40 satellites on its first Vulcan mission（Amazon 官網）","date":"2026-11-09","url":"https://www.aboutamazon.com/news/amazon-leo/amazon-leo-vulcan-satellites-launch"},"n11":{"title":"Amazon Leo LV-01（NASASpaceflight）","date":"2026 年 11 月","url":"https://www.nasaspaceflight.com/2026/11/amazon-leo-lv-01/"},"n8":{"title":"AT&T, T-Mobile and Verizon JV selects AST SpaceMobile（T-Mobile 官網）","date":"2026-12-21","url":"https://www.t-mobile.com/news/business/att-t-mobile-and-verizon-jv-selects-ast-spacemobile"},"n20":{"title":"AST SpaceMobile has the carriers, not yet the satellites（Trefis）","date":"2026-12-28","url":"https://trefis.com/stock/asts/articles/639151/ast-spacemobile-has-the-carriers-not-yet-the-satellites/2026-12-28"},"s7":{"title":"SpaceX 次世代衛星頻寬密度增百倍 軟銀簽約結盟衝擊競爭對手（商傳媒）","date":"2026-12-24","url":"https://sunmedia.tw/news/technology/1798151802-SpaceX%20%E6%AC%A1%E4%B8%96%E4%BB%A3%E8%A1%9B%E6%98%9F%E9%A0%BB%E5%AF%AC%E5%AF%86%E5%BA%A6%E5%A2%9E%E7%99%BE%E5%80%8D%E3%80%80%E8%BB%9F%E9%8A%80%E7%B0%BD%E7%B4%84%E7%B5%90%E7%9B%9F%E8%A1%9D%E6%93%8A%E7%AB%B6%E7%88%AD%E5%B0%8D%E6%89%8B"},"n10":{"title":"Globalstar Form 10-Q，2026 年第三季（美國證管會）","date":"2026 年 11 月","url":"https://www.sec.gov/Archives/edgar/data/0001366868/000136686826000046/gsat-20260930.htm"},"s88":{"title":"EchoStar Form 10-Q，2026 年第三季（美國證管會）","date":"2026 年 11 月","url":"https://www.sec.gov/Archives/edgar/data/1415404/000110465926121675/sats-20260930x10q.htm"},"n15":{"title":"AT&T closes acquisition of spectrum licenses from EchoStar（AT&T 官網）","date":"2026-07-28","url":"https://about.att.com/story/2026/echostar-spectrum.html"},"s16":{"title":"India grants satellite broadband licenses to Starlink, Reliance Jio and Eutelsat OneWeb（SatNews）","date":"2026-12-30","url":"https://satnews.com/2026/12/30/india-grants-satellite-broadband-licenses-to-starlink-reliance-jio-and-eutelsat-oneweb/"},"s18":{"title":"歐洲通訊衛星發射32顆新一代衛星 啟動大規模星系更新（商傳媒）","date":"2026-12-12","url":"https://life.tw/article/%E6%AD%90%E6%B4%B2%E9%80%9A%E8%A8%8A%E8%A1%9B%E6%98%9F%E7%99%BC%E5%B0%8432%E9%A1%86%E6%96%B0%E4%B8%80%E4%BB%A3%E8%A1%9B%E6%98%9F-%E5%95%9F%E5%8B%95%E5%A4%A7%E8%A6%8F%E6%A8%A1%E6%98%9F%E7%B3%BB%E6%9B%B4%E6%96%B0-3261114"},"s49":{"title":"電信三雄搶攻太空商機 多軌衛星手機直連布局升溫（經濟日報）","date":"2026-11-10","url":"https://money.udn.com/money/story/5612/9869777"},"n19":{"title":"電信三雄兵分三路攻衛星商機（鉅亨網）","date":"2026 年","url":"https://news.cnyes.com/news/id/6439722"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const segments = Array.isArray(data.segments) ? data.segments.slice(0, 7) : [];
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.title = String(data.title || "供應鏈地圖");
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序是產業流程，不代表訂單關係、營收占比或投資評等。";
+
+  const themes = {
+    leo: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] },
+    optical: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] },
+    robot: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] }
+  };
+  const theme = themes[data.id] || themes.leo;
+  const themeDarkStyle = document.createElement("style");
+  themeDarkStyle.textContent = ":root { --accent: " + theme.light[0] + "; --accent-strong: " + theme.light[1] + "; } @media (prefers-color-scheme: dark) { :root { --accent: " + theme.dark[0] + "; --accent-strong: " + theme.dark[1] + "; } }";
+  document.head.append(themeDarkStyle);
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function svgNode(tag, attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(key => node.setAttribute(key, attrs[key]));
+    return node;
+  }
+  function drawArt() {
+    const art = document.getElementById("hero-art");
+    const group = svgNode("g", { fill: "none", stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    group.append(svgNode("path", { d: "M5 83 Q80 31 155 83", "stroke-width": "2.8" }));
+    group.append(svgNode("path", { d: "M11 66 C45 10 117 7 151 53", opacity: ".62" }));
+    group.append(svgNode("path", { d: "M20 78 C45 38 111 27 145 43", "stroke-dasharray": "4 5", opacity: ".65" }));
+    group.append(svgNode("path", { d: "M25 45 C55 9 102 7 134 25", opacity: ".42" }));
+    function satellite(x, y, angle) {
+      const unit = svgNode("g", { transform: "translate(" + x + " " + y + ") rotate(" + angle + ")" });
+      unit.append(svgNode("rect", { x: "-5", y: "-4", width: "10", height: "8", rx: "1.5", fill: "var(--surface)" }));
+      unit.append(svgNode("path", { d: "M-15 -3 H-7 V3 H-15 Z M7 -3 H15 V3 H7 Z", fill: "var(--surface)" }));
+      unit.append(svgNode("path", { d: "M0 -4 V-8 M-2 -8 H2" }));
+      group.append(unit);
+    }
+    satellite(45, 31, -18);
+    satellite(104, 18, 12);
+    satellite(126, 57, -12);
+    group.append(svgNode("path", { d: "M39 67 Q58 45 77 67 M49 66 Q58 55 67 66 M58 65 V76 M52 78 H64" }));
+    group.append(svgNode("path", { d: "M58 58 L57 43 L48 35", "stroke-dasharray": "3 4", opacity: ".7" }));
+    group.append(svgNode("path", { d: "M59 58 L75 46 L101 22", "stroke-dasharray": "3 4", opacity: ".7" }));
+    art.append(group);
+  }
+  drawArt();
+
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else {
+      item.textContent = label || source?.title || "";
+    }
+    return item;
+  }
+  function addLinkedSources(list, keys) {
+    (Array.isArray(keys) ? keys : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const li = el("li");
+      li.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) li.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      list.append(li);
+    });
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      const keys = Array.isArray(item.sources) ? item.sources : [];
+      keys.forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref"; ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      const section = el("section", "segment");
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title);
+      const locationLabels = {
+        material: "地面製造",
+        chip: "地面製造",
+        payload: "地面製造",
+        satellite: "地面製造",
+        launch: "送上太空",
+        ground: "地面使用",
+        operator: "地面使用"
+      };
+      if (locationLabels[segment.id]) {
+        head.append(el("span", "segment-location", locationLabels[segment.id]));
+      }
+      head.append(el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+        button.append(meta);
+        button.append(makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("說法不一", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+</body>
+</html>

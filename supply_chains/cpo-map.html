@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CPO 供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; }
+button, input, select { color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 42px 0 30px; }
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .1em;
+}
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; }
+.intro { max-width: 790px; margin: 16px 0 12px; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+main { padding-bottom: 48px; }
+.filters {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.filter-grid { display: grid; grid-template-columns: minmax(300px, 1.5fr) minmax(170px, .7fr) minmax(230px, 1fr) auto; gap: 16px; align-items: end; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.evidence-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-option {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  cursor: pointer;
+}
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 700;
+}
+.count { margin: 13px 2px 0; color: var(--muted); font-size: 14px; }
+.count strong { color: var(--text); }
+.empty {
+  margin-top: 16px;
+  padding: 25px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 22px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  scrollbar-color: var(--line) transparent;
+}
+.segment {
+  position: relative;
+  min-width: 0;
+  padding: 15px 13px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.segment:not(:last-child)::after {
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  right: -15px;
+  width: 16px;
+  height: 2px;
+  background: var(--accent);
+  content: "";
+}
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.segment-number {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 800;
+}
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 10px 0 5px; font-size: 17px; line-height: 1.35; }
+.segment-desc { min-height: 62px; margin: 0 0 13px; color: var(--muted); font-size: 13px; }
+.company-list { display: grid; gap: 8px; }
+.company-button {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 10px;
+  text-align: left;
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.company-button:hover { border-color: var(--accent); }
+.company-name { display: block; overflow-wrap: anywhere; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 5px; color: var(--muted); font-size: 12px; }
+.evidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  font-weight: 750;
+}
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+@media (prefers-color-scheme: dark) { .disputed-tag { color: #ffbd76; } }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog {
+  width: min(520px, calc(100% - 28px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  margin: auto 24px auto auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+@media (prefers-color-scheme: dark) { .disputed-box h3 { color: #ffbd76; } }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (max-width: 900px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: repeat(7, minmax(180px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 28px 0 22px; }
+  .intro { font-size: 16px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filters { padding: 14px; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; }
+  .map { grid-template-columns: 1fr; overflow: visible; gap: 10px; }
+  .segment { padding: 13px; }
+  .segment:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: -11px;
+    left: 28px;
+    width: 2px;
+    height: 12px;
+  }
+  .segment-desc { min-height: 0; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* --- 版面修正 --- */
+[hidden] { display: none !important; }
+header { padding: 32px 0 22px; }
+.filter-grid { grid-template-columns: 180px minmax(220px, 1fr) auto; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.check-option { gap: 10px; padding: 10px 12px; align-items: center; }
+.check-option input { flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.map { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 0; }
+.segment { padding: 14px 10px 10px; }
+.segment:not(:last-child)::after { right: -11px; width: 11px; }
+.segment-count, .company-meta { font-size: 13px; }
+.segment h3 { font-size: 16px; }
+.segment-desc { min-height: 60px; }
+.segment.is-empty { opacity: .72; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.company-list { gap: 6px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; min-height: 54px; padding: 7px 8px; }
+.company-name { grid-column: 1 / -1; font-size: 15px; word-break: keep-all; }
+.company-meta { grid-column: 1; margin-top: 1px; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+@media (max-width: 1100px) {
+  .map { grid-template-columns: 1fr; gap: 12px; }
+  .segment { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 6px 20px; padding: 16px; }
+  .segment-desc { min-height: 0; margin: 0; }
+  .segment:not(:last-child)::after { top: auto; right: auto; bottom: -13px; left: 30px; width: 2px; height: 12px; }
+  .company-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+}
+@media (max-width: 600px) {
+  header { padding: 22px 0 16px; }
+  .intro { margin: 10px 0; }
+  .filter-grid { grid-template-columns: 1fr auto; gap: 10px 14px; }
+  .filter-grid > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; }
+  .filter-grid > :nth-child(4) { grid-row: 2; grid-column: 2; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .check-option { min-height: 44px; padding: 5px 10px; }
+  .option-desc { display: none; }
+  .filter-foot { margin-top: 10px; }
+  .clear-button { width: auto; }
+  .segment { display: block; padding: 14px 12px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>CPO 供應鏈地圖</h1>
+  <p class="intro">CPO 是把電轉光的零件搬到主晶片旁邊，讓 AI 資料中心傳輸更省電。</p>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option>
+          <option value="台股">台股</option>
+          <option value="美股">美股</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看有爭議</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈流程</h2>
+      <p>依產業流程排列，選取公司查看查核資料</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+</main>
+<footer>
+  <div class="wrap"><p>地圖順序是產業流程，不代表訂單關係、營收占比或投資評等。</p></div>
+</footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div>
+        <h2 class="dialog-title" id="dialog-title"></h2>
+        <p class="dialog-subtitle" id="dialog-subtitle"></p>
+      </div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"asOf":"2026-12-30","segments":[{"id":"chip","name":"交換器與晶片","desc":"決定系統規格的「大腦」，負責在大量晶片之間交換資料。"},{"id":"foundry","name":"矽光子晶圓代工","desc":"用做晶片的方法，在矽晶圓上做出讓光行走的線路。"},{"id":"package","name":"先進封裝","desc":"把電晶片和光晶片精準疊在一起，裝進同一個封裝。"},{"id":"laser","name":"雷射光源與磊晶","desc":"矽不會發光，要靠磷化銦等材料製成的雷射提供光源。"},{"id":"fiber","name":"光纖陣列與連接器","desc":"以微米級精度對準，把光從晶片接到光纖。"},{"id":"test","name":"測試設備與介面","desc":"檢查光和電的訊號是否正常，協助提高良率。"},{"id":"assembly","name":"光模組與系統組裝","desc":"把零件組成光模組，或可出貨的整台交換器。"}],"evidence":{"A":{"label":"官方具名","desc":"公司公告，或客戶官方文件點名。不代表目前有大訂單。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體、法人整理或公司對外說明，尚無客戶官方點名。"},"C":{"label":"間接或未證實","desc":"只有間接關聯，或找不到直接供應 CPO 的公開資料。"}},"sources":{"nvblog":{"title":"NVIDIA 技術部落格：矽光子網路交換器","date":"2025-03-27","url":"https://developer.nvidia.com/blog/a-new-era-in-data-center-networking-with-nvidia-silicon-photonics-based-network-switching/"},"nvpage":{"title":"NVIDIA 矽光子產品頁","date":"未標日期","url":"https://www.nvidia.com/zh-tw/networking/products/silicon-photonics/"},"ctee":{"title":"工商時報：黃仁勳高喊 CPO 已出貨","date":"2026-12-22","url":"https://www.ctee.com.tw/news/20261222700990-430502"},"sth":{"title":"ServeTheHome：Broadcom Davisson 開始出貨","date":"2025-10-12","url":"https://www.servethehome.com/broadcom-tomahawk-6-davisson-102-4t-switch-with-co-packaged-optics-shipping/"},"trend":{"title":"TrendForce：CPO 交換器開始放量","date":"2026-07-27","url":"https://www.trendforce.com/presscenter/news/20260727-13151.html"},"msa":{"title":"COMNEN（廠商部落格）：三個光互連標準聯盟","date":"2026-03-20","url":"https://www.comnen.com/ofc-2026-special-arista-leads-xpo-launch-as-three-ai-optical-interconnect-msas-debut/"},"macro":{"title":"Macroplane（研究部落格）：CPO 產業整理","date":"2026-06-10（之後有更新）","url":"https://macroplane.com/blog/co-packaged-optics"},"yole":{"title":"C114 轉述 Yole Group 預測","date":"2026-12-08","url":"https://m.c114.com.cn/w5472-1322332.html"},"biggo":{"title":"BigGo Finance：Spectrum-X 光子交換器量產","date":"2026-08-14","url":"https://finance.biggo.com/news/f9e53c4a-7058-4272-a305-e8dc8a8f416b"},"vocus":{"title":"資本雷達（個人文章）：台灣 CPO 概念股分工","date":"約 2026-10（推定）","url":"https://vocus.cc/article/6ae3f832fd897800014f2f4b"},"aipost":{"title":"AI 郵報：台灣矽光子 CPO 供應鏈","date":"2026-11-24","url":"https://www.aiposthub.com/taiwan-cpo-silicon-photonics-supply-chain-nvidia/"},"sino":{"title":"永豐金證券：矽光子國家隊概念股","date":"未查得日期","url":"https://www.sinotrade.com.tw/richclub/hotstock/%E7%9F%BD%E5%85%89%E5%AD%90%E5%9C%8B%E5%AE%B6%E9%9A%8A%E6%88%90%E8%BB%8D-20-%E6%AA%94%E7%AB%99%E5%8F%B0%E6%A6%82%E5%BF%B5%E8%82%A1%E5%90%8D%E5%96%AE-CPO-%E9%87%8F%E7%94%A2%E6%99%82%E7%A8%8B-%E8%AA%B0%E6%9C%89%E6%9C%9B%E5%85%88%E5%8F%97%E6%83%A0--%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-6b331a182827df22b4a891a1"},"finlab":{"title":"FinLab：CPO 概念股整理","date":"資料截至 2026-12-29","url":"https://finlab.finance/stocks/themes/cpo"},"udn":{"title":"經濟日報：惠特法說會","date":"2026-12-29","url":"https://money.udn.com/money/story/5607/9968275"},"ttv":{"title":"台視財經：美股 AI 光通訊供應鏈","date":"2026（未查得月日）","url":"https://www.ttv.com.tw/finance/view/1120263014319FC6ADBB1EDA4CA2A286ED7C826CC03F4170/587"},"caixin":{"title":"財新：美國草擬中國光模組禁令","date":"2026-08-05","url":"https://www.caixinglobal.com/2026-08-05/us-drafts-ban-on-chinese-optical-modules-exposing-mutual-supply-chain-risks-102471268.html"},"dset":{"title":"DSET：全球光收發模組供應鏈分析","date":"未查得日期","url":"https://dset.tw/en/research/000514/"},"esun":{"title":"玉山證券：廣達 AI 伺服器","date":"未查得日期","url":"https://www.esunsec.com.tw/market/news?id=6658658"},"goog":{"title":"Google Finance：Advantest","date":"即時頁面","url":"https://www.google.com/finance/quote/6857:TYO?hl=en"}},"companies":[{"name":"NVIDIA 輝達","ticker":"NVDA","market":"美股","segments":["chip"],"evidence":"A","checked":true,"relation":"推出 Quantum-X 與 Spectrum-X 光子交換器，官方表示 Spectrum-X 光子產品已進入量產。","note":"省電倍數有 3.5 倍和 5 倍兩種官方說法。","sources":["nvpage","nvblog","ctee"]},{"name":"Broadcom 博通","ticker":"AVGO","market":"美股","segments":["chip"],"evidence":"A","checked":true,"relation":"擁有自己的 CPO 交換器產品線，2025 年 10 月宣布 Davisson 開始出貨。","note":"省電約 70% 是公司自己的說法。","sources":["sth","trend"]},{"name":"Marvell 邁威爾","ticker":"MRVL","market":"美股","segments":["chip"],"evidence":"B","checked":true,"relation":"共同發起 Open CPX 標準聯盟；據報獲 NVIDIA 投資 20 億美元。","note":"本次只查到二手整理，公司公告的網址無法開啟，因此列 B。","sources":["msa","macro"]},{"name":"Cisco 思科","ticker":"CSCO","market":"美股","segments":["chip"],"evidence":"B","checked":true,"relation":"據報是 Open CPX 標準聯盟的創始成員。","note":"加入標準聯盟不等於 CPO 產品已出貨。","sources":["msa"]},{"name":"AMD 超微","ticker":"AMD","market":"美股","segments":["chip"],"evidence":"B","checked":true,"relation":"據報共同推動晶片級光互連標準 OCI。","note":"查無可靠的 CPO 出貨時程。","sources":["msa"]},{"name":"Arista","ticker":"ANET","market":"美股","segments":["chip"],"evidence":"B","checked":true,"relation":"主導 XPO 液冷可插拔光模組，是與 CPO 競爭的路線。","note":"它是替代路線的推動者，不是 CPO 零件供應商。","sources":["msa"]},{"name":"台積電","ticker":"2330","market":"台股","segments":["foundry","package"],"evidence":"A","checked":true,"relation":"以 COUPE 技術把電晶片和光晶片疊合，獲 NVIDIA 官方點名。","note":"公開營收中看不出 CPO 的占比。","sources":["nvblog","trend","vocus"]},{"name":"GlobalFoundries 格芯","ticker":"GFS","market":"美股","segments":["foundry"],"evidence":"B","checked":true,"relation":"Yole 列為可插拔、CPO 與客製光子晶片代工的競爭者。","note":"","sources":["yole"]},{"name":"Tower Semiconductor","ticker":"TSEM","market":"美股","segments":["foundry"],"evidence":"B","checked":true,"relation":"Yole 列為可插拔、CPO 與客製光子晶片代工的競爭者。","note":"","sources":["yole"]},{"name":"日月光投控（矽品）","ticker":"3711","market":"台股","segments":["package"],"evidence":"A","checked":true,"relation":"旗下矽品獲 NVIDIA 官方點名，負責 CPO 封裝、組裝與測試。","note":"官方點名的是子公司矽品。","sources":["nvblog","ctee"]},{"name":"訊芯-KY","ticker":"6451","market":"台股","segments":["package"],"evidence":"B","checked":true,"relation":"鴻海集團旗下，媒體指其布局矽光子共同封裝與 1.6T 光模組代工。","note":"文章沒有清楚說明是否已出貨。","sources":["aipost"]},{"name":"采鈺","ticker":"6789","market":"台股","segments":["package"],"evidence":"C","checked":false,"relation":"具晶圓級光學製程，被市場視為潛在受惠者。","note":"未找到具名的 CPO 訂單。","sources":["sino"]},{"name":"Lumentum","ticker":"LITE","market":"美股","segments":["laser"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名供應外部雷射光源；2026 年 3 月獲 NVIDIA 投資 20 億美元。","note":"投資消息來自媒體轉述。","sources":["nvblog","yole"]},{"name":"Coherent","ticker":"COHR","market":"美股","segments":["laser","fiber"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名，涵蓋外部雷射光源與光纖連接；2026 年 3 月獲投資 20 億美元。","note":"投資消息來自媒體轉述。","sources":["nvblog","yole"]},{"name":"Applied Optoelectronics","ticker":"AAOI","market":"美股","segments":["laser"],"evidence":"B","checked":false,"relation":"媒體列為雷射與高速光模組供應商。","note":"採用 AI 初稿內容，未逐一查核。","sources":["ttv"]},{"name":"MACOM","ticker":"MTSI","market":"美股","segments":["laser"],"evidence":"B","checked":false,"relation":"媒體列為雷射驅動與類比晶片供應商。","note":"採用 AI 初稿內容，未逐一查核。","sources":["ttv"]},{"name":"聯亞","ticker":"3081","market":"台股","segments":["laser"],"evidence":"B","checked":true,"relation":"生產雷射所需的磷化銦磊晶，可用於光模組與 CPO 外部光源。","note":"目前營收不只來自 CPO，沒有單獨揭露占比。","sources":["ctee","vocus","aipost"]},{"name":"全新","ticker":"2455","market":"台股","segments":["laser"],"evidence":"B","checked":true,"relation":"媒體列為磷化銦雷射磊晶供應商。","note":"報導沒有說明 CPO 出貨狀況。","sources":["ctee"]},{"name":"聯鈞","ticker":"3450","market":"台股","segments":["laser"],"evidence":"B","checked":false,"relation":"券商整理指其切入高功率雷射封裝與測試。","note":"採用 AI 初稿內容，未逐一查核。","sources":["sino"]},{"name":"Corning 康寧","ticker":"GLW","market":"美股","segments":["fiber"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名，供應光纖與連接元件。","note":"","sources":["nvblog","ctee"]},{"name":"SENKO","ticker":"非上市","market":"其他","segments":["fiber"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名，供應光纖連接器。","note":"","sources":["nvblog"]},{"name":"住友電工","ticker":"5802","market":"其他","segments":["laser","fiber"],"evidence":"A","checked":true,"relation":"NVIDIA 官方點名 Sumitomo 參與外部雷射光源；媒體指其供應光纖陣列。","note":"官方文件只寫 Sumitomo，媒體解讀為住友電工。日本上市。","sources":["nvblog","ctee"]},{"name":"天孚通信","ticker":"300394","market":"其他","segments":["laser","fiber"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名供應光纖連接元件，媒體也指其負責雷射模組組裝。","note":"中國上市。美國據報草擬限制中國光模組，尚未定案。","sources":["nvblog","biggo","caixin"]},{"name":"波若威","ticker":"3163","market":"台股","segments":["fiber"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名供應光纖連接元件；媒體指其光纖分配盒 2026 年第三季試產、第四季放量。","note":"未看到公司揭露 CPO 營收占比。","sources":["nvblog","vocus","aipost"]},{"name":"上詮","ticker":"3363","market":"台股","segments":["fiber"],"evidence":"B","checked":true,"disputed":"一篇文章說 2026 年 7 月起量產；另一篇說第三季只是小量試產與交付，第四季起放量。","relation":"生產光纖陣列，媒體指其對應台積電 COUPE 光引擎。","note":"不在 NVIDIA 2025 年官方夥伴名單中。","sources":["vocus","aipost","ctee"]},{"name":"光聖","ticker":"6442","market":"台股","segments":["fiber"],"evidence":"B","checked":true,"relation":"主力是資料中心光纖產品；CPO 外部光源模組仍在開發到客戶認證之間。","note":"目前營收主力不是 CPO。","sources":["vocus","ctee"]},{"name":"Teradyne 泰瑞達","ticker":"TER","market":"美股","segments":["test"],"evidence":"B","checked":false,"relation":"媒體列為光電測試設備供應商。","note":"採用 AI 初稿內容，未逐一查核。","sources":["ttv"]},{"name":"Advantest 愛德萬","ticker":"6857","market":"其他","segments":["test"],"evidence":"C","checked":false,"relation":"主要是 AI 晶片測試設備商。","note":"未確認與 CPO 的直接關聯。日本上市。","sources":["goog"]},{"name":"旺矽","ticker":"6223","market":"台股","segments":["test"],"evidence":"C","checked":true,"relation":"提供矽光子晶粒量測設備。","note":"年報寫矽光子，沒有點名 CPO 產品，因此由 B 調為 C。","sources":["finlab"]},{"name":"穎崴","ticker":"6515","market":"台股","segments":["test"],"evidence":"B","checked":true,"relation":"提供晶圓級矽光子 CPO 測試介面，據整理已獲多家客戶驗證。","note":"年報沒有列出 CPO 占比。","sources":["finlab"]},{"name":"致茂","ticker":"2360","market":"台股","segments":["test"],"evidence":"C","checked":true,"relation":"提供矽光子晶片老化與可靠度測試設備。","note":"新聞稿寫矽光子，沒有點名 CPO，因此由 B 調為 C。","sources":["finlab"]},{"name":"惠特","ticker":"6706","market":"台股","segments":["test"],"evidence":"B","checked":true,"relation":"公司在法說會表示，矽光子與 CPO 設備合作客戶已超過 10 家。","note":"這是公司自己的說法。","sources":["udn"]},{"name":"Fabrinet","ticker":"FN","market":"美股","segments":["assembly"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名，負責 CPO 系統組裝與測試。","note":"","sources":["nvblog"]},{"name":"鴻海","ticker":"2317","market":"台股","segments":["assembly"],"evidence":"A","checked":true,"relation":"獲 NVIDIA 官方點名，負責 CPO 交換器系統組裝與測試。","note":"","sources":["nvblog","biggo"]},{"name":"智邦","ticker":"2345","market":"台股","segments":["assembly"],"evidence":"B","checked":true,"relation":"媒體在 CPO 供應鏈報導中列為高速網路交換器廠商。","note":"報導沒有說明 CPO 產品的出貨狀況。","sources":["ctee"]},{"name":"廣達","ticker":"2382","market":"台股","segments":["assembly"],"evidence":"C","checked":false,"relation":"主力是 AI 伺服器整櫃系統整合。","note":"原始來源只談 AI 伺服器，沒有直接支持 CPO 關聯，因此由 B 調為 C。","sources":["esun"]},{"name":"華星光","ticker":"4979","market":"台股","segments":["assembly"],"evidence":"C","checked":true,"relation":"主力是可插拔光模組與雷射後段製程。","note":"未找到直接供應 CPO 的公開資料，因此由 B 調為 C。","sources":["vocus","ctee"]},{"name":"眾達-KY","ticker":"4977","market":"台股","segments":["assembly"],"evidence":"B","checked":true,"relation":"媒體指其參與 Broadcom Bailly 平台，並布局 CPO 外部雷射模組。","note":"文章沒有提供出貨日期或占比。","sources":["aipost"]},{"name":"中際旭創","ticker":"300308","market":"其他","segments":["assembly"],"evidence":"C","checked":false,"relation":"全球主要的可插拔光模組廠。","note":"未確認直接的 CPO 產品關聯。中國上市，美國據報草擬限制，尚未定案。","sources":["dset","caixin"]},{"name":"新易盛","ticker":"300502","market":"其他","segments":["assembly"],"evidence":"C","checked":false,"relation":"全球主要的可插拔光模組廠。","note":"未確認直接的 CPO 產品關聯。中國上市，美國據報草擬限制，尚未定案。","sources":["dset","caixin"]}]}</script>
+<script>
+(() => {
+  "use strict";
+  const dataNode = document.getElementById("data");
+  const data = JSON.parse(dataNode.textContent);
+  const segments = Array.isArray(data.segments) ? data.segments : [];
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function hasDispute(company) {
+    return typeof company.disputed === "string" && company.disputed.trim().length > 0;
+  }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level); badge.textContent = level; badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) ||
+      String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    const visibleSet = new Set(visible);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      const section = el("section", "segment");
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "進度有爭議" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "進度有爭議"));
+        button.append(meta, makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+
+    const details = el("dl", "detail-list");
+    const rows = [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ];
+    rows.forEach(([label, value]) => {
+      details.append(el("dt", "", label), el("dd", "", value));
+    });
+    addDetailSection("公司資料", details);
+
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("進度有爭議", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length > 0) {
+      addDetailSection("查核註記", el("p", "", company.note));
+    }
+    addDetailSection("查核狀態", el("p", "", company.checked ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      const link = el("a", "", source.title || "");
+      link.href = String(source.url || "");
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+  }
+
+  ["A", "B", "C"].forEach(level => {
+    const label = evidenceDefs[level]?.label || "";
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text"); words.append(el("span", "option-label", label), el("span", "option-desc", evidenceDefs[level]?.desc || "")); option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+
+  [marketFilter, searchInput, disputedOnly].forEach(control => {
+    control.addEventListener(control === searchInput ? "input" : "change", render);
+  });
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    render();
+  }
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", closeDialog);
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) closeDialog();
+  });
+  dialog.addEventListener("close", () => {
+    if (opener && opener.isConnected) opener.focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

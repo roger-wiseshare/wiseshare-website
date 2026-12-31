@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>光通訊供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 270px; width: 270px; height: 96px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(140px, .65fr) minmax(210px, 1fr) minmax(130px, .7fr); gap: 14px; align-items: end; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding: 0 2px 14px; }
+.segment { position: relative; min-width: 0; padding: 14px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment:not(:last-child)::after { position: absolute; z-index: 2; top: 28px; right: -11px; width: 11px; height: 2px; background: var(--accent); content: ""; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.segment-number { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 13px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-location { display: inline-block; margin: 0 0 7px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
+.segment-desc { min-height: 80px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 6px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-height: 54px; padding: 7px 8px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding-left: 2px; font-size: 15px; }
+.info-list a { min-height: 44px; display: inline-flex; align-items: center; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: 1fr; gap: 12px; }
+  .segment { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 6px 20px; padding: 16px; }
+  .segment-desc { min-height: 0; margin: 0; }
+  .segment:not(:last-child)::after { top: auto; right: auto; bottom: -13px; left: 30px; width: 2px; height: 12px; }
+  .company-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 12px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 96px; width: 96px; height: 40px; }
+  .art-labels { display: none; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; }
+  .segment { display: block; padding: 14px 12px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.filter-grid { grid-template-columns: 180px minmax(220px, 1fr) auto; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.company-name { word-break: keep-all; }
+.info-list li { padding-bottom: 4px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+@media (max-width: 600px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .filter-foot .clear-button { width: auto; }
+  .count { white-space: nowrap; }
+}
+@media (min-width: 1101px) {
+  .segment h3 { min-height: 2.7em; }
+  .segment-desc { min-height: 56px; }
+  #summary-list, .summary-list { column-gap: 32px; }
+  .map { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .segment { padding-left: 8px; padding-right: 8px; }
+  .segment-top { gap: 4px; }
+  .segment-number { width: 27px; height: 27px; }
+  .segment-count { font-size: 12px; }
+  .company-button { padding-left: 6px; padding-right: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" id="hero-art" viewBox="0 0 270 96" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">光通訊訊號路徑</title>
+      <desc id="art-desc">電訊號進入光模組，轉成光沿光纖傳送，再轉回電訊號。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 46h10v-12h10v12h10v-12h10v12h8" />
+        <rect x="58" y="26" width="38" height="36" rx="6" />
+        <circle cx="77" cy="44" r="5" fill="currentColor" />
+        <path d="M77 32v3m0 18v3m-12-12h3m18 0h3" />
+        <path d="M100 44c13-24 22 24 35 0s22 24 35 0" stroke-width="3" />
+        <rect x="174" y="26" width="38" height="36" rx="6" />
+        <path d="M184 36l12 8-12 8zM200 36v16" />
+        <path d="M218 46h8v-12h10v12h10v-12h10v12h10" />
+      </g>
+      <g class="art-labels" fill="currentColor" font-size="12" text-anchor="middle">
+        <text x="28" y="84">電訊號</text><text x="77" y="84">光模組</text><text x="135" y="84">光纖</text><text x="193" y="84">光模組</text><text x="243" y="84">電訊號</text>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈流程</h2>
+      <p>依產業流程排列，選取公司查看查核資料</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"optical","title":"光通訊供應鏈地圖","intro":"從雷射材料、晶片、光纖、光模組到網路設備：看懂資料變成光之後，每一段由哪些公司供應。","asOf":"2026-12-31","summary":["現在卡的是缺料，不是沒訂單：磷化銦基板、雷射與訊號處理晶片供不應求，誰拿得到料，誰才出得了貨。","台廠已有實績，但位置不同：聯亞、全新在材料端，光聖在連接端，智邦在設備端；上詮仍虧損，光環只有單季轉盈。","兩個最大變數：美國是否限制中國新款光模組，以及 Marvell 收購 Lumentum 後，台廠代工訂單會不會改變。"],"status":[{"stage":"已出貨","text":"800G 是目前主力；1.6T 也已進入量產出貨，但受訊號處理晶片缺料限制。","sources":["s1","s2"]},{"stage":"已出貨","text":"智邦的 800G 交換器大量出貨，全液冷 1.6T 系統也在 2026 年初開始出貨。","sources":["s93"]},{"stage":"已宣布","text":"Marvell 將以換股收購 Lumentum，企業價值約 1,150 億美元，預計 2028 上半年完成。","sources":["s26"]},{"stage":"已宣布","text":"Coherent 簽下約 200 億美元、五年的供應合約，預計 2028 年初開始貢獻營收。","sources":["n47"]},{"stage":"市場預期","text":"研究機構 TrendForce 預估 2026 年光纖短缺 1.8 億芯公里，缺貨至少持續到 2028 年。","sources":["s1"]},{"stage":"市場預期","text":"2026 年市場規模說法差很多：TrendForce 估 AI 專用 260 億美元，高盛估全球 677 億美元。統計範圍不同，不能直接比較。","sources":["s121","s45"]}],"risks":[{"text":"重複下單：幾乎所有高速光模組零件都缺貨，研究機構已看到客戶重複下單，之後可能砍單。","sources":["s1"]},{"text":"政策未定：美國 10 月生效的零件規定沒有納入中國主要光模組廠；另一項針對新款光模組的限制仍在研議，傳聞從 3.2T 產品開始。","sources":["n29","s196"]},{"text":"漲價不一定賺得到：缺料與產品組合會壓低模組廠毛利，AOI 第三季毛利率就低於公司預估。","sources":["s169"]},{"text":"客戶太集中：四家雲端巨頭占 AI 光模組支出一半以上，AOI 前十大客戶更占營收 99%。","sources":["s1","s167"]},{"text":"技術換代：CPO 把光學元件搬到晶片旁邊，長期可能取代部分可插拔模組。輝達連接伺服器之間的 CPO 交換器已量產；用在伺服器內部的，業界普遍估 2028 年後。","sources":["s2","s55","s56"]}],"segments":[{"id":"material","name":"材料與磊晶","desc":"做雷射的底材，磷化銦是目前最缺的材料之一。"},{"id":"laser","name":"雷射與光偵測晶片","desc":"雷射負責發光，光偵測器負責收光。"},{"id":"dsp","name":"電訊號處理晶片","desc":"整理與放大訊號，讓資料傳得快又不出錯。"},{"id":"passive","name":"光纖與被動元件","desc":"讓光通過的光纖、連接器與配線盒。"},{"id":"module","name":"光收發模組","desc":"把電訊號變成光、再把光變回電的小盒子。"},{"id":"equipment","name":"傳輸與網路設備","desc":"插上光模組的交換器，以及長距離傳輸設備。"},{"id":"user","name":"電信與雲端用戶","desc":"最後買單、使用光網路的公司。"}],"evidence":{"A":{"label":"官方文件","desc":"公司公告、官網或交易所資料寫明相關業務。不代表目前有大訂單。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體、法人整理或法說會說法，尚無客戶官方文件。"},"C":{"label":"間接或未證實","desc":"只有間接關聯或市場題材，找不到直接供應的證據。"}},"companies":[{"name":"聯亞","ticker":"3081","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"在磷化銦基板上長出雷射用的磊晶片，供矽光子與光通訊使用。第三季營收 15.62 億元、毛利率 58.56%，每股賺 6.12 元，創單季新高。","note":"基板長期供應要靠日本住友電工；客戶名稱多半來自媒體，沒有客戶官方文件。","sources":["n1","s19"]},{"name":"全新","ticker":"2455","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"供應砷化鎵與磷化銦磊晶片。第三季光電子占營收約 43%，2025 年全年只有約 25%。","note":"光電子已接近一半，但手機等射頻業務仍占多數；43% 目前只看到一家整理。","sources":["n2","s19"]},{"name":"IET-KY（英特磊）","ticker":"4971","market":"台股","segments":["material"],"evidence":"B","checked":true,"disputed":"","relation":"供應光偵測器用的磷化銦磊晶片，這是公司最大的產品線。第三季營收 3.19 億元、每股賺 1.26 元。","note":"第三季獲利大增主要靠國防訂單；磷化銦基板短缺仍限制產量。","sources":["s218","s19"]},{"name":"AXT","ticker":"AXTI","market":"美股","segments":["material"],"evidence":"A","checked":true,"disputed":"","relation":"生產磷化銦基板，是光通訊雷射的最上游。第三季營收 7,340 萬美元，其中磷化銦 5,430 萬；在手訂單超過 5 億美元。","note":"工廠在中國，部分出口要逐案申請許可，出貨會受美中關係影響。","sources":["n5","n37"]},{"name":"IQE","ticker":"IQE","market":"其他","segments":["material"],"evidence":"A","checked":true,"disputed":"","relation":"英國磊晶片廠，產品包含資料中心用的磷化銦。2026 上半年營收 6,460 萬英鎊，其中光電部門 3,850 萬。","note":"上半年稅前仍虧損 1,260 萬英鎊；光電成長有一部分來自美國國防案。","sources":["s114"]},{"name":"穩懋","ticker":"3105","market":"台股","segments":["laser"],"evidence":"B","checked":true,"disputed":"","relation":"替客戶代工光偵測器，第二季末起量產。光通訊占第三季營收 10% 到 15%。","note":"雷射代工還在客戶驗證，公司預期 2028 年才有較明顯貢獻。","sources":["n3"]},{"name":"環宇-KY","ticker":"4991","market":"台股","segments":["laser"],"evidence":"B","checked":true,"disputed":"200G 光偵測器的進度說法不一：9 月報導稱第三季測試後進入量產；11 月法說會整理則是驗證完成，預計 2027 年第二季才大量出貨。","relation":"生產接收端的光偵測器。第三季自有品牌光電元件占營收 71%，毛利率 47%。","note":"磷化銦基板供應與 100mW 雷射延後，是主要變數。","sources":["s67","n33"]},{"name":"光環","ticker":"3234","market":"台股","segments":["laser"],"evidence":"B","checked":true,"disputed":"","relation":"從磊晶到封裝都能做的光通訊晶片廠，也幫人代工雷射。第三季毛利率約 30%，單季每股賺 0.32 元。","note":"只有單季轉盈，前三季累計每股仍虧 0.15 元。","sources":["s126"]},{"name":"Coherent","ticker":"COHR","market":"美股","segments":["laser","module"],"evidence":"A","checked":true,"disputed":"","relation":"自製磷化銦雷射，也賣 800G 與 1.6T 光模組。2026 年 7 到 9 月營收 23.7 億美元，年增約五成。","note":"200 億美元、五年的新合約，預計 2028 年初才開始貢獻，而且客戶未公開。","sources":["n50","s72","n47"]},{"name":"Lumentum","ticker":"LITE","market":"美股","segments":["laser","module"],"evidence":"A","checked":true,"disputed":"","relation":"供應高速雷射、光模組與光交換器。2026 年 7 到 9 月營收 12.6 億美元，年增約 1.4 倍。","note":"Marvell 已同意以換股方式收購，預計 2028 上半年完成，仍要股東與主管機關核准。","sources":["n6","s26"]},{"name":"Broadcom（博通）","ticker":"AVGO","market":"美股","segments":["dsp","laser"],"evidence":"A","checked":true,"disputed":"","relation":"供應光模組裡的訊號處理晶片（DSP），官方產品 Sian3 可用於 800G 與 1.6T 模組；也是主要雷射供應商。","note":"光通訊只是博通 AI 事業的一小塊，公司沒有單獨公布營收。","sources":["n13","s1"]},{"name":"Marvell（邁威爾）","ticker":"MRVL","market":"美股","segments":["dsp"],"evidence":"A","checked":true,"disputed":"","relation":"供應光模組訊號處理晶片，官方表示 3 奈米的 Ara 已大量出貨。","note":"宣布收購 Lumentum，交易拖到 2028 年；完成後會同時是部分模組廠的供應商與對手。","sources":["n15","s26"]},{"name":"MACOM","ticker":"MTSI","market":"美股","segments":["dsp","laser"],"evidence":"A","checked":true,"disputed":"","relation":"只賣晶片、不賣模組：供應驅動晶片、接收放大晶片與光偵測器。2026 年 7 到 9 月營收 4.248 億美元。","note":"不是 DSP 廠，做的是旁邊的類比晶片；雷射產品要到 2027 年底至 2028 年才量產。","sources":["n9","s41"]},{"name":"Semtech","ticker":"SMTC","market":"美股","segments":["dsp"],"evidence":"A","checked":true,"disputed":"","relation":"供應光模組用的驅動與接收放大晶片，官方在 OFC 2026 展示 1.6T 光互連。","note":"展示不等於大量出貨；同樣是類比晶片，不是 DSP。","sources":["s173"]},{"name":"光聖","ticker":"6442","market":"台股","segments":["passive"],"evidence":"B","checked":true,"disputed":"","relation":"供應高密度光纖連接產品。第三季營收 49.19 億元、每股賺 15.83 元，都創新高。","note":"主要靠資料中心客戶拉貨，股價與法人估值波動大。","sources":["s47","s49"]},{"name":"波若威","ticker":"3163","market":"台股","segments":["passive"],"evidence":"B","checked":true,"disputed":"","relation":"供應 800G 光纖套件與配線盒，也開發 1.6T 相關產品。第三季每股賺 1.42 元。","note":"公司 6 月預告光纖接線盒第三季末出貨、第四季放量，尚未核對到實際出貨數字；其他 CPO 產品預計 2027 年才小量出貨。","sources":["n41","n28","s49"]},{"name":"上詮","ticker":"3363","market":"台股","segments":["passive"],"evidence":"B","checked":true,"disputed":"","relation":"供應光纖跳線與光纖陣列。第三季營收 6 億元，矽光與 CPO 封裝約占 8%，開始小量交貨。","note":"還沒賺錢：第三季每股虧 0.06 元，前三季累計虧 1.24 元。","sources":["s162"]},{"name":"聯光通","ticker":"4903","market":"台股","segments":["passive"],"evidence":"B","checked":true,"disputed":"","relation":"生產光纖光纜，主要賣給國內電信市場，也做通訊工程。前三季營收 12.56 億元。","note":"毛利率只有約 8.7%；資料中心用的 MPO 產線預計 2027 年第一季才投產。","sources":["s64","s65"]},{"name":"Corning（康寧）","ticker":"GLW","market":"美股","segments":["passive"],"evidence":"A","checked":true,"disputed":"","relation":"光纖光纜大廠。第三季光通訊營收 23.8 億美元、年增 44%，並與 Verizon、AT&T 簽長約。","note":"公司還有顯示玻璃、太陽能等業務，不是純光通訊股。","sources":["s141"]},{"name":"華星光","ticker":"4979","market":"台股","segments":["laser","module"],"evidence":"B","checked":true,"disputed":"","relation":"承接雷射後段代工與光收發元件，媒體指出已取得 Marvell 的 800G 長距離模組代工單。第三季獲利 3.25 億元，創單季新高。","note":"800G 產品只有一部分量產；Marvell 併購 Lumentum 後的委外做法可能改變。","sources":["s32","s90"]},{"name":"聯鈞","ticker":"3450","market":"台股","segments":["module"],"evidence":"B","checked":true,"disputed":"","relation":"主力是雷射封裝，子公司源傑做 400G 主動光纜。第三季營收 37.56 億元、每股賺 3.07 元。","note":"自家 800G 光模組還在客戶驗證，2027 年能拿多少訂單尚未確定。","sources":["s63"]},{"name":"眾達-KY","ticker":"4977","market":"台股","segments":["module"],"evidence":"B","checked":true,"disputed":"前三季每股盈餘說法不一：法說會摘要為 3.53 元，媒體報導為 4.39 元；兩者的稅後純益同為 3.57 億元。","relation":"生產光收發模組，400G 與 800G 約占六成；另與博通合作 CPO 用的外部光源。","note":"CPO 大量生產估計在 2028 年後；馬來西亞新廠 2027 上半年才逐步放量。","sources":["s53","s55","s56"]},{"name":"前鼎","ticker":"4908","market":"台股","segments":["module"],"evidence":"B","checked":true,"disputed":"","relation":"生產光收發模組，部分外部雷射光源已少量出貨。第三季毛利率 46.6%、每股賺 0.79 元。","note":"公司規模小，高功率光源仍在送樣與驗證。","sources":["s40","s84"]},{"name":"訊芯-KY","ticker":"6451","market":"台股","segments":["module"],"evidence":"B","checked":true,"disputed":"","relation":"做光引擎與光模組的製造封裝，子公司官網列出 400G、800G、1.6T 模組。","note":"官網列出產品不等於已大量出貨，營收貢獻要另外確認。AI 初稿未列，查核時補入。","sources":["s40"]},{"name":"Applied Optoelectronics（AOI）","ticker":"AAOI","market":"美股","segments":["module"],"evidence":"A","checked":true,"disputed":"","relation":"從雷射到模組都自己做。第三季營收 2.699 億美元，並與大型雲端客戶簽下 1.6T 長約。","note":"前十大客戶占營收 99%；缺 DSP，第三季毛利率 28.7% 低於公司預估。","sources":["s163","s169","s167"]},{"name":"Fabrinet","ticker":"FN","market":"美股","segments":["module"],"evidence":"A","checked":true,"disputed":"","relation":"替光通訊大廠代工精密光學產品。2026 年 7 到 9 月營收 14.7 億美元，一年前是 9.78 億。","note":"公司沒有在新聞稿點名客戶。AI 初稿未列，查核時補入。","sources":["n17"]},{"name":"中際旭創","ticker":"300308／3308","market":"其他","segments":["module"],"evidence":"B","checked":true,"disputed":"","relation":"全球最大的光模組廠。2026 前三季營收人民幣 695.5 億元，年增 178%；7 月在香港上市，募資約 68 億美元。","note":"美國研議限制中國新款光模組進口，是最大的政策風險。","sources":["s1","s4","n21","s199"]},{"name":"新易盛","ticker":"300502","market":"其他","segments":["module"],"evidence":"B","checked":true,"disputed":"","relation":"全球第二大光模組廠。第三季營收人民幣 109.4 億元，年增 80%。","note":"第三季獲利比第二季少約 19%；7 月已申請香港上市，但查不到掛牌紀錄。","sources":["n18","n19","s4","n34"]},{"name":"智邦","ticker":"2345","market":"台股","segments":["equipment"],"evidence":"B","checked":true,"disputed":"","relation":"資料中心交換器代工龍頭，800G 大量出貨，1.6T 也已開始出貨。第三季營收 1,207 億元。","note":"12 月英文名被美國誤列為管制業者的別名，股價大震盪；12 月 31 日報導指美方已同意更正。","sources":["s99","s93","n49"]},{"name":"啟碁","ticker":"6285","market":"台股","segments":["equipment"],"evidence":"B","checked":true,"disputed":"","relation":"網通設備廠，供應 800G 交換器；媒體報導拿到美系大廠的光交換器（OCS）訂單。","note":"第三季毛利率 12.2%；光交換器占營收多少，公司沒有公布。","sources":["n25","s93","n43"]},{"name":"中磊","ticker":"5388","market":"台股","segments":["equipment"],"evidence":"B","checked":true,"disputed":"","relation":"供應家用寬頻設備，包含光纖上網終端，主要賣給北美電信商。前三季營收 590.93 億元。","note":"成長最快的是有線電視與 5G 設備，光纖只是其中一塊。","sources":["n26","n27"]},{"name":"Ciena","ticker":"CIEN","market":"美股","segments":["equipment"],"evidence":"A","checked":true,"disputed":"","relation":"長距離光傳輸設備大廠。2026 年 8 到 10 月營收 18 億美元，其中光網路設備 12.98 億。","note":"兩大客戶就占約 42% 營收；當季還認列庫存損失。","sources":["n10"]},{"name":"Arista","ticker":"ANET","market":"美股","segments":["equipment"],"evidence":"A","checked":true,"disputed":"","relation":"資料中心交換器大廠，交換器要插上光模組才能互連。第三季營收 36.6 億美元，年增 58.5%。","note":"賣的是交換器與軟體，不直接等於光通訊營收。","sources":["n11"]},{"name":"Nokia","ticker":"NOK","market":"其他","segments":["equipment"],"evidence":"A","checked":true,"disputed":"","relation":"電信與光網路設備廠，收購 Infinera 後擴大光傳輸業務。第三季光網路營收年增 18%。","note":"AI 與雲端客戶占營收約 12%，傳統電信設備仍是大宗。","sources":["n12"]},{"name":"中華電","ticker":"2412","market":"台股","segments":["user"],"evidence":"A","checked":true,"disputed":"","relation":"台灣最大寬頻業者，寬頻客戶 447 萬；1Gbps 以上用戶年增 61%。","note":"它是買設備、用光纖的一方，不是光模組賣家。","sources":["s138"]},{"name":"台灣大","ticker":"3045","market":"台股","segments":["user"],"evidence":"C","checked":true,"disputed":"","relation":"電信與資料中心業者。第三季資料中心營收年增 140%。","note":"有光纖網路需求，但查不到光通訊採購對象或金額，所以只列為間接關聯。","sources":["s176"]},{"name":"遠傳","ticker":"4904","market":"台股","segments":["user"],"evidence":"C","checked":true,"disputed":"","relation":"電信與固網業者。第三季營收 297.61 億元，雲端與企業專案持續成長。","note":"查不到光通訊採購對象或金額，所以只列為間接關聯。","sources":["s153","s148"]},{"name":"Meta","ticker":"META","market":"美股","segments":["user"],"evidence":"B","checked":true,"disputed":"","relation":"大型光模組買家。Amazon、Google、Meta、Microsoft 四家合占 AI 光模組支出一半以上。","note":"第三季自由現金流轉負；若放慢資本支出，整條供應鏈都會受影響。","sources":["s1","s187"]},{"name":"Alphabet（Google）","ticker":"GOOGL","market":"美股","segments":["user"],"evidence":"B","checked":true,"disputed":"","relation":"大型光模組買家，也用光交換器連接自家 AI 晶片。第三季雲端營收 307 億美元，年增約一倍。","note":"AI 投資金額很大；若放慢採購，光通訊廠會直接受影響。","sources":["s1","n31","s2"]}],"sources":{"n1":{"title":"聯亞 Q3 每股賺 6.12 元寫單季新高（鉅亨網／優分析）","date":"2026-10-28","url":"https://uanalyze.com.tw/articles/4407557898"},"s19":{"title":"磷化銦掀史上最大漲價潮 全新、聯亞、IET 營運爆發（經濟日報）","date":"2026-08-16","url":"https://money.udn.com/money/story/5612/9695343"},"n2":{"title":"全新第三季光電子占比衝上 43%（優分析）","date":"2026-11-03","url":"https://uanalyze.com.tw/articles/8957458228"},"s218":{"title":"英特磊 Q3 獲利季增逾 2 倍 國防、光通訊雙引擎（BigGo 財經）","date":"2026-11","url":"https://finance.biggo.com.tw/news/360553de-0c29-4f9c-93a3-60217894885a"},"n5":{"title":"AXT 第三季財報（美國證管會文件）","date":"2026-10-29","url":"https://www.sec.gov/Archives/edgar/data/0001051627/000143774926033941/ex_1013304.htm"},"n37":{"title":"AXT's revenue grows 162% to record $73.4m in Q3（Semiconductor Today）","date":"2026-11-16","url":"https://semiconductor-today.com/news_items/2026/nov/axt-161126.shtml"},"s114":{"title":"IQE 2026 Interim Results（公司官網）","date":"2026-09-07","url":"https://www.iqep.com/media/press-releases/2026/2026-interim-results/"},"n3":{"title":"穩懋光收發 PD 2027 年放量，雷射要等到 2028 年（優分析）","date":"2026-11-09","url":"https://uanalyze.com.tw/articles/8824358735"},"s67":{"title":"環宇-KY 2026 Q3 法說會重點（股感）","date":"2026-11-05","url":"https://www.stockfeel.com.tw/%E7%92%B0%E5%AE%87-ky-4991-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"n33":{"title":"200G PD 量產、缺料出貨緩解 環宇-KY Q3 有望加溫（鉅亨網／優分析）","date":"2026-09-18","url":"https://uanalyze.com.tw/articles/6772055631"},"s126":{"title":"光環法說會摘要（BigGo 財經）","date":"2026-12-17","url":"https://finance.biggo.com.tw/quote/3234.TW/earnings-call/TW_3234.TW_2026-12-17"},"n50":{"title":"Coherent 2027 會計年度第一季財報（公司新聞稿，Finviz 轉載）","date":"2026-11-04","url":"https://finviz.com/news/415844/coherent-corp-reports-first-quarter-fiscal-2027-results"},"s72":{"title":"Coherent Q3 FY2026 財報分析（SimpleTechTrend）","date":"2026","url":"https://www.simpletechtrend.com/en/post/cohr-q3-fy2026-earnings-analysis-inp-1-6t-cpo-en"},"n47":{"title":"Coherent Signs $20 Billion, Five-Year PhotonLink Agreement（Credence Research）","date":"2026-11-06","url":"https://www.credenceresearch.com/news/coherent-photonlink-20-billion-five-year-agreement-ai-data-center"},"n6":{"title":"Lumentum 2027 會計年度第一季財報（公司官網）","date":"2026-11-02","url":"https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx"},"s26":{"title":"Marvell 收購 Lumentum 公告（美國證管會文件）","date":"2026-11-02","url":"https://investor.marvell.com/sec-filings/all-sec-filings/content/0001193125-26-442723/d81187d425.htm"},"n13":{"title":"Broadcom 推出 Sian3、Sian2M（公司官網）","date":"2025-03-25","url":"https://investors.broadcom.com/news-releases/news-release-details/broadcom-extends-200glane-dsp-phy-leadership-next-generation-ai"},"s1":{"title":"AI Data Center Optical Transceiver Report 2026（2sheep）","date":"2026-11-01","url":"https://www.2sheep.jp/en/news/ai-dc-optical-transceiver-report-2026"},"n15":{"title":"Marvell 擴大 1.6T 光通訊 DSP 產品線（公司官網）","date":"2026-03-12","url":"https://investor.marvell.com/news-events/press-releases/detail/1013"},"n9":{"title":"MACOM 2026 會計年度第四季財報（美國證管會文件）","date":"2026-11-05","url":"https://www.sec.gov/Archives/edgar/data/0001493594/000149359426000041/ex99_1earningsreleaseq4fy26.htm"},"s41":{"title":"法說精華：MACOM FY26 Q3（SimpleTechTrend）","date":"2026-10-07","url":"https://www.simpletechtrend.com/post/macom-mtsi-fy2026-q3-earnings-datacenter-inp"},"s173":{"title":"OFC 2026: Semtech 光互連展示（公司官網）","date":"2026","url":"https://blog.semtech.com/ofc-2026-semtech-advances-the-future-of-ai-data-center-optical-and-active-copper-interconnects"},"s47":{"title":"光聖財報／第3季營收、獲利齊創高（經濟日報）","date":"2026-11-06","url":"https://money.udn.com/money/story/5710/9862456"},"s49":{"title":"光聖營收與波若威比較（口袋學堂）","date":"2026","url":"https://www.pocket.tw/school/articles/7767/"},"n41":{"title":"波若威光纖接線盒 Q3 出貨 CPO 布局加速（工商時報）","date":"2026-06-17","url":"https://www.ctee.com.tw/news/20260617700211-430502"},"n28":{"title":"波若威 2026 年第 3 季綜合損益表公告（nStock）","date":"2026-11-05","url":"https://www.nstock.tw/news/article_m?id=557233"},"s162":{"title":"上詮法說會摘要（BigGo 財經）","date":"2026-12-10","url":"https://finance.biggo.com.tw/quote/3363.TW/earnings-call/TW_3363.TW_2026-12-10"},"s64":{"title":"聯光通法說會：三大事業體（經濟日報）","date":"2026-11-30","url":"https://money.udn.com/money/story/5612/9911333"},"s65":{"title":"聯光通法說會摘要（BigGo 財經）","date":"2026-11-30","url":"https://finance.biggo.com.tw/quote/4903.TW/earnings-call/TW_4903.TW_2026-11-30"},"s141":{"title":"Corning 第三季財報（美國證管會文件）","date":"2026-10-27","url":"https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027xex99xq32026.htm"},"s32":{"title":"華星光財報／第3季獲利3.25億元 創單季新高（經濟日報）","date":"2026-11-05","url":"https://money.udn.com/money/story/11074/9860229"},"s90":{"title":"華星光拿下 800G 委外代工訂單、切入美系 CSP（FTNN 新聞網）","date":"2026-09-24","url":"https://www.ftnn.com.tw/news/581995"},"s63":{"title":"聯鈞 2026 Q3 法說會重點（RichJourney）","date":"2026-12-22","url":"https://richjourney.com.tw/earnings/2026q3/3450"},"s53":{"title":"眾達-KY 做什麼？光收發模組轉戰 CPO 矽光子（口袋學堂）","date":"2026-09-16","url":"https://www.pocket.tw/school/articles/6161/"},"s55":{"title":"眾達-KY 法說會摘要（BigGo 財經）","date":"2026-12-28","url":"https://finance.biggo.com.tw/quote/4977.TW/earnings-call/TW_4977.TW_2026-12-28"},"s56":{"title":"眾達-KY 明年力拼光模組出貨、馬來西亞新廠放量（FTNN 新聞網）","date":"2026-12","url":"https://www.ftnn.com.tw/news/609229"},"s40":{"title":"台股光通訊概念股各賣哪一段（口袋學堂）","date":"2026","url":"https://www.pocket.tw/school/articles/article-mvrgmeur/"},"s84":{"title":"前鼎財務資料（FinLab）","date":"2026 年第 3 季","url":"https://finlab.finance/stocks/4908"},"s163":{"title":"AOI Reports Third Quarter 2026 Results（公司官網）","date":"2026-11-05","url":"https://investors.ao-inc.com/2026-11-05-Applied-Optoelectronics-Reports-Third-Quarter-2026-Results"},"s169":{"title":"AAOI Q3 法說會摘要（BigGo Finance）","date":"2026-11-05","url":"https://finance.biggo.com/quote/AAOI/earnings-call/US_AAOI_2026-11-05"},"s167":{"title":"AOI FY2026 Q3 客戶集中度整理（EdgeR Signal）","date":"2026-11","url":"https://note.com/edger_signal/n/n97d1096df592?hl=en"},"n17":{"title":"Fabrinet 2027 會計年度第一季財報（公司新聞稿，I-Connect007 轉載）","date":"2026-11","url":"https://iconnect007.com/article/152277/fabrinet-announces-q1-fiscal-year-2027-financial-results/152274/smt"},"s4":{"title":"What Is an Optical Transceiver?（I/O Fund）","date":"2026","url":"https://io-fund.com/ai-stocks/what-is-an-optical-transceiver-ai-data-center-optics-explained"},"n21":{"title":"Zhongji Innolight raises $6.8 billion in Hong Kong IPO（TechNode）","date":"2026-07-30","url":"https://technode.com/2026/07/30/zhongji-innolight-raises-6-8-billion-in-hong-kong-ipo-amid-strong-retail-demand/"},"s199":{"title":"The US wants Chinese optics out of its AI data centres（The Next Web）","date":"2026-08-05","url":"https://thenextweb.com/news/fcc-optical-transceiver-ban-china-us-hyperscalers"},"n18":{"title":"新易盛 2026 年第三季度營收 109.4 億元（時代財經）","date":"2026-10-30","url":"https://news.qq.com/rain/a/20261030A0BO6M00"},"n19":{"title":"新易盛前三季淨利增長近 80%，Q3 利潤環比下降 19%（新浪財經）","date":"2026-10-29","url":"https://finance.sina.com.cn/stock/stockzmt/2026-10-29/doc-iniwxekt5207335.shtml"},"n34":{"title":"Eoptolink files for Hong Kong listing（The Next Web）","date":"2026-07-17","url":"https://thenextweb.com/news/eoptolink-hong-kong-listing"},"s99":{"title":"智邦 Q3 單季營收首度破千億（AI 郵報）","date":"2026-11-22","url":"https://www.aiposthub.com/accton-2345-q3-eps-23-800g-1-6t-ai-switch/"},"s93":{"title":"智邦、明泰、啟碁、中磊業務與獲利比較（口袋學堂）","date":"2026-12-23","url":"https://www.pocket.tw/school/articles/article-mxzsm8jj/"},"n49":{"title":"智邦股價漲停，美國同意更正實體清單誤植（口袋學堂）","date":"2026-12-31","url":"https://www.pocket.tw/school/articles/article-mxwmq9v9/"},"n25":{"title":"啟碁報喜 OCS 全光交換器奪美系光通訊大廠大單（經濟日報）","date":"2026-04-19","url":"https://money.udn.com/money/story/5612/9451540"},"n43":{"title":"啟碁 2026 年第 3 季毛利率 12.2%（優分析）","date":"2026-11-06","url":"https://uanalyze.com.tw/articles/8420758606"},"n26":{"title":"中磊 2026Q3 法說會重點（股感）","date":"2026-12","url":"https://www.stockfeel.com.tw/%E4%B8%AD%E7%A3%8A-5388-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"n27":{"title":"中磊法說會重點內容備忘錄（富果）","date":"2026-12-18","url":"https://blog.fugle.tw/post/earnings-call-5388-2026-12-18"},"n10":{"title":"Ciena 2026 會計年度第四季財報（8-K，Last10K 轉載）","date":"2026-12-10","url":"https://last10k.com/sec-filings/cien/0001628280-26-078279.htm"},"n11":{"title":"Arista 第三季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/0001596532/000159653226000252/ex991q326-earningsrelease.htm"},"n12":{"title":"Nokia 第三季財報（美國證管會文件）","date":"2026-10","url":"https://www.sec.gov/Archives/edgar/data/0000924613/000110465926117972/tm2628115d1_6k.htm"},"s138":{"title":"中華電信 2026 年第二季營運成果（公司官網）","date":"2026-08-05","url":"https://www.cht.com.tw/zh-tw/home/cht/messages/2026/0805-1330"},"s176":{"title":"台灣大前 3 季資本支出為何減 25%？（鉅亨網／優分析）","date":"2026-11-13","url":"https://news.cnyes.com/news/id/6661078"},"s153":{"title":"遠傳法說：Q3 營收、EBITDA 創歷年同期高（鉅亨網）","date":"2026-11-05","url":"https://news.cnyes.com/news/id/6648355"},"s148":{"title":"遠傳召開 2026 年第 3 季法說會（中央社訊息平台）","date":"2026-11-05","url":"https://www.cna.com.tw/business/chinese/449154"},"s187":{"title":"Meta 第三季營收 646 億美元、自由現金流轉負（天地人）","date":"2026-10-22","url":"https://www.tiandiren.tw/insights/meta-2026-q3-ai-capex-advertising-free-cash-flow"},"n31":{"title":"Alphabet reports Q3 2026 revenue of $127.6 billion（9to5Google）","date":"2026-10-28","url":"https://9to5google.com/2026/10/28/alphabet-q3-2026-earnings/"},"s2":{"title":"2026 Optical Year in Review（SimpleTechTrend）","date":"2026","url":"https://www.simpletechtrend.com/en/post/2026-optical-year-in-review-2027-outlook-en"},"s121":{"title":"2026 年全球 AI 光收發模組市場估達 260 億美元（經濟日報）","date":"2026-04-20","url":"https://money.udn.com/money/story/5612/9452815"},"s45":{"title":"高盛重做全球光模組市場規模預測（鉅亨號）","date":"2026-09-22","url":"https://hao.cnyes.com/post/269189"},"n29":{"title":"FCC's Chinese Optical Module Rules: What Changed Oct 13（ROC Telecom）","date":"2026-10-19","url":"https://roctelecom.com/insights/fcc-optical-module-rules-update/"},"s196":{"title":"US pushes ahead with ban on new Chinese optical transceivers（Certified Strategic）","date":"2026-11-18","url":"https://certifiedstrategic.com/insights/us-chinese-optical-transceiver-ban-australia-ai-data-centres"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["material", "laser", "dsp", "passive", "module", "equipment", "user"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.title = String(data.title || "供應鏈地圖");
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序是產業流程，不代表訂單關係、營收占比或投資評等。";
+
+  const locationLabels = {
+    material: "最上游",
+    laser: "發光與收光",
+    dsp: "處理訊號",
+    passive: "光的通道",
+    module: "電光轉換",
+    equipment: "網路機房",
+    user: "最終用戶"
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else {
+      item.textContent = label || source?.title || "";
+    }
+    return item;
+  }
+  function addLinkedSources(list, keys) {
+    (Array.isArray(keys) ? keys : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const li = el("li");
+      li.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) li.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      list.append(li);
+    });
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      const keys = Array.isArray(item.sources) ? item.sources : [];
+      keys.forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref"; ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      const section = el("section", "segment");
+      section.id = segment.id;
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title);
+      if (locationLabels[segment.id]) head.append(el("span", "segment-location", locationLabels[segment.id]));
+      head.append(el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+        button.append(meta);
+        button.append(makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("說法不一", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+</body>
+</html>

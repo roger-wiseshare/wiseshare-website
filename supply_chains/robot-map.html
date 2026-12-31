@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>機器人供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 auto; width: 112px; height: 82px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(140px, .65fr) minmax(210px, 1fr) minmax(130px, .7fr); gap: 14px; align-items: end; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding: 0 2px 14px; }
+.segment { position: relative; min-width: 0; padding: 14px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment:not(:last-child)::after { position: absolute; z-index: 2; top: 28px; right: -11px; width: 11px; height: 2px; background: var(--accent); content: ""; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.segment-number { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 13px; }
+.segment h3 { margin: 10px 0 5px; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-desc { min-height: 60px; margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 6px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-height: 54px; padding: 7px 8px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; font-size: 15px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 13px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding-left: 2px; font-size: 15px; }
+.info-list a { min-height: 44px; display: inline-flex; align-items: center; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: 1fr; gap: 12px; }
+  .segment { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 6px 20px; padding: 16px; }
+  .segment-desc { min-height: 0; margin: 0; }
+  .segment:not(:last-child)::after { top: auto; right: auto; bottom: -13px; left: 30px; width: 2px; height: 12px; }
+  .company-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero-art { width: 64px; height: 58px; }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; }
+  .segment { display: block; padding: 14px 12px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.filter-grid { grid-template-columns: 180px minmax(220px, 1fr) auto; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.company-name { word-break: keep-all; }
+.info-list li { padding-bottom: 4px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+@media (max-width: 600px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .filter-foot .clear-button { width: auto; }
+  .count { white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" id="hero-art" viewBox="0 0 120 86" aria-hidden="true"></svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看有爭議</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈流程</h2>
+      <p>依產業流程排列，選取公司查看查核資料</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"robot","title":"機器人供應鏈地圖","intro":"從大腦、眼睛、關節到整機：看懂工業、協作與人形機器人由哪些公司供應。","asOf":"2026-12-31","summary":["工業與協作機器人已是成熟市場；人形機器人仍在早期，2026 年上半年全球出貨約 1.9 萬台，97% 以上來自中國廠商。","台廠機會集中在關節零件：上銀、宇隆、和大都傳出美系訂單，但客戶多未具名，主要出貨時間落在 2027 年。","中國自 12 月 29 日起管制部分腿式機器人與關節出口，可能帶來轉單，但實際效果還沒有數據。"],"status":[{"stage":"已出貨","text":"協作機器人與移動機器人已商業銷售，例如達明、台達電與 Teradyne 旗下品牌。","sources":["s5","c6","s60"]},{"stage":"已出貨","text":"東元的機器狗關節模組已出貨；和大行星減速機到年底每週約 600 套。","sources":["c1"]},{"stage":"已宣布","text":"宇隆取得美系人形機器人廠 2027 年上半年量產訂單；鴻準與致伸的服務型機器人預計 2027 年量產。","sources":["s13","c3"]},{"stage":"已宣布","text":"特斯拉預期約 2027 年底開始把 Optimus 交付給外部公司。","sources":["s45"]},{"stage":"市場預期","text":"鈞興認為人形機器人零件要到 2028 年才會大幅擴增，比部分同業預期晚一年。","sources":["s15"]}],"risks":[{"text":"題材跑在營收前面：許多台廠的機器人營收仍約占一成，甚至更低或沒有揭露。","sources":["s15","s20"]},{"text":"訂單難以驗證：「美系大廠」多半沒有具名，也沒有客戶官方文件。","sources":["s10","s13"]},{"text":"進廠工作的比例仍低：研究機構估計，人形機器人用於工業或物流的比例約 4%。","sources":["c4"]},{"text":"政策風險：中國管制出口並禁止軟銀收購 ABB 中國機器人業務，供應鏈和併購都可能受影響。","sources":["s54","s3"]},{"text":"量產困難：手指控制等技術仍未成熟，商業化時程可能延後。","sources":["s45","s57"]}],"segments":[{"id":"brain","name":"AI 運算與控制晶片","desc":"機器人的大腦，負責理解環境和決定動作。"},{"id":"sensor","name":"視覺與感測器","desc":"機器人的眼睛，用來辨識物體和距離。"},{"id":"reducer","name":"減速機與傳動","desc":"讓關節慢而有力、動作精準的零件。"},{"id":"motor","name":"馬達與驅動控制","desc":"機器人的肌肉，把電力變成動作。"},{"id":"power","name":"電池、電源與結構","desc":"提供電力，並支撐機器人的身體。"},{"id":"robot","name":"機器人整機","desc":"把零件組成可以工作的機器人。"},{"id":"integration","name":"系統整合與應用","desc":"把機器人導入工廠、醫院或物流現場。"}],"evidence":{"A":{"label":"官方文件","desc":"公司公告、官網或交易所資料寫明相關產品。不代表目前有大訂單。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體、法人整理或法說會說法，尚無客戶官方文件。"},"C":{"label":"間接或未證實","desc":"只有間接關聯或市場傳聞，找不到直接供應的證據。"}},"companies":[{"name":"輝達 NVIDIA","ticker":"NVDA","market":"美股","segments":["brain"],"evidence":"A","checked":true,"disputed":"","relation":"提供機器人用的 AI 運算平台 Jetson Thor，以及模擬與模型平台 Isaac GR00T。2026 年 6 月推出人形機器人參考設計，搭配宇樹 H2 Plus。","note":"這套參考設計主要供學術研究使用。機器人占公司營收比重小。","sources":["s9","s43"]},{"name":"高通 Qualcomm","ticker":"QCOM","market":"美股","segments":["brain"],"evidence":"B","checked":true,"disputed":"","relation":"2026 年 1 月推出人形機器人與自主移動機器人（AMR）專用的 Dragonwing IQ10 處理器，合作對象包括研華與 Figure。","note":"公開資料沒有揭露實際出貨量。","sources":["s41","s42"]},{"name":"雅特力-KY","ticker":"6907","market":"台股","segments":["brain"],"evidence":"B","checked":false,"disputed":"","relation":"設計馬達控制用的微控制器（MCU），產品延伸到機器人與無人機。AI 初稿指出，人形機器人關節馬達用 MCU 已批量出貨。","note":"2026 年 1 月上櫃。「已批量出貨」出自理財周刊，該頁我無法打開核對。","sources":["s28","s27"]},{"name":"研華","ticker":"2395","market":"台股","segments":["brain","integration"],"evidence":"B","checked":true,"disputed":"","relation":"供應機器人與工廠自動化用的工業電腦和邊緣 AI 平台，並與高通合作機器人方案。法說會提到北美機器人專案是成長動能之一。","note":"公司未單獨公布機器人營收。","sources":["s25","s42","s24"]},{"name":"凌華","ticker":"6166","market":"台股","segments":["brain"],"evidence":"B","checked":true,"disputed":"","relation":"以輝達 Jetson 平台供應移動機器人、機器狗與人形機器人用的 AI 工業電腦和控制平台，目前約有十個機器人專案。","note":"專案不等於量產訂單。AI 初稿指出，較具規模的量產要到 2027 年底至 2028 年，但該來源連結已失效。","sources":["s24","s23"]},{"name":"新漢","ticker":"8234","market":"台股","segments":["brain","motor"],"evidence":"B","checked":true,"disputed":"","relation":"透過子公司創博供應機器人的控制器與安全控制模組，並布局美國客戶。","note":"「2026 下半年小量試產」的來源連結已失效，我無法核對。","sources":["s24","s22"]},{"name":"基恩斯 Keyence","ticker":"6861","market":"其他","segments":["sensor"],"evidence":"B","checked":true,"disputed":"","relation":"供應工廠與工業機器人用的感測器、機器視覺和量測設備。","note":"原本引用的官網連結已失效，所以由 A 改為 B。主力是工廠自動化，不是人形機器人。","sources":["s59","s49"]},{"name":"康耐視 Cognex","ticker":"CGNX","market":"美股","segments":["sensor"],"evidence":"A","checked":true,"disputed":"","relation":"供應工業機器人的機器視覺系統。2026 年 12 月 2 日完成收購 RealSense，取得移動機器人與人形機器人可用的 3D 深度相機。","note":"收購剛完成，整合成效還要看後續財報。","sources":["c7","s43"]},{"name":"所羅門","ticker":"2359","market":"台股","segments":["sensor","integration"],"evidence":"B","checked":true,"disputed":"","relation":"提供 AI 視覺與機器人整合方案，2026 年 8 月展示採用輝達平台的人形與移動機器人。","note":"AI 視覺與機器人只占營收約一成；第三季本業虧損，獲利靠業外。","sources":["s20"]},{"name":"亞光","ticker":"3019","market":"台股","segments":["sensor"],"evidence":"B","checked":true,"disputed":"","relation":"開發人形機器人用的鏡頭，公司在 8 月法說會表示已有具體進展，最快 2027 年貢獻營收。","note":"尚未量產。","sources":["c5","s21"]},{"name":"哈默納科 Harmonic Drive","ticker":"6324","market":"其他","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"小型精密諧波減速機的全球主要廠商，用於工業機器人、協作機器人與人形機器人的關節。","note":"「市占約五成」等說法出自個人文章。人形機器人貢獻仍在早期。","sources":["s59","s49"]},{"name":"納博特斯克 Nabtesco","ticker":"6268","market":"其他","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"供應中大型工業機器人關節用的 RV 減速機，是這個領域的主要廠商。","note":"主要受工業機器人景氣影響。","sources":["s59","s49"]},{"name":"上銀","ticker":"2049","market":"台股","segments":["reducer","robot"],"evidence":"B","checked":true,"disputed":"出貨時間說法不同：鉅亨網 11 月 10 日引述董事長說「明年初開始分批出貨」；優分析 11 月 17 日則說「已開始分批出貨」。","relation":"供應減速機、滾珠螺桿與線性滑軌，也做機器人整機。公司法說會表示，已取得美系人形機器人大廠五位數的小型線性滑軌訂單；機器人產品占營收約 12%。","note":"客戶沒有具名，也沒有客戶官方文件。","sources":["s10","s11","s15"]},{"name":"台灣精銳","ticker":"4583","market":"台股","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"供應自動化設備、協作與物流機器人用的行星式減速機，並投入人形機器人關節模組研發。","note":"人形機器人業務尚未量產，公司法說會表示還沒有明確客戶。","sources":["s14"]},{"name":"宇隆","ticker":"2233","market":"台股","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"已接獲美系人形機器人廠 2027 年上半年量產訂單，供應關節用減速機；台灣廠年產能目標為 10 萬顆以上。","note":"尚未量產交貨，客戶沒有具名。2026 年前三季車用仍占營收 72%。","sources":["s13","s15"]},{"name":"和大","ticker":"1536","market":"台股","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"車用傳動零件廠，切入人形機器人用行星減速機。媒體報導已接獲美系大廠訂單，2027 年 1 月起每週出貨 2,000 組。","note":"查核補充：AI 初稿的名單沒有這家公司。DIGITIMES 估計 2026 年底每週出貨約 600 套；客戶沒有具名。","sources":["s54","c1"]},{"name":"鈞興-KY","ticker":"4571","market":"台股","segments":["reducer"],"evidence":"B","checked":true,"disputed":"","relation":"供應工業機器人的精密齒輪。人形機器人用的少齒差減速器 2026 年開始送樣，公司預期 2027 年小量生產、2028 年才大幅擴增。","note":"人形機器人產品尚未量產。智能傳動占第三季營收約一成。","sources":["s15"]},{"name":"盟立","ticker":"2464","market":"台股","segments":["reducer","integration"],"evidence":"B","checked":true,"disputed":"","relation":"自動化系統整合商；子公司盟英科技的諧波減速機已開始供應美系客戶，並布局台灣、深圳與泰國產能。","note":"媒體預期 2028 年才有機會成為新的成長來源，目前以半導體自動化設備為主。","sources":["s11","s19"]},{"name":"發那科 FANUC","ticker":"6954","market":"其他","segments":["robot","motor"],"evidence":"B","checked":true,"disputed":"","relation":"工業機器人整機與控制系統的全球大廠，並與輝達、Google 合作實體 AI。","note":"主力是工業機器人，不是人形機器人。","sources":["s59","s49"]},{"name":"安川電機 Yaskawa","ticker":"6506","market":"其他","segments":["robot","motor"],"evidence":"B","checked":true,"disputed":"","relation":"供應工業機器人整機與伺服馬達。2026 年 6 月宣布，到 2030 年 2 月前投資 2,500 億日圓，其中 1,200 億日圓用在實體 AI。","note":"投資金額出自個人文章，尚未核對公司公告。","sources":["s49","s59"]},{"name":"洛克威爾 Rockwell","ticker":"ROK","market":"美股","segments":["motor","integration"],"evidence":"B","checked":true,"disputed":"","relation":"供應工廠自動化的控制系統與軟體，並展示可在工廠端離線運作的 AI 架構。","note":"不直接生產機器人整機；來源是 AI 自動彙整的新聞。","sources":["s43"]},{"name":"台達電","ticker":"2308","market":"台股","segments":["motor","power","robot","integration"],"evidence":"A","checked":true,"disputed":"","relation":"自有品牌 D-Bot 協作型機器人，負載 6 到 30 公斤；也供應工業自動化用的驅動、控制與電源產品。","note":"機器人不是目前最大的獲利來源。","sources":["c6","s17"]},{"name":"大銀微系統","ticker":"4576","market":"台股","segments":["motor"],"evidence":"B","checked":true,"disputed":"","relation":"供應伺服馬達、驅動器與精密定位平台，搭配上銀的減速機與螺桿提供整套方案。","note":"2026 年成長主要來自半導體與先進封裝設備；機器人營收未單獨揭露。","sources":["s10","s11"]},{"name":"東元","ticker":"1504","market":"台股","segments":["motor"],"evidence":"B","checked":true,"disputed":"","relation":"自行開發馬達與驅動器，整合成機器人關節模組。機器狗關節模組已經出貨，並持續開發人形機器人全身關節模組。","note":"更正：AI 初稿寫「尚未量產」，但中央社 12 月 24 日引述 DIGITIMES，指出已取得訂單並小量出貨。","sources":["c1","s18"]},{"name":"富田-創","ticker":"4590","market":"台股","segments":["motor"],"evidence":"B","checked":true,"disputed":"","relation":"開發機器狗與人形機器人的關節模組。機器狗用的 2.0 版 2026 年第四季小批量產；人形機器人手臂模組正在客戶驗證，預期 2027 年下半年取得訂單。","note":"2026 年 1 月在創新板掛牌，機器人營收仍在早期。","sources":["c1","s30"]},{"name":"廣宇","ticker":"2328","market":"台股","segments":["motor"],"evidence":"B","checked":true,"disputed":"","relation":"2026 年 1 月宣布與鴻海合計取得比利時馬達公司 Magnax 52% 股權，鎖定人形機器人髖關節等高負載部位。","note":"尚未量產；公司預計最快 2027 年起有顯著營收貢獻。","sources":["c2"]},{"name":"AES-KY","ticker":"6781","market":"台股","segments":["power"],"evidence":"B","checked":true,"disputed":"","relation":"鋰電池模組廠，正與客戶開發無人搬運車（AGV）與移動機器人（AMR）電池，公司預計 2027 年有較明顯貢獻。","note":"與人形機器人沒有直接關聯。目前以資料中心備援電池為主。","sources":["c9","s33"]},{"name":"鴻準","ticker":"2354","market":"台股","segments":["power","robot"],"evidence":"B","checked":true,"disputed":"","relation":"與致伸合作推出服務型機器人，由鴻準負責製造，預計 2027 年量產，先進軍日本餐旅市場。","note":"尚未量產。這是送餐等用途的服務型機器人，不是人形機器人。","sources":["c3"]},{"name":"乙盛-KY","ticker":"5243","market":"台股","segments":["power"],"evidence":"C","checked":false,"disputed":"","relation":"精密機構件廠。市場傳聞它爭取人形機器人結構件，但公司與客戶都沒有證實。","note":"屬於題材，不宜當成已確認的供應商。原始連結已失效。","sources":["s34"]},{"name":"ABB","ticker":"ABBN","market":"其他","segments":["robot","motor","integration"],"evidence":"A","checked":true,"disputed":"","relation":"工業與協作機器人大廠。2025 年 10 月同意以 53.75 億美元把機器人事業賣給軟銀，但 2026 年 11 月中國監管機構禁止收購其中國業務。","note":"交易還沒完成，雙方仍在協商。若完成，ABB 將不再持有這塊事業。","sources":["s3","s4"]},{"name":"泰瑞達 Teradyne","ticker":"TER","market":"美股","segments":["robot"],"evidence":"A","checked":true,"disputed":"","relation":"旗下有協作型機器人 Universal Robots 與自主移動機器人 MiR。","note":"2026 年第三季機器人營收 9,600 萬美元，公司主力仍是半導體測試設備。","sources":["s60","s43","s59"]},{"name":"特斯拉 Tesla","ticker":"TSLA","market":"美股","segments":["robot"],"evidence":"B","checked":true,"disputed":"","relation":"自行開發 Optimus 人形機器人，正在 Fremont 工廠進行產線的早期生產準備。公司預期約 2027 年底開始交付給外部公司。","note":"尚未對外銷售；馬斯克也表示手部是特別困難的部分。","sources":["s45"]},{"name":"宇樹科技 Unitree","ticker":"688836","market":"其他","segments":["robot"],"evidence":"B","checked":true,"disputed":"","relation":"生產四足與人形機器人，2026 年 8 月 19 日在上海科創板上市。2025 年人形機器人出貨超過 5,500 台。","note":"2026 年上半年出貨退居第二，由智元（AGIBOT）領先。腿式機器人出口自 12 月 29 日起受中國管制。","sources":["s7","s1","s2","s54"]},{"name":"Figure AI","ticker":"未上市","market":"其他","segments":["robot"],"evidence":"B","checked":true,"disputed":"","relation":"開發工業用人形機器人。Figure 02 在 BMW 美國工廠進行了 11 個月的部署。","note":"部署數據由 Figure 自己公布，不是 BMW 公布。未上市。","sources":["s51","s2"]},{"name":"達明","ticker":"4585","market":"台股","segments":["robot"],"evidence":"A","checked":true,"disputed":"","relation":"廣達集團旗下的協作型機器人廠，內建 AI 視覺，並提供自動化整合服務。","note":"2025 年 9 月上市；人形機器人仍在研發。","sources":["s5"]},{"name":"鴻海","ticker":"2317","market":"台股","segments":["robot","integration"],"evidence":"B","checked":true,"disputed":"","relation":"與川崎重工、台中榮總共同開發護理協作機器人 Nurabot，媒體報導 2025 年 12 月正式上線。也與廣宇共同投資機器人馬達公司 Magnax。","note":"原本引用的官網連結已失效，所以由 A 改為 B。機器人占集團營收比重很小。","sources":["c8","c2"]},{"name":"和椿","ticker":"6215","market":"台股","segments":["integration"],"evidence":"B","checked":true,"disputed":"","relation":"機器人系統整合商。2026 年 12 月完成機器人數據採集中心，協助企業訓練機器人進工廠工作。","note":"公司定位是導入與整合，不是製造機器人。","sources":["c4"]}],"sources":{"s9":{"title":"NVIDIA 台灣官網：Isaac GR00T 參考人形機器人與 Jetson Thor","date":"2026-06-01","url":"https://blogs.nvidia.com.tw/blog/nvidia-open-humanoid-robot-reference-design/"},"s43":{"title":"台視財經（MoneyDJ，AI 自動彙整）：工業自動化週報","date":"2026-12-23","url":"https://www.ttv.com.tw/finance/view/1220262314200D4E720BD2264FF5A307B53B00B194F1548E/587"},"s41":{"title":"IDC：Qualcomm Dragonwing 搶攻人形機器人運算晶片市場","date":"2026","url":"https://www.idc.com/resource-center/blog/physical-ai-semiconductors-computex-2026-vendor-landscape/"},"s42":{"title":"鉅亨網：Qualcomm 發表 Dragonwing IQ10 機器人平台與 Figure、研華合作","date":"2026-01-06","url":"https://m.cnyes.com/news/print/6299702"},"s28":{"title":"工商時報：雅特力-KY（6907）2026 年 1 月正式上櫃掛牌","date":"2026-01-05","url":"https://www.ctee.com.tw/news/20260105700759-431202"},"s27":{"title":"理財周刊：雅特力-KY（6907）機器人關節電機 MCU 出貨與 2026 財報","date":"2026","url":"https://www.moneyweekly.com.tw/ArticleData/Info/Article/274447"},"s25":{"title":"BigGo 財經：研華（2395）2026 財報與邊緣 AI 訂單出貨比","date":"2026-11-04","url":"https://finance.biggo.com.tw/quote/2395.TW/earnings-call/TW_2395.TW_2026-11-04"},"s24":{"title":"聯合新聞網：新漢、凌華布局輝達機器人平台與非紅供應鏈轉單","date":"2026-12-02","url":"https://money.udn.com/money/story/5612/9914340"},"s23":{"title":"台視新聞：凌華（6166）推進約十個機器人專案與量產時程（原始連結已失效）","date":"2026","url":""},"s22":{"title":"自由時報：新漢（8234）與創博 AI 機器人控制器 2026 試量產（原始連結已失效）","date":"2026","url":""},"s59":{"title":"Saxo：Harmonic Drive Systems 為工業與人形機器人關鍵減速機供應商","date":"2026","url":"https://www.home.saxo/content/articles/equities/the-robot-boom-19082026"},"s49":{"title":"note（個人文章）：日本機器人股整理","date":"2026","url":"https://note.com/umaki11/n/n8e511bfa3dfc?hl=en"},"c7":{"title":"美國證管會 8-K：Cognex 完成收購 RealSense","date":"2026-12-02","url":"https://www.sec.gov/Archives/edgar/data/0000851205/000085120526000092/a12126-8kxexhibit991.htm"},"s20":{"title":"Rich Journey：所羅門（2359）2026 法說 AI 視覺與機器人營收占比","date":"2026","url":"https://richjourney.com.tw/earnings/2026q3/2359"},"c5":{"title":"口袋學堂：亞光 8 月法說會整理","date":"2026-09-08","url":"https://www.pocket.tw/school/articles/6140/"},"s21":{"title":"財報狗：亞光（3019）2026 法說人形機器人鏡頭送樣進度","date":"2026","url":"https://statementdog.com/analysis/3019/earnings-calls/408"},"s10":{"title":"鉅亨網：上銀（2049）2026 Q3 法說確認美系人形機器人滑軌訂單與機器人營收占比","date":"2026-11-10","url":"https://news.cnyes.com/news/id/6656020"},"s11":{"title":"經濟日報（萬寶週刊）：上銀、大銀微、盟立比較","date":"2026-12-12","url":"https://money.udn.com/money/story/5607/9934606"},"s15":{"title":"優分析：鈞興-KY 人形機器人進度","date":"2026-11-17","url":"https://uanalyze.com.tw/articles/3238559866"},"s14":{"title":"BigGo 財經：台灣精銳法說會","date":"2026-08-20","url":"https://finance.biggo.com.tw/quote/4583.TW/earnings-call/TW_4583.TW_2026-08-20"},"s13":{"title":"MoneyDJ：宇隆攻人形機器人減速機","date":"2026-12-31","url":"https://today.line.me/tw/v3/article/rmY652k"},"s54":{"title":"經濟日報：中國機器人出口管制上路","date":"2026-12-31","url":"https://money.udn.com/money/story/5607/9972627?from=edn_stock_index"},"c1":{"title":"中央社：東元、富田與和大跨足機器人關節","date":"2026-12-24","url":"https://www.cna.com.tw/news/afe/202612240090.aspx"},"s19":{"title":"財報狗：盟立（2464）2026 法說與盟英諧波減速機量產進度","date":"2026","url":"https://statementdog.com/analysis/2464/earnings-calls/593"},"c6":{"title":"台達官網：協作型機器人產品頁","date":"未標日期","url":"https://www.deltaww.com/zh-TW/products/Collaborative-Robot/ALL/"},"s17":{"title":"財報狗：台達電（2308）2026 Q3 法說與自動化部門表現","date":"2026","url":"https://statementdog.com/analysis/2308/earnings-calls/236"},"s18":{"title":"財報狗：東元（1504）2026 法說與機器人關節模組布局（原始連結已失效）","date":"2026","url":""},"s30":{"title":"富果：富田-創（4590）切入四足機器人關節模組與 AGV/AMR","date":"2026-07-08","url":"https://blog.fugle.tw/post/earnings-call-4590-2026-07-08"},"c2":{"title":"中央社：廣宇、鴻海注資 Magnax","date":"2026-01-20","url":"https://www.cna.com.tw/news/afe/202601200301.aspx"},"c9":{"title":"富果：AES-KY 法說會備忘錄","date":"2025-11-17","url":"https://blog.fugle.tw/post/earnings-call-6781-2025-11-17"},"s33":{"title":"財報狗：AES-KY（6781）法說會提及 AGV/AMR 與機器人電池驗證","date":"2026","url":"https://statementdog.com/analysis/6781/earnings-calls/322"},"c3":{"title":"工商時報：致伸、鴻準策略聯盟","date":"2026-12-24","url":"https://www.ctee.com.tw/news/20261224701788-430201"},"s34":{"title":"CMoney：乙盛-KY（5243）結構件轉型與機器人合作爭取題材（原始連結已失效）","date":"2026","url":""},"s3":{"title":"ABB 官方公告：SoftBank 收購 ABB 機器人業務案遭中國監管機構禁止","date":"2026-11-05","url":"https://new.abb.com/news/detail/140154/update-on-divestment-of-abb-robotics"},"s4":{"title":"SoftBank Group 官方公告：收購 ABB 機器人業務監管審查進展","date":"2026-11-06","url":"https://group.softbank/en/news/press/20261106"},"s60":{"title":"Teradyne 官方新聞室：MiR1200 AMR 商業部署","date":"未標日期","url":"https://www.teradyne.com/robotics/autonomous-mobile-robots/"},"s45":{"title":"TradingView：Tesla 2026 Q3 法說確認 Optimus 尚無對外銷售、預計 2027 年底出貨","date":"2026-10","url":"https://www.tradingview.com/news/marketbeat:412c611c4094b:0-what-tesla-tsla-said-on-its-q3-earnings-call/"},"s7":{"title":"鳳凰網：宇樹科技（688836.SH）於科創板正式掛牌上市","date":"2026-08-19","url":"https://finance.ifeng.com/c/8vi0sMf9wYr"},"s1":{"title":"Humanoid's Daily：全球人形機器人上半年出貨排行（AgiBot 與 Unitree 領先）","date":"2026-08-11","url":"https://www.humanoidsdaily.com/news/global-humanoid-shipments-surge-272-in-1h-2026-as-agibot-overtakes-unitree"},"s2":{"title":"Inside Deep Tech：2026 人形機器人從概念轉向交付與商業測試","date":"2026-10-10","url":"https://www.insidedeeptech.com/humanoid-robots-2026-full-guide/"},"s51":{"title":"Figure AI 官網：Series C 融資逾 10 億美元與估值 390 億美元","date":"2025-09-16","url":"https://www.figure.ai/news/series-c"},"s5":{"title":"臺灣證券交易所：達明機器人公司資訊與掛牌資料","date":"2025-09-26","url":"https://wwwc.twse.com.tw/market_insights/zh/detail/8a8216d6993b71c501993b7e065a0007"},"c8":{"title":"數位時代：鴻海 Nurabot 專訪","date":"2025（未查月日）","url":"https://www.bnext.com.tw/article/83276/foxconn-nurabot"},"c4":{"title":"自由財經：和椿數據採集中心建置完成","date":"2026-12-16","url":"https://ec.ltn.com.tw/article/breakingnews/5674241"},"s57":{"title":"CMoney：人形機器人單價與成本結構仍高、商業回本待考驗","date":"2026","url":"https://cmnews.com.tw/article/cmoneyairesearcher-95ea020e-e555-11f0-a22a-9432e3ade465"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const segments = Array.isArray(data.segments) ? data.segments.slice(0, 7) : [];
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.title = String(data.title || "供應鏈地圖");
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序是產業流程，不代表訂單關係、營收占比或投資評等。";
+
+  const themes = {
+    leo: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] },
+    optical: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] },
+    robot: { light: ["#155c70", "#10485a"], dark: ["#91d5e5", "#b7e8f2"] }
+  };
+  const theme = themes[data.id] || themes.leo;
+  const themeDarkStyle = document.createElement("style");
+  themeDarkStyle.textContent = ":root { --accent: " + theme.light[0] + "; --accent-strong: " + theme.light[1] + "; } @media (prefers-color-scheme: dark) { :root { --accent: " + theme.dark[0] + "; --accent-strong: " + theme.dark[1] + "; } }";
+  document.head.append(themeDarkStyle);
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function svgNode(tag, attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(key => node.setAttribute(key, attrs[key]));
+    return node;
+  }
+  function drawArt() {
+    const art = document.getElementById("hero-art");
+    const group = svgNode("g", { fill: "none", stroke: "currentColor", "stroke-width": "2.3", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    if (data.id === "optical") {
+      group.append(svgNode("path", { d: "M12 58 C34 58 42 28 61 28 S87 58 108 58" }));
+      group.append(svgNode("path", { d: "M12 66 C34 66 42 36 61 36 S87 66 108 66", opacity: ".55" }));
+      group.append(svgNode("path", { d: "M22 54 L31 62 L22 70 M95 54 L86 62 L95 70" }));
+      group.append(svgNode("circle", { cx: "61", cy: "32", r: "5", fill: "currentColor", stroke: "none" }));
+    } else if (data.id === "robot") {
+      group.append(svgNode("path", { d: "M18 72 H44 L55 55 L72 60 L88 35" }));
+      group.append(svgNode("circle", { cx: "44", cy: "72", r: "5", fill: "var(--surface)" }));
+      group.append(svgNode("circle", { cx: "55", cy: "55", r: "5", fill: "var(--surface)" }));
+      group.append(svgNode("circle", { cx: "72", cy: "60", r: "5", fill: "var(--surface)" }));
+      group.append(svgNode("path", { d: "M88 35 L101 29 M88 35 L98 43 M13 77 H48" }));
+    } else {
+      group.append(svgNode("path", { d: "M10 70 Q60 18 110 70" }));
+      group.append(svgNode("ellipse", { cx: "60", cy: "39", rx: "41", ry: "13", transform: "rotate(-18 60 39)", "stroke-dasharray": "4 5" }));
+      group.append(svgNode("rect", { x: "67", y: "26", width: "15", height: "8", rx: "2", transform: "rotate(-18 67 26)" }));
+      group.append(svgNode("path", { d: "M72 24 L68 17 M82 30 L88 33 M67 28 L61 25" }));
+    }
+    art.append(group);
+  }
+  drawArt();
+
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else {
+      item.textContent = label || source?.title || "";
+    }
+    return item;
+  }
+  function addLinkedSources(list, keys) {
+    (Array.isArray(keys) ? keys : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const li = el("li");
+      li.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) li.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      list.append(li);
+    });
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      const keys = Array.isArray(item.sources) ? item.sources : [];
+      keys.forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref"; ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      const section = el("section", "segment");
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "進度有爭議" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "進度有爭議"));
+        button.append(meta);
+        button.append(makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("進度有爭議", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+</body>
+</html>
