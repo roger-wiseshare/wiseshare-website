@@ -211,6 +211,105 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
 }
 #map .segment::after { display: none; }
 </style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
 </head>
 <body>
 <header class="wrap">
@@ -245,6 +344,30 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
   <div class="meta">
     <span>基準日：<strong id="as-of"></strong></span>
     <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
   </div>
 </header>
 <main class="wrap">
@@ -543,5 +666,104 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
   render();
 })();
 </script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"semi","date":"2026-12-31","in":84.44,"out":119.18,"count":30,"missing":[],"topIn":[["群聯",51.82],["環球晶",11.69],["力旺",8.69]],"topOut":[["台積電",65.44],["南亞科",17.21],["聯發科",8.54]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
 </body>
 </html>
