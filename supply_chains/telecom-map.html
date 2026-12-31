@@ -294,6 +294,7 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
 .company-button.quote-tight { column-gap: 3px; }
 .quote-tight .company-meta { font-size: 11px; }
 .quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
 .quote-up { color: var(--quote-up); }
 .quote-down { color: var(--quote-down); }
 .quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
@@ -771,6 +772,8 @@ dialog::backdrop { background: rgba(8, 18, 25, .54); }
       button.classList.add("has-quote");
       button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
       button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
       var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
       if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
       if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
