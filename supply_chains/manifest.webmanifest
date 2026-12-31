@@ -1,7 +1,7 @@
 {
   "name": "概念股供應鏈",
   "short_name": "供應鏈地圖",
-  "description": "GPU、台積電、半導體、通信網路、CPO、光通訊、低軌衛星、機器人八張概念股供應鏈地圖",
+  "description": "AI 伺服器、GPU、台積電、半導體、通信網路、CPO、光通訊、低軌衛星、機器人九張概念股供應鏈地圖",
   "id": "/supply_chains/",
   "start_url": "/supply_chains/?source=pwa",
   "scope": "/supply_chains/",
