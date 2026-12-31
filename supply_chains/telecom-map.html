@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>通信網路供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 0 270px; width: 270px; height: 96px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: 180px minmax(220px, 1fr) auto; gap: 14px; align-items: end; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding: 0 2px 14px; }
+.segment { position: relative; min-width: 0; padding: 14px 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-location { display: inline-block; margin: 0 0 7px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
+.segment-desc { min-height: 56px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.company-list { display: grid; gap: 5px; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-width: 0; min-height: 50px; padding: 6px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: anywhere; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .disputed-tag, .disputed-box h3 { color: #ffbd76; }
+}
+@media (max-width: 1100px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .map { grid-template-columns: 1fr; gap: 12px; }
+  .segment { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 6px 20px; padding: 16px; }
+  .segment-desc { min-height: 0; margin: 0; }
+  .company-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+}
+@media (max-width: 600px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 12px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 96px; width: 96px; height: 40px; }
+  .art-labels { display: none; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :first-child { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .segment { display: block; padding: 14px 12px 12px; }
+  .segment-desc { margin-bottom: 10px; }
+  .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 13px; }
+  .company-button { min-width: 0; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+#map .segment::after { display: none; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" id="hero-art" viewBox="0 0 270 96" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">通信網路連線示意圖</title>
+      <desc id="art-desc">手機發出無線訊號，連到基地台鐵塔，再以線路連到機房交換器機櫃。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="23" width="34" height="60" rx="6"/>
+        <path d="M18 30h14M20 75h10"/>
+        <circle cx="25" cy="78" r="1.5"/>
+        <path d="M49 38q10 7 0 14M54 32q17 12 0 26M59 25q24 18 0 39"/>
+        <path d="M74 49h22m-6-6 6 6-6 6" stroke-width="2.4"/>
+        <path d="M126 18 104 80h44l-22-62Zm-13 37h26m-33 17h40m-29-17 9-37 9 37m-24 0 15-17 15 17"/>
+        <path d="M150 49h22m-6-6 6 6-6 6" stroke-width="2.4"/>
+        <rect x="180" y="12" width="68" height="74" rx="5"/>
+        <path d="M188 20h52v18h-52zM188 44h52v18h-52zM188 68h52v10h-52z"/>
+        <circle cx="195" cy="29" r="2"/><circle cx="195" cy="53" r="2"/><circle cx="195" cy="73" r="2"/>
+        <path d="M204 29h28m-28 24h28m-28 20h28"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>前三項是零件；家用、企業與電信設備是不同場景的並列設備，最後是營運服務。選取公司查看查核資料。</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"telecom","title":"通信網路供應鏈地圖","intro":"從通訊晶片、天線、電路板到路由器、交換器、基地台與電信業者：看懂手機和網路能連線，背後由哪些公司供應。","asOf":"2026-12-31","summary":["資料中心網路最熱：Arista 第三季營收年增 58.5%，智邦季增 26%，都創新高；電信基地台市場則大致持平。","家用上網設備賣得多、賺得薄：啟碁第三季營收年增 77.9%，毛利率卻降到 12.2%，零件材料漲價是主因之一。","美國網通業大洗牌：Skyworks 合併 Qorvo、HPE 買下 Juniper、CommScope 賣掉兩大業務後改名 Vistance。"],"status":[{"stage":"已出貨","text":"Wi-Fi 7：立積前九個月 Wi-Fi 7 產品營收年增 126%。","sources":["s7_1_1"]},{"stage":"已出貨","text":"800G 高速交換器：啟碁已切入，透過品牌夥伴間接供應雲端客戶。","sources":["s6_1_2"]},{"stage":"已宣布","text":"1.6T 交換器：明泰預計 2026 年 12 月開始小量出貨，2027 年貢獻較大。","sources":["s6_3_2"]},{"stage":"已宣布","text":"中華電預計 2026 年底 5G 獨立組網人口涵蓋率超過 50%。","sources":["s9_2_2"]},{"stage":"市場預期","text":"下一代 Wi-Fi 8：瑞昱預計 2027 下半年量產。","sources":["s3_3_2"]}],"risks":[{"text":"零件漲價：材料變貴壓低啟碁等設備廠的毛利率，記憶體大漲也讓合勤控的大客戶放慢拉貨。","sources":["s10_2_2","s6_1_3"]},{"text":"客戶與地區集中：智邦前三季 84% 營收來自美洲；Skyworks 合併前單一客戶約占 62%。","sources":["s5_4_2","s4_3_2"]},{"text":"存貨升高：智邦存貨 896 億元、啟碁 477 億元，若客戶放慢拉貨，會有跌價與資金壓力。","sources":["s5_4_2","s6_1_3"]},{"text":"電信業者投資保守：愛立信說全球基地台市場持平，AT&T 等業者負債仍高。","sources":["eric","s11_1_3"]},{"text":"政策變動：美國關稅與排除中國設備的規定可能帶來轉單，也會增加搬遷產線與合規成本。","sources":["tar","s6_1_3","s11_3_2"]}],"segments":[{"id":"chip","name":"通訊晶片","desc":"讓手機、路由器和交換器能傳資料的晶片。"},{"id":"rf","name":"射頻與天線元件","desc":"負責發送、接收和放大無線訊號的零件。"},{"id":"board","name":"電路板與線纜連接","desc":"把晶片和設備連接起來的電路板、接頭與線材。"},{"id":"home","name":"家用與無線上網設備","desc":"路由器、數據機、5G 家用上網機等設備。"},{"id":"enterprise","name":"企業與資料中心網路設備","desc":"公司和機房使用的交換器、企業 Wi-Fi 等設備。"},{"id":"carrier","name":"電信基地台與核心網路","desc":"電信業者用來蓋網路的基地台、鐵塔與骨幹設備。"},{"id":"operator","name":"電信營運與網路服務","desc":"向用戶收費、提供門號、寬頻與機房服務的公司。"}],"evidence":{"A":{"label":"官方文件","desc":"公司公告、官網或交易所資料寫明相關業務。不代表目前有大訂單。"},"B":{"label":"媒體、法人或公司說法","desc":"媒體、法人整理或法說會說法，尚無客戶官方文件。"},"C":{"label":"間接或未證實","desc":"只有間接關聯或市場題材，找不到直接供應的證據。"}},"companies":[{"name":"聯發科","ticker":"2454","market":"台股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","relation":"供應手機主晶片，也做路由器與 5G 家用上網晶片。第三季營收 1,680.58 億元，每股賺 17.5 元。前三季營收 4,693.9 億元、每股賺 47.94 元。","note":"手機仍是大宗，記憶體漲價可能讓品牌廠減少出貨或改用較便宜的晶片。","sources":["w2454","mops","s3_1_1"]},{"name":"瑞昱","ticker":"2379","market":"台股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","relation":"供應有線網路與 Wi-Fi 晶片。第三季營收 377.32 億元，年增 27.9%，每股賺 8.05 元；公司說下一代 Wi-Fi 8 預計 2027 下半年量產。前三季營收 1,117.1 億元、每股賺 23.91 元。","note":"毛利率約 47.5%，比去年同期低。","sources":["w2379","mops","s3_3_2","s3_3_3"]},{"name":"達發","ticker":"6526","market":"台股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","relation":"聯發科集團的網通晶片公司，供應光纖寬頻、乙太網路與藍牙晶片。第三季營收 69.4 億元，每股賺 6.15 元，創近年單季新高。前三季營收 186.9 億元、每股賺 15.87 元。","note":"毛利率降到 49.3%，為 2024 年以來最低；第四季藍牙產品進入淡季。","sources":["w6526","mops","s4_4_1"]},{"name":"博通 Broadcom","ticker":"AVGO","market":"美股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","relation":"資料中心交換器晶片的主要供應商，也做客製化 AI 晶片。8 到 10 月營收 354 億美元，年增 97%，其中 AI 晶片 223 億美元。","note":"AI 已占營收約 63%，成長集中在少數大型雲端客戶。","sources":["avgo"]},{"name":"Marvell 邁威爾","ticker":"MRVL","market":"美股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","relation":"供應資料中心網路與客製化晶片，也做企業交換器晶片。8 到 10 月營收 31.55 億美元，年增 52%，資料中心業務年增 75%。","note":"成長高度依賴大型雲端公司的投資。","sources":["mrvl"]},{"name":"高通 Qualcomm","ticker":"QCOM","market":"美股","segments":["chip","rf"],"evidence":"A","checked":true,"disputed":"","relation":"全球主要手機晶片與通訊技術授權公司，也供應手機射頻零件。7 到 9 月營收 103.2 億美元，年減 8%；車用業務年增 89%。","note":"手機晶片營收年減 26%。蘋果逐步改用自家通訊晶片，但專利授權合約已續簽。","sources":["qcom","s3_2_2"]},{"name":"穩懋","ticker":"3105","market":"台股","segments":["rf"],"evidence":"B","checked":true,"disputed":"","relation":"代工砷化鎵晶片，用在手機訊號放大，也用於衛星與光通訊。第三季營收 58.59 億元、每股賺 4.55 元，創單季新高。前三季營收 157.1 億元、每股賺 8.12 元。","note":"第三季獲利含業外投資收益，不能全當成本業；公司把明年成長重點放在衛星與光通訊。","sources":["mops","s5_1_1","s5_1_2"]},{"name":"宏捷科","ticker":"8086","market":"台股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"代工手機與 Wi-Fi 用的砷化鎵訊號放大晶片。第三季營收 12.62 億元，每股賺 0.97 元；前三季手機訂單年增 34.5%。前三季營收 37.8 億元、每股賺 3.9 元。","note":"黃金等原料漲價，第三季毛利率降到 24.3%。","sources":["w8086","mops","s6_4_3"]},{"name":"全新","ticker":"2455","market":"台股","segments":["rf"],"evidence":"B","checked":true,"disputed":"","relation":"生產射頻晶片用的磊晶片，是穩懋等代工廠的上游材料；也做光通訊材料。前三季營收 32.7 億元、每股賺 4.01 元。","note":"市場關注的光通訊材料，另見「光通訊供應鏈地圖」；要看產能能否跟上需求。","sources":["mops","s5_2_2"]},{"name":"立積","ticker":"4968","market":"台股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"供應 Wi-Fi 訊號放大與切換晶片。第三季營收 9.73 億元；前九個月 Wi-Fi 7 產品營收年增 126%。前三季營收 28.8 億元、每股賺 1.38 元。","note":"第三季每股只賺 0.38 元，去年同期 1.4 元；毛利率 33%，新規格產品放量還沒轉成獲利。","sources":["w4968","mops","s7_1_1","s7_1_2"]},{"name":"昇達科","ticker":"3491","market":"台股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"供應微波與毫米波通訊零件，用在基地台訊號回傳與衛星。第三季營收年增 74%，每股賺 3.65 元。前三季營收 27.7 億元、每股賺 11.86 元。","note":"目前成長主要來自低軌衛星，不是地面電信；另見「低軌衛星供應鏈地圖」。","sources":["w3491","mops","s6_4_1"]},{"name":"耀登","ticker":"3138","market":"台股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"供應天線，也提供無線通訊檢測服務。前三季營收 12.6 億元、每股賺 0.01 元。","note":"前三季幾乎沒有獲利；公司規模小，單季波動大。","sources":["w3138","mops"]},{"name":"詠業","ticker":"6792","market":"台股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"供應天線與陶瓷通訊元件。第三季營收 3.91 億元，季增 15.7%，每股賺 1.01 元。前三季營收 11.1 億元、每股賺 2.69 元。","note":"第三季營收增加，獲利卻比上季少 13%。","sources":["w6792","mops","s7_2_2"]},{"name":"Skyworks 思佳訊","ticker":"SWKS","market":"美股","segments":["rf"],"evidence":"A","checked":true,"disputed":"","relation":"供應手機訊號收發零件。2026 年 10 月 5 日完成合併同業 Qorvo，Qorvo 已不再單獨交易。7 到 9 月營收 10.46 億美元（不含 Qorvo）。","note":"合併前單一最大客戶約占營收 62%，非常集中；整合效益目標每年至少 5 億美元，還要時間驗證。","sources":["swks","swm","s4_3_2"]},{"name":"村田製作所 Murata","ticker":"6981.T","market":"其他","segments":["rf"],"evidence":"B","checked":true,"disputed":"","relation":"日本大型電子零件廠，供應電容、通訊模組與濾波零件。7 到 9 月營收 5,885 億日圓，季增 17.2%。","note":"在東京掛牌。成長主要來自資料中心用電容，通訊零件營收反而減少 2.1%。","sources":["s11_4_1"]},{"name":"台光電","ticker":"2383","market":"台股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"供應高速電路板用的銅箔基板，用在交換器與 AI 伺服器。第三季每股賺 40.47 元，創新高。前三季營收 1,412.3 億元、每股賺 82.92 元。","note":"獲利已在高檔，成長來自 AI 伺服器與交換器，不能全算成通信需求。","sources":["w2383","mops","s5_3_2"]},{"name":"台燿","ticker":"6274","market":"台股","segments":["board"],"evidence":"B","checked":true,"disputed":"","relation":"供應高速交換器與伺服器用的銅箔基板。第三季營收 179.49 億元，年增 122.6%，每股賺 12.88 元。前三季營收 423.0 億元、每股賺 25.41 元。","note":"有外資提醒，部分高階交換器客戶受良率限制出貨；第三季稅率約 31%，偏高。","sources":["mops","s7_3_1","s7_3_2"]},{"name":"聯茂","ticker":"6213","market":"台股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"供應網通、伺服器用的銅箔基板。第三季每股賺 8.41 元，光這一季就占前三季獲利的大半。前三季營收 362.9 億元、每股賺 12.8 元。","note":"獲利跳升有一部分來自產品漲價，漲價循環結束後能否維持是關鍵。","sources":["w6213","mops","s7_3_3"]},{"name":"金像電","ticker":"2368","market":"台股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"供應多層電路板，第三季營收有 77% 來自伺服器、17% 來自網通。毛利率 38.7%，創新高。前三季營收 731.6 億元、每股賺 28.41 元。","note":"董事會 9 月通過讓亞馬遜認購約 0.36% 股份；成長高度依賴 AI 伺服器與大型雲端客戶。","sources":["w2368","mops","s5_3_1"]},{"name":"佳必琪","ticker":"6197","market":"台股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"供應資料中心與網通設備的高速連接線，數據網路與雲端約占營收 65%。第三季每股賺 3.29 元。前三季營收 71.1 億元、每股賺 10.28 元。","note":"第三季獲利比上季的 3.79 元少。","sources":["w6197","mops","s7_4_3"]},{"name":"宏致","ticker":"3605","market":"台股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"供應連接器與線材。工業與網通約占營收 36%，AI 伺服器約 20%。第三季每股賺 1.41 元。前三季營收 96.0 億元、每股賺 3.31 元。","note":"電腦與消費電子仍占四成，網通只是其中一部分。","sources":["w3605","mops","s7_4_3"]},{"name":"安費諾 Amphenol","ticker":"APH","market":"美股","segments":["board"],"evidence":"A","checked":true,"disputed":"","relation":"全球主要連接器與線纜廠。第三季營收 102 億美元，年增 65%。2026 年 1 月買下 CommScope 的線纜與連接業務。","note":"不靠併購的成長是 37%，其餘來自買進的公司；看成長率要分開看。","sources":["aph","s2_3_1"]},{"name":"啟碁","ticker":"6285","market":"台股","segments":["home","enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"供應 5G 家用上網設備、路由器與車用通訊，也做高速交換器。第三季營收 486.96 億元，年增 77.9%，創新高。前三季營收 1,172.9 億元、每股賺 10.1 元。","note":"毛利率降到 12.2%；存貨 477 億元，年增 164%，並發行 80 億元可轉債支應營運資金。","sources":["w6285","mops","s6_1_2","s6_1_3"]},{"name":"中磊","ticker":"5388","market":"台股","segments":["home"],"evidence":"A","checked":true,"disputed":"","relation":"供應電信業者的寬頻與 5G 家用上網設備，北美是主要市場。前 11 個月營收 741 億元，已超過去年全年的 540 億元。前三季營收 590.9 億元、每股賺 4.34 元。","note":"毛利率約 12.8%，營收大增但利潤薄，易受零件漲價影響。","sources":["w5388","mops","s5_4_1","s1_3_3"]},{"name":"智易","ticker":"3596","market":"台股","segments":["home"],"evidence":"A","checked":true,"disputed":"","relation":"供應家用寬頻、Wi-Fi 與 5G 上網設備。第三季營收 146.42 億元，年增 6%，每股賺 3.46 元，創新高。前三季營收 413.1 億元、每股賺 9.96 元。","note":"公司說營收成長有一部分是反映記憶體漲價，實際出貨量增加不多。","sources":["w3596","mops","s6_2_1","s1_3_3"]},{"name":"合勤控","ticker":"3704","market":"台股","segments":["home","enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"供應電信寬頻設備，也賣自有品牌的企業網路與資安產品。第三季每股賺 1.15 元。前三季營收 228.1 億元、每股賺 2.71 元。","note":"第三季營收年減 20.8%；記憶體大漲讓大客戶放慢拉貨。","sources":["w3704","mops","s10_2_1","s10_2_2"]},{"name":"正文","ticker":"4906","market":"台股","segments":["home"],"evidence":"A","checked":true,"disputed":"","relation":"供應家用聯網與 Wi-Fi 設備，北美占營收 60%。第三季營收 48.5 億元，年增 36%，每股賺 0.25 元，由虧轉盈。前三季營收 115.8 億元、每股虧 0.15 元。","note":"前三季合計仍小虧；光模組是新業務，還在起步。","sources":["w4906","mops","s11_3_1","s11_3_2"]},{"name":"仲琦","ticker":"2419","market":"台股","segments":["home"],"evidence":"A","checked":true,"disputed":"","relation":"明泰集團旗下，供應有線電視業者的上網設備。前三季營收年增 19.5%，由虧轉盈。前三季營收 75.8 億元、每股賺 0.4 元。","note":"每股獲利仍低；成長要看北美有線電視業者升級設備的速度。","sources":["w2419","mops","s7_2_2","s1_3_3"]},{"name":"Ubiquiti","ticker":"UI","market":"美股","segments":["home","enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"賣企業與進階家用的無線網路設備，靠網路社群銷售。7 到 9 月營收 10.26 億美元，年增 40%。","note":"市場上流通的股份少，股價波動可能較大。","sources":["ui"]},{"name":"智邦","ticker":"2345","market":"台股","segments":["enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"資料中心交換器與網路設備的主要製造商。第三季營收 1,207.4 億元，季增 26%，每股賺 23.39 元，創新高。前三季營收 2,864.0 億元、每股賺 58.09 元。","note":"美洲占營收 84%；存貨增至 896 億元，毛利率比上季少 2.1 個百分點，降到 17.6%。","sources":["w2345","mops","s5_4_2","s5_4_3"]},{"name":"明泰","ticker":"3380","market":"台股","segments":["enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"製造企業用交換器與無線設備。第三季毛利率改善到 21.9%；公司預計 12 月開始小量出貨 1.6T 高速交換器。前三季營收 176.2 億元、每股賺 0.11 元。","note":"前三季歸屬股東的獲利只有 6,100 萬元；高速交換器要到 2027 年才可能有較大貢獻。","sources":["w3380","mops","s6_3_2"]},{"name":"神準","ticker":"3558","market":"台股","segments":["enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"製造企業級 Wi-Fi 與交換器設備。前三季營收 112.3 億元、每股賺 1.76 元。","note":"目前只核對到公司官網與前三季官方財報，單季變化與客戶結構尚未查證。","sources":["w3558","mops"]},{"name":"思科 Cisco","ticker":"CSCO","market":"美股","segments":["enterprise","carrier"],"evidence":"A","checked":true,"disputed":"","relation":"全球最大的企業網路設備公司，也供應電信業者。8 到 10 月營收 185 億美元，年增 24%；預估本年度大型雲端公司的 AI 設備營收達 90 億美元。","note":"90 億美元是公司預估，不是已入帳營收；成長同樣依賴雲端投資。","sources":["csco"]},{"name":"Arista","ticker":"ANET","market":"美股","segments":["enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"專做資料中心高速交換器，客戶包括大型雲端公司。第三季營收 36.6 億美元，年增 58.5%，是上市以來最快。","note":"新聞寫的獲利 15.3 億與 15.6 億美元並不衝突，前者是調整後數字，後者是正式財報數字。","sources":["anet"]},{"name":"慧與科技 HPE","ticker":"HPE","market":"美股","segments":["enterprise"],"evidence":"A","checked":true,"disputed":"","relation":"2025 年 7 月買下網路設備商 Juniper。8 到 10 月網路業務營收 31 億美元，年增 12.3%。","note":"網路只占公司總營收 145 億美元的約兩成，多數來自伺服器與雲端業務。","sources":["hpe","s2_2_2"]},{"name":"愛立信 Ericsson","ticker":"ERIC","market":"美股","segments":["carrier"],"evidence":"A","checked":true,"disputed":"","relation":"全球主要的行動基地台供應商。第三季營收 595 億瑞典克朗，年增 6%；網路設備業務年增 9%。","note":"瑞典公司，在美國也有掛牌。公司說全球基地台市場大致持平，明年零件成本會壓低毛利率。","sources":["eric"]},{"name":"諾基亞 Nokia","ticker":"NOK","market":"美股","segments":["carrier"],"evidence":"A","checked":true,"disputed":"","relation":"供應行動基地台與電信骨幹網路設備。第三季營收 51.5 億歐元，年增 10%，其中網路傳輸設備成長最快。","note":"芬蘭公司，在美國也有掛牌。第三季自由現金流為負 9,900 萬歐元，公司為備料增加資金投入。","sources":["nok"]},{"name":"三星電子","ticker":"005930.KS","market":"其他","segments":["carrier"],"evidence":"A","checked":true,"disputed":"","relation":"韓國的 5G 基地台設備供應商，也賣手機與記憶體。","note":"在韓國掛牌。電信設備只占集團很小一部分，股價主要受記憶體影響；第三季網路設備業務獲利較去年同期下滑。","sources":["samn","sam"]},{"name":"Vistance Networks","ticker":"VISN","market":"美股","segments":["carrier"],"evidence":"A","checked":true,"disputed":"","relation":"原名 CommScope，2026 年 1 月改名。現在主要供應有線電視業者的網路設備。第三季營收 3.2 億美元，年減 5.4%。","note":"線纜業務與 Ruckus 企業 Wi-Fi 都已賣掉。公司說部分客戶需求延到 2027 年。","sources":["visn","s11_2_2","s2_3_1"]},{"name":"美國電塔 American Tower","ticker":"AMT","market":"美股","segments":["carrier"],"evidence":"A","checked":true,"disputed":"","relation":"出租基地台鐵塔給電信業者，也經營資料中心。第三季營收 27.85 億美元，年增 2.5%。","note":"成長穩但慢，屬於租金型業務。","sources":["amt"]},{"name":"中華電","ticker":"2412","market":"台股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"台灣最大電信業者。第三季營收 675.9 億元，年增 16.7%，每股賺 1.57 元；預計年底 5G 獨立組網涵蓋率超過 50%。前三季營收 1,889.5 億元、每股賺 4.25 元。","note":"第三季含子公司住宅案交屋的一次性收益，公司預期近期不會再有這種規模。","sources":["w2412","mops","s9_2_1","s9_2_2"]},{"name":"台灣大","ticker":"3045","market":"台股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"行動、寬頻與電商（momo）並行的電信業者。第三季營收 503.7 億元，年增 9%，每股賺 1.4 元。前三季營收 1,495.8 億元、每股賺 4.26 元。","note":"已公開收購資訊服務商精誠，持股升到 61.02%；付息負債也會增加，效益待觀察。","sources":["w3045","mops","s9_1_2"]},{"name":"遠傳","ticker":"4904","market":"台股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"台灣三大電信業者之一。第三季營收 297.6 億元，每股賺 1.02 元；月租用戶 5G 比率達 50.1%。前三季營收 862.3 億元、每股賺 3.16 元。","note":"台灣電信市場成熟，成長要靠企業服務與用戶升級資費。","sources":["w4904","mops","s8_4_1"]},{"name":"是方","ticker":"6561","market":"台股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"經營機房與網路交換中心，是中華電集團成員。第三季營收 10.77 億元，每股賺 4.31 元。前三季營收 31.0 億元、每股賺 11.87 元。","note":"新的虎尾資料中心投資逾 33 億元，要到 2028 年下半年才營運。","sources":["w6561","mops","s10_3_1","s10_3_3"]},{"name":"Verizon","ticker":"VZ","market":"美股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"美國大型電信業者。第三季營收 343 億美元，年增 1.5%；獲利 53 億美元，年增 5.2%。","note":"營收成長慢；用戶換機時間拉長，設備銷售年減 9%。","sources":["vz"]},{"name":"AT&T","ticker":"T","market":"美股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"美國大型電信業者，正擴建光纖網路。第三季營收 323 億美元，年增 5.3%。","note":"墨西哥業務認列 26 億美元減損，每股只賺 0.13 美元；總負債約 1,596 億美元。","sources":["t","s11_1_3"]},{"name":"T-Mobile US","ticker":"TMUS","market":"美股","segments":["operator"],"evidence":"A","checked":true,"disputed":"","relation":"美國大型行動業者，也提供 5G 家用上網。第三季營收 236 億美元，年增 7%；獲利 35 億美元，年增 27%。","note":"用戶成長要靠持續投資網路與頻譜；低軌衛星業者可能成為新對手。","sources":["tmus","s9_3_1"]}],"sources":{"w2454":{"title":"聯發科官網：產品與服務","date":"未標日期","url":"https://www.mediatek.com/"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"s3_1_1":{"title":"聯發科遭傳AI晶片延後？法說會親揭3Q26 EPS 17.50元（永豐金證券 RichClub）","date":"2026-11-05","url":"https://www.sinotrade.com.tw/richclub/calendar/%E8%81%AF%E7%99%BC%E7%A7%91%E6%B3%95%E8%AA%AA-%E8%81%AF%E7%99%BC%E7%A7%91%E9%81%AD%E5%82%B3AI%E6%99%B6%E7%89%87%E5%BB%B6%E5%BE%8C-%E6%B3%95%E8%AA%AA%E6%9C%83%E8%A6%AA%E6%8F%AD3Q26-EPS-17-50%E5%85%83-Q4%E8%B2%A1%E6%B8%AC%E4%B8%8A%E7%9C%8B2-218%E5%84%84%E5%85%83-%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-69f31ab4b9d44e0086c97b6d"},"w2379":{"title":"瑞昱官網：產品與服務","date":"未標日期","url":"https://www.realtek.com/"},"s3_3_2":{"title":"《半導體》瑞昱法說報喜！Q3獲利年增逾2成 Wi-Fi 8明年H2量產（工商時報）","date":"2026-10-29","url":"https://www.ctee.com.tw/news/20261029701824-430201"},"s3_3_3":{"title":"瑞昱（2379）2026Q3 財報分析（Augustine）","date":"2026-11-16","url":"https://augustine.website/realtek-2379-2026q3-earnings/"},"w6526":{"title":"達發官網：產品與服務","date":"未標日期","url":"https://www.airoha.com/"},"s4_4_1":{"title":"達發（6526）2026Q3 財報分析（Augustine）","date":"2026-12-23","url":"https://augustine.website/airoha-6526-2026q3-earnings/"},"avgo":{"title":"博通 2026 會計年度第四季財報（美國證管會文件）","date":"2026-12-09","url":"https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm"},"mrvl":{"title":"Marvell 2027 會計年度第三季財報（美國證管會文件）","date":"2026-12-01","url":"https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630963d1_ex99-1.htm"},"qcom":{"title":"高通 2026 會計年度第四季財報（美國證管會文件）","date":"2026-11-04","url":"https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom092726erex991.htm"},"s3_2_2":{"title":"高通Q4手機業務疲弱拖累成長獲利展望平淡（群益期貨）","date":"2026-11-05","url":"https://www.capitalfutures.com.tw/zh-tw/research/reportsarticle?contentid=c26110500516"},"s5_1_1":{"title":"穩懋法說／第三季EPS 4.55元創單季新高（永豐金證券 RichClub）","date":"2026-10-28","url":"https://www.sinotrade.com.tw/richclub/calendar/%E7%A9%A9%E6%87%8B%E6%B3%95%E8%AA%AA-%E7%AC%AC%E4%B8%89%E5%AD%A3-EPS-4-55%E5%85%83%E5%89%B5%E5%96%AE%E5%AD%A3%E6%96%B0%E9%AB%98-%E6%98%8E%E5%B9%B4%E8%A1%9B%E6%98%9F%E8%88%87%E5%85%89%E9%80%9A%E8%A8%8A%E6%8E%A5%E6%A3%92%E6%88%90%E9%95%B7-%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-69f32719d4f77d0110440053"},"s5_1_2":{"title":"穩懋Q3旺季挹注EPS 4.55元近倍增成長（鉅亨網）","date":"2026-10-28","url":"https://news.cnyes.com/news/id/6639721"},"w8086":{"title":"宏捷科官網：產品與服務","date":"未標日期","url":"https://www.awsc.com.tw/"},"s6_4_3":{"title":"宏捷科(8086) 2026 Q3 法說會（財報狗）","date":"2026-12-02","url":"https://statementdog.com/analysis/8086/earnings-calls/560"},"s5_2_2":{"title":"全新2455 2026Q3 法說會重點：前三季EPS 4.01元（股感 StockFeel）","date":"2026-12-21","url":"https://www.stockfeel.com.tw/%E5%85%A8%E6%96%B0-2455-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"w4968":{"title":"立積官網：產品與服務","date":"未標日期","url":"https://www.richwave.com.tw/"},"s7_1_1":{"title":"立積4968 2026Q3 法說會重點（股感 StockFeel）","date":"2026-10-30","url":"https://www.stockfeel.com.tw/%E7%AB%8B%E7%A9%8D-4968-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"s7_1_2":{"title":"【立積電子FY2026 Q3 法說會】Wi-Fi 7營收飆升126%（BigGo 財經）","date":"2026-10-30","url":"https://finance.biggo.com.tw/news/TW_4968.TW_2026-10-30"},"w3491":{"title":"昇達科官網：產品與服務","date":"未標日期","url":"https://www.umt-tw.com/"},"s6_4_1":{"title":"昇達科Q3每股賺3.65 元（經濟日報）","date":"2026-10-29","url":"https://money.udn.com/money/story/11074/9845572"},"w3138":{"title":"耀登官網：產品與服務","date":"未標日期","url":"https://www.auden.com.tw/"},"w6792":{"title":"詠業官網：產品與服務","date":"未標日期","url":"https://www.unictron.com/"},"s7_2_2":{"title":"詠業前三季EPS 2.69 元 仲琦0.4 元（經濟日報）","date":"2026-10-30","url":"https://money.udn.com/money/story/5710/9847859"},"swks":{"title":"Skyworks 2026 會計年度第四季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/4127/000000412726000052/q426earningsreleaseformex9.htm"},"swm":{"title":"Skyworks 公告完成合併 Qorvo（美國證管會文件）","date":"2026-10-05","url":"https://www.sec.gov/Archives/edgar/data/4127/000110465926113538/tm2626934d1_ex99-1.htm"},"s4_3_2":{"title":"Skyworks Q4 FY2026 Earnings Call Transcript Summary（TradingKey）","date":"2026-11-03","url":"https://www.tradingkey.com/news/transcripts/262270450"},"s11_4_1":{"title":"Murata FY2026 Q2 Earnings Briefing（BigGo Finance）","date":"2026-10-30","url":"https://finance.biggo.com/quote/6981.T/earnings-call/JP_6981.T_2026-10-30"},"w2383":{"title":"台光電官網：產品與服務","date":"未標日期","url":"https://www.emctw.com/"},"s5_3_2":{"title":"《電零組》台光電Q3每股大賺40.47元創新高（永豐金證券 RichClub）","date":"2026-10-28","url":"https://www.sinotrade.com.tw/richclub/news/6ae1c0a836ff4992b119da7c"},"s7_3_1":{"title":"台燿（6274）2026 Q3 法說會重點（富程環球）","date":"2026-12-22","url":"https://richjourney.com.tw/earnings/2026q3/6274"},"s7_3_2":{"title":"台燿（6274）2026Q3 財報分析（Augustine）","date":"2026-10-31","url":"https://augustine.website/tuc-6274-2026q3-earnings/"},"w6213":{"title":"聯茂官網：產品與服務","date":"未標日期","url":"https://www.iteq.com.tw/"},"s7_3_3":{"title":"聯茂（6213）營運與財報解析（永豐金證券 RichClub）","date":"2026-12-23","url":"https://www.sinotrade.com.tw/richclub/StockWiki/%E8%81%AF%E8%8C%82-6213-%E5%81%9A%E4%BB%80%E9%BA%BC-%E7%87%9F%E6%94%B6%E5%86%8D%E5%89%B5%E6%AD%B7%E5%8F%B2%E9%AB%98-%E8%82%A1%E5%83%B9%E5%8F%8D%E5%BD%88%E5%BE%8C%E5%8F%88%E6%91%94%E8%B7%8C%E5%81%9C-CCL%E5%A4%A7%E5%BB%A0%E5%8B%95%E8%83%BD%E8%88%87%E6%88%90%E9%95%B7%E5%85%A8%E8%A7%A3%E6%9E%90-6b179477727f870101d03903"},"w2368":{"title":"金像電官網：產品與服務","date":"未標日期","url":"https://www.gce.com.tw/"},"s5_3_1":{"title":"金像電（2368）2026 Q3 法說會重點（富程環球）","date":"2026-12-18","url":"https://richjourney.com.tw/earnings/2026q3/2368"},"w6197":{"title":"佳必琪官網：產品與服務","date":"未標日期","url":"https://www.jpcco.com/"},"s7_4_3":{"title":"AI基建新戰場！連接器線股比較（玉山證券）","date":"2026-11-26","url":"https://www.esunsec.com.tw/article/post?postid=80e3b3e0f57b4d33a9b9dc575c7d8794"},"w3605":{"title":"宏致官網：產品與服務","date":"未標日期","url":"https://www.acesconn.com/"},"aph":{"title":"安費諾 2026 年第三季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/820313/000110465926119421/aph-ex99d1.htm"},"s2_3_1":{"title":"CommScope Completes Divestiture of Connectivity and Cable Solutions（CommScope / Vistance Networks IR）","date":"2026-01-12","url":"https://commscopeholdingcompanyinc.gcs-web.com/news-releases/news-release-details/commscope-completes-divestiture-connectivity-and-cable-solutions/"},"w6285":{"title":"啟碁官網：產品與服務","date":"未標日期","url":"https://www.wnc.com.tw/"},"s6_1_2":{"title":"啟碁：低軌衛星只是前菜 AI網通才是主菜（聯合新聞網）","date":"2026-12-24","url":"https://udn.com/news/story/6850/9960118"},"s6_1_3":{"title":"【啟碁科技FY2026 Q3 法說會】前三季EPS 10.10元（BigGo 財經）","date":"2026-11-05","url":"https://finance.biggo.com.tw/news/TW_6285.TW_2026-11-05"},"w5388":{"title":"中磊官網：產品與服務","date":"未標日期","url":"https://www.sercomm.com/"},"s5_4_1":{"title":"中磊（5388）2026年Q3法說會重點（Wistock）","date":"2026-12-19","url":"https://blog.wistock.ai/investor-conference/5388-investor-conference-2026-q3/"},"s1_3_3":{"title":"《產業》網通產業迎三大升級商機（富聯網）","date":"2026-12-24","url":"https://ww2.money-link.com.tw/RealTimeNews/NewsContent.aspx?SN=6400508001&PU=0010"},"w3596":{"title":"智易官網：產品與服務","date":"未標日期","url":"https://www.arcadyan.com/"},"s6_2_1":{"title":"智易(3596) 2026 Q3 法說會（2026/11/20）（財報狗）","date":"2026-11-26","url":"https://statementdog.com/analysis/3596/earnings-calls/381"},"w3704":{"title":"合勤控官網：產品與服務","date":"未標日期","url":"https://www.zyxelgroup.com/"},"s10_2_1":{"title":"合勤控Q3 EPS 1.15元（經濟日報）","date":"2026-11-03","url":"https://money.udn.com/money/story/5710/9852667"},"s10_2_2":{"title":"〈合勤控法說〉Q3賺4.7億元 記憶體飆漲致壓（永豐金證券 RichClub）","date":"2026-11-03","url":"https://www.sinotrade.com.tw/richclub/news/6ae99b8d36ff4992b166b881"},"w4906":{"title":"正文官網：產品與服務","date":"未標日期","url":"https://www.gemteks.com/"},"s11_3_1":{"title":"正文財報／第3季每股盈餘0.25元較上季轉虧為盈（經濟日報）","date":"2026-11-09","url":"https://money.udn.com/money/story/5710/9867428"},"s11_3_2":{"title":"【正文科技FY2026 Q3 法說會】Q3營收48.5億元季增34%（BigGo 財經）","date":"2026-12-10","url":"https://finance.biggo.com.tw/news/TW_4906.TW_2026-12-10"},"w2419":{"title":"仲琦官網：產品與服務","date":"未標日期","url":"https://www.hitrontech.com/"},"ui":{"title":"Ubiquiti 2027 會計年度第一季財報（美國證管會文件）","date":"2026-11-06","url":"https://www.sec.gov/Archives/edgar/data/1511737/000151173726000076/exhibit991-093026.htm"},"w2345":{"title":"智邦官網：產品與服務","date":"未標日期","url":"https://www.accton.com/"},"s5_4_2":{"title":"智邦(2345) 2026 Q3 法說會（財報狗）","date":"2026-11-27","url":"https://statementdog.com/analysis/2345/earnings-calls/500"},"s5_4_3":{"title":"智邦Q3 每股賺23.39元加碼越南廠4275萬美元（經濟日報）","date":"2026-11-12","url":"https://money.udn.com/money/story/5710/9875217"},"w3380":{"title":"明泰官網：產品與服務","date":"未標日期","url":"https://www.alphanetworks.com/"},"s6_3_2":{"title":"明泰法說會重點內容備忘錄（富果直送）","date":"2026-11-26","url":"https://blog.fugle.tw/post/earnings-call-3380-2026-11-26"},"w3558":{"title":"神準官網：產品與服務","date":"未標日期","url":"https://www.senaonetworks.com/"},"csco":{"title":"思科 2027 會計年度第一季財報（美國證管會文件）","date":"2026-11-12","url":"https://www.sec.gov/Archives/edgar/data/858877/000085887726000170/exhibit991pressrelease-q1f.htm"},"anet":{"title":"Arista 2026 年第三季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm"},"hpe":{"title":"HPE 2026 會計年度第四季財報（美國證管會文件）","date":"2026-11-23","url":"https://www.sec.gov/Archives/edgar/data/1645590/000164559026000097/ex-991x11232026x8k.htm"},"s2_2_2":{"title":"Hewlett Packard Enterprise closes acquisition of Juniper Networks（HPE Newsroom）","date":"2025-07-02","url":"https://www.hpe.com/us/en/newsroom/press-release/2025/07/hewlett-packard-enterprise-closes-acquisition-of-juniper-networks-to-offer-industry-leading-comprehensive-cloud-native-ai-driven-portfolio.html"},"eric":{"title":"愛立信 2026 年第三季財報（美國證管會文件）","date":"2026-10-15","url":"https://www.sec.gov/Archives/edgar/data/717826/000162828026065962/a2026q3forfiling.htm"},"nok":{"title":"諾基亞 2026 年第三季財報（美國證管會文件）","date":"2026-10-22","url":"https://www.sec.gov/Archives/edgar/data/924613/000110465926117972/tm2628115d1_6k.htm"},"samn":{"title":"三星電信網路設備事業（公司官網）","date":"未標日期","url":"https://www.samsung.com/global/business/networks/"},"sam":{"title":"三星電子 2026 年第三季業績（公司新聞室）","date":"2026-10-29","url":"https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results"},"visn":{"title":"Vistance Networks 2026 年第三季財報（美國證管會文件）","date":"2026-11-05","url":"https://www.sec.gov/Archives/edgar/data/1517228/000119312526448564/visn-ex99_1.htm"},"s11_2_2":{"title":"Vistance Networks Reports Q3 2026 Net Sales of $319.7 Million（Gotrade）","date":"2026-11-06","url":"https://www.heygotrade.com/en/news/vistance-networks-q3-2026-results/"},"amt":{"title":"美國電塔 2026 年第三季財報（美國證管會文件）","date":"2026-10-27","url":"https://www.sec.gov/Archives/edgar/data/1053507/000105350726000154/pressreleaseq32026.htm"},"w2412":{"title":"中華電官網：產品與服務","date":"未標日期","url":"https://www.cht.com.tw/"},"s9_2_1":{"title":"中華電(2412)法說會重點：2026年Q3營收675.9億元（ffrich）","date":"2026-12-12","url":"https://www.ffrich.com/%E6%B3%95%E8%AA%AA%E6%9C%83%E6%95%B4%E7%90%86/2412-chunghwa-telecom-earnings-call-2026q3/"},"s9_2_2":{"title":"中華電2412 2026Q3 法說會重點（股感 StockFeel）","date":"2026-11-05","url":"https://www.stockfeel.com.tw/%E4%B8%AD%E8%8F%AF%E9%9B%BB-2412-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"w3045":{"title":"台灣大官網：產品與服務","date":"未標日期","url":"https://www.taiwanmobile.com/"},"s9_1_2":{"title":"台灣大(3045)法說會重點：2026年Q3營收503.7億元（ffrich）","date":"2026-12-12","url":"https://www.ffrich.com/%E6%B3%95%E8%AA%AA%E6%9C%83%E6%95%B4%E7%90%86/3045-taiwan-mobile-earnings-call-2026q3/"},"w4904":{"title":"遠傳官網：產品與服務","date":"未標日期","url":"https://www.fetnet.net/"},"s8_4_1":{"title":"遠傳(4904)2026年Q3法說會重點（ffrich）","date":"2026-12-27","url":"https://www.ffrich.com/%E6%B3%95%E8%AA%AA%E6%9C%83%E6%95%B4%E7%90%86/4904-fareastone-earnings-call-2026q3/"},"w6561":{"title":"是方官網：產品與服務","date":"未標日期","url":"https://www.chief.com.tw/"},"s10_3_1":{"title":"是方財報／第3季EPS 4.31元（經濟日報）","date":"2026-10-28","url":"https://money.udn.com/money/story/11074/9842352"},"s10_3_3":{"title":"【是方FY2026 Q3 法說會】前三季EPS 11.87元創高（BigGo 財經）","date":"2026-11-03","url":"https://finance.biggo.com.tw/news/TW_6561.TW_2026-11-03"},"vz":{"title":"Verizon 2026 年第三季財報（美國證管會文件）","date":"2026-10-26","url":"https://www.sec.gov/Archives/edgar/data/732712/000073271226000049/a2026q3exhibit99.htm"},"t":{"title":"AT&T 2026 年第三季財報（美國證管會文件）","date":"2026-10-21","url":"https://www.sec.gov/Archives/edgar/data/732717/000073271726000370/t-3q2026exhibit991.htm"},"s11_1_3":{"title":"AT&T (T) Q3 2026 Earnings Analysis（GeminIQ）","date":"2026-10-22","url":"https://www.geminiq.com/blog/att-earnings-q3-2026"},"tmus":{"title":"T-Mobile US 2026 年第三季財報（美國證管會文件）","date":"2026-10-28","url":"https://www.sec.gov/Archives/edgar/data/1283699/000128369926000128/tmus09302026ex991.htm"},"s9_3_1":{"title":"T-Mobile 3Q 2026: Revenue $23.6B, EPS $3.22（TradingView）","date":"2026-10-28","url":"https://tw.tradingview.com/news/tradingview:aa18e9c8a3e31:0-t-mobile-3q-2026-revenue-23-6b-eps-3-22-10-q-summary/"},"tar":{"title":"2026 年 11 月美國關稅與半導體（Semiconductor Innovation Group）","date":"2026-11","url":"https://www.semiconductorinnovationgroup.com/post/november-2026-tariffs-and-what-it-means-for-semiconductors-and-taiwan-s-tech-companies"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["chip", "rf", "board", "home", "enterprise", "carrier", "operator"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.title = String(data.title || "供應鏈地圖");
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  const locationLabels = {
+    chip: "處理資料",
+    rf: "收發訊號",
+    board: "連接零件",
+    home: "家裡",
+    enterprise: "公司與機房",
+    carrier: "戶外基地台",
+    operator: "提供服務"
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else {
+      item.textContent = label || source?.title || "";
+    }
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref";
+        ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    segments.forEach((segment, index) => {
+      const section = el("section", "segment");
+      section.id = segment.id;
+      section.setAttribute("aria-labelledby", "segment-title-" + index);
+      const top = el("div", "segment-top");
+      top.append(el("span", "segment-number", String(index + 1).padStart(2, "0")));
+      const members = visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id));
+      top.append(el("span", "segment-count", members.length + " 家"));
+      const head = el("div", "segment-head");
+      const title = el("h3", "", segment.name || "");
+      title.id = "segment-title-" + index;
+      head.append(top, title);
+      if (locationLabels[segment.id]) head.append(el("span", "segment-location", locationLabels[segment.id]));
+      head.append(el("p", "segment-desc", segment.desc || ""));
+      section.append(head);
+      const list = el("div", "company-list");
+      members.forEach(company => {
+        const button = el("button", "company-button");
+        button.type = "button";
+        button.setAttribute("aria-label", [company.name, company.ticker, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+        button.append(el("span", "company-name", company.name || ""));
+        const meta = el("span", "company-meta");
+        meta.append(el("span", "", company.ticker || ""));
+        if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+        button.append(meta, makeEvidenceBadge(company.evidence));
+        button.addEventListener("click", () => openDetails(company, button));
+        list.append(button);
+      });
+      if (!members.length) { section.classList.add("is-empty"); list.append(el("p", "none", "沒有符合的公司")); }
+      section.append(list);
+      map.append(section);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    document.getElementById("dialog-subtitle").textContent = company.ticker || "";
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const noStockPage = ["7965", "GILT"];
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (stockPath !== undefined && company.ticker && !noStockPage.includes(company.ticker)) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    if (company.relation) addDetailSection("供應鏈角色", el("p", "", company.relation));
+    if (hasDispute(company)) addDetailSection("說法不一", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+</body>
+</html>
