@@ -5,7 +5,7 @@
 // 結束碼：0 已更新或已是最新；3 台股當天沒有完整資料（休市或尚未公布），台股數字不動、只更新海外股；1 錯誤，不推送。
 import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'../..'),DIR=path.join(ROOT,'supply_chains'),OUT=path.join(DIR,'flow.json'),QOUT=path.join(DIR,'quotes.json');
-const IDS=['abf','aiserver','gpu','tsmc','semi','telecom','cpo','optical','leo','robot'];const args=process.argv.slice(2),push=args.includes('--push');
+const IDS=['odc','abf','aiserver','gpu','tsmc','semi','telecom','cpo','optical','leo','robot'];const args=process.argv.slice(2),push=args.includes('--push');
 const day=args.find(a=>/^\d{4}-\d\d-\d\d$/.test(a))||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
 const git=(...a)=>execFileSync('git',['-C',ROOT,...a],{encoding:'utf8',timeout:60000,env:{...process.env,GCM_INTERACTIVE:'never',GIT_TERMINAL_PROMPT:'0'}}).trim();
 // 地圖上「其他」市場的代號沒有交易所後綴，必須逐一指定，避免查到同代號的別家公司。沒列出的不查。
