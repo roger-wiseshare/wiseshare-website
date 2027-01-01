@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ABF 載板供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 16px; line-height: 1.55; }
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-art { flex: 0 1 350px; width: min(350px, 40vw); height: 110px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(170px, .8fr) minmax(220px, 1.3fr); gap: 14px; align-items: end; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.filter-help { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 2px 14px; }
+.layer { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.layer-label { grid-column: 1 / -1; margin: 4px 0 -5px; padding: 8px 12px; border-left: 4px solid var(--accent); color: var(--text); background: var(--surface-alt); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.layer-note { grid-column: 1 / -1; margin: -7px 0 0; color: var(--muted); font-size: 13px; }
+.layer-arrow { grid-column: 1 / -1; height: 19px; display: grid; place-items: center; color: var(--muted); font-size: 17px; line-height: 1; }
+.segment { position: relative; grid-column: span 12; min-width: 0; padding: 14px 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-desc { min-height: 42px; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.segment.is-core { border: 3px solid var(--accent); }
+.segment.is-future { border-style: dashed; }
+.company-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; align-content: start; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-width: 0; min-height: 50px; padding: 6px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: break-word; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; min-width: 0; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { color: #8b3c00; font-weight: 750; }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.disputed-box { padding: 11px 12px; border: 1px solid #ad610d; border-radius: 8px; background: var(--surface-alt); }
+.disputed-box h3 { color: #8b3c00; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) { .disputed-tag, .disputed-box h3 { color: #ffbd76; } }
+@media (min-width: 1270px) {
+  .segment[data-segment="film"], .segment[data-segment="core"], .segment[data-segment="foil"] { grid-column: span 4; }
+  .segment[data-segment="glass"], .segment[data-segment="chem"] { grid-column: span 6; }
+  .segment[data-segment="equip"] { grid-column: span 8; }
+  .segment[data-segment="test"] { grid-column: span 4; }
+  .segment[data-segment="abf"] { grid-column: span 12; }
+  .segment[data-segment="pack"], .segment[data-segment="chip"], .segment[data-segment="end"] { grid-column: span 4; }
+  .segment[data-segment="subst"] { grid-column: span 12; }
+  .segment[data-segment="film"] .company-list, .segment[data-segment="core"] .company-list, .segment[data-segment="foil"] .company-list, .segment[data-segment="test"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="glass"] .company-list, .segment[data-segment="chem"] .company-list, .segment[data-segment="equip"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="abf"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="pack"] .company-list, .segment[data-segment="chip"] .company-list, .segment[data-segment="end"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="subst"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) and (max-width: 1269px) {
+  .layer { gap: 10px; }
+  .segment[data-segment="film"], .segment[data-segment="core"], .segment[data-segment="glass"], .segment[data-segment="chem"], .segment[data-segment="pack"], .segment[data-segment="chip"] { grid-column: span 6; }
+  .segment[data-segment="foil"], .segment[data-segment="equip"], .segment[data-segment="test"], .segment[data-segment="abf"], .segment[data-segment="end"], .segment[data-segment="subst"] { grid-column: 1 / -1; }
+  .segment[data-segment="film"] .company-list, .segment[data-segment="glass"] .company-list, .segment[data-segment="chem"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="core"] .company-list, .segment[data-segment="foil"] .company-list, .segment[data-segment="pack"] .company-list, .segment[data-segment="chip"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="equip"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="test"] .company-list, .segment[data-segment="abf"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="end"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="subst"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .wrap { width: min(100% - 32px, 1480px); }
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .layer { gap: 10px; }
+  .segment { grid-column: 1 / -1; }
+  .segment .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 10px; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 115px; width: 115px; height: 48px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :first-child { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .map { gap: 9px; }
+  .layer { gap: 9px; }
+  .segment { grid-column: 1 / -1; padding: 14px 10px 12px; }
+  .segment .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 14px; }
+  .company-button { min-width: 0; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (max-width: 359px) { .segment .company-list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+.summary ul { column-gap: 34px; }
+.map .segment-desc { min-height: 0; }
+.map .company-list { align-content: start; }
+@media (max-width: 699px) {
+  .hero { align-items: flex-start; }
+  .hero-art { margin-top: 6px; }
+}
+h1 { text-wrap: balance; }
+@media (min-width: 1270px) { .segment[data-segment="glass"] .company-list, .segment[data-segment="chem"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 350 110" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">ABF 載板剖面示意圖</title>
+      <desc id="art-desc">小晶片位於多層薄膜與較厚核心板之上，層間以細小導通柱連接；底部是一排錫球與電路板。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="135" y="5" width="80" height="19" rx="2"/>
+        <path d="M145 10h60v9h-60zM125 10h10m80 0h10M125 17h10m80 0h10"/>
+        <path d="M112 30h126v9H112zM112 42h126v8H112zM112 53h126v8H112z"/>
+        <path d="M125 39v3m22-3v3m22-3v3m22-3v3m22-3v3M137 50v3m22-3v3m22-3v3m22-3v3"/>
+        <path d="M102 65h146v24H102zM112 71h126m-126 6h126m-126 6h126"/>
+        <path d="M124 89v8m25-8v8m25-8v8m25-8v8m25-8v8"/>
+        <circle cx="124" cy="99" r="5"/><circle cx="149" cy="99" r="5"/><circle cx="174" cy="99" r="5"/><circle cx="199" cy="99" r="5"/><circle cx="224" cy="99" r="5"/>
+        <path d="M78 107h192M88 103v4m172-4v4"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="link-filter">和 ABF 的關係</label>
+        <select id="link-filter"><option value="">全部</option></select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <p class="filter-help">ABF 是高階晶片用的載板；BT 載板多用在手機與記憶體，是不同產品。</p>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>同一層是並列關係；材料和設備都是供應給載板廠的。選取公司查看查核資料。</p>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"abf","title":"ABF 載板供應鏈地圖","intro":"ABF 載板是高階晶片底下的那塊「轉接板」，把晶片上細密的接點接到電路板。這張圖從絕緣膜、玻纖布、設備、載板廠，一路看到使用它的 AI 晶片與伺服器。","asOf":"2026-12-31","summary":["載板變大、層數變多，一顆 AI 晶片用掉的產能比以前多，缺口正在擴大：高盛 9 月估 2027 年缺 34%、2028 年缺 51%。","大客戶開始自己出錢搶產能：輝達公告支持欣興、景碩、揖斐電與三星電機擴產。","最緊的是上游：低膨脹玻纖布與高階壓膜設備供應商很少，載板廠有錢也不一定馬上擴得出來。"],"status":[{"stage":"已公告","text":"輝達計畫三年內把自家產品用的載板產能提高到 2.5 倍，並與景碩簽約，把專用產能擴到 3.5 倍以上。","sources":["z_nv10","y_nv11"]},{"stage":"擴產中","text":"欣興、景碩、南電已核准的資本支出與擴產預算合計超過 2,100 億元。","sources":["g129"]},{"stage":"仍缺貨","text":"日東紡再投 200 億日圓增產低膨脹玻纖布，但新產能要幾年才會陸續到位。","sources":["y_ntb"]},{"stage":"未來變數","text":"玻璃基板仍在驗證與試產，大日本印刷的目標是 2030 財年量產，短期內難以取代 ABF。","sources":["g121","c3_36"]}],"risks":[{"text":"景氣循環：載板廠過去大舉擴產後，常碰到需求反轉、產能過剩。這次雖有長約與預付款，仍不保證不會重演。","sources":["g62"]},{"text":"缺口是預估值：各機構的數字差很多，4 月外資估 2028 年缺 35%，9 月高盛改估 51%，不能當成已發生的事實。","sources":["g131"]},{"text":"材料與設備卡關：玻纖布不足、設備交期拉長，都可能讓擴產時程延後。","sources":["g77","y_ntb"]},{"text":"別把載板都當成 ABF：BT 載板用在手機與記憶體，一般電路板更是不同產品，很多公司三種都做。","sources":["g8","g66"]}],"segments":[{"id":"film","name":"增層絕緣膜","desc":"ABF 本身：一層層疊在載板上的絕緣薄膜。","stage":"材料"},{"id":"core","name":"核心基板材料","desc":"載板正中間的硬板，負責撐住整片載板。","stage":"材料"},{"id":"foil","name":"銅箔","desc":"做出細線路的超薄銅。","stage":"材料"},{"id":"glass","name":"玻纖布","desc":"核心板裡的骨架，讓載板受熱不易變形。","stage":"材料"},{"id":"chem","name":"藥水與感光材料","desc":"用來鍍銅、讓材料黏牢、畫出線路與保護表面。","stage":"材料"},{"id":"equip","name":"製程設備","desc":"貼膜、鑽孔、曝光、鍍銅用的機器。","stage":"設備"},{"id":"test","name":"檢測設備","desc":"檢查線路有沒有斷掉、短路或缺陷。","stage":"設備"},{"id":"abf","name":"ABF 載板廠","desc":"把材料一層層疊起來，做成承載高階晶片的載板。","stage":"載板"},{"id":"pack","name":"封裝測試","desc":"把晶片裝到載板上並測試好壞。","stage":"使用"},{"id":"chip","name":"晶片公司","desc":"設計處理器與 AI 晶片，決定要用多大、多少層的載板。","stage":"使用"},{"id":"end","name":"終端產品","desc":"裝有這些晶片的伺服器與交換器。","stage":"使用"},{"id":"subst","name":"玻璃基板與替代技術","desc":"用玻璃取代傳統核心板，還在發展，可能改變未來的供應鏈。","stage":"未來"}],"evidence":{"A":{"label":"官方文件","desc":"公司自己或客戶的公告、官網、年報寫明與載板有關。不代表訂單金額，也不代表每一項說明都來自官方。"},"B":{"label":"媒體、法人或法說會說法","desc":"媒體、法人或法說會整理指出有關係，沒有讀到官方文件直接寫明。"},"C":{"label":"推估或間接受惠","desc":"還在驗證、只有間接關係，或只查到部分線索。"}},"companies":[{"name":"味之素 Ajinomoto","ticker":"2802.T","market":"其他","segments":["film"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"ABF 就是它發明的絕緣薄膜，名字裡的 A 就是味之素。電子材料是它獲利成長最快的事業之一。","progress":"2026 財年上半年電子材料營收 733 億日圓，年增 63%。","note":"食品仍是營收主力；市場高度集中在它一家，供應中斷會影響整條鏈。","sources":["c1_1","c2_1","g1"]},{"name":"積水化學 Sekisui","ticker":"4204.T","market":"其他","segments":["film"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產可取代 ABF 的增層絕緣膜，官網稱已有大量量產實績，供應日本與台灣載板廠。","progress":"已量產。","note":"載板材料只占整個集團的一小部分。","sources":["c1_3"]},{"name":"晶化科技","ticker":"未上市","market":"其他","segments":["film"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"台灣自行研發的增層膜 TBF，用途就是取代日本的 ABF。","progress":"媒體報導已小量出貨。","note":"公司未上市；出貨量還小，能否打進大廠高階產品尚未證實。","sources":["c1_9","g5"]},{"name":"Resonac","ticker":"4004.T","market":"其他","segments":["core"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產載板中間那層「核心板」的銅箔基板，官網列明用於 FC-BGA 覆晶載板。","progress":"","note":"公司產品很廣，載板材料只是其中一塊。","sources":["c1_10"]},{"name":"Panasonic","ticker":"6752.T","market":"其他","segments":["core"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"旗下工業部門生產低膨脹的核心板材料，官網列明用於 FC-BGA 載板，可減少大晶片封裝翹曲。","progress":"","note":"集團規模大，這項材料對整體獲利影響小。","sources":["c1_11"]},{"name":"三菱瓦斯化學 MGC","ticker":"4182.T","market":"其他","segments":["core"],"evidence":"A","checked":true,"disputed":"","link":"主要用在 BT 載板","relation":"BT 樹脂材料大廠。BT 載板多用在手機與記憶體，和 ABF 載板是不同產品。","progress":"2026 年 11 月上修全年財測。","note":"不能直接當成 ABF 概念股，它的載板材料以 BT 為主。","sources":["c1_4","g7"]},{"name":"台光電","ticker":"2383","market":"台股","segments":["core"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"伺服器電路板材料大廠，正把產品延伸到 ABF 載板用的核心板材料，想當日本廠商之外的第二供應商。前三季營收 1,412.3 億元、每股賺 82.92 元。","progress":"公司預計 2026 年底完成客戶認證，2027 年開始出貨。","note":"認證結果尚未查到，目前營收仍來自伺服器與交換器的電路板材料。","sources":["x_ua","y_eme","mops"]},{"name":"日東紡 Nittobo","ticker":"3110.T","market":"其他","segments":["glass"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"低膨脹玻纖布 T-Glass 的龍頭。T-Glass 讓載板受熱不易變形，是目前最缺的材料之一。","progress":"再投 200 億日圓，目標 2029 年度產能達 2025 年度的 3.6 倍。","note":"擴產需要時間，供給集中在它手上；漲價與缺貨也會拖慢下游出貨。","sources":["c1_5","c1_6","y_ntb","g16"]},{"name":"建榮","ticker":"5340","market":"台股","segments":["glass"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"日東紡在台灣的子公司，替母公司生產特殊玻纖布。前三季營收 21.8 億元、每股賺 1.78 元。","progress":"T-Glass 於 2026 年第二季開始小量出貨，之後逐步增加。","note":"T-Glass 占比還不高，接單與產品方向跟著母公司走。","sources":["g17","mops"]},{"name":"南亞","ticker":"1303","market":"台股","segments":["glass"],"evidence":"A","checked":true,"disputed":"","link":"多種載板通用","relation":"生產電子級玻纖布，官網列明可用於晶片載板；並與日東紡合作擴大特殊玻纖布供應。另外是載板廠南電的母公司。前三季營收 2,478.4 億元、每股賺 10.07 元。","progress":"媒體報導 2027 年將分擔日東紡約兩成的玻纖布產量。","note":"塑膠石化等本業占比高，玻纖布只是其中一塊。","sources":["c1_13","y_nany","mops"]},{"name":"台玻","ticker":"1802","market":"台股","segments":["glass"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"低膨脹玻纖布已用在載板，媒體與法說整理指 2026 年出貨量明顯增加。前三季營收 364.4 億元、每股賺 1.57 元。","progress":"","note":"平板玻璃與一般玻纖仍占不少營收，高階比重需持續追蹤。","sources":["g19","g20","mops"]},{"name":"富喬","ticker":"1815","market":"台股","segments":["glass"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"高階玻纖布用在 AI 伺服器、低軌衛星與晶片載板。前三季營收 67.2 億元、每股賺 3.41 元。","progress":"泰國新廠產能已被訂滿，預計 2027 年第三季量產。","note":"載板只是應用之一，公司沒有公布載板占比。","sources":["g22","mops"]},{"name":"AGY","ticker":"未上市","market":"其他","segments":["glass"],"evidence":"A","checked":true,"disputed":"","link":"多種載板通用","relation":"美國特殊玻纖廠，官網列出給晶片載板用的低膨脹玻纖。","progress":"","note":"公司未上市，產能與客戶資訊有限。","sources":["c1_12"]},{"name":"三井金屬 Mitsui Kinzoku","ticker":"5706.T","market":"其他","segments":["foil"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"生產附載體的極薄銅箔 MicroThin，用於晶片封裝載板的細線路。","progress":"宣布投資 1,900 億日圓在馬來西亞蓋新廠，2031 年 4 月起投產。","note":"部分 ABF 增層線路是直接鍍銅，不一定用到極薄銅箔。","sources":["g25"]},{"name":"Solus 先進材料","ticker":"336370.KS","market":"其他","segments":["foil"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"韓國與盧森堡的銅箔廠，生產極薄銅箔，可用在晶片封裝與高階電路板。","progress":"","note":"電動車電池銅箔也是主要產品，載板用量未公布。","sources":["c1_16"]},{"name":"MKS（Atotech）","ticker":"MKSI","market":"美股","segments":["chem","equip"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"旗下 Atotech 供應載板鍍銅藥水與電鍍設備，ESI 供應雷射鑽孔機，是少數同時賣藥水和機器的公司。","progress":"2025 年推出新一代載板電鍍設備 G-Plate。","note":"公司也賣晶圓廠零組件，載板只是其中一部分；負債偏高。","sources":["c1_21","c2_3","c2_6","c2_7","c2_2"]},{"name":"太陽控股 Taiyo","ticker":"4626.T","market":"其他","segments":["chem"],"evidence":"A","checked":true,"disputed":"","link":"多種載板通用","relation":"生產載板最外層的防焊乾膜，保護線路、隔開焊點。","progress":"","note":"私募基金 KKR 正在收購，股票已列入監理，完成後會下市。","sources":["c1_18","g32","x_jpx"]},{"name":"MEC","ticker":"4971.T","market":"其他","segments":["chem"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"生產讓銅與絕緣膜黏得更牢的表面處理藥水，載板廠廣泛採用。","progress":"","note":"公司規模小，營收高度集中在這一項用途。","sources":["z_mec"]},{"name":"上村工業 Uyemura","ticker":"4966.T","market":"其他","segments":["chem"],"evidence":"C","checked":true,"disputed":"","link":"多種載板通用","relation":"日本電鍍藥水廠，產品用在電路板與半導體封裝。","progress":"2026 年 11 月上修全年財測，可望創獲利新高。","note":"沒有查到 ABF 載板占多少營收，列為間接關係。","sources":["z_uye","g33"]},{"name":"長興","ticker":"1717","market":"台股","segments":["chem"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"乾膜光阻用來在載板上畫出線路；也是壓膜機廠長廣的母公司。前三季營收 347.6 億元、每股賺 1.54 元。","progress":"","note":"合成樹脂等本業占比高，載板材料只是一部分。","sources":["g35","x_cg","mops"]},{"name":"達興材料","ticker":"5234","market":"台股","segments":["chem"],"evidence":"C","checked":true,"disputed":"","link":"多種載板通用","relation":"開發 AI 載板用材料。前三季營收 38.6 億元、每股賺 6.73 元。","progress":"仍在客戶產線驗證。","note":"還沒有量產營收，目前獲利來自面板與半導體材料。","sources":["g36","mops"]},{"name":"三菱電機 Mitsubishi Electric","ticker":"6503.T","market":"其他","segments":["equip"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產在 ABF 絕緣膜上鑽微孔的雷射機，台灣代理商列明適用 ABF 載板。","progress":"","note":"集團業務很廣，這項設備占比小。","sources":["c2_4","g37"]},{"name":"Via Mechanics","ticker":"未上市","market":"其他","segments":["equip"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"日本雷射鑽孔機廠，前身屬日立，媒體盤點列為載板雷射鑽孔的主要供應商。","progress":"","note":"公司未上市，財務資訊有限。","sources":["c2_25"]},{"name":"長廣","ticker":"7795","market":"台股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產把 ABF 絕緣膜壓平貼合的真空壓膜機，高階三段式機種居市占龍頭。前三季營收 18.0 億元、每股賺 3.06 元。","progress":"第三季出貨放大，單季營收季增 92%。","note":"產品集中在載板壓膜，載板廠一旦縮手擴產，訂單波動會很大。","sources":["x_cg","x_zd","c2_25","mops"]},{"name":"群翊","ticker":"6664","market":"台股","segments":["equip"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產 ABF 真空貼膜與烘烤設備，客戶包含國內 ABF 載板廠。前三季營收 22.1 億元、每股賺 11.7 元。","progress":"媒體報導訂單已排到 2027 年。","note":"營收看客戶驗收時間，單季容易忽高忽低。","sources":["c2_13","c2_14","g40","mops"]},{"name":"志聖","ticker":"2467","market":"台股","segments":["equip"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產 ABF 壓膜、撕膜與烘烤設備，載板相關是三大業務之一。前三季營收 80.2 億元、每股賺 10.67 元。","progress":"公司稱訂單能見度延伸到 2028 年。","note":"半導體封裝設備比重更高，不是單純的載板設備股。","sources":["g39","c2_23","c2_25","mops"]},{"name":"揚博","ticker":"2493","market":"台股","segments":["equip"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產載板濕製程設備，也代理封裝材料與設備。前三季營收 32.5 億元、每股賺 4.45 元。","progress":"","note":"2025 年自製設備以電路板與類載板為主，ABF 占比未公布。","sources":["g45","c2_25","mops"]},{"name":"SCREEN","ticker":"7735.T","market":"其他","segments":["equip"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"用光直接把線路畫到載板上的曝光設備，媒體盤點列為主要供應商。","progress":"","note":"主力是晶圓清洗機，載板曝光占比小。","sources":["c2_8","c2_25"]},{"name":"Ushio 優志旺","ticker":"6925.T","market":"其他","segments":["equip"],"evidence":"B","checked":true,"disputed":"","link":"多種載板通用","relation":"生產封裝載板用的曝光設備。","progress":"","note":"AI 先進封裝的曝光需求仍在成長初期，公司也有投影機等其他事業。","sources":["c2_10"]},{"name":"KLA","ticker":"KLAC","market":"美股","segments":["test","equip"],"evidence":"A","checked":true,"disputed":"","link":"多種載板通用","relation":"提供載板的曝光、檢查與修補設備，官方公告涵蓋玻璃核心載板。","progress":"2024 年推出完整的載板產品組合。","note":"主力是晶圓檢測，載板相關占比小。","sources":["g50","c2_25"]},{"name":"由田","ticker":"3455","market":"台股","segments":["test"],"evidence":"A","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產載板自動光學檢測設備，媒體盤點列為載板檢測主要台廠。前三季營收 10.7 億元、每股賺 1.03 元。","progress":"公司稱訂單能見度延伸到 2028 年。","note":"半導體檢測占比已過半，載板不再是唯一動能。","sources":["c2_18","g59","c2_25","mops"]},{"name":"牧德","ticker":"3563","market":"台股","segments":["test"],"evidence":"B","checked":true,"disputed":"","link":"直接用在 ABF 載板","relation":"生產電路板與載板檢測設備，公司稱 ABF 載板已拿到全球指標客戶訂單。前三季營收 30.0 億元、每股賺 14.92 元。","progress":"有多年期訂單。","note":"電路板檢測仍是主力，2026 年基期已高。","sources":["g57","mops"]},{"name":"尼得科 Nidec","ticker":"6594.T","market":"其他","segments":["test"],"evidence":"A","checked":true,"disputed":"","link":"多種載板通用","relation":"旗下精密檢測公司生產載板通電檢查機，確認線路沒有斷路或短路。","progress":"","note":"集團以馬達為主，這項設備占比很小。","sources":["x_nid"]},{"name":"欣興","ticker":"3037","market":"台股","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"台灣最大的載板廠。輝達公告支持它在台灣擴建載板產能，並簽訂產能預訂協議。前三季營收 1,329.9 億元、每股賺 17.85 元。","progress":"新產能預計 2027 年第二季開始增加，2028 年年中全部到位。","note":"大舉擴產後折舊會上升；也生產 BT 載板與一般電路板，不是每一塊都跟 AI 有關。","sources":["z_nv10","g62","g127","mops"]},{"name":"南電","ticker":"8046","market":"台股","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"南亞旗下載板廠，產品用在伺服器與交換器晶片，1.6T 交換器用的載板已量產。前三季營收 411.3 億元、每股賺 10.63 元。","progress":"核准 468 億元興建高階載板新廠；另預計 2027 年第一季開始供應美系大廠的新伺服器處理器。","note":"2023 到 2025 年曾因產能過剩而獲利大減，景氣循環明顯。","sources":["c3_3","g64","mops"]},{"name":"景碩","ticker":"3189","market":"台股","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"輝達公告與它簽新協議，把專供輝達的 ABF 產能擴大到 3.5 倍以上。ABF 約占營收 47%。前三季營收 381.4 億元、每股賺 8.38 元。","progress":"新產能 2027 年下半年開始生產，2028 年第三季到位；近期核准資本支出合計 744.5 億元。","note":"高度依賴單一大客戶；新廠認證與良率是關鍵。","sources":["y_nv11","g66","x_cna","mops"]},{"name":"臻鼎-KY","ticker":"4958","market":"台股","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"全球最大電路板廠之一，近年跨入 ABF 載板。前三季營收 1,537.8 億元、每股賺 7.66 元。","progress":"深圳第一座 ABF 廠 2026 年第一季轉為獲利，第二座預計 2027 年第一季放量。","note":"營收主力仍是手機等軟性電路板，載板比重還不高。","sources":["g69","mops"]},{"name":"揖斐電 Ibiden","ticker":"4062.T","market":"其他","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"日本載板龍頭，輝達提供數十億美元的產能預訂款支持它擴建大野廠。","progress":"三年投資 5,000 億日圓；社長受訪稱訂單看到 2035 年。","note":"擴產金額龐大，若 AI 需求放緩，折舊壓力會很重。","sources":["c3_7","c3_8","z_nv10","g130","g72"]},{"name":"新光電工 Shinko","ticker":"未上市","market":"其他","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"日本主要載板廠之一，供應處理器用的覆晶載板。","progress":"","note":"2025 年 6 月已下市，由日本官民基金 JIC 持有，無法直接投資。","sources":["g73"]},{"name":"三星電機 Samsung E-M","ticker":"009150.KS","market":"其他","segments":["abf","subst"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"韓國載板龍頭，2026 年 10 月加入輝達的載板供應鏈；同時開發玻璃核心載板。","progress":"宣布約 6.8 兆韓元擴建 ABF 載板；玻璃載板媒體預期 2028 年量產。","note":"設備交期拉長，擴產進度可能延後。","sources":["x_sem","z_nv10","y_nv11","g77","g79"]},{"name":"LG Innotek","ticker":"011070.KS","market":"其他","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"媒體報導已供應電腦處理器用的 FC-BGA 載板給北美大廠。","progress":"目標 2027 年切入 AI 伺服器。","note":"營收仍以手機相機模組為主，載板還在起步。","sources":["x_lg"]},{"name":"大德電子 Daeduck","ticker":"353200.KS","market":"其他","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"韓國載板廠，開發資料中心用的大尺寸 FC-BGA 載板。","progress":"公告 2027 年前投資 4,970 億韓元擴充封裝載板產能。","note":"擴產也包含手機用載板，不全是 ABF。","sources":["x_dd","x_dd2"]},{"name":"AT&S","ticker":"ATS.VI","market":"其他","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"歐洲最大載板廠，公司公告馬來西亞居林廠供應 AMD 資料中心處理器用的載板。","progress":"居林廠 2025 年 5 月起量產。","note":"負債偏高，客戶集中。","sources":["c3_18","g75"]},{"name":"京瓷 Kyocera","ticker":"6971.T","market":"其他","segments":["abf"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"官網列明生產 ABF 與 BT 載板。","progress":"2026 年把原本要蓋載板的新廠改做陶瓷零件。","note":"這一波 AI 載板擴產中反向縮手，載板不是成長重點。","sources":["g80","g81"]},{"name":"TOPPAN","ticker":"7911.T","market":"其他","segments":["abf","subst"],"evidence":"A","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"日本印刷大廠，生產 FC-BGA 載板，並展出玻璃核心載板。","progress":"玻璃核心載板仍在展示階段。","note":"印刷等本業占比高，載板只是其中一部分。","sources":["c3_13","c3_35"]},{"name":"深南電路","ticker":"002916.SZ","market":"其他","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"中國載板與電路板大廠，上半年載板營收約人民幣 36.7 億元，年增約 111%。","progress":"","note":"載板營收包含 BT 等多種產品，沒有單獨公布 ABF 金額。","sources":["g82"]},{"name":"興森科技","ticker":"002436.SZ","market":"其他","segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"製造 ABF 載板","relation":"中國廠商，投資 FC-BGA 載板產線。","progress":"公司稱市場拓展與客戶認證仍在進行。","note":"FC-BGA 尚未放量，產線仍在投入期。","sources":["y_xs"]},{"name":"台積電","ticker":"2330","market":"台股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"CoWoS 先進封裝把運算晶片與記憶體排在一起，最後放到 ABF 載板上。前三季營收 38,987.3 億元、每股賺 78.75 元。","progress":"","note":"載板缺貨可能卡住客戶出貨，但載板不是它自己生產。","sources":["y_nv11","mops"]},{"name":"日月光投控","ticker":"3711","market":"台股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"全球最大封測廠。輝達公告由旗下矽品擴充先進封裝產能；覆晶封裝會用到載板。前三季營收 6,088.9 億元、每股賺 14.17 元。","progress":"輝達提供數十億美元支持矽品擴產。","note":"也做電子代工，封裝只是其中一部分。","sources":["z_nv10","y_nv11","g86","mops"]},{"name":"Amkor 艾克爾","ticker":"AMKR","market":"美股","segments":["pack"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"美國封測大廠，官網列出 FCBGA 封裝，晶片就裝在這類載板上。","progress":"與輝達合作在韓國擴充先進封裝產能。","note":"車用與手機需求起伏大。","sources":["c3_24","z_nv10"]},{"name":"力成","ticker":"6239","market":"台股","segments":["pack"],"evidence":"B","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"大尺寸覆晶封裝已經量產，這類封裝需要載板。前三季營收 697.6 億元、每股賺 9.05 元。","progress":"面板級封裝目標 2027 年量產，超微先導入。","note":"記憶體封測仍是主力。","sources":["g90","mops"]},{"name":"輝達 NVIDIA","ticker":"NVDA","market":"美股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"最大的 ABF 載板買家之一。2026 年 10、11 月兩度公告，出錢預訂載板產能。","progress":"計畫三年內把自家產品用的載板產能提高到 2.5 倍。","note":"它的訂單左右整條供應鏈；若 AI 投資放緩，衝擊也最大。","sources":["z_nv10","y_nv11"]},{"name":"超微 AMD","ticker":"AMD","market":"美股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"資料中心處理器使用 ABF 載板，AT&S 公告點名供應。","progress":"","note":"載板供應吃緊時，排序可能落在更大的買家之後。","sources":["c3_18"]},{"name":"英特爾 Intel","ticker":"INTC","market":"美股","segments":["chip","subst"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"處理器長期使用 ABF 載板，也是玻璃基板技術的早期推動者。","progress":"玻璃基板於 2023 年公布，目標在 2020 年代後期推出。","note":"玻璃基板時程未定，不代表會很快取代 ABF。","sources":["c3_25"]},{"name":"博通 Broadcom","ticker":"AVGO","market":"美股","segments":["chip"],"evidence":"A","checked":true,"disputed":"","link":"使用 ABF 載板","relation":"替雲端業者設計自研晶片。法說會表示載板是吃緊的零件之一，已鎖定供應。","progress":"媒體報導將在新加坡廠自製載板，2027 財年開始生產。","note":"自製載板若成功，可能減少對外採購。","sources":["y_avgo","y_avtf"]},{"name":"鴻海","ticker":"2317","market":"台股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"組裝 AI 伺服器，機器裡的運算晶片用到 ABF 載板。前三季營收 76,610.6 億元、每股賺 13.35 元。","progress":"","note":"不直接採購載板；載板缺貨時可能影響出貨。","sources":["y_nv11","mops"]},{"name":"廣達","ticker":"2382","market":"台股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"組裝 AI 伺服器，機器裡的運算晶片用到 ABF 載板。前三季營收 29,613.6 億元、每股賺 20.03 元。","progress":"","note":"只是間接關係，股價不會單純跟著載板走。","sources":["g106","mops"]},{"name":"緯穎","ticker":"6669","market":"台股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"替雲端業者組裝伺服器，機器裡的處理器與自研晶片用到 ABF 載板。前三季營收 9,892.8 億元、每股賺 94.04 元。","progress":"","note":"只是間接關係，客戶集中在少數雲端業者。","sources":["g107","mops"]},{"name":"智邦","ticker":"2345","market":"台股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"生產資料中心交換器，交換器晶片用到 ABF 載板。前三季營收 2,864.0 億元、每股賺 58.09 元。","progress":"","note":"只是間接關係，客戶高度集中。","sources":["g109","mops"]},{"name":"戴爾 Dell","ticker":"DELL","market":"美股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"銷售 AI 伺服器，機器裡的運算晶片用到 ABF 載板。","progress":"","note":"只是間接關係，沒有查到它直接採購載板。","sources":["g113"]},{"name":"Arista","ticker":"ANET","market":"美股","segments":["end"],"evidence":"C","checked":true,"disputed":"","link":"間接受惠","relation":"銷售資料中心交換器，交換器晶片用到 ABF 載板。","progress":"","note":"只是間接關係，沒有查到它直接採購載板。","sources":["eANET"]},{"name":"SKC（Absolics）","ticker":"011790.KS","market":"其他","segments":["subst"],"evidence":"A","checked":true,"disputed":"","link":"替代或新技術","relation":"子公司 Absolics 在美國生產玻璃基板，想用玻璃取代載板中間的核心板。","progress":"樣品正在做可靠度驗證，量產時程多次延後。","note":"仍在投入期，需要持續增資。","sources":["g120","c3_36"]},{"name":"大日本印刷 DNP","ticker":"7912.T","market":"其他","segments":["subst"],"evidence":"B","checked":true,"disputed":"","link":"替代或新技術","relation":"投資 430 億日圓興建玻璃核心基板新產線。","progress":"預計 2028 年啟用，2030 財年量產。","note":"時程還早，印刷本業仍是營收主力。","sources":["g121"]},{"name":"SCHOTT 肖特","ticker":"未上市","market":"其他","segments":["subst"],"evidence":"A","checked":true,"disputed":"","link":"替代或新技術","relation":"德國特殊玻璃廠，供應半導體封裝用的玻璃基板材料。","progress":"","note":"公司本體未上市，封裝玻璃營收未公布。","sources":["g117"]},{"name":"康寧 Corning","ticker":"GLW","market":"美股","segments":["subst"],"evidence":"C","checked":true,"disputed":"","link":"替代或新技術","relation":"媒體圖片說明提到與友達合作開發玻璃核心基板，並已展出。","progress":"展示階段。","note":"目前獲利來自光纖與面板玻璃。","sources":["g121"]},{"name":"鈦昇","ticker":"8027","market":"台股","segments":["subst","equip"],"evidence":"B","checked":true,"disputed":"","link":"替代或新技術","relation":"生產玻璃鑽孔雷射設備，也有 ABF 鑽孔設備。前三季營收 15.8 億元、每股虧 1.04 元。","progress":"已接到第二家美系客戶的玻璃基板設備訂單，預計 2027 年下半年交機。","note":"前三季仍虧損，玻璃基板量產時間還不確定。","sources":["y_tisn","c2_22","mops"]}],"sources":{"c1_1":{"title":"味之素集團官網：ABF 增層膜","date":"未標日期","url":"https://www.aft-website.com/en/products/insulating_film-abf/"},"c2_1":{"title":"味之素官網：ABF 的由來與用途","date":"未標日期","url":"https://www.ajinomoto.com/innovation/our_innovation/buildupfilm"},"g1":{"title":"ABF旺味之素調高電子材料業績預估、有望再上修（台視財經（引述日經新聞））","date":"2026-11-10","url":"https://www.ttv.com.tw/finance/view/112026101318AD17FB8AD3884D22869B1EA4C5E848F1B710/587"},"c1_3":{"title":"積水化學官網：增層絕緣膜","date":"未標日期","url":"https://www.sekisui.com.tw/product/21/17"},"c1_9":{"title":"晶化科技官網：台灣增層膜 TBF","date":"未標日期","url":"https://www.waferchem.com.tw/taiwan-build-up-film-en.html"},"g5":{"title":"味之素、山太士注意了！中美晶集團揮軍ABF 增層膜與防晶圓翹曲領域（經濟日報）","date":"2026-04-26","url":"https://money.udn.com/money/story/5612/9465757"},"c1_10":{"title":"Resonac 官網：覆晶載板用核心材料","date":"未標日期","url":"https://eu.resonac.com/project/e700gr/"},"c1_11":{"title":"Panasonic 官網：載板材料","date":"未標日期","url":"https://industrial.panasonic.com/ww/electronic-materials/products/sem"},"c1_4":{"title":"三菱瓦斯化學官網：BT 材料","date":"未標日期","url":"https://www.mgc.co.jp/eng/products/?search=BT"},"g7":{"title":"MGC 將2026 財年獲利預測上調至8100 億日圓，股價飆升5.93%（Gate.com 新聞）","date":"2026-11-12","url":"https://www.gate.com/zh-tw/news/detail/mgc-raises-fy2026-earnings-forecast-to-810b-yen-stock-surges-593-25562397"},"x_ua":{"title":"台光電切入載板材料（優分析）","date":"2026-10-15","url":"https://uanalyze.com.tw/articles/2263057135"},"y_eme":{"title":"台光電第三季法說會整理（股感）","date":"2026-10-29","url":"https://www.stockfeel.com.tw/?p=278478"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"c1_5":{"title":"日東紡官網：電子材料事業","date":"未標日期","url":"https://www.nittobo.co.jp/eng/business/electronicmaterials/index.htm"},"c1_6":{"title":"日東紡 2026 整合報告書","date":"2026","url":"https://www.nittobo.co.jp/eng/ir/pdf/Nittobo_Integrated-Report_2026.pdf"},"y_ntb":{"title":"日東紡加碼擴產至 3.6 倍（科技新報）","date":"2026-11-06","url":"https://finance.technews.tw/2026/11/06/fiberglass-cloth-boom-nitto-boseki-raises-forecast-boosts-t-glass-expansion/"},"g16":{"title":"[日東紡3110.T] 2026年3月期決算簡報〔日本基準〕(合併)（BigGo 財經）","date":"2026-05-11","url":"https://finance.biggo.com.tw/news/jpx_tdnet_140120260512525575"},"g17":{"title":"【建榮法說會重點內容備忘錄】未來展望趨勢20261113（富果直送）","date":"2026-11-13","url":"https://blog.fugle.tw/post/earnings-call-5340-2026-11-13"},"c1_13":{"title":"南亞塑膠官網：電子級玻纖布","date":"未標日期","url":"https://www.npc.com.tw/j2npc/enus/prod/Electronic/Glass-Fabrics/Electronic%20Glass%20Fabrics"},"y_nany":{"title":"日東紡與南亞合作玻纖布（TrendForce）","date":"2025-11-28","url":"https://trendforce.com/news/2025/11/28/news-nittobo-expands-glass-fiber-output-with-nan-ya-nan-ya-to-handle-20-by-2027-amid-ai-surge"},"g19":{"title":"台玻Q3玻纖營收過半，擴產能把這波獲利留住嗎？（口袋證券）","date":"2026-11-16","url":"https://www.pocket.tw/school/articles/article-mwip269w/"},"g20":{"title":"台玻（1802） 2026 Q3 法說會重點（富程環球）","date":"2026-12-10","url":"https://richjourney.com.tw/earnings/2026q3/1802"},"g22":{"title":"富喬（1815） 2026 Q3 法說會重點（富程環球）","date":"2026-12-17","url":"https://richjourney.com.tw/earnings/2026q3/1815"},"c1_12":{"title":"AGY 官網：載板用低膨脹玻纖","date":"未標日期","url":"https://www.agy.com/l-glass-fiber/"},"g25":{"title":"三井金屬馬來西亞銅箔新工廠：產能計畫與2031年投產（Monoscope Media）","date":"2026-12-23","url":"https://monoscope-media.com/cn/mitsui-kinzoku-copper-foil-plant-malaysia/"},"c1_16":{"title":"Solus 官網：銅箔產品","date":"未標日期","url":"https://www.solusadvancedmaterials.com/en/business/c-foil/"},"c1_21":{"title":"Atotech 官網：載板與封裝化學品","date":"未標日期","url":"https://www.atotech.com/products/electronics/optimize-the-interconnect/"},"c2_3":{"title":"Atotech 官網：水平電鍍設備","date":"未標日期","url":"https://atotech.com.mx/products/electronics/electronics-equipment/"},"c2_6":{"title":"MKS 公告：封裝載板整合方案","date":"2023","url":"https://www.atotech.com/mks-instruments-introduces-industry-leading-integrated-approach-to-creating-solutions-for-complex-package-substrate-manufacturing-requirements-and-roadmaps/"},"c2_7":{"title":"Atotech：新一代載板電鍍設備 G-Plate","date":"2025","url":"https://www.atotech.com/wp-content/uploads/2025/09/Poster24_06_EQ_G-Plate_InvestorVisit_high_res.pdf"},"c2_2":{"title":"ESI 產品手冊：載板雷射鑽孔","date":"未標日期","url":"https://api.p1.mks.com/medias/sys_master/resources/h21/h21/9954776186910/ESI_Product%20Family_Brochure/ESI-Product-Family-Brochure.pdf"},"c1_18":{"title":"太陽控股官網：載板用防焊乾膜","date":"未標日期","url":"https://www.taiyo-hd.co.jp/en/products/dry-film-solder-resist-for-ic-package-substrate.html"},"g32":{"title":"KKR延後對日本太陽控股啟動TOB至11月下旬，日中兩國手續未完成（BigGo 財經）","date":"2026-10-09","url":"https://finance.biggo.com.tw/news/8ad36203-bd19-406c-a4bb-4d8f176ff8b6"},"x_jpx":{"title":"東京證交所：太陽控股列入監理","date":"2026-04-01","url":"https://www.jpx.co.jp/english/news/1023/20260401-12.html"},"z_mec":{"title":"MEC 公司介紹（Envalith）","date":"未標日期","url":"https://envalith.com/en/companies/4971/overview"},"z_uye":{"title":"上村工業上修財測（株探）","date":"2026-11-11","url":"https://s.kabutan.jp/news/k202611110021/"},"g33":{"title":"先進封裝的特用化學大搜尋：從台積電布局看未來材料戰場（經濟日報）","date":"2026-04-24","url":"https://money.udn.com/money/story/5607/9460976"},"g35":{"title":"【長興材料工業FY2026 Q3 法說會】前三季EPS 1.54元超車去年全年，Q3營收126億元寫近五季新高（BigGo 財經）","date":"2026-11-19","url":"https://finance.biggo.com.tw/news/TW_1717.TW_2026-11-19"},"x_cg":{"title":"長廣法說會整理（富果直送）","date":"2026-12-02","url":"https://blog.fugle.tw/post/earnings-call-7795-2026-12-02"},"g36":{"title":"達興材料（5234）2026年Q3法說會重點：半導體占比升至27.1%（Wistock）","date":"2026-12-07","url":"https://blog.wistock.ai/investor-conference/daxin-materials-2026-q3-investor-conference-highlights/"},"c2_4":{"title":"三菱電機技報：ABF 微孔雷射加工","date":"2024-01","url":"https://www.giho.mitsubishielectric.co.jp/giho/pdf/2024/2401101.pdf"},"g37":{"title":"2026 台灣電路板展TPCA Show（三菱電機 GTW6 雷射鑽孔機）（新武股份有限公司官網）","date":"2026-07-21","url":"https://www.shinbu.com.tw/news/2026-%E5%8F%B0%E7%81%A3%E9%9B%BB%E8%B7%AF%E6%9D%BF%E5%B1%95-tpca-show/"},"c2_25":{"title":"ABF 載板設備供應鏈盤點（工商時報，產科國際所轉載）","date":"2026-07-06","url":"https://ieknet.iek.org.tw/ieknews/news_open.aspx?nsl_id=72ff464ed0354abbb5bfe6df032dbb01"},"x_zd":{"title":"長廣：高階 ABF 真空壓膜機（經濟日報）","date":"2026-02-24","url":"https://money.udn.com/money/story/5607/9341466"},"c2_13":{"title":"群翊官網：真空貼膜與整平設備","date":"未標日期","url":"https://gp-line.com/products/%E5%A3%93%E5%B9%B3%E6%A9%9F"},"c2_14":{"title":"群翊官網：自動烘烤系統","date":"未標日期","url":"https://gp-line.com/products/%E8%87%AA%E5%8B%95%E7%83%98%E7%83%A4%E7%B3%BB%E7%B5%B1"},"g40":{"title":"訂單滿到2027 群翊Q3營收拚新高、下半年看旺（台視財經（MoneyDJ））","date":"2026-09-23","url":"https://www.ttv.com.tw/finance/view/09202623092014716CF49A8147B0B202A62F5A60EDF2C563/587"},"g39":{"title":"【志聖法說會重點內容備忘錄】未來展望趨勢 20261208（富果直送）","date":"2026-12-08","url":"https://blog.fugle.tw/post/earnings-call-2467-2026-12-08"},"c2_23":{"title":"志聖載板設備布局（經濟日報）","date":"2026","url":"https://money.udn.com/money/story/5950/9812423"},"g45":{"title":"[揚博(2493)] 做什麼？股價與基本面（iFA.ai）","date":"2026","url":"https://ifa.ai/research/2493tt/"},"c2_8":{"title":"SCREEN 官網：直接曝光設備","date":"未標日期","url":"https://www.screen.co.jp/pe/en/innovation-studio/solution/total-solution.html"},"c2_10":{"title":"Ushio 官網：載板曝光設備","date":"未標日期","url":"https://www.ushio.co.jp/en/ir/investor/life/07.html"},"g50":{"title":"KLA Unveils Comprehensive IC Substrate Portfolio for a New Era of Advanced Semiconductor Packaging（KLA 投資人關係官網）","date":"2024-10-15","url":"https://ir.kla.com/news-events/press-releases/detail/485/kla-unveils-comprehensive-ic-substrate-portfolio-for-a-new"},"c2_18":{"title":"由田官網：載板檢測設備","date":"未標日期","url":"https://www.utechzone.com.tw/tw/html/custom/about_0103.php"},"g59":{"title":"由田（3455）2026年Q3法說會重點：半導體營收過半（Wistock）","date":"2026-12-31","url":"https://blog.wistock.ai/investor-conference/3455-investor-conference-2026-q3/"},"g57":{"title":"設備廠牧德科技Q3又賺回逾半個股本前3季EPS達14.92元（鉅亨網）","date":"2026-10-29","url":"https://news.cnyes.com/news/id/6640669"},"x_nid":{"title":"尼得科官網：半導體載板檢查系統","date":"未標日期","url":"https://nidec.com/en/nidec-advancetechnology/product/search/category/B104/M108/S100/NRCJ-GATS-7861"},"z_nv10":{"title":"輝達公告：供應鏈夥伴擴充產能","date":"2026-10-21","url":"https://iconnect007.com/article/152086/nvidia-supply-chain-partners-expand-capacity-to-accelerate-ai-infrastructure-buildout/152083/pcb"},"g62":{"title":"AI帶旺ABF載板商機！它握5年長約、新廠產能全數獲預訂（欣興）（經濟日報）","date":"2027-01-01","url":"https://money.udn.com/money/story/5607/9973767"},"g127":{"title":"台股封關載板龍頭欣興2026年市值暴衝居冠、三雄合計增近兆元（經濟日報）","date":"2026-12-31","url":"https://money.udn.com/money/story/5607/9973736"},"c3_3":{"title":"南電官網：ABF 載板技術藍圖","date":"未標日期","url":"https://www.nanyapcb.com.tw/nypcb/english/Technology/ABFSRoadmap"},"g64":{"title":"南電（8046） 2026 Q3 法說會重點（富程環球）","date":"2026-12-04","url":"https://richjourney.com.tw/earnings/2026q3/8046"},"y_nv11":{"title":"輝達公告：擴大載板與封裝供應承諾","date":"2026-11-18","url":"https://iconnect007.com/article/152442/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout/152439/pcb"},"g66":{"title":"景碩（3189） 2026 Q3 法說會重點（富程環球）","date":"2026-12-22","url":"https://richjourney.com.tw/earnings/2026q3/3189"},"x_cna":{"title":"景碩新增資本支出（中央社）","date":"2026-12-21","url":"https://www.cna.com.tw/news/afe/202612210270.aspx"},"g69":{"title":"臻鼎-KY（4958） 2026 Q3 法說會重點（富程環球）","date":"2026-12-26","url":"https://richjourney.com.tw/earnings/2026q3/4958"},"c3_7":{"title":"揖斐電公告：5,000 億日圓載板投資計畫","date":"2026-02","url":"https://www.ibiden.com/company/2026/02/notice-regarding-capital-investment-plan-for-high-performance-ic-package-substrates.html"},"c3_8":{"title":"揖斐電官網：覆晶封裝載板","date":"未標日期","url":"https://www.ibiden.com/product/electronics/merchandise/fliptippkg/"},"g130":{"title":"日載板龍頭喊訂單滿到2035 擴產不及欣興、景碩等迎轉單（經濟日報）","date":"2026-12-26","url":"https://money.udn.com/money/story/5612/9962816"},"g72":{"title":"揖斐電IBIDEN三個月內兩度上修財測：AI晶片尺寸放大，ABF載板（優分析 UAnalyze）","date":"2026-10-30","url":"https://uanalyze.com.tw/articles/6235958003"},"g73":{"title":"JIC完成TOB、IC基板廠新光電工料6月下市（工商時報）","date":"2025-03-20","url":"https://www.ctee.com.tw/news/20250320700985-430702"},"x_sem":{"title":"三星電機官網：FCBGA 載板","date":"未標日期","url":"https://www.samsungsem.com/global/product/substrate/package-substrate/fcbga.do"},"g77":{"title":"三星電機史上最大ABF載板擴產遇阻？設備交期拉長添隱憂（DIGITIMES）","date":"2026-10-16","url":"https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000771486_CY43MCWM97H59D50MUYKB"},"g79":{"title":"三星電機玻璃基板據報通過博通初步測試：台積電封測，量產看2028（AI 郵報）","date":"2026-12-25","url":"https://www.aiposthub.com/samsung-electro-mechanics-glass-substrate-broadcom-20261224/"},"x_lg":{"title":"LG Innotek 供應電腦處理器載板（TrendForce）","date":"2026-12-09","url":"https://www.trendforce.com/news/2026/12/09/news-lg-innotek-reportedly-supplies-pc-cpu-fc-bga-substrates-to-a-u-s-tech-giant-targets-ai-servers-in-2027/"},"x_dd":{"title":"大德電子擴產（首爾經濟日報）","date":"2026-07-21","url":"https://en.sedaily.com/finance/2026/07/21/daeduck-electronics-to-invest-710-billion-won-in-chip"},"x_dd2":{"title":"大德電子大尺寸 FC-BGA 載板","date":"2024","url":"https://iconnect007.com/article/141298/daeduck-electronics-developed-large-body-fcbga-substrate-for-data-centers/141295/pcb"},"c3_18":{"title":"AT&S 公告：馬來西亞居林廠量產，供應 AMD","date":"2025-05-05","url":"https://ats.net/en/press/ats-starts-high-volume-manufacturing-at-new-plant-in-kulim-malaysia/"},"g75":{"title":"AT&S reports record second-quarter results and fully confirms full-year guidance（AT&S 投資人關係官網）","date":"2026-11-05","url":"https://ats.net/en/ir-news/ats-reports-record-second-quarter-results-and-fully-confirms-full-year-guidance/"},"g80":{"title":"有機封裝載板（覆晶球閘陣列封裝載板 FC-BGA）（台灣京瓷官網）","date":"2026","url":"https://taiwan.kyocera.com/products/organic/index.html"},"g81":{"title":"IC載板銷售不振 京瓷新廠房改生產陶瓷零件（TechNews 科技新報）","date":"2026-04-02","url":"https://technews.tw/2026/04/02/kyocera-new-plant-ceramic-parts-production-ic-substrate-sales-slump/"},"c3_13":{"title":"TOPPAN 官網：FC-BGA 載板","date":"未標日期","url":"https://www.toppanamerica.toppan.com/zh/products/fc-bga"},"c3_35":{"title":"TOPPAN 展出玻璃核心載板（Physical AI News）","date":"2026-12-26","url":"https://physicalainews.jp/en/news/toppan-exhibits-glass-core-fc-bga-substrate-succeeds-in-processing-to-fcf63a"},"g82":{"title":"AI PCB供需持續吃緊 深南電路封裝載板營收翻倍、上半年資本支出年增255%（鉅亨網）","date":"2026-09-02","url":"https://news.cnyes.com/news/id/6595383"},"y_xs":{"title":"興森科技業績說明會問答（證券之星）","date":"2026-05-08","url":"https://wap.stockstar.com/detail/RB2026050800036360"},"g86":{"title":"日月光投控3711 2026Q3 法說會重點：Q3營收年增45%！封測毛利率能守30%？（股感 StockFeel）","date":"2026-10-30","url":"https://www.stockfeel.com.tw/%E6%97%A5%E6%9C%88%E5%85%89%E6%8A%95%E6%8E%A7-3711-2026q3-%E6%B3%95%E8%AA%AA%E6%9C%83/"},"c3_24":{"title":"Amkor 官網：FCBGA 封裝","date":"未標日期","url":"https://amkor.com/packaging/laminate/fcbga/"},"g90":{"title":"力成（6239） 2026 Q3 法說會重點（富程環球）","date":"2026-11-12","url":"https://richjourney.com.tw/earnings/2026q3/6239"},"c3_25":{"title":"英特爾公告：玻璃基板技術","date":"2023-09-18","url":"https://www.intc.com/news-events/press-releases/detail/1647/intel-unveils-industry-leading-glass-substrates-to-meet"},"y_avgo":{"title":"博通 2026 年第一季法說會逐字稿","date":"2026-03-04","url":"https://www.fool.com/earnings/call-transcripts/2026/03/04/broadcom-avgo-q1-2026-earnings-call-transcript"},"y_avtf":{"title":"博通新加坡廠自製載板（TrendForce）","date":"2026-09-03","url":"https://www.trendforce.com/news/2026/09/03/news-broadcom-targets-115b-ai-revenue-in-fy27-nearly-2x-fy26-singapore-fab-to-ease-key-substrate-bottleneck/"},"g106":{"title":"廣達法說／第三季EPS 7.08元、前三季20.03元，第四季AI伺服器可望續增（永豐金證券豐雲學堂）","date":"2026-12","url":"https://www.sinotrade.com.tw/richclub/calendar/%E5%BB%A3%E9%81%94%E6%B3%95%E8%AA%AA-%E7%AC%AC%E4%B8%89%E5%AD%A3EPS-7-08%E5%85%83-%E5%89%8D%E4%B8%89%E5%AD%A320-03%E5%85%83-%E7%AC%AC%E5%9B%9B%E5%AD%A3AI%E4%BC%BA%E6%9C%8D%E5%99%A8%E5%8F%AF%E6%9C%9B%E7%BA%8C%E5%A2%9E-%E6%98%8E%E5%B9%B4%E8%B3%87%E6%9C%AC%E6%94%AF%E5%87%BA400%E5%84%84%E8%87%B3450%E5%84%84%E5%85%83-%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-6a7d9430a60f980b5078f566"},"g107":{"title":"緯穎2026年第三季財務報告新聞稿（緯穎官網）","date":"2026-11-09","url":"https://www.wiwynn.com/zh/news/wiwynn-reports-third-quarter-2026-financial-results"},"g109":{"title":"智邦（2345） 2026 Q3 法說會重點（富程環球）","date":"2026-12-24","url":"https://richjourney.com.tw/earnings/2026q3/2345"},"g113":{"title":"Dell Technologies Delivers Third Quarter Fiscal 2027 Financial Results（Dell 投資人關係官網）","date":"2026-11-24","url":"https://investors.delltechnologies.com/news-events/press-releases/detail/1665/dell-technologies-delivers-third-quarter-fiscal-2027-financial-results"},"eANET":{"title":"Arista 最新一季財報（美國證管會文件）","date":"2026-11-03","url":"https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm"},"g120":{"title":"SKC Announces Third-Quarter Results & Additional Rights Offering for Absolics（SKC 官網新聞室）","date":"2026-12-03","url":"https://www.skc.co.kr/m/eng/Conmmunication/newsroom/system.do"},"c3_36":{"title":"玻璃基板進度檢視（Tom's Hardware）","date":"2026-08-27","url":"https://www.tomshardware.com/tech-industry/manufacturing/glass-substrate-roadmap-examined"},"g121":{"title":"大日本印刷砸430億日圓建玻璃基板新線 2028年啟用、2030財年量產（優分析 UAnalyze）","date":"2026-12-05","url":"https://uanalyze.com.tw/articles/6643862694"},"g117":{"title":"玻璃基板（Glass Panels）產品介紹（SCHOTT 官網）","date":"2026","url":"https://www.schott.com/zh-cn/products/glass-panels-p1001142"},"y_tisn":{"title":"鈦昇玻璃基板設備訂單（財報狗）","date":"2026-12-24","url":"https://statementdog.com/news/18449"},"c2_22":{"title":"鈦昇：ABF 鑽孔與玻璃鑽孔設備（台北郵報）","date":"2025","url":"https://taipeipost.org/302453/"},"g129":{"title":"台商 PCB 載板投資2027年將創新高（經濟日報）","date":"2026-12-31","url":"https://money.udn.com/money/story/5612/9975099"},"g131":{"title":"ABF 載板2027 年缺口估至34%，三雄差在哪？（新光證券）","date":"2026-09-30","url":"https://www.skis.com.tw/Report/industry/20260930.html"},"g8":{"title":"【產業短評】記憶體與儲存需求雙引擎驅動！BT載板點燃下一波電子反彈潮（TEJ 台灣經濟新報）","date":"2026-11-27","url":"https://www.tejwin.com/insight/bt%E8%BC%89%E6%9D%BF%E9%BB%9E%E7%87%83%E9%9B%BB%E5%AD%90%E5%8F%8D%E5%BD%88%E6%BD%AE/"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["film", "core", "foil", "glass", "chem", "equip", "test", "abf", "pack", "chip", "end", "subst"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const linkFilter = document.getElementById("link-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  const layers = [
+    { title: "第 1 層｜材料", ids: ["film", "core", "foil", "glass", "chem"] },
+    { title: "第 2 層｜設備", ids: ["equip", "test"] },
+    { title: "第 3 層｜載板", ids: ["abf"] },
+    { title: "第 4 層｜使用", ids: ["pack", "chip", "end"] },
+    { title: "第 5 層｜未來變數", ids: ["subst"], note: "還在發展，可能改變上面的供應鏈" }
+  ];
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else item.textContent = label || source?.title || "";
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref";
+        ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (linkFilter.value && company.link !== linkFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    const renderedLayers = [];
+    layers.forEach(layer => {
+      const layerSegments = layer.ids.map(id => segments.find(segment => segment.id === id)).filter(Boolean);
+      if (!layerSegments.length) return;
+      const prepared = layerSegments.map(segment => ({
+        segment,
+        members: visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id))
+      }));
+      if (!prepared.some(item => item.members.length)) return;
+      const layerNode = el("div", "layer");
+      layerNode.append(el("h3", "layer-label", layer.title));
+      if (layer.note) layerNode.append(el("p", "layer-note", layer.note));
+      prepared.forEach(({ segment, members }) => {
+        const section = el("section", "segment");
+        section.dataset.segment = segment.id;
+        section.id = segment.id;
+        if (segment.id === "abf") section.classList.add("is-core");
+        if (segment.id === "subst") section.classList.add("is-future");
+        section.setAttribute("aria-labelledby", "segment-title-" + segment.id);
+        const top = el("div", "segment-top");
+        top.append(el("span", "segment-number", String(expectedSegmentIds.indexOf(segment.id) + 1).padStart(2, "0")));
+        top.append(el("span", "segment-count", members.length + " 家"));
+        const head = el("div", "segment-head");
+        const title = el("h3", "", segment.name || "");
+        title.id = "segment-title-" + segment.id;
+        head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+        section.append(head);
+        const list = el("div", "company-list");
+        members.forEach(company => {
+          const button = el("button", "company-button");
+          button.type = "button";
+          const isUnlisted = String(company.ticker || "") === "未上市";
+          const tickerLabel = isUnlisted ? "未上市" : String(company.ticker || "");
+          button.setAttribute("aria-label", [company.name, tickerLabel, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+          button.append(el("span", "company-name", company.name || ""));
+          const meta = el("span", "company-meta");
+          meta.append(el("span", "", tickerLabel));
+          if (hasDispute(company)) meta.append(el("span", "disputed-tag", "說法不一"));
+          button.append(meta, makeEvidenceBadge(company.evidence));
+          button.addEventListener("click", () => openDetails(company, button));
+          list.append(button);
+        });
+        section.append(list);
+        layerNode.append(section);
+      });
+      if (renderedLayers.length && layer.ids[0] !== "subst") {
+        const arrow = el("div", "layer-arrow", "↓");
+        arrow.setAttribute("aria-hidden", "true");
+        map.append(arrow);
+      }
+      map.append(layerNode);
+      renderedLayers.push(layerNode);
+    });
+  }
+  function addDetailSection(title, content, className) {
+    const section = el("section", "detail-section" + (className ? " " + className : ""));
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    const isUnlisted = String(company.ticker || "") === "未上市";
+    document.getElementById("dialog-subtitle").textContent = isUnlisted ? "未上市" : (company.ticker || "");
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const noStockPage = ["7965", "GILT"];
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (!isUnlisted && stockPath !== undefined && company.ticker && !noStockPage.includes(company.ticker)) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    const abfDetails = el("dl", "detail-list");
+    abfDetails.append(el("dt", "", "和 ABF 的關係"), el("dd", "", String(company.link || "")));
+    abfDetails.append(el("dt", "", "關係"), el("dd", "", String(company.relation || "")));
+    abfDetails.append(el("dt", "", "量產與擴產進度"), el("dd", "", typeof company.progress === "string" && company.progress.trim() ? company.progress : "沒有查到公開進度"));
+    addDetailSection("供應鏈說明", abfDetails);
+    if (hasDispute(company)) addDetailSection("注意", el("p", "", company.disputed), "disputed-box");
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    linkFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  const linkValues = Array.from(new Set(companies.map(company => String(company.link || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  linkValues.forEach(value => {
+    const option = el("option", "", value);
+    option.value = value;
+    linkFilter.append(option);
+  });
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, linkFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"abf","date":"2026-12-31","in":22.45,"out":126.57,"count":25,"missing":[],"topIn":[["智邦",16.12],["台玻",2],["臻鼎-KY",1.85]],"topOut":[["台積電",65.44],["南亞",35.57],["欣興",10.58]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"其他:2802.T":{"c":4301,"p":0.16,"d":"2026-12-30"},"其他:4204.T":{"c":2731,"p":0.22,"d":"2026-12-30"},"其他:4004.T":{"c":14480,"p":0.28,"d":"2026-12-30"},"其他:6752.T":{"c":3023,"p":0.77,"d":"2026-12-30"},"其他:4182.T":{"c":3177,"p":-0.63,"d":"2026-12-30"},"台股:2383":{"c":3370,"p":-1.32,"d":"2026-12-31"},"其他:3110.T":{"c":2399.5,"p":-2.04,"d":"2026-12-30"},"台股:5340":{"c":61,"p":-1.45,"d":"2026-12-31"},"台股:1303":{"c":181.5,"p":-6.44,"d":"2026-12-31"},"台股:1802":{"c":51.6,"p":-0.58,"d":"2026-12-31"},"台股:1815":{"c":86.2,"p":-1.82,"d":"2026-12-31"},"其他:5706.T":{"c":1317,"p":0.61,"d":"2026-12-30"},"其他:336370.KS":{"c":5990,"p":2.74,"d":"2026-12-30"},"美股:MKSI":{"c":184.49,"p":-1.34,"d":"2026-12-31"},"其他:4626.T":{"c":4610,"p":0.59,"d":"2026-12-30"},"其他:4971.T":{"c":1735,"p":-1.08,"d":"2026-12-30"},"其他:4966.T":{"c":15460,"p":-1.47,"d":"2026-12-30"},"台股:1717":{"c":47.6,"p":0.42,"d":"2026-12-31"},"台股:5234":{"c":213,"p":-2.52,"d":"2026-12-31"},"其他:6503.T":{"c":5364,"p":-1.11,"d":"2026-12-30"},"台股:7795":{"c":213,"p":-1.39,"d":"2026-12-31"},"台股:6664":{"c":253,"p":-0.59,"d":"2026-12-31"},"台股:2467":{"c":249,"p":-1.19,"d":"2026-12-31"},"台股:2493":{"c":114,"p":-0.44,"d":"2026-12-31"},"其他:7735.T":{"c":7415,"p":-0.94,"d":"2026-12-30"},"其他:6925.T":{"c":3208,"p":-0.9,"d":"2026-12-30"},"美股:KLAC":{"c":137.29,"p":-1.53,"d":"2026-12-30"},"台股:3455":{"c":131.5,"p":0,"d":"2026-12-31"},"台股:3563":{"c":582,"p":-0.34,"d":"2026-12-31"},"其他:6594.T":{"c":2179,"p":-0.05,"d":"2026-12-30"},"台股:3037":{"c":627,"p":-0.63,"d":"2026-12-31"},"台股:8046":{"c":484.5,"p":-1.32,"d":"2026-12-31"},"台股:3189":{"c":393.5,"p":-0.51,"d":"2026-12-31"},"台股:4958":{"c":268.5,"p":-0.37,"d":"2026-12-31"},"其他:4062.T":{"c":5613,"p":0.29,"d":"2026-12-30"},"其他:009150.KS":{"c":888000,"p":-3.58,"d":"2026-12-30"},"其他:011070.KS":{"c":355500,"p":-0.84,"d":"2026-12-30"},"其他:353200.KS":{"c":77800,"p":-3.47,"d":"2026-12-30"},"其他:ATS.VI":{"c":103.6,"p":1.97,"d":"2026-12-30"},"其他:6971.T":{"c":2983.5,"p":0.17,"d":"2026-12-30"},"其他:7911.T":{"c":2063,"p":0.66,"d":"2026-12-30"},"其他:002916.SZ":{"c":181.13,"p":3.12,"d":"2026-12-31"},"其他:002436.SZ":{"c":26.16,"p":-0.57,"d":"2026-12-31"},"台股:2330":{"c":2150,"p":-1.15,"d":"2026-12-31"},"台股:3711":{"c":511,"p":-0.58,"d":"2026-12-31"},"美股:AMKR":{"c":29.83,"p":-1.36,"d":"2026-12-30"},"台股:6239":{"c":194.5,"p":-0.26,"d":"2026-12-31"},"美股:NVDA":{"c":136.67,"p":-2.46,"d":"2026-12-30"},"美股:AMD":{"c":473.05,"p":-0.82,"d":"2026-12-30"},"美股:INTC":{"c":56.57,"p":-1.62,"d":"2026-12-30"},"美股:AVGO":{"c":393.69,"p":-1.08,"d":"2026-12-30"},"台股:2317":{"c":224.5,"p":-0.44,"d":"2026-12-31"},"台股:2382":{"c":283.5,"p":-1.9,"d":"2026-12-31"},"台股:6669":{"c":1580,"p":-4.24,"d":"2026-12-31"},"台股:2345":{"c":1875,"p":9.97,"d":"2026-12-31"},"美股:DELL":{"c":359.36,"p":0.61,"d":"2026-12-30"},"美股:ANET":{"c":233.24,"p":0.22,"d":"2026-12-30"},"其他:011790.KS":{"c":70200,"p":1.89,"d":"2026-12-30"},"其他:7912.T":{"c":2691,"p":0.22,"d":"2026-12-30"},"美股:GLW":{"c":104.44,"p":-1.39,"d":"2026-12-30"},"台股:8027":{"c":106.5,"p":0,"d":"2026-12-31"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
+</body>
+</html>
