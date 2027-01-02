@@ -1,0 +1,5 @@
+{"說明":"大盤強弱指標的月資料，每月公布後手動更新。until＝過了這天仍未更新就不計分。數字一律取自官方公布（新聞轉載亦可），不可推估。",
+"lead":{"period":"2026/11","chg":-0.18,"streak":-2,"index":103.08,"pub":"2026-12-28","until":"2027-02-10","src":["國發會 11 月領先指標","https://news.cnyes.com/news/id/6706591"]},
+"signal":{"period":"2026/11","score":39,"prev":40,"light":"紅燈","pub":"2026-12-28","until":"2027-02-10","src":["國發會 11 月景氣燈號","https://news.cnyes.com/news/id/6706591"]},
+"pmi":{"period":"2026/11","outlook":54.0,"chg":-7.7,"pmi":58.6,"pub":"2026-12-01","until":"2027-01-20","src":["中經院 11 月 PMI","https://www.cna.com.tw/news/afe/202612010282.aspx"]},
+"money":{"period":"2026/11","m1b":4.69,"m2":6.10,"pub":"2026-12-23","until":"2027-02-05","src":["央行 11 月 M1B、M2","https://udn.com/news/story/7239/9958214"]}}

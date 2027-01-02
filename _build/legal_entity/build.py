@@ -4,15 +4,16 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent));sys.dont_write_b
 from score import score
 from PIL import Image,ImageDraw
 H=pathlib.Path(__file__).resolve().parent;OUT=H.parents[1]/'legal_entity';OUT.mkdir(exist_ok=True)
-VER='1.1'
+VER='1.2'
 d=json.loads((H/'data.json').read_text('utf8'));t=(H/'template.html').read_text('utf8')
+mk=H/'cache/market.json';MK=json.loads(mk.read_text('utf8')).get('out') if mk.exists() else None
 X=json.loads((H/'strength.json').read_text('utf8'))
 SC=sorted((score(d,X,c) for c in d['stocks']),key=lambda x:-x[1]);etf={c:k for k,v in X['etf_in'].items() for c in v}
 row=lambda x:[x[0],*map(round,x[1:]),'pick' if x[0] in [p['c'] for p in X['picks']] else etf.get(x[0]) or ('hot' if x[0] in X['hot'] else '')]
 ST={'top':[row(x) for x in SC[:15]],'low':[row(x) for x in SC[::-1][:7]],'n':len(SC),'picks':X['picks'],'skip':X['skip']}
 md=lambda s:f"{int(s[5:7])}/{int(s[8:])}"
 for k,v in {'__DATE__':d['date'].replace('-','/'),'__D3__':'、'.join(map(md,d['days'][-3:])),'__D5__':'、'.join(map(md,d['days'])),'__SD__':md(d['shares_date']),'__VER__':VER,'__LINKS__':''.join(f'、<a href="{u}">{n}</a>' for n,u in X.get('links',[])),
- '__DATA__':json.dumps({'stocks':d['stocks'],'rank':d['rank'],'sync':d['sync'],'sn':d['sync_n'],'st':ST},ensure_ascii=False,separators=(',',':'))}.items(): t=t.replace(k,v)
+ '__DATA__':json.dumps({'stocks':d['stocks'],'rank':d['rank'],'sync':d['sync'],'sn':d['sync_n'],'st':ST,'mk':MK},ensure_ascii=False,separators=(',',':'))}.items(): t=t.replace(k,v)
 h=d['date']+'-'+hashlib.sha256(t.encode()).hexdigest()[:10]
 (OUT/'index.html').write_text(t.replace('__HASH__',h),'utf8')
 (OUT/'version.json').write_text(json.dumps({'v':h}))

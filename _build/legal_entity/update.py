@@ -161,6 +161,9 @@ sk.append([J(nc(z[0]) for z in SC[::-1][:3]),'籌碼分數最低的三檔。']);
 W=lambda f,o:f.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
 W(H/'data.json',data);W(H/'strength.json',X);(H/'history').mkdir(exist_ok=True)
 W(H/'history'/f'{iso[-1]}.json',{'picks':[p['c'] for p in picks],'scores':[[z[0],round(z[1],1),closes(z[0])[-1]] for z in SC]})
+try:  # 大盤強弱指標：失敗不影響個股看板，網頁沿用上次結果並標示其日期
+    if '--date' not in sys.argv: import market;market.run(iso[-1],limit=180)
+except Exception as e: print('⚠ 大盤強弱指標沒有更新（不影響看板）：',repr(e)[:200])
 subprocess.run([sys.executable,str(H/'build.py')],check=True)
 for f in CA.glob('*.json'):
     if f.name[:10]<iso[0]: f.unlink()
