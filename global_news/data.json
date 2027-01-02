@@ -1,6 +1,290 @@
 {
-  "updated": "2027-01-01T07:53:18.000Z",
+  "updated": "2027-01-02T07:52:45.000Z",
   "items": [
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "花 2,000 美元用 Kling 搶拍《鬼滅之刃》結局，AI 侵權成日本動漫界隱憂",
+      "pts": [
+        "有粉絲花費 2,000 美元，用 Kling 在官方上映前製作《鬼滅之刃》結局動畫。",
+        "文章探討 AI 侵權對日本動漫產業的衝擊。"
+      ],
+      "b": "有粉絲花費 2,000 美元，用 Kling 在官方上映前製作《鬼滅之刃》結局動畫。文章探討 AI 侵權對日本動漫產業的衝擊。",
+      "u": "https://technews.tw/2027/01/02/fan-spends-2000-on-kling-to-animate-demon-slayer-finale-ahead-of-official-release-as-ai-copyright-infringement-becomes-a-nightmare-for-japans-anime-industry/",
+      "p": "2027-01-02T07:45:10Z",
+      "o": "花 2,000 美元用 Kling 搶拍〈鬼滅之刃〉結局，AI 侵權成日本動漫界惡夢"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "Scale AI 創辦人 Alexandr Wang 成為 Meta 首位 AI 長的崛起之路",
+      "pts": [
+        "文章指他 19 歲自麻省理工學院輟學，共同創辦資料標註新創 Scale AI。",
+        "後來出任 Meta 首位 AI 長。"
+      ],
+      "b": "文章指他 19 歲自麻省理工學院輟學，共同創辦資料標註新創 Scale AI。後來出任 Meta 首位 AI 長。",
+      "u": "https://technews.tw/2027/01/02/how-alexandr-wang-rose-from-scale-ai-founder-to-meta-chief-ai-officer/",
+      "p": "2027-01-02T07:30:20Z",
+      "o": "從 MIT 輟學生到 Meta 首位 AI 長，汪滔不到十年的崛起之路"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "攻擊者濫用開源滲透測試框架，16 小時入侵 37 個政府與企業系統",
+      "pts": [
+        "報導指 10 月 12 日，攻擊者把合法開源安全測試框架 PentestCode 用作 AI 駭客代理。",
+        "短短 16 小時內入侵 37 個政府及企業系統。"
+      ],
+      "b": "報導指 10 月 12 日，攻擊者把合法開源安全測試框架 PentestCode 用作 AI 駭客代理。短短 16 小時內入侵 37 個政府及企業系統。",
+      "u": "https://infosecu.technews.tw/2027/01/02/ai-hacking-agents-break-into-dozens-of-government-and-business-systems-in-just-16-hours/",
+      "p": "2027-01-02T07:00:52Z",
+      "o": "攻擊者濫用開源多代理滲透測試框架，16 小時入侵 37 個政府及企業系統"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "台灣 2026 年發債、聯貸與中小企業放款三創新高",
+      "pts": [
+        "2026 年金融市場震盪加劇，央行下半年跟進升息。",
+        "大型科技廠、金控到中小企業的籌資需求全面爆發。"
+      ],
+      "b": "2026 年金融市場震盪加劇，央行下半年跟進升息。大型科技廠、金控到中小企業的籌資需求全面爆發。",
+      "u": "https://finance.technews.tw/2027/01/02/corporations-scrambling-for-cash/",
+      "p": "2027-01-02T06:12:45Z",
+      "o": "AI 引爆企業搶錢潮！台灣 2026 發債、聯貸、中小企業放款三創新高"
+    },
+    {
+      "c": "tech",
+      "s": "科技新報",
+      "t": "川普拒簽晶片管制法案，施振榮：對台灣影響有限",
+      "pts": [
+        "施振榮 2026 年 12 月 28 日出席「智慧實踐引擎（WSE）2027 年度策略合作」活動，在提問環節回應相關議題。",
+        "標題提到他認為「全世界都要保護台灣」。"
+      ],
+      "b": "施振榮 2026 年 12 月 28 日出席「智慧實踐引擎（WSE）2027 年度策略合作」活動，在提問環節回應相關議題。標題提到他認為「全世界都要保護台灣」。",
+      "u": "https://technews.tw/2027/01/02/stan-shih-views-on-taiwan-semiconductor-industry-position/",
+      "p": "2027-01-02T06:00:21Z",
+      "o": "川普拒簽晶片管制法案、稱恐引爆三戰？施振榮：台灣影響有限，「全世界都要保護台灣」"
+    },
+    {
+      "c": "tech",
+      "s": "WSJ",
+      "t": "AI 公司因用戶資料處理不當面臨反彈",
+      "pts": [
+        "報導指 Anthropic 與 OpenAI 出現隱私疏失。",
+        "部分開發者因此重新檢視雲端 AI 工具蒐集與分享資料的方式。"
+      ],
+      "b": "報導指 Anthropic 與 OpenAI 出現隱私疏失。部分開發者因此重新檢視雲端 AI 工具蒐集與分享資料的方式。",
+      "u": "https://www.wsj.com/tech/ai/ai-companies-face-backlash-over-mishandling-of-user-data-e7187356",
+      "p": "2027-01-02T04:22:00Z",
+      "o": "AI Companies Face Backlash Over Mishandling of User Data"
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "2026 年價值股勝成長股 27.8 個百分點，為 2000 年以來最大差距",
+      "pts": [
+        "僅依標題呈現。"
+      ],
+      "b": "僅依標題呈現。",
+      "u": "https://seekingalpha.com/news/4687972-value-beats-growth-by-278-percentage-points-in-2026-marking-biggest-gap-since-2000",
+      "p": "2027-01-02T03:33:41Z",
+      "o": "Value beats growth by 27.8 percentage points in 2026, marking biggest gap since 2000",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "開雲高層失言風波，凸顯精品業過度依賴大戶的隱憂",
+      "pts": [
+        "Gucci 內部員工大會的片段外流，高層把精品消費者形容為「瘋子」。",
+        "文章討論漲價趕跑散客、業績全押大戶的風險。"
+      ],
+      "b": "Gucci 內部員工大會的片段外流，高層把精品消費者形容為「瘋子」。文章討論漲價趕跑散客、業績全押大戶的風險。",
+      "u": "https://finance.technews.tw/2027/01/02/kering-ceo-mocks-luxury-buyers-as-crazy/",
+      "p": "2027-01-02T03:00:57Z",
+      "o": "從開雲失言風暴看精品業隱憂：漲價趕跑散客，業績全押大戶有多危險？"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "法國總統大選的「膽小鬼博弈」",
+      "pts": [
+        "體制內的候選人仍有機會贏得總統大位，前提是夠多人同意退出。"
+      ],
+      "b": "體制內的候選人仍有機會贏得總統大位，前提是夠多人同意退出。",
+      "u": "https://www.wsj.com/world/europe/the-game-of-chicken-at-the-center-of-frances-election-d28981ef",
+      "p": "2027-01-02T03:00:00Z",
+      "o": "The Game of Chicken at the Center of France’s Election"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "俄羅斯意圖壓垮烏克蘭經濟，企業起身抵抗",
+      "pts": [
+        "超市與購物中心被視為對抗克里姆林宮經濟打擊的新前線。"
+      ],
+      "b": "超市與購物中心被視為對抗克里姆林宮經濟打擊的新前線。",
+      "u": "https://www.wsj.com/world/russia-wants-to-crush-ukraines-economy-businesses-are-putting-up-a-fight-ec5de204",
+      "p": "2027-01-02T03:00:00Z",
+      "o": "Russia Wants to Crush Ukraine’s Economy. Businesses Are Putting Up a Fight."
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "探針卡大廠 Technoprobe 砸 7.8 億入股景美科技",
+      "pts": [
+        "景美科技宣布與 Technoprobe S.p.A. 簽署投資協議。",
+        "標題提到以私募方式投資，股票鎖定三年。"
+      ],
+      "b": "景美科技宣布與 Technoprobe S.p.A. 簽署投資協議。標題提到以私募方式投資，股票鎖定三年。",
+      "u": "https://finance.technews.tw/2027/01/02/technoprobe/",
+      "p": "2027-01-02T02:56:03Z",
+      "o": "全球探針卡大廠 Technoprobe 出手！砸 7.8 億入股景美科技私募鎖股三年"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "分析：川普展現武力，難以重建美國全球主導地位",
+      "pts": [
+        "文章指出，對古巴的攻擊並未改變伊朗的僵局，也沒有補足美國的武器庫存。",
+        "北京與莫斯科則被形容為更有底氣、準備測試美國的決心。"
+      ],
+      "b": "文章指出，對古巴的攻擊並未改變伊朗的僵局，也沒有補足美國的武器庫存。北京與莫斯科則被形容為更有底氣、準備測試美國的決心。",
+      "u": "https://www.wsj.com/world/trump-cuba-iran-83d862f6",
+      "p": "2027-01-02T02:00:00Z",
+      "o": "Why Trump’s Show of Force Won’t Rebuild America’s Global Dominance"
+    },
+    {
+      "c": "fin",
+      "s": "科技新報",
+      "t": "1950 年來最強聖嬰現象，衝擊 2027 年全球航運與糧價",
+      "pts": [
+        "文章指 2026 至 2027 年的「超級聖嬰現象」仍持續。",
+        "全球經濟正面臨極端氣候衝擊的十字路口。"
+      ],
+      "b": "文章指 2026 至 2027 年的「超級聖嬰現象」仍持續。全球經濟正面臨極端氣候衝擊的十字路口。",
+      "u": "https://technews.tw/2027/01/02/wmo/",
+      "p": "2027-01-02T01:36:55Z",
+      "o": "1950 年來最強聖嬰現象發威！衝擊 2027 年全球航運、糧價與消費"
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "AI 代理元年變資安噩夢，全球掀破千億美元併購潮",
+      "pts": [
+        "駭客藉由 AI 代理發動攻擊，全球企業受創，迫使資安業加速整併。",
+        "標題提到併購金額破千億美元。"
+      ],
+      "b": "駭客藉由 AI 代理發動攻擊，全球企業受創，迫使資安業加速整併。標題提到併購金額破千億美元。",
+      "u": "https://infosecu.technews.tw/2027/01/02/ai-hackers-cybersecurity-ma-boom-taiwan-stocks-rise/",
+      "p": "2027-01-02T01:00:13Z",
+      "o": "AI 代理元年變資安噩夢！全球掀破千億美元併購潮，引爆 12 兆元防駭商機"
+    },
+    {
+      "c": "tech",
+      "s": "財經新報",
+      "t": "記憶體價格暴漲帶來榮景，台灣業者面臨六大考題",
+      "pts": [
+        "2026 年 7 月底，時任蘋果執行長庫克形容記憶體價格為「百年一遇的洪災式上漲」。",
+        "文章分析榮景背後的六項反轉風險。"
+      ],
+      "b": "2026 年 7 月底，時任蘋果執行長庫克形容記憶體價格為「百年一遇的洪災式上漲」。文章分析榮景背後的六項反轉風險。",
+      "u": "https://finance.technews.tw/2027/01/02/taiwan-memory-chipmakers-face-six-major-challenges/",
+      "p": "2027-01-02T00:00:29Z",
+      "o": "庫克嘆洪災式上漲、馬斯克痛批「形同勒索」！記憶體飆出史詩級榮景，卻浮現六大反轉考題"
+    },
+    {
+      "c": "pol",
+      "s": "Seeking Alpha",
+      "t": "美國與以色列聯合空襲伊朗",
+      "pts": [
+        "僅依標題呈現。"
+      ],
+      "b": "僅依標題呈現。",
+      "u": "https://seekingalpha.com/news/4687971-us-israel-launch-joint-strikes-on-iran",
+      "p": "2027-01-01T23:52:43Z",
+      "o": "U.S., Israel launch joint strikes on Iran",
+      "priv": true
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
+      "t": "美國與以色列對伊朗發動空襲",
+      "pts": [
+        "伊朗官方媒體報導，德黑蘭、聖城馬什哈德與伊斯法罕省傳出爆炸。",
+        "伊斯法罕省是納坦茲核設施所在地。"
+      ],
+      "b": "伊朗官方媒體報導，德黑蘭、聖城馬什哈德與伊斯法罕省傳出爆炸。伊斯法罕省是納坦茲核設施所在地。",
+      "u": "https://www.wsj.com/world/middle-east/trump-meets-national-security-team-on-iran-as-potential-strikes-loom-a00bf3de",
+      "p": "2027-01-01T23:17:00Z",
+      "o": "U.S. and Israel Launch Airstrikes Against Iran"
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "Jim Bianco：新年數據恐引發波動，「為週一做好準備」",
+      "pts": [
+        "僅依標題呈現。"
+      ],
+      "b": "僅依標題呈現。",
+      "u": "https://seekingalpha.com/news/4687873-get-ready-for-monday-as-data-point-to-new-year-s-swings-jim-bianco",
+      "p": "2027-01-01T18:10:25Z",
+      "o": "‘Get ready for Monday’ as data point to New Year’s swings - Jim Bianco",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "本週催化劑觀察：就業報告、CES，以及最高法院關注預測市場",
+      "pts": [
+        "僅依標題呈現。"
+      ],
+      "b": "僅依標題呈現。",
+      "u": "https://seekingalpha.com/news/4687624-catalyst-watch-jobs-report-ces-and-scotus-eyes-prediction-markets",
+      "p": "2027-01-01T17:00:36Z",
+      "o": "Catalyst Watch: Jobs report, CES, and SCOTUS eyes prediction markets",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "Seeking Alpha",
+      "t": "聯準會經濟學家：股票是緩衝而非消費狂歡",
+      "pts": [
+        "僅依標題呈現。"
+      ],
+      "b": "僅依標題呈現。",
+      "u": "https://seekingalpha.com/news/4687834-stocks-are-a-cushion-not-a-spending-spree-fed-economist-finds",
+      "p": "2027-01-01T14:00:43Z",
+      "o": "Stocks are a cushion, not a spending spree, Fed economist finds",
+      "priv": true
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "全球主權基金縮減對美投資，轉向中國與其他亞洲市場",
+      "pts": [
+        "產業報告顯示，2026 年各國主權基金投資美國的金額大幅下滑。",
+        "資金轉向中國與其他亞洲市場。"
+      ],
+      "b": "產業報告顯示，2026 年各國主權基金投資美國的金額大幅下滑。資金轉向中國與其他亞洲市場。",
+      "u": "https://finance.technews.tw/2027/01/01/global-swf-annual-report-2026/",
+      "p": "2027-01-01T09:00:51Z",
+      "o": "全球主權基金縮減對美投資，轉而大舉增加對中國及其他亞洲市場"
+    },
+    {
+      "c": "fin",
+      "s": "財經新報",
+      "t": "金融時報：2027 年不致爆發 AI 失業潮，估值修正才是隱憂",
+      "pts": [
+        "年度經濟學家訪查顯示，多數人認為全球主要經濟體 2027 年能抵禦 AI 衝擊。",
+        "真正的隱憂是 AI 相關估值修正。"
+      ],
+      "b": "年度經濟學家訪查顯示，多數人認為全球主要經濟體 2027 年能抵禦 AI 衝擊。真正的隱憂是 AI 相關估值修正。",
+      "u": "https://finance.technews.tw/2027/01/01/ft-no-ai-unemployment-2027-valuation-correction-concern/",
+      "p": "2027-01-01T08:45:48Z",
+      "o": "金融時報：2027 年不致爆 AI 失業潮，估值修正方為隱憂"
+    },
     {
       "c": "tech",
       "s": "科技新報",
@@ -293,6 +577,31 @@
     {
       "c": "pol",
       "s": "WSJ",
+      "t": "古巴遭美國攻擊前，觀光業已陷入自由落體",
+      "pts": [
+        "古巴觀光業是民眾的生命線，也是政權的重要現金來源。",
+        "觀光業規模較 2018 年高峰已下滑近 90%。"
+      ],
+      "b": "古巴觀光業是民眾的生命線，也是政權的重要現金來源。觀光業規模較 2018 年高峰已下滑近 90%。",
+      "u": "https://www.wsj.com/world/americas/before-the-u-s-strike-cubas-tourism-industry-was-already-in-free-fall-48d1ce60",
+      "p": "2027-01-01T00:00:00Z",
+      "o": "Before the U.S. Strike, Cuba’s Tourism Industry Was Already in Free Fall"
+    },
+    {
+      "c": "tech",
+      "s": "WSJ",
+      "t": "Meta、Google、TikTok 未能阻止加州兒少社群媒體法",
+      "pts": [
+        "聯邦法官拒絕三家公司要求暫停部分條文的請求。"
+      ],
+      "b": "聯邦法官拒絕三家公司要求暫停部分條文的請求。",
+      "u": "https://www.wsj.com/tech/meta-google-tiktok-lose-bid-to-block-californias-child-social-media-law-4b373edd",
+      "p": "2026-12-31T23:34:00Z",
+      "o": "Meta, Google, TikTok Lose Bid to Block California’s Child Social-Media Law"
+    },
+    {
+      "c": "pol",
+      "s": "WSJ",
       "t": "川普將加拿大汽車關稅調高至 35%",
       "pts": [
         "美方把加拿大進口汽車關稅調升至 35%。",
@@ -302,6 +611,19 @@
       "u": "https://www.wsj.com/economy/trade/trump-raises-tariffs-on-canadian-autos-to-35-e8df8754",
       "p": "2026-12-31T23:16:00Z",
       "o": "Trump Raises Tariffs on Canadian Autos to 35%"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "加拿大建議囤積應急現金，引發創紀錄提領潮",
+      "pts": [
+        "渥太華建議民眾備妥現金，以防 AI 輔助的網路攻擊衝擊金融業。",
+        "流通中的加幣現金因此大幅攀升。"
+      ],
+      "b": "渥太華建議民眾備妥現金，以防 AI 輔助的網路攻擊衝擊金融業。流通中的加幣現金因此大幅攀升。",
+      "u": "https://www.wsj.com/finance/banking/canada-advised-stashing-emergency-cash-then-came-a-record-dash-to-the-bank-38d04fc8",
+      "p": "2026-12-31T22:14:00Z",
+      "o": "Canada Advised Stashing Emergency Cash. Then Came a Record Dash to the Bank."
     },
     {
       "c": "fin",
@@ -354,6 +676,43 @@
       "u": "https://www.wsj.com/finance/treasury-yields-jump-as-oil-prices-rise-73b94106",
       "p": "2026-12-31T20:19:00Z",
       "o": "U.S. 10-Year Treasury Yield Ends Year Above 5%"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "前景恐遭攻擊伊朗，股市下跌、油價與公債殖利率跳升",
+      "pts": [
+        "美股在年度最後一個交易日收低，主要波動來自大宗商品市場。"
+      ],
+      "b": "美股在年度最後一個交易日收低，主要波動來自大宗商品市場。",
+      "u": "https://www.wsj.com/finance/commodities-futures/stock-futures-and-treasurys-weaken-as-oil-prices-climb-on-last-day-of-2026-8bb5f36e",
+      "p": "2026-12-31T20:09:00Z",
+      "o": "Stocks Fall as Oil, Treasury Yields Jump on Prospect of Attack on Iran"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "美國突襲加徵 15% 關稅，銅價大漲",
+      "pts": [
+        "美國對精煉銅進口課徵意外的 15% 關稅。",
+        "銅價盤中創紀錄漲幅，反映全球貿易緊張再起的疑慮。"
+      ],
+      "b": "美國對精煉銅進口課徵意外的 15% 關稅。銅價盤中創紀錄漲幅，反映全球貿易緊張再起的疑慮。",
+      "u": "https://www.wsj.com/finance/commodities-futures/copper-jumps-after-u-s-imposes-new-tariff-ac47ca50",
+      "p": "2026-12-31T20:02:00Z",
+      "o": "Copper Jumps After U.S. Imposes New Tariff"
+    },
+    {
+      "c": "fin",
+      "s": "WSJ",
+      "t": "黃金與白銀締造有紀錄以來最差的年度表現之一",
+      "pts": [
+        "黃金與白銀當天雖上漲，全年仍是史上表現最差的年份之一。"
+      ],
+      "b": "黃金與白銀當天雖上漲，全年仍是史上表現最差的年份之一。",
+      "u": "https://www.wsj.com/finance/commodities-futures/gold-drops-as-fed-minutes-boost-rate-hike-expectations-e0468748",
+      "p": "2026-12-31T19:20:00Z",
+      "o": "Gold and Silver Suffer Worst Years on Record"
     },
     {
       "c": "pol",
@@ -419,369 +778,6 @@
       "u": "https://technews.tw/2026/12/31/turkey-confirmed-its-s-400s-have-left-the-country/",
       "p": "2026-12-31T09:22:47Z",
       "o": "土耳其通知美國 S-400 已離境，重返 F-35 計畫露曙光"
-    },
-    {
-      "c": "tech",
-      "s": "財經新報",
-      "t": "傳英特爾擬收購成立半年的 CPU 新創 Rosaic Labs",
-      "pts": [
-        "The Information 報導，英特爾可能收購成立約半年的 CPU 新創 Rosaic Labs。",
-        "標題指出英特爾罕見開放 Atom 技術，以搶攻 AI 資料中心市場。"
-      ],
-      "b": "The Information 報導，英特爾可能收購成立約半年的 CPU 新創 Rosaic Labs。標題指出英特爾罕見開放 Atom 技術，以搶攻 AI 資料中心市場。",
-      "u": "https://finance.technews.tw/2026/12/31/intel-acquire-cpu-startup-rosaic-labs-atom-tech/",
-      "p": "2026-12-31T08:10:00Z",
-      "o": "傳英特爾擬收購成立半年 CPU 新創 Rosaic Labs，罕見開放 Atom 技術搶攻 AI 資料中心"
-    },
-    {
-      "c": "fin",
-      "s": "WSJ",
-      "t": "聯準會紀錄指向續升息，美元維持強勢",
-      "pts": [
-        "美元在觸及 22 個月高點後仍維持高檔。",
-        "12 月會議紀錄鞏固了最快 1 月再升息的預期。"
-      ],
-      "b": "美元在觸及 22 個月高點後仍維持高檔。12 月會議紀錄鞏固了最快 1 月再升息的預期。",
-      "u": "https://www.wsj.com/finance/currencies/hawkish-fed-haven-demand-lift-dollar-into-year-end-7179ac78",
-      "p": "2026-12-31T07:46:00Z",
-      "o": "Dollar Stays Firm After Fed Minutes Point to Further Rate Hikes"
-    },
-    {
-      "c": "fin",
-      "s": "Seeking Alpha",
-      "t": "川普對精煉銅課徵 15% 關稅，2028 年稅率翻倍",
-      "pts": [
-        "僅依標題呈現。",
-        "內容指稅率將於 2028 年加倍。"
-      ],
-      "b": "僅依標題呈現。內容指稅率將於 2028 年加倍。",
-      "u": "https://seekingalpha.com/news/4687765-trump-imposes-15-tariff-on-refined-copper-with-rate-doubling-in-2028",
-      "p": "2026-12-31T07:31:14Z",
-      "o": "Trump imposes 15% tariff on refined copper, with rate doubling in 2028",
-      "priv": true
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "OpenAI 不排除自建晶圓廠",
-      "pts": [
-        "OpenAI 未來可能從晶片設計跨足晶圓製造。",
-        "OpenAI 硬體副總裁 Richard Ho 透露此一可能。"
-      ],
-      "b": "OpenAI 未來可能從晶片設計跨足晶圓製造。OpenAI 硬體副總裁 Richard Ho 透露此一可能。",
-      "u": "https://technews.tw/2026/12/31/openai-fab-chip-design-ai/",
-      "p": "2026-12-31T07:30:57Z",
-      "o": "OpenAI 不排除自建晶圓廠：AI 改變晶片設計才起步"
-    },
-    {
-      "c": "pol",
-      "s": "科技新報",
-      "t": "川普簽署法案，美國將禁止中國汽車進口至少到 2042 年",
-      "pts": [
-        "白宮官員表示，川普簽署法案，禁止中國汽車進入美國市場。",
-        "此前國會議員曾就國安與就業疑慮發出警告。"
-      ],
-      "b": "白宮官員表示，川普簽署法案，禁止中國汽車進入美國市場。此前國會議員曾就國安與就業疑慮發出警告。",
-      "u": "https://technews.tw/2026/12/31/us-to-ban-chinese-car-imports-until-at-least-2042/",
-      "p": "2026-12-31T07:20:14Z",
-      "o": "川普簽法案，美將禁止中國汽車進口至少到 2042 年"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "光通訊零組件全面吃緊，1.6T 光模組成本上升",
-      "pts": [
-        "TrendForce 最新研究指出光通訊零組件供應吃緊。",
-        "上游 InP 基板、雷射與 DSP 晶片等是供應緊張的環節，1.6T 光模組成本因而攀升。"
-      ],
-      "b": "TrendForce 最新研究指出光通訊零組件供應吃緊。上游 InP 基板、雷射與 DSP 晶片等是供應緊張的環節，1.6T 光模組成本因而攀升。",
-      "u": "https://technews.tw/2026/12/31/optical-components-shortage-1-6t-module-costs-surge-price-hike/",
-      "p": "2026-12-31T07:10:02Z",
-      "o": "光通訊零組件全面吃緊，1.6T 光模組成本飆升、新規格醞釀調價"
-    },
-    {
-      "c": "fin",
-      "s": "WSJ",
-      "t": "港股 2026 年下跌 11%，終結兩年連漲",
-      "pts": [
-        "恆生指數全年下跌 11%，結束連續上漲走勢。",
-        "恆生科技指數全年下跌 36%。"
-      ],
-      "b": "恆生指數全年下跌 11%，結束連續上漲走勢。恆生科技指數全年下跌 36%。",
-      "u": "https://www.wsj.com/finance/stocks/tech-stocks-could-still-have-a-strong-year-in-2027-49d1e3f0",
-      "p": "2026-12-31T07:06:00Z",
-      "o": "Hong Kong Stocks End 2026 11% Lower, Breaking Two-Year Winning Streak"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "多鄰國股價重挫近七成，分析師看好 AI 降低營運成本",
-      "pts": [
-        "多鄰國股價已從歷史高點下跌近七成。",
-        "主因是市場擔心 AI 可能取代語言學習 App，但分析師看好其潛力與 AI 降本效益。"
-      ],
-      "b": "多鄰國股價已從歷史高點下跌近七成。主因是市場擔心 AI 可能取代語言學習 App，但分析師看好其潛力與 AI 降本效益。",
-      "u": "https://finance.technews.tw/2026/12/31/duolingo-stock-is-down-nearly-70-from-its-peak-why-its-a-smart-bet-for-2027/",
-      "p": "2026-12-31T07:00:51Z",
-      "o": "多鄰國跌深  分析師看好潛力、AI 助降營運成本"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "台達電創辦人鄭崇華辭世，享壽 92 歲",
-      "pts": [
-        "台達電 31 日宣布，創辦人暨榮譽董事長鄭崇華於 12 月 30 日辭世。",
-        "報導稱其締造台泰兩家兆元市值企業。"
-      ],
-      "b": "台達電 31 日宣布，創辦人暨榮譽董事長鄭崇華於 12 月 30 日辭世。報導稱其締造台泰兩家兆元市值企業。",
-      "u": "https://technews.tw/2026/12/31/delta-founder-bruce-cheng-passes-away-92-trillion-dollar-enterprises/",
-      "p": "2026-12-31T06:44:57Z",
-      "o": "台達電創辦人鄭崇華辭世享壽 92 歲，締造台泰兩家兆元市值企業"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "96 歲索羅斯規劃交棒，280 億美元家族辦公室納入基金會",
-      "pts": [
-        "索羅斯正在重組家族辦公室，規模 280 億美元的基金將交由旗下慈善基金會掌管。"
-      ],
-      "b": "索羅斯正在重組家族辦公室，規模 280 億美元的基金將交由旗下慈善基金會掌管。",
-      "u": "https://finance.technews.tw/2026/12/31/george-soros-gives-open-society-foundations-control-of-family-office/",
-      "p": "2026-12-31T05:50:52Z",
-      "o": "96 歲索羅斯規劃交棒，280 億美元家族辦公室納基金會"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "中華電提前發 2027 年大禮，全員加薪 3,200 元",
-      "pts": [
-        "中華電信董事長簡志誠在 2026 年最後一天寄出內部信宣布加薪。",
-        "標題指全員每人加薪 3,200 元。"
-      ],
-      "b": "中華電信董事長簡志誠在 2026 年最後一天寄出內部信宣布加薪。標題指全員每人加薪 3,200 元。",
-      "u": "https://finance.technews.tw/2026/12/31/cht-2027-raise/",
-      "p": "2026-12-31T05:49:47Z",
-      "o": "全員加薪 3,200 元，中華電提前送上 2027 年大禮"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "AI 威脅加劇，美國公布傳統加密演算法淘汰時程",
-      "pts": [
-        "美國政府公布具體面臨風險的加密演算法。",
-        "並呼籲企業加速導入新的加密機制。"
-      ],
-      "b": "美國政府公布具體面臨風險的加密演算法。並呼籲企業加速導入新的加密機制。",
-      "u": "https://technews.tw/2026/12/31/us-government-pqc/",
-      "p": "2026-12-31T05:36:52Z",
-      "o": "AI 威脅加劇，美國公布傳統加密演算法淘汰時程"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "馬斯克稱固態變壓器是未來，台達電、光寶科搶攻 AI 電力商機",
-      "pts": [
-        "特斯拉執行長馬斯克 30 日在 X 表示「固態變壓器是未來」。",
-        "報導提到包括伊頓、GEV 與台灣的台達電、光寶科等業者布局相關商機。"
-      ],
-      "b": "特斯拉執行長馬斯克 30 日在 X 表示「固態變壓器是未來」。報導提到包括伊頓、GEV 與台灣的台達電、光寶科等業者布局相關商機。",
-      "u": "https://technews.tw/2026/12/31/musk-sst-future-delta-liteon-ai-power/",
-      "p": "2026-12-31T05:31:39Z",
-      "o": "馬斯克喊 SST 是未來，台達電、光寶科搶攻 AI 電力商機"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "11 月製造業景氣燈號續亮黃紅燈",
-      "pts": [
-        "台經院公布 11 月製造業景氣燈號續亮黃紅燈。",
-        "台經院示警業者面臨三項挑戰，市場對 AI 投資回報與美國科技監管趨嚴仍有疑慮。"
-      ],
-      "b": "台經院公布 11 月製造業景氣燈號續亮黃紅燈。台經院示警業者面臨三項挑戰，市場對 AI 投資回報與美國科技監管趨嚴仍有疑慮。",
-      "u": "https://finance.technews.tw/2026/12/31/november-manufacturing-climate-indicator-remains-yellow-red/",
-      "p": "2026-12-31T05:30:48Z",
-      "o": "11 月製造業景氣燈號續亮黃紅燈，台經院示警業者面臨三挑戰"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "AI 熱潮退燒與升息陰影下，全球股市震盪迎接 2027 年",
-      "pts": [
-        "2026 年全球金融市場在 AI 熱潮、地緣政治危機與通膨壓力下劇烈震盪。",
-        "年終交易日到來，亞股走勢受關注。"
-      ],
-      "b": "2026 年全球金融市場在 AI 熱潮、地緣政治危機與通膨壓力下劇烈震盪。年終交易日到來，亞股走勢受關注。",
-      "u": "https://finance.technews.tw/2026/12/31/ai-enthusiasm-fading-rate-hike-shadows-global-stock-market-volatility-2027/",
-      "p": "2026-12-31T04:40:22Z",
-      "o": "AI 狂熱退燒及升息陰影籠罩，全球股市震盪迎接 2027 年"
-    },
-    {
-      "c": "pol",
-      "s": "財經新報",
-      "t": "川普簽署法案，禁止預測市場押注戰爭與死亡",
-      "pts": [
-        "美國總統川普已簽署法案，禁止受聯邦監管的預測市場提供涉及戰爭、死亡等事件的押注。",
-        "此類押注曾引發道德與國安疑慮。"
-      ],
-      "b": "美國總統川普已簽署法案，禁止受聯邦監管的預測市場提供涉及戰爭、死亡等事件的押注。此類押注曾引發道德與國安疑慮。",
-      "u": "https://finance.technews.tw/2026/12/31/trump-signs-law-banning-prediction-market-bets-on-war-and-death/",
-      "p": "2026-12-31T04:30:03Z",
-      "o": "川普簽署法案  禁止預測市場押注戰爭、死亡"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "美超微晶片走私案內幕：訴狀指輝達員工遭收買",
-      "pts": [
-        "一項涉嫌走私價值 25 億美元科技產品的訴訟指出，輝達一名負責查核亞太地區資料中心的員工遭收買。"
-      ],
-      "b": "一項涉嫌走私價值 25 億美元科技產品的訴訟指出，輝達一名負責查核亞太地區資料中心的員工遭收買。",
-      "u": "https://technews.tw/2026/12/31/smugglers-paid-off-nvidia-inspector-in-scheme-to-allow-2-5-billion-worth-of-chips-to-reach-china-lawsuit-claims/",
-      "p": "2026-12-31T04:20:52Z",
-      "o": "美超微晶片走私案爆內幕，訴狀指輝達員工遭收買"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "傳三星行動 DRAM 漲價 30% 獲蘋果同意",
-      "pts": [
-        "《首爾經濟日報》引述市調機構 SigmaIntell，蘋果的記憶體採購成本恐再度攀升。",
-        "報導標題指 2027 年 iPhone、Mac 恐再掀漲價。"
-      ],
-      "b": "《首爾經濟日報》引述市調機構 SigmaIntell，蘋果的記憶體採購成本恐再度攀升。報導標題指 2027 年 iPhone、Mac 恐再掀漲價。",
-      "u": "https://technews.tw/2026/12/31/apple-accepts-samsung-dram-price-hike-ai-costs/",
-      "p": "2026-12-31T03:50:03Z",
-      "o": "傳三星行動 DRAM 漲價 30% 獲蘋果點頭，2027 年 iPhone、Mac 恐再掀漲勢"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "Google Gemini 4 程式碼失竊，影響仍不明",
-      "pts": [
-        "Alphabet 於 2026 年 12 月 29 日向美國證券交易委員會申報重大資安事件。",
-        "報導指其營運正常，關鍵影響尚未釐清。"
-      ],
-      "b": "Alphabet 於 2026 年 12 月 29 日向美國證券交易委員會申報重大資安事件。報導指其營運正常，關鍵影響尚未釐清。",
-      "u": "https://infosecu.technews.tw/2026/12/31/google-confirms-gemini-4-code-theft/",
-      "p": "2026-12-31T03:40:04Z",
-      "o": "營運正常卻申報「重大資安事件」？Google Gemini 4 程式碼失竊，關鍵影響成謎"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "華爾街分析師艾夫斯公布 2027 年五大科技股",
-      "pts": [
-        "分析師 Dan Ives 公布 2027 年五檔首選科技股，名單含微軟。",
-        "標題指亞馬遜取代輝達入列。"
-      ],
-      "b": "分析師 Dan Ives 公布 2027 年五檔首選科技股，名單含微軟。標題指亞馬遜取代輝達入列。",
-      "u": "https://finance.technews.tw/2026/12/31/microsoft-palantir-apple-crowdstrike-and-amazon-are-dan-ives-top-tech-picks-for-2027/",
-      "p": "2026-12-31T03:30:06Z",
-      "o": "華爾街知名分析師公布 2027 年五大科技股，亞馬遜取代輝達入列"
-    },
-    {
-      "c": "pol",
-      "s": "WSJ",
-      "t": "美國攻擊古巴後，范斯與盧比歐面臨 2028 年的微妙處境",
-      "pts": [
-        "盧比歐因這次攻擊成為焦點。",
-        "范斯則避談此事。"
-      ],
-      "b": "盧比歐因這次攻擊成為焦點。范斯則避談此事。",
-      "u": "https://www.wsj.com/world/vance-and-rubio-are-navigating-a-2028-tightrope-after-u-s-strike-on-cuba-67baf742",
-      "p": "2026-12-31T03:03:00Z",
-      "o": "Vance and Rubio Are Navigating a 2028 Tightrope After U.S. Strike on Cuba"
-    },
-    {
-      "c": "tech",
-      "s": "科技新報",
-      "t": "中國買家赴韓採購受管制的輝達 GPU，美方恐擴大列管",
-      "pts": [
-        "因美國出口管制無法直接進口輝達高階 GPU 的中國買家，轉往韓國尋求貨源。",
-        "報導引述韓媒與業界人士。"
-      ],
-      "b": "因美國出口管制無法直接進口輝達高階 GPU 的中國買家，轉往韓國尋求貨源。報導引述韓媒與業界人士。",
-      "u": "https://technews.tw/2026/12/31/south-korea-transshipping-nvidia-chips/",
-      "p": "2026-12-31T02:30:45Z",
-      "o": "中國買家赴韓現金掃貨輝達管制 GPU，美方恐擴大列管韓企並強制追蹤晶片"
-    },
-    {
-      "c": "fin",
-      "s": "WSJ",
-      "t": "AI 交易震盪未動搖華爾街對 2027 年的樂觀預期",
-      "pts": [
-        "投資人與分析師預期 2027 年股市可有兩位數漲幅。",
-        "此預期出現在市場經歷一個波動劇烈的季度、且獲利成長預期放緩之後。"
-      ],
-      "b": "投資人與分析師預期 2027 年股市可有兩位數漲幅。此預期出現在市場經歷一個波動劇烈的季度、且獲利成長預期放緩之後。",
-      "u": "https://www.wsj.com/finance/stocks/turbulence-in-the-ai-trade-has-barely-dented-wall-streets-optimistic-outlook-f6f4d108",
-      "p": "2026-12-31T02:00:00Z",
-      "o": "Turbulence in the AI Trade Has Barely Dented Wall Street’s Optimistic Outlook"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "三星股價創 26 年來最大單季跌幅",
-      "pts": [
-        "三星電子股價本季下跌 34%。",
-        "市場對 AI 前景疑慮升高，使記憶體晶片獲利前景蒙上陰影。"
-      ],
-      "b": "三星電子股價本季下跌 34%。市場對 AI 前景疑慮升高，使記憶體晶片獲利前景蒙上陰影。",
-      "u": "https://finance.technews.tw/2026/12/31/samsung-shares-post-worst-quarter-in-26-years-as-ai-doubts-grow/",
-      "p": "2026-12-31T01:20:19Z",
-      "o": "AI 前景疑慮升高獲利蒙陰影，三星股價創 26 年來最大單季跌幅"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "聯準會官員憂通膨，2027 年可能再升息兩次",
-      "pts": [
-        "最新公布的會議紀錄顯示，多數官員對通膨壓力轉趨憂心。",
-        "標題指 2027 年可能再升息兩次。"
-      ],
-      "b": "最新公布的會議紀錄顯示，多數官員對通膨壓力轉趨憂心。標題指 2027 年可能再升息兩次。",
-      "u": "https://finance.technews.tw/2026/12/31/fed-signals-more-hikes-in-2027-amid-sticky-inflation-pressure/",
-      "p": "2026-12-31T01:00:18Z",
-      "o": "聯準會官員憂通膨壓力持續，2027 年可能再升息兩次"
-    },
-    {
-      "c": "tech",
-      "s": "WSJ",
-      "t": "AI 發現弱點，美國促請加速淘汰舊式加密",
-      "pts": [
-        "美國國安局與網路安全機構確認，AI 已找出某類加密底層數學的潛在弱點。",
-        "這類加密用於網頁瀏覽器與比特幣。"
-      ],
-      "b": "美國國安局與網路安全機構確認，AI 已找出某類加密底層數學的潛在弱點。這類加密用於網頁瀏覽器與比特幣。",
-      "u": "https://www.wsj.com/tech/ai/u-s-urges-faster-exit-from-older-encryption-after-ai-finds-flaws-2cd3f98c",
-      "p": "2026-12-31T00:50:00Z",
-      "o": "U.S. Urges Faster Exit From Older Encryption After AI Finds Flaws"
-    },
-    {
-      "c": "fin",
-      "s": "財經新報",
-      "t": "日經指數年終首度收盤突破 6 萬點，全年漲幅創高",
-      "pts": [
-        "12 月 30 日為東京證券交易所今年最後一個交易日。",
-        "日經平均指數終場較前一交易日上漲 304.6 點，首度在歲末收盤突破 6 萬點。"
-      ],
-      "b": "12 月 30 日為東京證券交易所今年最後一個交易日。日經平均指數終場較前一交易日上漲 304.6 點，首度在歲末收盤突破 6 萬點。",
-      "u": "https://finance.technews.tw/2026/12/31/nikkei-closes-year-above-60000-record-gains/",
-      "p": "2026-12-31T00:05:43Z",
-      "o": "日經指數歲末收盤首度突破 6 萬點，全年漲幅創高"
-    },
-    {
-      "c": "pol",
-      "s": "WSJ",
-      "t": "美加對立出現意外贏家：中國",
-      "pts": [
-        "加拿大總理卡尼試圖引導「中等強權」降低對美國經濟與美元的依賴。",
-        "北京趁勢把握這個機會。"
-      ],
-      "b": "加拿大總理卡尼試圖引導「中等強權」降低對美國經濟與美元的依賴。北京趁勢把握這個機會。",
-      "u": "https://www.wsj.com/world/china-winner-carney-trade-fight-ac4dd8b0",
-      "p": "2026-12-31T00:00:00Z",
-      "o": "America’s Fight With Canada Has a Surprise Winner: China"
     }
   ]
 }
