@@ -4,7 +4,7 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent));sys.dont_write_b
 from score import score
 from PIL import Image,ImageDraw
 H=pathlib.Path(__file__).resolve().parent;OUT=H.parents[1]/'legal_entity';OUT.mkdir(exist_ok=True)
-VER='1.2'
+VER='1.3'
 d=json.loads((H/'data.json').read_text('utf8'));t=(H/'template.html').read_text('utf8')
 mk=H/'cache/market.json';MK=json.loads(mk.read_text('utf8')).get('out') if mk.exists() else None
 X=json.loads((H/'strength.json').read_text('utf8'))

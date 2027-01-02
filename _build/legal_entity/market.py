@@ -82,6 +82,7 @@ def run(day=None,limit=None):
     if last not in S['mm']: tr('融資維持率',mm)
     if last not in S['pv']: tr('估值',pv)
     # 評分
+    POS=[]  # 位置說明：名稱, 數值文字, 偏高線文字, 是否偏高；只供參考，不影響分數
     O={};ma=lambda n:sum(C[-n:])/n;md=lambda s:f'{int(s[5:7])}/{int(s[8:])}'
     def put(k,s,val,why,date,src=None): O[k]={'s':round(s,1),'v':val,'w':why,'d':date,'src':src}
     w=[];k0=None
@@ -98,15 +99,16 @@ def run(day=None,limit=None):
     A=[S['ad'][d] for d in L20 if d in S['ad']]
     if len(A)>=18 and last in S['ad']:
         u,v=map(sum,zip(*A));z=(u-v)/(u+v)*100;put('adl',lin(z,-15,15),f'{z:+.1f}%',f'近 20 日上漲 {u:,} 家次、下跌 {v:,} 家次。',md(last))
+    if len(C)>=240: z=(C[-1]/ma(240)-1)*100;POS.append(['年線乖離',f'{z:+.1f}%',f"{ANC['ma240'][1]:+.1f}%",z>=ANC['ma240'][1]])
     F=[d for d in L20 if d in S['ff']]
     if len(F)>=18 and last in S['ff']:
         q=sum(S['ff'][d] for d in F);z=q/sum(S['idx'][d][1] for d in F)*100;put('foreign',lin(z,-4.5,3.3),f'{z:+.2f}%',f"近 20 日{'買超' if q>0 else '賣超'} {abs(q)/1e8:,.0f} 億元，佔成交金額比率。",md(last))
     fresh=lambda X:max((d for d in X if d in D[-5:]),default=None)
     d=fresh(S['mm'])
-    if d: z=S['mm'][d]*100;put('margin',pw(z,[(130,5),(140,2),(160,5),(170,7),(180,6),(200,2)]),f'{z:.0f}%','上市融資股票市值 ÷ 融資金額（自行估算）。'+('槓桿過熱。' if z>=180 else '水位正常。' if z>=160 else '低於 2016 年以來中位數約 166%，安全邊際較薄。'),md(d))
+    if d: z=S['mm'][d]*100;POS.append(['融資維持率',f'{z:.0f}%','180%',z>=180]);put('margin',pw(z,[(130,5),(140,2),(160,5),(170,7),(180,6),(200,2)]),f'{z:.0f}%','上市融資股票市值 ÷ 融資金額（自行估算）。'+('槓桿過熱。' if z>=180 else '水位正常。' if z>=160 else '低於 2016 年以來中位數約 166%，安全邊際較薄。'),md(d))
     d=fresh(S['pv'])
     if d:
-        p,e=S['pv'][d];pc=lambda x,Q:sum(q<=x for q in Q)/len(Q);a,b=pc(p,PBQ),pc(e,PEQ);put('value',10*(1-(a+b)/2),f'{p:.2f} 倍',f'股價淨值比 {p:.2f} 倍，在 2016 年以來第 {a*100:.0f} 百分位；本益比 {e:.1f} 倍，第 {b*100:.0f} 百分位。越貴分數越低。',md(d))
+        p,e=S['pv'][d];pc=lambda x,Q:sum(q<=x for q in Q)/len(Q);a,b=pc(p,PBQ),pc(e,PEQ);POS.append(['估值百分位',f'{(a+b)*50:.0f}%','90%',(a+b)/2>=.9]);put('value',10*(1-(a+b)/2),f'{p:.2f} 倍',f'股價淨值比 {p:.2f} 倍，在 2016 年以來第 {a*100:.0f} 百分位；本益比 {e:.1f} 倍，第 {b*100:.0f} 百分位。越貴分數越低。',md(d))
     M=json.loads((H/'macro.json').read_text('utf8'));t=end.isoformat();live=lambda k:M[k]['until']>=t and M[k]['pub']<=t
     if live('lead'): x=M['lead'];put('lead',clip(lin(x['chg'],-.6,.6)+(1 if x['streak']>=3 else -1 if x['streak']<=-3 else 0)),f"{x['chg']:+.2f}%",f"不含趨勢指數 {x['index']}，月變動，連 {abs(x['streak'])} 個月{'上升' if x['streak']>0 else '下滑'}。",x['period'],x['src'])
     if live('signal'): x=M['signal'];g=x['score']-x['prev'];put('signal',clip(lin(x['score'],9,45)+(1 if g>=3 else -1 if g<=-3 else 0)),f"{x['score']} 分",f"{x['light']}，較上月 {g:+d} 分。反映現況，領先性低。",x['period'],x['src'])
@@ -119,7 +121,7 @@ def run(day=None,limit=None):
     G=[[g,round(sum(O[k]['s']*pt[k] for k in O if IND[k][1]==g)/c,1),round(c/cov*100,1)] for g in ('總經','趨勢','籌碼','估值') if (c:=sum(pt[k] for k in O if IND[k][1]==g))]
     if tot is not None: S['hist'][last]=tot
     p=[d for d in sorted(S['hist']) if d<last]
-    S['out']={'date':last,'close':C[-1],'total':tot,'prev':[p[-1],S['hist'][p[-1]]] if p else None,'hist':[[d,S['hist'][d]] for d in sorted(S['hist'])[-60:]],'cov':round(cov/T*100),'groups':G,'rows':rows}
+    S['out']={'date':last,'close':C[-1],'total':tot,'prev':[p[-1],S['hist'][p[-1]]] if p else None,'hist':[[d,S['hist'][d]] for d in sorted(S['hist'])[-60:]],'cov':round(cov/T*100),'groups':G,'pos':POS,'rows':rows}
     for d in sorted(S['idx'])[:-800]: del S['idx'][d]
     for k in ('ad','ff','mm','pv'):
         for d in sorted(S[k])[:-70]: del S[k][d]
