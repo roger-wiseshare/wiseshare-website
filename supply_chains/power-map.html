@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI 電力供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 16px; line-height: 1.55; }
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
+.hero-art { flex: 0 1 350px; width: min(350px, 40vw); height: 150px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; column-gap: 34px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(170px, .8fr) minmax(220px, 1.3fr); gap: 14px; align-items: end; }
+.filter-grid > :first-child { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.filter-help { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; text-wrap: balance; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 2px 14px; }
+.layer { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.layer-label { grid-column: 1 / -1; margin: 4px 0 -5px; padding: 8px 12px; border-left: 4px solid var(--accent); color: var(--text); background: var(--surface-alt); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.layer-arrow { grid-column: 1 / -1; height: 19px; display: grid; place-items: center; color: var(--muted); font-size: 17px; line-height: 1; }
+.segment { position: relative; grid-column: span 12; min-width: 0; padding: 14px 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-desc { min-height: 0; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.segment.is-core { border: 3px solid var(--accent); }
+.company-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; align-content: start; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 6px; width: 100%; min-width: 0; min-height: 56px; padding: 6px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-button.in-supply { border-left: 4px solid var(--accent); }
+.company-button.theme-only { border-style: dashed; border-color: var(--muted); }
+.company-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: break-word; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.company-meta { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; min-width: 0; padding-left: 2px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 2; }
+.company-button .quote-pct { grid-row: 2; }
+#page-title { word-break: keep-all; }
+.intro { text-wrap: pretty; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { font-weight: 750; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-line { width: 20px; height: 0; border-top: 4px solid var(--accent); }
+.legend-dash { width: 20px; height: 14px; border: 1px dashed var(--muted); border-radius: 3px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (min-width: 1270px) {
+  .segment[data-segment="fuel"], .segment[data-segment="nuclear"], .segment[data-segment="cable"], .segment[data-segment="storage"], .segment[data-segment="epc"] { grid-column: span 4; }
+  .segment[data-segment="gen"], .segment[data-segment="utility"] { grid-column: span 8; }
+  .segment[data-segment="trans"], .segment[data-segment="psu"], .segment[data-segment="demand"] { grid-column: 1 / -1; }
+  .segment[data-segment="ups"], .segment[data-segment="backup"] { grid-column: span 6; }
+  .segment[data-segment="fuel"] .company-list, .segment[data-segment="nuclear"] .company-list, .segment[data-segment="cable"] .company-list, .segment[data-segment="storage"] .company-list, .segment[data-segment="epc"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="gen"] .company-list, .segment[data-segment="utility"] .company-list, .segment[data-segment="trans"] .company-list, .segment[data-segment="psu"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="ups"] .company-list, .segment[data-segment="backup"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="demand"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1270px) {
+  .segment[data-segment="gen"] .company-list, .segment[data-segment="utility"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) and (max-width: 1269px) {
+  .layer { gap: 10px; }
+  .segment[data-segment="fuel"], .segment[data-segment="nuclear"], .segment[data-segment="storage"], .segment[data-segment="epc"], .segment[data-segment="ups"], .segment[data-segment="backup"] { grid-column: span 6; }
+  .segment[data-segment="gen"], .segment[data-segment="utility"] { grid-column: span 6; }
+  .segment[data-segment="trans"], .segment[data-segment="cable"], .segment[data-segment="psu"], .segment[data-segment="demand"] { grid-column: 1 / -1; }
+  .segment[data-segment="fuel"] .company-list, .segment[data-segment="nuclear"] .company-list, .segment[data-segment="storage"] .company-list, .segment[data-segment="epc"] .company-list, .segment[data-segment="ups"] .company-list, .segment[data-segment="backup"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="gen"] .company-list, .segment[data-segment="utility"] .company-list, .segment[data-segment="trans"] .company-list, .segment[data-segment="cable"] .company-list, .segment[data-segment="psu"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="demand"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) and (max-width: 1269px) {
+  .segment[data-segment="fuel"], .segment[data-segment="gen"], .segment[data-segment="nuclear"], .segment[data-segment="utility"] { grid-column: 1 / -1; }
+  .segment[data-segment="fuel"] .company-list, .segment[data-segment="nuclear"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .wrap { width: min(100% - 32px, 1480px); }
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layer { gap: 10px; }
+  .segment { grid-column: 1 / -1; }
+  .segment .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 10px; align-items: flex-start; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 115px; width: 115px; height: 70px; margin-top: 6px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :first-child { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .map { gap: 9px; }
+  .layer { gap: 9px; }
+  .segment { grid-column: 1 / -1; padding: 14px 10px 12px; }
+  .segment .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 14px; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (max-width: 359px) { .segment .company-list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 350 150" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">電力從電廠送往資料中心機櫃</title>
+      <desc id="art-desc">左側是冷卻塔造型的電廠，中間是高壓電塔，右側是直立機櫃。下垂電線連接三者，機櫃上方有閃電符號。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 124C36 98 36 78 30 54H82C76 78 76 98 90 124Z"/>
+        <path d="M30 54c8 5 44 5 52 0M34 84c10 4 34 4 44 0"/>
+        <path d="M42 42c-6-8 6-12 0-20M56 42c-6-8 6-12 0-20M70 42c-6-8 6-12 0-20"/>
+        <path d="M90 124h20V92H84"/>
+        <path d="M110 92C124 92 138 66 160 60M220 60C244 72 264 80 282 70"/>
+        <path d="M172 124l18-96 18 96M160 60h60M166 44h48M181 78l22 20M199 78l-22 20M177 98l26 26M203 98l-26 26"/>
+        <path d="M282 50h46v74h-46zM289 58h32v12h-32zM289 78h32v12h-32zM289 98h32v12h-32zM295 117h20"/>
+        <path d="M309 12l-10 16h9l-4 12 13-17h-9l5-11z"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="link-filter">目前階段</label>
+        <select id="link-filter">
+          <option value="">全部</option>
+          <option value="已供貨或已在使用">已供貨或已在使用</option>
+          <option value="已點名供應或合作">已點名供應或合作</option>
+          <option value="傳聞或尚未定案">傳聞或尚未定案</option>
+          <option value="市場題材">市場題材</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <p class="filter-help">先看誰真的在供貨，再看誰只是傳聞或題材。</p>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>同一層是並列關係；箭頭表示電力流動的方向。選取公司查看查核資料。</p>
+    </div>
+    <div class="legend" aria-label="地圖圖例">
+      <span><i class="legend-line" aria-hidden="true"></i>左側粗線＝已供貨或已在使用</span>
+      <span><i class="legend-dash" aria-hidden="true"></i>虛線框＝目前只是市場題材</span>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"power","title":"AI 電力供應鏈地圖","intro":"AI 資料中心蓋得再快，沒有電也開不了機。這張圖沿著電的路線走：從天然氣、核能發電，經過變壓器與電纜，送進機房、備援、伺服器電源，最後看誰在搶電。","asOf":"2027-01-02","summary":["電力已經成為 AI 擴張的瓶頸：大型燃氣渦輪機最快要 2029 到 2030 年才能交貨。","台廠強在「送電」與「機房供電」：地圖上 31 家台股，多數集中在變壓器、電纜、電源與備援電池。","天然氣、核能與電力公司幾乎都是美國公司；這幾個環節查不到台股的直接證據，我們留白，不硬湊。"],"status":[{"stage":"已發生","text":"全球資料中心 2025 年用電約 4,850 億度。備援電池、不斷電系統與變壓器都已因 AI 需求大量出貨。","sources":["iea","bbu","vrt","fort2"]},{"stage":"公司已宣布","text":"四大雲端業者都已簽下核電長約；重啟的 Crane 核電廠目標 2027 年下半年供電微軟。","sources":["ceg","meta","goog","tln"]},{"stage":"機構預估","text":"國際能源總署估 2030 年資料中心用電約 9,500 億度，接近 2025 年的兩倍。","sources":["iea"]},{"stage":"尚未確定","text":"800 伏特直流供電何時放量：台達電與光寶科說 2027 年，研究機構 SemiAnalysis 則認為要延到 2028 年以後。","sources":["t27","semi"]}],"risks":[{"text":"監管變嚴：德州暫停審批新的資料中心，候任州長也說上任後要繼續暫停，可能拖慢設備訂單。","sources":["bnx"]},{"text":"接電排隊太長：國際能源總署警告，約兩成規劃中的資料中心可能因為電網而延後。","sources":["eur"]},{"text":"合約量不等於訂單：電力公司公布的數字包含早期洽談，渦輪機廠的數字包含預約產能，不會全部成真。","sources":["lat","gev"]},{"text":"核能緩不濟急：小型反應爐多半要到 2030 年代才能供電，成本與審查都有變數。","sources":["carn","can"]},{"text":"台灣也缺電網容量：台電同意的資料中心用電有七成以上因逾期作廢，北部仍限制大型申請。","sources":["twr"]}],"segments":[{"id":"fuel","name":"天然氣與核燃料","desc":"電廠的原料。","stage":"發電"},{"id":"gen","name":"發電設備","desc":"把燃料變成電的機器。","stage":"發電"},{"id":"nuclear","name":"核能與小型反應爐","desc":"24 小時穩定、低碳的電。","stage":"發電"},{"id":"utility","name":"電力公司","desc":"發電、賣電，簽長期供電合約。","stage":"發電"},{"id":"trans","name":"變壓器與開關設備","desc":"把高壓電降下來，安全送進園區。","stage":"送電"},{"id":"cable","name":"電線電纜與連接","desc":"把電送到機房與機櫃。","stage":"送電"},{"id":"storage","name":"儲能與再生能源","desc":"存電、平緩用電的忽高忽低。","stage":"送電"},{"id":"epc","name":"電力工程與建置","desc":"把線路、變電站和機房蓋起來。","stage":"送電"},{"id":"ups","name":"不斷電與配電","desc":"穩定電力，分送到每個機櫃。","stage":"機房"},{"id":"backup","name":"備援電池與發電機","desc":"停電時接手供電。","stage":"機房"},{"id":"psu","name":"伺服器電源與功率晶片","desc":"把電轉成晶片能用的電壓。","stage":"機房"},{"id":"demand","name":"用電大戶","desc":"蓋 AI 資料中心、簽下電力的公司。","stage":"用電"}],"evidence":{"A":{"label":"官方文件","desc":"公司、合作夥伴或主管機關的文件寫明有關係。不代表訂單金額，也不代表每一項說明都來自官方。"},"B":{"label":"媒體或法人點名","desc":"媒體、法人或法說會點名和 AI 資料中心用電有關，沒有讀到官方文件直接寫明。"},"C":{"label":"推估或間接受惠","desc":"只出現在概念股名單、仍在洽談或認證，或只有間接關係。"}},"companies":[{"name":"高力","ticker":"8996","market":"台股","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 Bloom Energy 燃料電池的熱交換與反應模組，燃料電池約占營收三成。前三季營收 94.7 億元、每股賺 14.39 元。","progress":"2026 年 10 月營收 15.16 億元，年增 125%，訂單能見度到 2028 年。","note":"對 Bloom 一家客戶依賴很高。","sources":["btw3","mops"]},{"name":"康舒","ticker":"6282","market":"台股","segments":["gen","psu"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 Bloom Energy 燃料電池的逆變器，被報導為獨家供應商；也做 AI 機櫃電源。前三季營收 289.0 億元、每股賺 0.61 元。","progress":"2026 年持續擴充產能。","note":"獨家供應是媒體說法；本業獲利仍然偏低。","sources":["btw3","cap","mops"]},{"name":"宏致","ticker":"3605","market":"台股","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 Bloom Energy 燃料電池內部的線束。前三季營收 96.0 億元、每股賺 3.31 元。","progress":"2026 年 10 月營收 10.40 億元。","note":"沒有公布燃料電池占營收的比重。","sources":["btw3","mops"]},{"name":"雲豹能源","ticker":"6869","market":"台股","segments":["storage"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"得標台灣中油的燃料電池示範案，採用 Bloom Energy 設備，也做太陽能與儲能，說未來會評估資料中心市場。前三季營收 51.9 億元、每股虧 2.31 元。","progress":"示範案金額 6,360 萬元，原訂 2026 年底完工。","note":"目前沒有資料中心客戶；前三季虧損。","sources":["ldy","mops"]},{"name":"華城","ticker":"1519","market":"台股","segments":["trans"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"台灣外銷美國變壓器的主力，AI 資料中心累計接單約 250 億元，客戶涵蓋多家美國資料中心業者。前三季營收 162.1 億元、每股賺 10.48 元。","progress":"訂單已接到 2029、2030 年，正在擴產。","note":"德州暫停審批新資料中心；公司說手上訂單都已有執照。","sources":["bnx","fort","fort2","mops"]},{"name":"士電","ticker":"1503","market":"台股","segments":["trans"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"生產大型變壓器與開關，在手訂單逾 600 億元，AI 資料中心約占北美訂單三成。前三季營收 300.8 億元、每股賺 6.74 元。","progress":"新廠預計 2027 年加入，新增產能已有美國客戶預訂。","note":"資料中心訂單金額沒有單獨公布。","sources":["se6","ct28","mops"]},{"name":"亞力","ticker":"1514","market":"台股","segments":["trans","ups"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"生產配電盤與變壓器，2026 年接到約 15 億元資料中心電力設備訂單。前三季營收 79.9 億元、每股賺 2.44 元。","progress":"已交貨約 10 億元。","note":"資料中心訂單主要來自中南美洲；美國訂單是晶圓廠。","sources":["alls","bnx","mops"]},{"name":"東元","ticker":"1504","market":"台股","segments":["trans","epc"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"做資料中心的機電工程、配電與匯流排，並和鴻海合作模組化資料中心。前三季營收 477.8 億元、每股賺 2.38 元。","progress":"公司目標 2026 年資料中心工程接單 90 億至 100 億元，以東南亞為主；北美合作目標 2027 年。","note":"和鴻海的模組化方案目前是展示的概念產品。","sources":["teco","teco2","teco3","mops"]},{"name":"中興電","ticker":"1513","market":"台股","segments":["trans"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"生產高壓氣體絕緣開關，AI 資料中心有數個案子在規劃。前三季營收 213.5 億元、每股賺 7.11 元。","progress":"設備已取得晶圓廠認證；在手訂單 413 億元。","note":"訂單主要來自台電，資料中心還沒有公布成交。","sources":["bnx","ct28","mops"]},{"name":"大同","ticker":"2371","market":"台股","segments":["trans"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"生產超高壓變壓器，外銷美國，用在再生能源案場。前三季營收 362.5 億元、每股賺 0.89 元。","progress":"","note":"沒有查到直接供應 AI 資料中心的證據。","sources":["tat","mops"]},{"name":"南亞","ticker":"1303","market":"台股","segments":["trans"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"和華城合作模鑄式變壓器，這種變壓器適合放在室內與機房。前三季營收 2,478.4 億元、每股賺 10.07 元。","progress":"2025 年 12 月宣布合作。","note":"對南亞整體營收影響很小；公告沒有寫出資料中心客戶。","sources":["npc","mops"]},{"name":"貿聯-KY","ticker":"3665","market":"台股","segments":["cable"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應資料中心的電源線、匯流排與線束，是輝達 800 伏特供電合作夥伴。前三季營收 720.2 億元、每股賺 48.77 元。","progress":"第三季營收 278.75 億元。","note":"公司同時做高速訊號線，電力產品占比沒有單獨公布。","sources":["biz","biz2","nv8","mops"]},{"name":"大東電","ticker":"1623","market":"台股","segments":["cable"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"電纜廠，經濟日報報導已小量出貨給一家美國雲端資料中心。前三季營收 49.2 億元、每股賺 7.17 元。","progress":"2026 年 7 月說美國認證仍在進行，目標年底前出貨。","note":"出貨與認證的說法有落差，客戶也沒有公布。","sources":["ddn","ddn2","ct28","mops"]},{"name":"佳必琪","ticker":"6197","market":"台股","segments":["cable"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"高功率電源線打入美國晶片大廠與多家雲端業者。前三季營收 71.1 億元、每股賺 10.28 元。","progress":"法人估 2026 年高功率電源產品業績成長六倍。","note":"客戶名稱是媒體描述，公司沒有公布。","sources":["jbq","mops"]},{"name":"華新","ticker":"1605","market":"台股","segments":["cable"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"年報寫明正在開發 AI 資料中心的大電流電源電纜，並進行產品認證。前三季營收 1,369.5 億元、每股賺 4.63 元。","progress":"認證與開發中。","note":"還沒有公布訂單與營收占比。","sources":["wal","mops"]},{"name":"大亞","ticker":"1609","market":"台股","segments":["cable"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"電纜大廠，正申請美國安規認證，想打進德州市場。前三季營收 278.3 億元、每股賺 2.61 元。","progress":"在手訂單約 160 億元。","note":"目前以台電、晶圓廠為主，沒有公布資料中心訂單。","sources":["taya","ct28","mops"]},{"name":"健和興","ticker":"3003","market":"台股","segments":["cable"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"連接端子廠，正在做資料中心電源連接產品的客戶認證。前三季營收 46.3 億元、每股賺 2.5 元。","progress":"公司目標 2027 年放量。","note":"認證還沒有完成。","sources":["khh","mops"]},{"name":"華榮","ticker":"1608","market":"台股","segments":["cable"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"電纜廠，受惠台電電網更新。前三季營收 102.7 億元、每股賺 6.26 元。","progress":"","note":"沒有查到供應 AI 資料中心的直接證據。","sources":["hr","mops"]},{"name":"泓德能源","ticker":"6873","market":"台股","segments":["storage"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"做太陽能、儲能與售電，被列為 AI 用電的概念股。前三季營收 48.9 億元、每股虧 1.86 元。","progress":"","note":"沒有查到供電給 AI 資料中心的合約；前三季虧損。","sources":["gart","mops"]},{"name":"帆宣","ticker":"6196","market":"台股","segments":["epc"],"evidence":"B","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"法人說它接到 AI 資料中心的系統整合大單。前三季營收 574.2 億元、每股賺 18.52 元。","progress":"法人估 2026 年下半年到 2027 年上半年認列營收。","note":"公司沒有公布客戶；在手訂單仍以半導體為主。","sources":["mic","mops"]},{"name":"台達電","ticker":"2308","market":"台股","segments":["ups","psu","backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"AI 伺服器電源龍頭，從不斷電系統、800 伏特電力櫃到備援電池都做，AI 占營收超過四分之一。前三季營收 5,396.7 億元、每股賺 26.64 元。","progress":"800 伏特產品 2026 年第四季小量出貨，2027 年才會放量。","note":"法人估它拿下 800 伏特市場約 65%，不是公司公布的數字。","sources":["t27","bt","nv8","mops"]},{"name":"光寶科","ticker":"2301","market":"台股","segments":["ups","psu","backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"AI 伺服器電源供應商，提供電力櫃與備援電池整合方案。前三季營收 1,535.1 億元、每股賺 8.08 元。","progress":"800 伏特產品驗證中，目標 2027 年第三季量產。","note":"法人估 800 伏特市占約 25%，和台達電有差距。","sources":["t27","bt","ltn","nv8","mops"]},{"name":"旭隼","ticker":"6409","market":"台股","segments":["ups"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"替國際大廠代工不斷電系統，資料中心需求讓大廠增加委外。前三季營收 154.2 億元、每股賺 20.3 元。","progress":"800 伏特產品送樣中，最快 2027 年下半年出貨。","note":"2026 年獲利比前一年明顯下滑。","sources":["ups","mops"]},{"name":"碩天","ticker":"3617","market":"台股","segments":["ups"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"自有品牌不斷電系統與機櫃配電裝置，資料中心產品占上半年營收 37%。前三季營收 100.7 億元、每股賺 19.18 元。","progress":"前三季獲利已超過 2025 全年。","note":"報導沒有寫出其中多少來自 AI 機房。","sources":["ups","mops"]},{"name":"AES-KY","ticker":"6781","market":"台股","segments":["backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"備援電池模組龍頭，停電瞬間替 AI 伺服器撐住電力。前三季營收 145.7 億元、每股賺 35.95 元。","progress":"高壓產品目標 2027 年年中起量產，2027 年資本支出 8 億至 10 億元。","note":"800 伏特產品進度比原本預期慢。","sources":["aes","bbu","mops"]},{"name":"順達","ticker":"3211","market":"台股","segments":["backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"備援電池模組廠，供應伺服器用的電池備援系統。前三季營收 105.2 億元、每股賺 5.73 元。","progress":"8 千瓦與 12 千瓦產品出貨中，更高功率產品 2027 年推出。","note":"客戶名稱沒有公布。","sources":["bbu","bbus","mops"]},{"name":"新盛力","ticker":"4931","market":"台股","segments":["backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"電池模組廠，打入資料中心備援電池市場，是前三季成長主力。前三季營收 32.7 億元、每股賺 6.23 元。","progress":"2027 年擴大出貨規模。","note":"客戶沒有公布。","sources":["bbu","bbus","mops"]},{"name":"系統電","ticker":"5309","market":"台股","segments":["backup"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"11 千瓦備援電池 2026 年 10 月開始出貨給雲端業者。前三季營收 27.8 億元、每股賺 0.15 元。","progress":"11 月營收 5.53 億元，年增 92%；訂單看到 2027 年上半年。","note":"剛開始放量，前三季獲利仍低。","sources":["sys","bbu","mops"]},{"name":"群電","ticker":"6412","market":"台股","segments":["psu"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"提供伺服器用的高功率電源供應器。前三季營收 236.4 億元、每股賺 3.4 元。","progress":"2026 年跟進擴產。","note":"官網只列產品，沒有公布 AI 客戶。","sources":["chi","cap","mops"]},{"name":"強茂","ticker":"2481","market":"台股","segments":["psu"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應伺服器電源用的功率元件，AI 相關占前三季營收超過 12%。前三季營收 117.3 億元、每股賺 3.73 元。","progress":"國際大廠交期拉長，訂單外溢到台廠。","note":"伺服器客戶沒有完整公布。","sources":["pan","tai","mops"]},{"name":"台半","ticker":"5425","market":"台股","segments":["psu"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"功率元件廠，媒體認為國際大廠缺貨時可能接到轉單。前三季營收 147.2 億元、每股賺 2.61 元。","progress":"","note":"主力是車用，沒有公布 AI 伺服器占比。","sources":["tai","mops"]},{"name":"威廉斯 Williams","ticker":"WMB","market":"美股","segments":["fuel","gen"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"美國天然氣管線大廠，直接在機房旁蓋燃氣電廠，供電給 Meta 在俄亥俄州的資料中心。","progress":"追蹤機構指出第一座 20 萬瓩電廠 2026 年 7 月底啟用；另一個 68.2 萬瓩計畫目標 2028 年下半年。","note":"第二座電廠是否已啟用沒有查到確認。","sources":["wmb","wmbp","dcds","epo"]},{"name":"Energy Transfer","ticker":"ET","market":"美股","segments":["fuel"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"天然氣管線商，計畫供氣給德州 CloudBurst 資料中心，也被點名替甲骨文、Meta 的大型園區接管線。","progress":"CloudBurst 供氣要等對方確定投資才生效。","note":"屬於附帶條件的合約，不代表已經供氣。","sources":["et"]},{"name":"EQT","ticker":"EQT","market":"美股","segments":["fuel"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"美國天然氣生產商，簽下供氣給電廠的長約，部分電廠是為了資料中心而建。","progress":"多數供氣從 2028 年後開始。","note":"資料是 2025 年 7 月的，實際供氣要等電廠蓋好。","sources":["eqt"]},{"name":"UGI","ticker":"UGI","market":"美股","segments":["fuel"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"天然氣公司，和 Prime Data Centers 結盟，替資料中心園區供應能源。","progress":"2026 年 5 月宣布合作。","note":"只公布合作，還沒有公布供電日期。","sources":["ugi"]},{"name":"Kinder Morgan","ticker":"KMI","market":"美股","segments":["fuel"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"天然氣管線大廠，說正在和多個資料中心洽談供氣。","progress":"","note":"只有洽談，沒有公布已簽約的資料中心客戶。","sources":["kmi"]},{"name":"Cameco","ticker":"CCJ","market":"美股","segments":["fuel"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"加拿大鈾礦大廠，核電需求增加時，鈾燃料用量也會增加。","progress":"","note":"鈾是賣給核電廠，和 AI 機房只有間接關係。","sources":["ccj"]},{"name":"Centrus","ticker":"LEU","market":"美股","segments":["fuel"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"美國鈾濃縮公司，獲美國能源部 9 億美元支持擴產，新型小反應爐會用到它的燃料。","progress":"","note":"要等小型反應爐蓋好才有大量需求。","sources":["leu"]},{"name":"GE Vernova","ticker":"GEV","market":"美股","segments":["gen","trans"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"全球最大燃氣渦輪機廠之一，也賣變壓器與開關。燃氣渦輪機訂單與預約共 1.16 億瓩，約兩成來自資料中心。","progress":"目前已在接 2031 年交貨的預約。","note":"1.16 億瓩當中，超過一半只是預約產能，不是確定訂單。","sources":["gev","gevs","turb"]},{"name":"西門子能源（Omterra）","ticker":"ENR.DE","market":"其他","segments":["gen","trans"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"歐洲燃氣渦輪機與電網設備大廠，2026 年 12 月品牌改名 Omterra。公司因資料中心需求調高燃氣渦輪機展望。","progress":"燃氣渦輪機在手訂單約 6,900 萬瓩。","note":"上市公司名稱與股票代號還沒有改；資料中心占比沒有分開公布。","sources":["omt","omt2","spse","turb"]},{"name":"三菱重工","ticker":"7011.T","market":"其他","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"日本燃氣渦輪機大廠，主打替資料中心供電，並計畫把產能提高一倍。","progress":"在手訂單約 3,500 萬瓩，近期訂單排到 2028 至 2030 年交貨。","note":"公司說新訂單有九成以上來自電力公司，直接賣給資料中心的不多。","sources":["mhi","mhib","turb"]},{"name":"Bloom Energy","ticker":"BE","market":"美股","segments":["gen"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"燃料電池廠，不必等電網就能在機房旁發電。甲骨文的 Jupiter 園區最多採用 245 萬瓩。","progress":"第三季營收 12.36 億美元，年增 138%；全年目標 44 億至 46 億美元。","note":"SpaceX 德州園區的 430 萬瓩仍是許可申請階段。","sources":["be","bet","jup","spx"]},{"name":"斗山燃料電池","ticker":"336260.KS","market":"其他","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"韓國燃料電池廠，正把產品推向美國資料中心的現場發電。","progress":"","note":"公開資料沒有寫出明確的客戶與出貨量。","sources":["doo"]},{"name":"HD 現代重工","ticker":"329180.KS","market":"其他","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"韓國造船廠，把船用引擎改做發電，取得美國資料中心 100 萬瓩、約 6.76 億美元的訂單。","progress":"2026 年 8 月簽約。","note":"最終使用者是美國科技大廠，但沒有公布名稱。","sources":["hhi"]},{"name":"瓦錫蘭 Wärtsilä","ticker":"WRT1V.HE","market":"其他","segments":["gen"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"芬蘭發電引擎廠，美國資料中心累計賣出超過 300 萬瓩。","progress":"2026 年 10 月再接 28.2 萬瓩，2028 年交貨。","note":"多數專案要到 2029 年才會全部運轉。","sources":["wrt"]},{"name":"INNIO（Jenbacher）","ticker":"未上市","market":"其他","segments":["gen"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"奧地利燃氣引擎廠，取得美國資料中心開發商 62 萬瓩訂單。","progress":"2026 年公布。","note":"客戶沒有公開名稱；公司未上市。","sources":["inn"]},{"name":"Constellation","ticker":"CEG","market":"美股","segments":["nuclear","utility"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"美國最大核電業者。和微軟、Google、亞馬遜、Meta 都簽了長期供電合約。","progress":"供電微軟的 Crane 核電廠，目標 2027 年下半年重啟。","note":"多數新增電力要靠電廠擴充，時間分散到 2028 年以後。","sources":["ceg","cega","crane","goog","cegans","meta"]},{"name":"Vistra","ticker":"VST","market":"美股","segments":["nuclear","utility"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"美國電力公司，把核電賣給 Meta 與亞馬遜，都是 20 年合約。Meta 的合約量約 261 萬瓩。","progress":"亞馬遜在德州的合約從 2027 年底開始供電，2032 年達到全量；12 月再簽下賓州核電廠。","note":"賓州那筆合約是媒體報導，我們沒有讀到公司原始文件。","sources":["meta","metaa","vst","vst2"]},{"name":"Oklo","ticker":"OKLO","market":"美股","segments":["nuclear"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"小型核反應爐新創，和 Meta 合作在俄亥俄州開發最多 120 萬瓩的園區。","progress":"最早 2030 年左右才可能供電。","note":"還沒有任何一座商用反應爐運轉。","sources":["meta","metaa"]},{"name":"TerraPower","ticker":"未上市","market":"其他","segments":["nuclear"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"比爾蓋茲創辦的反應爐公司。Meta 出資支持兩座反應爐，並取得另外六座的優先權。","progress":"2026 年 4 月第一座在懷俄明州動工，預計 2031 年併網；Meta 的部分更晚。","note":"未上市；Meta 的機組還沒有動工。","sources":["meta","metaa","can"]},{"name":"Kairos Power","ticker":"未上市","market":"其他","segments":["nuclear"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"Google 支持的小型反應爐公司，目標 2035 年前提供 50 萬瓩。","progress":"示範廠 2026 年 4 月動工，第一階段 5 萬瓩目標 2030 年。","note":"未上市；正式量產型的反應爐還沒有送審。","sources":["can","carn"]},{"name":"X-energy","ticker":"XE","market":"美股","segments":["nuclear"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"亞馬遜投資的小型反應爐公司，雙方目標 2039 年前在美國做到 500 萬瓩。","progress":"第一個專案仍在美國主管機關審查。","note":"是長期目標，不是已經確定的訂單。","sources":["carn"]},{"name":"台灣電力公司","ticker":"未上市","market":"其他","segments":["utility"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"決定台灣資料中心能不能接電。已收到 79 件資料中心用電申請，同意 40 件、約 303 萬瓩。","progress":"2024 年起，桃園以北暫緩 5,000 瓩以上的資料中心申請。","note":"同意的容量有七成以上因逾期未申請而作廢；國營、未上市。","sources":["twr","cna6"]},{"name":"Talen","ticker":"TLN","market":"美股","segments":["utility","nuclear"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"把賓州核電廠的電賣給亞馬遜，最多 192 萬瓩，到 2042 年。","progress":"供電量逐年增加，最晚 2032 年達到全量。","note":"獲利高度依賴亞馬遜這一份合約。","sources":["tln"]},{"name":"NextEra","ticker":"NEE","market":"美股","segments":["utility","nuclear"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"美國最大再生能源業者，和 Google 簽 25 年合約，重啟愛荷華州 61.5 萬瓩的核電廠。","progress":"核電廠目標 2029 年第一季前後重啟。","note":"和 Dominion 的合併案股東已同意，監管機關還沒有核准。","sources":["nee","need"]},{"name":"Dominion","ticker":"D","market":"美股","segments":["utility"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供電給全球資料中心最密集的維吉尼亞州，資料中心各階段合約共約 4,710 萬瓩。","progress":"其中 980 萬瓩已簽正式供電合約；正和 NextEra 合併，目標 2027 年下半年完成。","note":"大部分還在前期階段，不會全部蓋成；數字取自 2025 年底前後報導。","sources":["lat","need"]},{"name":"美國電力 AEP","ticker":"AEP","market":"美股","segments":["utility"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"美國大型電力公司，預計 2030 年前新增 2,800 萬瓩大型用電，其中 2,200 萬瓩是資料中心。","progress":"單季就有約 200 萬瓩資料中心用電上線。","note":"數字取自 2025 年底前後報導，可能已更新。","sources":["lat"]},{"name":"Southern","ticker":"SO","market":"美股","segments":["utility"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"美國南方電力公司，已簽約的大型用電達 1,700 萬瓩，包含 OpenAI 在喬治亞州 320 萬瓩的 25 年合約。","progress":"OpenAI 專案預計 2028 年開始用電。","note":"負載要分很多年增加。","sources":["so"]},{"name":"Entergy","ticker":"ETR","market":"美股","segments":["utility"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"替 Meta 在路易斯安那州最大的資料中心蓋七座燃氣電廠，共約 520 萬瓩。","progress":"2026 年獲州主管機關核准；較早核准的三座預計 2028 至 2029 年完工。","note":"總成本各家報導不同；當地環保團體反對。","sources":["etr","etr2"]},{"name":"NRG Energy","ticker":"NRG","market":"美股","segments":["utility"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"和一家大型 AI 雲端業者簽長期供電合約，在德州新蓋 120 萬瓩燃氣電廠。","progress":"2026 年 12 月 29 日簽約。","note":"客戶沒有公布名稱；電廠還沒有動工。","sources":["nrg"]},{"name":"道達爾能源","ticker":"TTE","market":"美股","segments":["utility","storage"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"法國能源公司，和 Google 簽兩份 15 年合約，用 100 萬瓩太陽能供應德州資料中心。","progress":"2026 年 2 月宣布。","note":"太陽能白天才有電，仍然需要其他電源搭配。","sources":["tte"]},{"name":"Brookfield Renewable","ticker":"BEP","market":"美股","segments":["utility","storage"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"再生能源開發商，和微軟有 1,050 萬瓩的長期開發協議。","progress":"供電時間落在 2026 至 2030 年。","note":"是框架協議，各案場要分別簽約。","sources":["bep"]},{"name":"日立（日立能源）","ticker":"6501.T","market":"其他","segments":["trans"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"旗下日立能源是全球變壓器龍頭，用專機空運兩座大型變壓器，支援美國大型資料中心。","progress":"正在美國投資擴建變壓器廠。","note":"客戶沒有公布名稱。","sources":["hit","gtl"]},{"name":"曉星重工","ticker":"298040.KS","market":"其他","segments":["trans"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"韓國變壓器大廠，取得美國兩家大型科技公司約 3,865 億韓元的訂單。","progress":"2026 年 9 月報導。","note":"兩家科技公司沒有公布名稱。","sources":["hyo"]},{"name":"HD 現代電氣","ticker":"267260.KS","market":"其他","segments":["trans"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"韓國變壓器大廠，和一家大型科技公司簽下供應協議，提供美國資料中心的變壓器與配電設備。","progress":"合約最高約 1.12 兆韓元，分批交貨到 2028 年。","note":"是上限金額，客戶沒有公布名稱。","sources":["gtl"]},{"name":"LS Electric","ticker":"010120.KS","market":"其他","segments":["trans"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應北美大型科技公司資料中心的配電設備，合約約 1.15 億美元；另有超高壓變壓器訂單。","progress":"2026 年 4 月公布。","note":"客戶沒有公布名稱。","sources":["lsa","lsj"]},{"name":"普睿司曼 Prysmian","ticker":"PRY.MI","market":"其他","segments":["cable"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"全球最大電纜廠，供應資料中心的電力電纜與光纖。","progress":"","note":"官網列出產品，沒有公布特定 AI 客戶。","sources":["pry"]},{"name":"耐克森 Nexans","ticker":"NEX.PA","market":"其他","segments":["cable"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"法國電纜大廠，提供資料中心的中低壓電纜。","progress":"","note":"官網列出產品，沒有公布特定 AI 客戶。","sources":["nex"]},{"name":"特斯拉 Tesla","ticker":"TSLA","market":"美股","segments":["storage"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Megapack 大型電池用在 xAI 的資料中心，可以平緩 AI 運算造成的用電跳動。","progress":"2026 年 10 月報導另有台灣業者預訂 260 台，2027 年底起交貨。","note":"260 台當中只有約 33 台已有確定合約；儲能只是特斯拉的一部分業務。","sources":["tsla"]},{"name":"Fluence","ticker":"FLNC","market":"美股","segments":["storage"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"大型儲能系統廠，已取得約 5.86 億美元的大型雲端業者訂單。","progress":"在手訂單約 89 億美元，約一成是資料中心。","note":"2026 年度虧損約 2.74 億美元。","sources":["flnc"]},{"name":"Quanta Services","ticker":"PWR","market":"美股","segments":["epc"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"美國最大電網工程公司，負責輸電線、變電站，也蓋替資料中心供電的電廠。","progress":"年報點名資料中心是主要成長來源。","note":"別和台灣的廣達（英文也叫 Quanta）搞混。","sources":["pwr","pwrk"]},{"name":"MasTec","ticker":"MTZ","market":"美股","segments":["epc"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"美國基礎建設工程公司，做輸電、管線與資料中心工程。","progress":"在手訂單 245 億美元，創新高。","note":"資料中心占比沒有單獨公布。","sources":["mtz"]},{"name":"EMCOR","ticker":"EME","market":"美股","segments":["epc"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"資料中心機電工程大廠，資料中心待完成訂單 87.4 億美元，比一年前多一倍以上。","progress":"資料中心約占今年營收三分之一。","note":"要看訂單能不能準時轉成營收。","sources":["eme","emeq"]},{"name":"Comfort Systems","ticker":"FIX","market":"美股","segments":["epc"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"機電與空調工程公司，科技業客戶約占前九個月營收 59%。","progress":"第三季在手訂單 178.1 億美元。","note":"科技業包含晶片廠，不全是資料中心；占比是第三方分析。","sources":["fix","fixb"]},{"name":"維諦 Vertiv","ticker":"VRT","market":"美股","segments":["ups"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"資料中心供電與散熱龍頭，供應不斷電系統、配電與電力櫃。","progress":"第三季營收 43.1 億美元，年增 61%，訂單成長超過一倍。","note":"成長集中在大型雲端業者，景氣反轉時影響也大。","sources":["vrt","nv8"]},{"name":"伊頓 Eaton","ticker":"ETN","market":"美股","segments":["ups","trans"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"配電設備大廠，和輝達推出從電網到晶片的整套供電平台。","progress":"第三季營收 89 億美元，資料中心訂單成長超過一倍。","note":"擴產能否跟上訂單是關鍵。","sources":["etn","etnb","nv8"]},{"name":"施耐德電機 Schneider","ticker":"SU.PA","market":"其他","segments":["ups","trans"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"法國配電大廠，和美國資料中心業者 Switch 簽下 19 億美元供應合約。","progress":"第三季營收 114.6 億歐元。","note":"19 億美元合約包含冷卻設備，不全是電力。","sources":["sesw","seq","nv8"]},{"name":"ABB","ticker":"ABBN.SW","market":"其他","segments":["ups","trans"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"瑞士電力設備大廠，供應印尼 AI 資料中心的配電系統，並推出直流供電產品。","progress":"2026 年 9 月發表資料中心直流產品線。","note":"新產品線的訂單金額沒有公布。","sources":["abb","abbi","nv8"]},{"name":"西門子 Siemens","ticker":"SIE.DE","market":"其他","segments":["ups"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"德國工業大廠，是輝達 800 伏特供電架構點名的合作夥伴。","progress":"","note":"和西門子能源是兩家不同的上市公司。","sources":["nv8b","nv8"]},{"name":"開拓重工 Caterpillar","ticker":"CAT","market":"美股","segments":["backup","gen"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"大型發電機與燃氣渦輪機廠，資料中心買來當備援，也當主要電源。","progress":"第三季在手訂單 780 億美元；發電設備終端銷售成長 75%。","note":"在手訂單包含工程與礦業機械。","sources":["cat","catp"]},{"name":"康明斯 Cummins","ticker":"CMI","market":"美股","segments":["backup","storage"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"柴油發電機大廠，資料中心需求是電力部門成長主因；也取得美國資料中心儲能案。","progress":"訂單已排到 2028 年。","note":"一家關鍵供應商缺料，影響第三季出貨。","sources":["cmi"]},{"name":"Generac","ticker":"GNRC","market":"美股","segments":["backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"和亞馬遜簽下資料中心發電機合約，最多 80 億美元。","progress":"2027 至 2028 年先交約 24 億美元。","note":"80 億是上限，亞馬遜可以不買滿。","sources":["gnr","gnr2"]},{"name":"勞斯萊斯 Rolls-Royce","ticker":"RR.L","market":"其他","segments":["backup"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"旗下 mtu 品牌供應資料中心備援發電機，近年也賣燃氣發電機組。","progress":"2026 年上半年資料中心電力訂單成長超過五成。","note":"主業仍是飛機引擎。","sources":["rr"]},{"name":"Flex","ticker":"FLEX","market":"美股","segments":["psu","ups"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"電源與機櫃製造商，是輝達 800 伏特供電架構點名的電源夥伴。","progress":"","note":"官方名單沒有寫出出貨量。","sources":["nv8"]},{"name":"麥格米特","ticker":"002851.SZ","market":"其他","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"中國電源廠，是輝達 800 伏特供電架構點名的電源夥伴。","progress":"","note":"官方名單沒有寫出出貨量，也有美中貿易風險。","sources":["nv8"]},{"name":"芯源系統 MPS","ticker":"MPWR","market":"美股","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"供應 AI 伺服器主板上的電源管理晶片，也是輝達 800 伏特合作夥伴。","progress":"","note":"同業競爭激烈，輝達會分散供應商。","sources":["nv8"]},{"name":"英飛凌 Infineon","ticker":"IFX.DE","market":"其他","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"全球功率半導體龍頭，和輝達合作新一代氮化鎵供電元件。","progress":"2026 年度 AI 相關營收超過 16 億歐元。","note":"營收數字是研究機構整理；車用仍是最大市場。","sources":["ifx","dmi","nv8"]},{"name":"安森美 onsemi","ticker":"ON","market":"美股","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"和輝達合作，把碳化矽等元件用在 800 伏特供電。","progress":"","note":"主要營收仍來自汽車與工業。","sources":["ons","nv8"]},{"name":"納微 Navitas","ticker":"NVTS","market":"美股","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"氮化鎵與碳化矽元件公司，是輝達 800 伏特合作夥伴。","progress":"相關產品仍在導入階段。","note":"規模小、仍在虧損，要等 800 伏特真正量產。","sources":["nvt","nv8"]},{"name":"德州儀器 TI","ticker":"TXN","market":"美股","segments":["psu"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"和輝達合作，推出從 800 伏特降到晶片電壓的完整供電方案。","progress":"2026 年 3 月發表。","note":"是為下一代資料中心準備，還沒有公布營收。","sources":["ti","nv8"]},{"name":"意法半導體 ST","ticker":"STMPA.PA","market":"其他","segments":["psu"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"歐洲功率半導體廠，是輝達 800 伏特合作夥伴。","progress":"公司目標資料中心相關營收約 10 億美元。","note":"數字來自研究機構整理。","sources":["dmi","nv8"]},{"name":"微軟 Microsoft","ticker":"MSFT","market":"美股","segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"簽 20 年合約，包下重啟的 Crane 核電廠約 83.5 萬瓩；也和 Brookfield 長期採購再生能源。","progress":"核電廠目標 2027 年下半年重啟。","note":"供電時間取決於核電廠能否如期重啟。","sources":["crane","ceg","bep"]},{"name":"Google","ticker":"GOOGL","market":"美股","segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"四大雲端業者中供電來源最多元：既有核電擴充、重啟核電廠、小型反應爐與太陽能都有簽約。","progress":"支持 Constellation 增加 89 萬瓩，首批目標 2028 年。","note":"多數合約要到 2028 年後才有新增電力。","sources":["goog","nee","tte","carn"]},{"name":"亞馬遜 Amazon","ticker":"AMZN","market":"美股","segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"和 Talen、Constellation、Vistra 都簽了核電長約，也向 Generac 大量採購備援發電機。","progress":"Talen 已開始供電，逐年增加到 2032 年。","note":"部分是用既有核電，並沒有增加整體電力。","sources":["tln","cega","vst","gnr"]},{"name":"Meta","ticker":"META","market":"美股","segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"公布的核能合作最高達 660 萬瓩，也在路易斯安那州讓電力公司蓋燃氣電廠供電。","progress":"俄亥俄州園區旁的燃氣電廠已有一座啟用。","note":"核能的新反應爐最早也要 2030 年代才供電。","sources":["meta","metaa","etr","epo"]},{"name":"甲骨文 Oracle","ticker":"ORCL","market":"美股","segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"Jupiter 園區改用 Bloom 燃料電池自行發電，最多 245 萬瓩，取代原本的燃氣渦輪機。","progress":"","note":"園區仍在當地主管機關審查與建設中。","sources":["jup","bet"]},{"name":"SpaceX","ticker":"SPCX","market":"美股","segments":["demand"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"旗下 xAI 的機房使用特斯拉大型電池；德州新園區規劃 430 萬瓩燃料電池。","progress":"新園區仍在申請許可。","note":"430 萬瓩是計畫數字，不是已簽訂單。","sources":["spx","tsla"]},{"name":"OpenAI","ticker":"未上市","market":"其他","segments":["demand"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"和喬治亞州電力公司簽 25 年合約，供電 320 萬瓩給新的資料中心。","progress":"預計 2028 年開始用電。","note":"未上市；用電高峰時要配合減少用電。","sources":["so"]}],"sources":{"wmb":{"title":"Williams 公告：第一季重點與資料中心供電計畫","date":"2026-05-05","url":"https://www.williams.com/2026/05/05/q1-earnings-recap-data-centers-accelerate-new-growth-paths-for-williams/"},"wmbp":{"title":"Williams 官網：Socrates 供電設施","date":"未標日期","url":"https://www.williams.com/expansion-project/socrates-power-solution-facilities/"},"dcds":{"title":"DCD：俄亥俄州核准替 Meta 機房供電的燃氣電廠","date":"2025-06","url":"https://www.datacenterdynamics.com/en/news/ohio-regulators-approve-construction-of-200mw-gas-power-plant-to-serve-meta-data-center-in-new-albany-ohio/"},"epo":{"title":"Epoch AI：Meta Prometheus 資料中心","date":"未標日期","url":"https://epoch.ai/data/ai-data-centers/directory/meta-prometheus"},"et":{"title":"Energy Transfer 投資人文件：供氣給資料中心","date":"未標日期","url":"https://ir.energytransfer.com/node/51471/pdf"},"eqt":{"title":"S&P Global：專訪天然氣商 EQT","date":"2025-07-21","url":"https://www.spglobal.com/energy/en/news-research/latest-news/natural-gas/072125-interview-us-producer-eqt-unlocks-growth-option-with-14-bcfd-in-firm-gas-supply-deals"},"ugi":{"title":"UGI 公告：和 Prime Data Centers 合作供電","date":"2026-05-06","url":"https://ugi.gcs-web.com/news-releases/news-release-details/ugi-energy-services-and-prime-data-centers-forge-strategic"},"kmi":{"title":"Power Engineering：資料中心找管線業者自建燃氣發電","date":"未標日期","url":"https://www.power-eng.com/on-site-power/data-centers-tap-pipelines-for-onsite-natural-gas-generation/"},"ccj":{"title":"Cameco 第三季法說會逐字稿","date":"2026-11-04","url":"https://www.cameco.com/sites/default/files/documents/CCO-transcript-2026-Q3-call.pdf"},"leu":{"title":"E&E News：美國能源部補助核燃料濃縮","date":"2026-01-06","url":"https://www.eenews.net/articles/doe-gives-3-companies-billions-for-nuclear-fuel-enrichment"},"btw3":{"title":"科技新報：Bloom 擴產帶動高力、康舒、宏致","date":"2026-11-11","url":"https://finance.technews.tw/2026/11/11/bloom-energy-expansion-boosts-kss-koalaty-aces-october-revenues/"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"cap":{"title":"經濟日報：台達電、康舒等擴產","date":"2026-10-10","url":"https://money.udn.com/money/story/5612/9805564"},"gev":{"title":"Utility Dive：GE Vernova 燃氣渦輪機訂單達 116 GW","date":"2026-07-23","url":"https://www.utilitydive.com/news/ge-vernova-gas-turbine-backlog-climbs-to-116-gw/826039/"},"gevs":{"title":"GE Vernova 官網：資料中心電氣化方案","date":"未標日期","url":"https://www.gevernova.com/electrification/industries/data-centers"},"turb":{"title":"Turbomachinery：燃氣渦輪機產業展望","date":"2026-12-24","url":"https://www.turbomachinerymag.com/view/gas-turbine-industry-outlook-manufacturers-race-to-expand-as-ai-data-centers-drive-orders"},"omt":{"title":"西門子能源公告：品牌改名 Omterra","date":"2026-07-14","url":"https://www.siemens-energy.com/global/en/home/press-releases/omterra-brand-announcement.html"},"omt2":{"title":"Turbomachinery：西門子能源改名 Omterra","date":"2026-12-03","url":"https://www.turbomachinerymag.com/view/siemens-energy-becomes-omterra-sgt-gas-turbines-renamed-ogt"},"spse":{"title":"S&P Global：西門子能源上修燃氣渦輪機展望","date":"2026-06-30","url":"https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/063026-siemens-energy-lifts-global-gas-turbine-outlook-on-data-center-demand"},"mhi":{"title":"三菱電力美洲官網：資料中心供電","date":"未標日期","url":"https://power.mhi.com/regions/amer/solutions/data-centers"},"mhib":{"title":"Utility Dive：三菱重工燃氣渦輪機在手訂單","date":"2026-08-13","url":"https://www.utilitydive.com/news/mitsubishi-gas-turbine-backlog-earnings/827761/"},"be":{"title":"Bloom Energy 第三季財報","date":"2026-10","url":"https://finviz.com/news/406808/bloom-energy-reports-record-third-quarter-2026-financial-results-and-raises-full-year-2026-guidance"},"bet":{"title":"Bloom Energy 第三季法說會逐字稿","date":"2026-10","url":"https://www.webull.com/news/15794836976870400"},"jup":{"title":"甲骨文公告：Project Jupiter 改用 Bloom 燃料電池","date":"2026-04-27","url":"https://www.oracle.com/news/announcement/oracle-borderplex-and-bloom-energy-to-power-project-jupiter-with-fuel-cell-technology-2026-04-27/"},"spx":{"title":"Stock Analysis：SpaceX 德州園區規劃 4.3 GW 燃料電池","date":"2026-12-01","url":"https://stockanalysis.com/news/spacex-bloom-fuel-cells-starbase-data-center/"},"doo":{"title":"斗山燃料電池官網新聞","date":"2026","url":"https://v3-origin-doosanfuelcell.doosan.com/en/media-center/medi-0101_view/?id=195"},"hhi":{"title":"Korea Times：HD 現代重工取得美國資料中心發電引擎訂單","date":"2026-08-10","url":"https://www.koreatimes.co.kr/business/companies/20260810/hd-hyundai-heavy-wins-676-mil-deal-to-supply-1gw-generators-to-us-data-center"},"wrt":{"title":"瓦錫蘭公告：供應美國資料中心 282 MW 發電引擎","date":"2026-10-05","url":"https://www.wartsila.com/gbr/media/news/05-10-2026-wartsila-to-supply-282-mw-onsite-power-solution-for-a-u-s-data-center-as-ai-growth-intensifies-demand-for-reliable-power-3797450"},"inn":{"title":"DCD：INNIO 取得 620 MW 資料中心燃氣引擎訂單","date":"2026","url":"https://www.datacenterdynamics.com/en/news/innio-signs-620mw-gas-engine-order-with-undisclosed-us-data-center-developer/"},"ceg":{"title":"Constellation 第三季財報","date":"2026-11-09","url":"https://finviz.com/news/418842/constellation-reports-third-quarter-2026-results"},"cega":{"title":"Constellation 公告：亞馬遜 20 年購電合約","date":"2026-09-30","url":"https://investors.constellationenergy.com/news-releases/news-release-details/constellation-and-amazon-announce-20-year-power-purchase"},"crane":{"title":"Constellation 公告：重啟 Crane 核電廠供電微軟","date":"2024-09-20","url":"https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html"},"goog":{"title":"Google 公告：支持美國既有核電廠","date":"2026-10-06","url":"https://blog.google/company-news/why-were-backing-americas-existing-nuclear-plants/"},"cegans":{"title":"核能學會新聞：Constellation 第三季進度","date":"2026-11-12","url":"https://www.ans.org/news/2026-11-12/article-8576/constellation-q3-updates-new-peak-uprates-restart-midterm-elections/"},"meta":{"title":"Meta 公告：核能供電合作","date":"2026-01-09","url":"https://about.fb.com/news/2026/01/meta-nuclear-energy-projects-power-american-ai-leadership/"},"metaa":{"title":"核能學會新聞：Meta 與 Vistra、Oklo、TerraPower 簽約","date":"2026-01-12","url":"https://www.ans.org/news/2026-01-12/article-7666/meta-strikes-deals-with-vistra-oklo-terrapower/"},"vst":{"title":"World Nuclear News：亞馬遜、Meta 合約支持 Vistra 核電廠","date":"2026-02-27","url":"https://world-nuclear-news.org/articles/ppas-support-extended-operations-at-vistra-plants"},"vst2":{"title":"Kalkine：亞馬遜簽下 Beaver Valley 核電 20 年合約","date":"2026-12","url":"https://kalkine.com/news/energy/vistra-nysevst-stock-trading-up-7-today-as-amazon-signs-20-year-nuclear-power-deal-at-beaver-valley"},"can":{"title":"Canary Media：美國核電重新動工","date":"2026-05-05","url":"https://www.canarymedia.com/articles/nuclear/americas-nuclear-dry-spell-is-over"},"carn":{"title":"卡內基基金會：評估科技大廠的核能承諾","date":"2026-06-02","url":"https://carnegieendowment.org/research/2026/06/beyond-the-hype-assessing-hyperscaler-nuclear-commitments-against-us-energy-realities"},"ldy":{"title":"科技新報：雲豹能源得標中油燃料電池案","date":"2026-03-30","url":"https://technews.tw/?p=1533395"},"twr":{"title":"報導者：資料中心用電申請統計","date":"2026-04-20","url":"https://www.twreporter.org/a/data-center-electricity-demand"},"cna6":{"title":"中央社：未來十年供電能力增加六成","date":"2026-11-04","url":"https://cna.com.tw/news/afe/202611040132.aspx"},"tln":{"title":"Talen 公告：擴大供電給亞馬遜","date":"2025-06-11","url":"https://ir.talenenergy.com/news-releases/news-release-details/talen-energy-expands-nuclear-energy-relationship-amazon"},"nee":{"title":"核能學會新聞：NextEra 與 Google 重啟 Duane Arnold","date":"2025-10-28","url":"https://www.ans.org/news/2025-10-28/article-7501/nextera-and-google-ink-a-deal-to-restart-duane-arnold/"},"need":{"title":"Power Technology：NextEra 與 Dominion 合併案","date":"2026-09","url":"https://www.power-technology.com/news/nextera-dominion-merger-shareholder-approval/"},"lat":{"title":"Latitude Media：電力公司的資料中心合約","date":"2025-11-12","url":"https://www.latitudemedia.com/news/third-quarter-earnings-and-utilities-data-center-moment/"},"so":{"title":"Utility Dive：Southern 大型用電合約達 17 GW","date":"2026-08-04","url":"https://utilitydive.com/news/southern-co-contracted-large-load-data-centers/826919"},"etr":{"title":"Bloomberg：路易斯安那核准替 Meta 蓋七座燃氣電廠","date":"2026-12-16","url":"https://news.bgov.com/artificial-intelligence/meta-wins-louisiana-approval-to-power-its-biggest-data-center"},"etr2":{"title":"Baxtel：Meta Hyperion 園區 5,278 MW 燃氣電廠獲准","date":"2026-12-17","url":"https://baxtel.com/news/louisiana-psc-approves-5-278mw-of-gas-plants-for-meta-s-hyperion-campus"},"nrg":{"title":"NRG 公告：大型 AI 業者購電合約與 1.2 GW 新電廠","date":"2026-12-29","url":"https://finviz.com/news/436899/nrg-announces-power-purchase-agreement-and-development-of-12-gw-of-new-natural-gas-generation-in-texas"},"tte":{"title":"道達爾能源公告：供應 Google 德州 1 GW 太陽能","date":"2026-02-09","url":"https://www.sec.gov/Archives/edgar/data/879764/000110465926021800/tm267417d1_ex99-5.htm"},"bep":{"title":"S&P Global：微軟的再生能源投資","date":"2026","url":"https://www.spglobal.com/energy/en/technology-ai-research-insights/blogs/microsoft-opens-new-windows-into-renewable-investment-doubling-down-on-decarbonization"},"bnx":{"title":"數位時代：德州暫停資料中心審批與台廠重電","date":"2026-11-10","url":"https://www.bnext.com.tw/article/93000/texas-data-center-pause-taiwan-heavy-electric-stocks"},"fort":{"title":"民報新聞：華城資料中心訂單","date":"2026-12-21","url":"https://www.peoplenews.tw/articles/economic-news/74009"},"fort2":{"title":"MoneyDJ：華城資料中心接單上修","date":"2026-06-12","url":"https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f85081ed-6ded-4963-bcd3-aca40a4bdaa7&c=MB00"},"se6":{"title":"工商時報：士電搶北美資料中心商機","date":"2026-06-18","url":"https://www.ctee.com.tw/news/20260618700109-430503"},"ct28":{"title":"工商時報：機電線纜廠搶台美建廠商機","date":"2026-12-28","url":"https://www.ctee.com.tw/news/20261228700194-439901"},"alls":{"title":"財報狗：亞力第三季法說會整理","date":"2026-11-20","url":"https://statementdog.com/analysis/1514/earnings-calls/177"},"teco":{"title":"優分析：東元資料中心接單","date":"2026-08-14","url":"https://uanalyze.com.tw/articles/6056153418"},"teco2":{"title":"東元公告：鴻海科技日展出模組化資料中心","date":"2026-10-30","url":"https://www.teco.com.tw/en-us/press/news/2026-10-30?tags=3742"},"teco3":{"title":"東元公告：股東會說明東南亞大型資料中心專案","date":"2026-05-28","url":"https://www.teco.com.tw/en-us/press/news/20260528?tags=3657"},"tat":{"title":"經濟日報：大同外銷美國變壓器","date":"2026-08-16","url":"https://money.udn.com/money/story/5612/9750965"},"npc":{"title":"南亞公告：和華城合作模鑄式變壓器","date":"2025-12-23","url":"https://www.npc.com.tw/npcfile/public/news/pic/F20251223141021579.pdf"},"hit":{"title":"日立能源：變壓器空運支援美國大型資料中心","date":"2026-06-08","url":"https://www.hitachienergy.com/news-and-events/features/2026/06/from-europe-factories-to-the-world-digital-backbone-european-made-transformers-power-critical-ai-infrastructure"},"gtl":{"title":"Greentech Lead：2026 年變壓器訂單","date":"2026-10-14","url":"https://greentechlead.com/power/transformer-orders-in-2026-ge-vernova-hitachi-energy-and-hd-hyundai-electric-capture-power-demand-55939"},"hyo":{"title":"亞洲經濟：曉星重工取得美國大型科技公司訂單","date":"2026-09-15","url":"https://view.asiae.co.kr/en/article/2026091509364051456"},"lsa":{"title":"LS Electric 公告：北美資料中心 1.15 億美元合約","date":"2026-04-16","url":"https://nahp.ls-electric.com/company/articles/2771/ls-electric-secures-115-million-power-infrastructure-contract-for-north-american-data-center-growth"},"lsj":{"title":"韓國中央日報：LS Electric 美國資料中心變壓器合約","date":"2026-10-01","url":"https://www.koreajoongangdaily.com/business/ls-electric-secures-132-million-transformer-deal-for-us-data-center/12900654"},"biz":{"title":"貿聯公告：和輝達推進 800 伏特直流供電","date":"2025-10-14","url":"https://www.bizlinktech.com/news/bizlink-advances-800-vdc-power-solutions-for-ai-infrastructure-with-nvidia"},"biz2":{"title":"理財周刊：貿聯第三季營運","date":"2026-11-26","url":"https://www.moneyweekly.com.tw/_Article?AID=265249"},"nv8":{"title":"輝達技術部落格：800 伏特直流供電生態系","date":"2025","url":"https://developer.nvidia.com/blog/building-the-800-vdc-ecosystem-for-efficient-scalable-ai-factories/"},"ddn":{"title":"經濟日報：大東電、風青攻 AI 線材","date":"2026-05-27","url":"https://money.udn.com/money/story/5607/9529648"},"ddn2":{"title":"聯合新聞網：大東電搶美國 AI 商機","date":"2026-07-22","url":"https://udn.com/news/story/7252/9644725"},"jbq":{"title":"聯合新聞網：佳必琪高功率電源線","date":"2026-04-28","url":"https://udn.com/news/story/7240/9469731"},"wal":{"title":"華新麗華 2025 年年報","date":"2026-05","url":"https://www.walsin.com/wp-content/uploads/2026/05/2025Annual-Report.pdf"},"taya":{"title":"科技新報：大亞在手訂單與美國認證","date":"2026-05-07","url":"https://finance.technews.tw/2026/05/07/enameled-wire/"},"khh":{"title":"優分析：健和興資料中心認證","date":"2026-11-16","url":"https://uanalyze.com.tw/articles/2225459701"},"hr":{"title":"工商時報：華榮接單","date":"2026-04-10","url":"https://www.ctee.com.tw/news/20260410700283-430503"},"pry":{"title":"普睿司曼官網：資料中心方案","date":"未標日期","url":"https://www.prysmian.com/en/data-centers"},"nex":{"title":"耐克森官網：資料中心","date":"未標日期","url":"https://www.nexans.com/?p=28439"},"gart":{"title":"聯合新聞網（今周刊）：AI 供電台廠盤點","date":"2026-10-21","url":"https://udn.com/news/story/6839/9828232"},"tsla":{"title":"Zacks：特斯拉 Megapack 的 AI 訂單","date":"2026-10-15","url":"https://www.zacks.com/stock/news/3008038/tslas-megapack-order-highlights-ai-demand-and-future-growth-potential"},"flnc":{"title":"Fluence 2026 年度財報","date":"2026-11","url":"https://finviz.com/news/426436/fluence-energy-inc-reports-2026-financial-results"},"mic":{"title":"經濟日報：帆宣接獲 AI 資料中心大單","date":"2026-06-24","url":"https://money.udn.com/money/story/5607/9585493"},"pwr":{"title":"Nasdaq：Quanta 受惠資料中心用電","date":"2026","url":"https://www.nasdaq.com/articles/quanta-biggest-winner-data-center-power-demand"},"pwrk":{"title":"Quanta 2025 年年報","date":"2026-02-19","url":"https://investors.quantaservices.com/sec-filings/all-sec-filings/content/0001050915-26-000006/pwr-20251231.htm"},"mtz":{"title":"Zacks：MasTec 245 億美元在手訂單","date":"2026-11-10","url":"https://www.zacks.com/stock/news/3027338/is-mastec-s-record-24-5b-backlog-a-launchpad-for-2027-growth-ahead"},"eme":{"title":"EMCOR 第三季財報","date":"2026-10-29","url":"https://www.financialcontent.com/article/bizwire-2026-10-29-emcor-group-inc-reports-record-third-quarter-2026-results"},"emeq":{"title":"Zacks：EMCOR 專案規模與獲利率","date":"2026-11-09","url":"https://zacks.com/stock/news/3026510/can-emcor-keep-its-10-5-adjusted-margin-as-project-volumes-scale"},"fix":{"title":"Comfort Systems 第三季財報","date":"2026-10-22","url":"https://www.financialcontent.com/article/bizwire-2026-10-22-comfort-systems-usa-reports-third-quarter-2026-results"},"fixb":{"title":"Beancount：Comfort Systems 第三季分析","date":"2026-10-25","url":"https://beancount.io/blog/2026/10/25/comfort-systems-usa-fy2026-q3-earnings-analysis"},"t27":{"title":"科技新報：台達電與光寶科 800 伏特進度","date":"2026-10-27","url":"https://technews.tw/2026/10/27/800-vdc-outlook-optimistic-next-year-delta-electronics-liteon-technology-investor-conferences-key-progress/"},"bt":{"title":"今周刊：800 伏特供電市占預估","date":"2026-11-04","url":"https://www.businesstoday.com.tw/article/category/183015/post/202610280090/"},"ltn":{"title":"光寶科公告：AI 資料中心供電架構","date":"未標日期","url":"https://www.liteon.com/en/news/press-center/content/ai-data-center-power-architecture"},"ups":{"title":"工商時報：旭隼、碩天 2027 展望","date":"2026-12-28","url":"https://www.ctee.com.tw/news/20261228700178-439901"},"vrt":{"title":"Vertiv 第三季財報","date":"2026-10-28","url":"https://finviz.com/news/409734/vertiv-reports-strong-third-quarter-2026-with-net-sales-growth-of-61-organic-orders-growth-over-100-and-diluted-eps-growth-of-91-adjusted-diluted-eps-growth-of-78-raises-full-year-2026-guidance-across-all-key-metrics"},"etn":{"title":"Pulse 2.0：伊頓第三季財報","date":"2026-11-06","url":"https://pulse2.com/eaton-reports-record-8-9-billion-in-third-quarter-2026-sales-up-28-and-raises-organic-growth-guidance/"},"etnb":{"title":"伊頓公告：和輝達推出 Beam Rubin DSX 供電平台","date":"2026-03-16","url":"https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-collaborates-with-nvidia-to-unveil-its-beam-rubin-dsx-platform.html"},"sesw":{"title":"Switch 公告：和施耐德簽 19 億美元供應合約","date":"2025-11-19","url":"https://www.switch.com/schneider-electric-and-switch-expand-partnership-with-1-9-billion-supply-capacity-agreement-to-power-ai-factories/"},"seq":{"title":"ARC：施耐德第三季營收","date":"2026","url":"https://www.arcweb.com/node/164524"},"abb":{"title":"ABB 公告：資料中心直流供電產品","date":"2026-09-21","url":"https://new.abb.com/news/detail/138900/abbs-new-direct-current-portfolio-aims-to-rewire-ai-data-center-energy-infrastructure"},"abbi":{"title":"ABB：供應印尼 AI 資料中心配電系統","date":"2026-01-08","url":"https://new.abb.com/news/detail/130802/powering-indonesias-AI-readydata-centers"},"nv8b":{"title":"輝達技術部落格：800 伏特架構說明","date":"2025","url":"https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories/"},"aes":{"title":"AES-KY 第三季法說會整理","date":"2026-11-06","url":"https://twcalls.com/calls/6781-2026q3/"},"bbu":{"title":"工商時報：備援電池廠進度","date":"2026-12-28","url":"https://www.ctee.com.tw/news/20261228700181-439901"},"bbus":{"title":"三立新聞網：備援電池廠","date":"2026-08-11","url":"https://www.setn.com/news/1887271"},"sys":{"title":"系統電公司新聞","date":"2026-12","url":"https://www.sysgration.com/en/news/news-center-2"},"cat":{"title":"Utility Dive：開拓重工第三季財報","date":"2026-10-29","url":"https://www.utilitydive.com/news/caterpillar-posts-highest-sales-quarter-ever-data-centers-q3-2026/873586/"},"catp":{"title":"開拓重工公告：2 GW 資料中心發電設備合作","date":"2026","url":"https://investors.caterpillar.com/news/news-details/2026/American-Intelligence--Power-Forms-Strategic-Alliance-with-Caterpillar-and-Boyd-CAT-to-Deploy-2-Gigawatts-of-Dedicated-Power-for-Hyperscale-AI-Infrastructure/default.aspx"},"cmi":{"title":"康明斯第三季財報（美國證管會）","date":"2026-11","url":"https://www.sec.gov/Archives/edgar/data/0000026172/000002617226000035/cmi2026q38-kex99.htm"},"gnr":{"title":"威斯康辛公共廣播：Generac 與亞馬遜 80 億美元合約","date":"2026-09-17","url":"https://www.wpr.org/news/generac-deal-amazon-supply-generators-data-centers-waukesha"},"gnr2":{"title":"Data Center Frontier：亞馬遜與 Generac 合約","date":"2026-09","url":"https://www.datacenterfrontier.com/energy/article/55407678/amazon-generac-deal-puts-backup-power-in-the-ai-infrastructure-spotlight"},"rr":{"title":"BTW Media：勞斯萊斯資料中心電力訂單","date":"2026-07-30","url":"https://btw.media/en/rolls-royce-data-centre-power-orders-margin"},"chi":{"title":"群電官網：伺服器電源產品","date":"未標日期","url":"https://www.chiconypower.com/en/item/serial?group_id=9"},"pan":{"title":"優分析：強茂 AI 營收占比","date":"2026-11-13","url":"https://uanalyze.com.tw/articles/7864459477"},"tai":{"title":"聯合新聞網：功率元件缺貨，強茂、台半受惠","date":"2026-04-26","url":"https://udn.com/news/story/7240/9465764"},"ifx":{"title":"英飛凌公告：和輝達合作氮化鎵","date":"2026-10-21","url":"https://www.infineon.com/press-release/2026/infpr202610-012"},"dmi":{"title":"DataM：AI 資料中心功率半導體廠比較","date":"2026-08-10","url":"https://www.datamintelligence.com/blogs/ai-data-center-power-semiconductors-infineon-onsemi-stmicroelectronics"},"ons":{"title":"安森美公告：和輝達合作 800 伏特","date":"2025-07-29","url":"https://investor.onsemi.com/news-releases/news-release-details/onsemi-collaborates-nvidia-accelerate-transition-800-vdc-power"},"nvt":{"title":"納微半導體第一季財報","date":"2026-05-05","url":"https://ir.navitassemi.com/news-releases/news-release-details/navitas-semiconductor-announces-first-quarter-2026-financial"},"ti":{"title":"德州儀器公告：800 伏特完整供電架構","date":"2026-03-16","url":"https://www.ti.com/en-us/about-ti/newsroom/news-releases/2026/2026-03-16-ti-unveils-complete-800-vdc-power-architecture-for-future-generation-ai-data-centers-with-nvidia"},"iea":{"title":"國際能源總署：能源與 AI 重點摘要","date":"2026","url":"https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"},"semi":{"title":"經濟日報：SemiAnalysis 稱 800 伏特將延後","date":"2026-06-18","url":"https://money.udn.com/money/story/5607/9575342"},"eur":{"title":"Euronews：資料中心用電 2030 年可能翻倍，電網吃緊","date":"2026-11-19","url":"https://www.euronews.com/2026/11/19/data-centre-energy-consumption-could-double-by-2030-straining-grids-iea-warns"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["fuel", "gen", "nuclear", "utility", "trans", "cable", "storage", "epc", "ups", "backup", "psu", "demand"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const marketFilter = document.getElementById("market-filter");
+  const linkFilter = document.getElementById("link-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  const layers = [
+    { title: "第 1 層｜把電發出來", ids: ["fuel", "gen", "nuclear", "utility"] },
+    { title: "第 2 層｜把電送過去", ids: ["trans", "cable", "storage", "epc"] },
+    { title: "第 3 層｜機房裡的供電", ids: ["ups", "backup", "psu"] },
+    { title: "第 4 層｜誰在用電", ids: ["demand"] }
+  ];
+  const segmentNames = Object.fromEntries(segments.map(segment => [segment.id, segment.name]));
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    badge.setAttribute("aria-label", "證據等級 " + level + "，" + (evidenceDefs[level]?.label || ""));
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else item.textContent = label || source?.title || "";
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref";
+        ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (linkFilter.value && company.link !== linkFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    layers.forEach((layer, layerIndex) => {
+      const layerSegments = layer.ids.map(id => segments.find(segment => segment.id === id)).filter(Boolean);
+      if (!layerSegments.length) return;
+      const prepared = layerSegments.map(segment => ({
+        segment,
+        members: visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id))
+      }));
+      if (!prepared.some(item => item.members.length)) return;
+      if (layerIndex > 0) {
+        const arrow = el("div", "layer-arrow", "↓");
+        arrow.setAttribute("aria-hidden", "true");
+        map.append(arrow);
+      }
+      const layerNode = el("div", "layer");
+      const heading = el("h3", "layer-label", layer.title);
+      layerNode.append(heading);
+      prepared.forEach(({ segment, members }) => {
+        const section = el("section", "segment");
+        section.dataset.segment = segment.id;
+        section.id = segment.id;
+        if (segment.id === "demand") section.classList.add("is-core");
+        if (members.length === 0) section.classList.add("is-empty");
+        section.setAttribute("aria-labelledby", "segment-title-" + segment.id);
+        const top = el("div", "segment-top");
+        top.append(el("span", "segment-number", String(expectedSegmentIds.indexOf(segment.id) + 1).padStart(2, "0")));
+        top.append(el("span", "segment-count", members.length + " 家"));
+        const head = el("div", "segment-head");
+        const title = el("h3", "", segment.name || "");
+        title.id = "segment-title-" + segment.id;
+        head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+        section.append(head);
+        const list = el("div", "company-list");
+        members.forEach(company => {
+          const button = el("button", "company-button");
+          button.type = "button";
+          if (company.link === "已供貨或已在使用") button.classList.add("in-supply");
+          if (company.link === "市場題材") button.classList.add("theme-only");
+          const isUnlisted = String(company.ticker || "") === "未上市";
+          const tickerLabel = isUnlisted ? "未上市" : String(company.ticker || "");
+          const stageLabel = String(company.link || "");
+          button.setAttribute("aria-label", [company.name, tickerLabel, "目前階段 " + stageLabel, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+          button.append(el("span", "company-name", company.name || ""));
+          const meta = el("span", "company-meta");
+          meta.append(el("span", "", tickerLabel));
+          if (hasDispute(company)) meta.append(el("span", "disputed-tag", company.disputed));
+          button.append(meta, makeEvidenceBadge(company.evidence));
+          button.addEventListener("click", () => openDetails(company, button));
+          list.append(button);
+        });
+        section.append(list);
+        layerNode.append(section);
+      });
+      map.append(layerNode);
+    });
+  }
+  function addDetailSection(title, content) {
+    const section = el("section", "detail-section");
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    const isUnlisted = String(company.ticker || "") === "未上市";
+    document.getElementById("dialog-subtitle").textContent = isUnlisted ? "未上市" : (company.ticker || "");
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (!isUnlisted && stockPath !== undefined && company.ticker) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    const supplyDetails = el("dl", "detail-list");
+    supplyDetails.append(el("dt", "", "目前階段"), el("dd", "", String(company.link || "")));
+    supplyDetails.append(el("dt", "", "關係"), el("dd", "", String(company.relation || "")));
+    supplyDetails.append(el("dt", "", "時程與進度"), el("dd", "", typeof company.progress === "string" && company.progress.trim() ? company.progress : "沒有查到公開進度"));
+    addDetailSection("供應鏈說明", supplyDetails);
+    if (hasDispute(company)) addDetailSection("注意", el("p", "", company.disputed));
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    linkFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, linkFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"power","date":"2026-12-31","in":5.59,"out":55.52,"count":31,"missing":[],"topIn":[["中興電",1.32],["東元",0.99],["士電",0.94]],"topOut":[["南亞",35.57],["台達電",9.55],["高力",4.06]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"台股:8996":{"c":1265,"p":0,"d":"2026-12-31"},"台股:6282":{"c":33.65,"p":0,"d":"2026-12-31"},"台股:3605":{"c":96.5,"p":-0.82,"d":"2026-12-31"},"台股:6869":{"c":58.6,"p":-0.17,"d":"2026-12-31"},"台股:1519":{"c":642,"p":-1.23,"d":"2026-12-31"},"台股:1503":{"c":181,"p":1.97,"d":"2026-12-31"},"台股:1514":{"c":80.1,"p":1.65,"d":"2026-12-31"},"台股:1504":{"c":61.5,"p":0.65,"d":"2026-12-31"},"台股:1513":{"c":148,"p":2.07,"d":"2026-12-31"},"台股:2371":{"c":26,"p":1.36,"d":"2026-12-31"},"台股:1303":{"c":181.5,"p":-6.44,"d":"2026-12-31"},"台股:3665":{"c":1200,"p":-0.41,"d":"2026-12-31"},"台股:1623":{"c":191,"p":6.11,"d":"2026-12-31"},"台股:6197":{"c":197.5,"p":-1.25,"d":"2026-12-31"},"台股:1605":{"c":30.6,"p":3.38,"d":"2026-12-31"},"台股:1609":{"c":29.5,"p":5.17,"d":"2026-12-31"},"台股:3003":{"c":47.7,"p":-0.62,"d":"2026-12-31"},"台股:1608":{"c":26.6,"p":4.31,"d":"2026-12-31"},"台股:6873":{"c":41.5,"p":2.85,"d":"2026-12-31"},"台股:6196":{"c":312.5,"p":0.32,"d":"2026-12-31"},"台股:2308":{"c":1115,"p":2.29,"d":"2026-12-31"},"台股:2301":{"c":229.5,"p":1.55,"d":"2026-12-31"},"台股:6409":{"c":766,"p":1.19,"d":"2026-12-31"},"台股:3617":{"c":222,"p":1.83,"d":"2026-12-31"},"台股:6781":{"c":695,"p":0.87,"d":"2026-12-31"},"台股:3211":{"c":161,"p":-0.62,"d":"2026-12-31"},"台股:4931":{"c":143,"p":-1.38,"d":"2026-12-31"},"台股:5309":{"c":49.7,"p":0.51,"d":"2026-12-31"},"台股:6412":{"c":56.7,"p":1.61,"d":"2026-12-31"},"台股:2481":{"c":87.7,"p":-1.24,"d":"2026-12-31"},"台股:5425":{"c":69,"p":-0.72,"d":"2026-12-31"},"美股:WMB":{"c":72.65,"p":-1.88,"d":"2026-12-31"},"美股:ET":{"c":19.38,"p":-0.72,"d":"2026-12-31"},"美股:EQT":{"c":46.98,"p":-0.17,"d":"2026-12-31"},"美股:UGI":{"c":32.01,"p":-0.68,"d":"2026-12-31"},"美股:KMI":{"c":33.37,"p":-1.97,"d":"2026-12-31"},"美股:CCJ":{"c":65.91,"p":0.66,"d":"2026-12-31"},"美股:LEU":{"c":75.8,"p":-1.17,"d":"2026-12-31"},"美股:GEV":{"c":796.68,"p":-1.28,"d":"2026-12-31"},"其他:ENR.DE":{"c":139.96,"p":-0.27,"d":"2026-12-30"},"其他:7011.T":{"c":3541,"p":-0.59,"d":"2026-12-30"},"美股:BE":{"c":205.54,"p":-2.29,"d":"2026-12-31"},"其他:336260.KS":{"c":29750,"p":-2.3,"d":"2026-12-30"},"其他:329180.KS":{"c":281000,"p":-0.71,"d":"2026-12-30"},"其他:WRT1V.HE":{"c":27.03,"p":-0.3,"d":"2026-12-30"},"美股:CEG":{"c":267.2,"p":-1.4,"d":"2026-12-31"},"美股:VST":{"c":138.68,"p":-2.67,"d":"2026-12-31"},"美股:OKLO":{"c":19.24,"p":-1.08,"d":"2026-12-31"},"美股:XE":{"c":10.34,"p":-0.96,"d":"2026-12-31"},"美股:TLN":{"c":432.75,"p":-0.98,"d":"2026-12-31"},"美股:NEE":{"c":82.25,"p":-1.05,"d":"2026-12-31"},"美股:D":{"c":65.65,"p":-0.92,"d":"2026-12-31"},"美股:AEP":{"c":123.77,"p":-0.87,"d":"2026-12-31"},"美股:SO":{"c":92.63,"p":-0.69,"d":"2026-12-31"},"美股:ETR":{"c":104.55,"p":-0.97,"d":"2026-12-31"},"美股:NRG":{"c":104.87,"p":-1.75,"d":"2026-12-31"},"美股:TTE":{"c":84.97,"p":-0.57,"d":"2026-12-31"},"美股:BEP":{"c":36.9,"p":-0.27,"d":"2026-12-31"},"其他:6501.T":{"c":6008,"p":0.99,"d":"2026-12-30"},"其他:298040.KS":{"c":2231000,"p":-3.13,"d":"2026-12-30"},"其他:267260.KS":{"c":575000,"p":-0.52,"d":"2026-12-30"},"其他:010120.KS":{"c":156600,"p":-3.09,"d":"2026-12-30"},"其他:PRY.MI":{"c":105.5,"p":-0.8,"d":"2026-12-30"},"其他:NEX.PA":{"c":103.2,"p":0.49,"d":"2026-12-31"},"美股:TSLA":{"c":389.99,"p":0.63,"d":"2026-12-31"},"美股:FLNC":{"c":5.81,"p":-3.81,"d":"2026-12-31"},"美股:PWR":{"c":659.3,"p":-1.49,"d":"2026-12-31"},"美股:MTZ":{"c":185.94,"p":-1.09,"d":"2026-12-31"},"美股:EME":{"c":672.33,"p":-1.81,"d":"2026-12-31"},"美股:FIX":{"c":1153.66,"p":-1.78,"d":"2026-12-31"},"美股:VRT":{"c":176.13,"p":-2.46,"d":"2026-12-31"},"美股:ETN":{"c":324.49,"p":-2.01,"d":"2026-12-31"},"其他:SU.PA":{"c":237.75,"p":0.08,"d":"2026-12-31"},"其他:ABBN.SW":{"c":70.52,"p":-0.34,"d":"2026-12-30"},"其他:SIE.DE":{"c":266.65,"p":0.79,"d":"2026-12-30"},"美股:CAT":{"c":567.74,"p":-1.11,"d":"2026-12-31"},"美股:CMI":{"c":443.19,"p":-0.69,"d":"2026-12-31"},"美股:GNRC":{"c":235.59,"p":-1.33,"d":"2026-12-31"},"其他:RR.L":{"c":1478,"p":-1.24,"d":"2026-12-31"},"美股:FLEX":{"c":85.97,"p":-0.02,"d":"2026-12-31"},"其他:002851.SZ":{"c":60.35,"p":4.45,"d":"2026-12-31"},"美股:MPWR":{"c":1383.47,"p":-1.6,"d":"2026-12-31"},"其他:IFX.DE":{"c":49.44,"p":0.54,"d":"2026-12-30"},"美股:ON":{"c":65.46,"p":-1.59,"d":"2026-12-31"},"美股:NVTS":{"c":6.54,"p":-2.53,"d":"2026-12-31"},"美股:TXN":{"c":283.62,"p":-1.21,"d":"2026-12-31"},"其他:STMPA.PA":{"c":41.81,"p":-0.69,"d":"2026-12-31"},"美股:MSFT":{"c":457.31,"p":-1.05,"d":"2026-12-31"},"美股:GOOGL":{"c":281.25,"p":-0.28,"d":"2026-12-31"},"美股:AMZN":{"c":270.02,"p":-0.67,"d":"2026-12-31"},"美股:META":{"c":703.13,"p":-0.29,"d":"2026-12-31"},"美股:ORCL":{"c":111.04,"p":-2.1,"d":"2026-12-31"},"美股:SPCX":{"c":152.34,"p":0.89,"d":"2026-12-31"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
+</body>
+</html>
