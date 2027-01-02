@@ -28,4 +28,4 @@ python3 _build/build.py
 
 - `sales_nego/` AI 雙人議價模擬器（B2B 業務心法＋6-4-2 ROI 價值論述）。AI 連線透過 Google Apps Script，設定方式見 `sales_nego/_gas/README.md`。
 - `expense/` 收支管理報表 v1.1.5（iPhone 語音採持續聆聽、語音記帳、收入／支出分類、月收支總結、CSV 匯入匯出；只限手機；資料只存在使用者瀏覽器的 localStorage，可安裝為 PWA）。
-- `supply_chains/` 概念股供應鏈地圖 v2.1（首頁方格＋AI 太空資料中心、ABF 載板、AI 伺服器、GPU（輝達與 AMD）、台積電、半導體、通信網路、CPO、光通訊、低軌衛星、機器人十一張互動地圖；台股與美股附 FinLab 個股連結；頁首顯示台股三大法人資金流入／流出估算，公司方格標示最近收盤漲跌幅（海外股來源 Yahoo Finance）；兩者由 `_build/supply_chains/update_flow.mjs` 每個交易日盤後更新 `flow.json` 與 `quotes.json`；純靜態網頁，可安裝為 PWA 並離線瀏覽）。
+- `supply_chains/` 概念股供應鏈地圖 v2.2（首頁方格＋Google TPU 與自研 AI 晶片、AI 太空資料中心、ABF 載板、AI 伺服器、GPU（輝達與 AMD）、台積電、半導體、通信網路、CPO、光通訊、低軌衛星、機器人十二張互動地圖；台股與美股附 FinLab 個股連結；頁首顯示台股三大法人資金流入／流出估算，公司方格標示最近收盤漲跌幅（海外股來源 Yahoo Finance）；兩者由 `_build/supply_chains/update_flow.mjs` 每個交易日盤後更新 `flow.json` 與 `quotes.json`；純靜態網頁，可安裝為 PWA 並離線瀏覽）。

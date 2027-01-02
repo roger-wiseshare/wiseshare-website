@@ -1,5 +1,5 @@
 // 概念股供應鏈：連得上網一律拿最新版，離線時才用上次存下的內容
-const CACHE='supply-chains-v2.1';
+const CACHE='supply-chains-v2.2';
 const CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','flow.json','quotes.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('supply-chains-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

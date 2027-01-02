@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Google TPU 與自研 AI 晶片供應鏈地圖</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #fff;
+  --surface-alt: #eaf0f4;
+  --text: #18242d;
+  --muted: #52616c;
+  --line: #cad4dc;
+  --accent: #155c70;
+  --accent-strong: #10485a;
+  --focus: #a94b00;
+  --shadow: 0 14px 38px rgba(17, 39, 52, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11191f;
+    --surface: #1a252d;
+    --surface-alt: #23323c;
+    --text: #edf3f6;
+    --muted: #bdc9d0;
+    --line: #3b4b56;
+    --accent: #91d5e5;
+    --accent-strong: #b7e8f2;
+    --focus: #ffbd76;
+    --shadow: 0 14px 38px rgba(0, 0, 0, .42);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 16px; line-height: 1.55; }
+button, input, select { font: inherit; color: var(--text); }
+button { cursor: pointer; }
+a { color: var(--accent-strong); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(1480px, calc(100% - 48px)); margin: 0 auto; }
+header { padding: 32px 0 22px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hero-copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
+.hero-art { flex: 0 1 350px; width: min(350px, 40vw); height: 150px; color: var(--accent); }
+.intro { max-width: 790px; margin: 12px 0; color: var(--muted); font-size: 18px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--text); }
+.advice { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; font-weight: 700; }
+main { padding-bottom: 48px; }
+.summary { margin: 0 0 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.summary h2 { margin: 0 0 4px; font-size: 16px; }
+.summary ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding-left: 20px; column-gap: 34px; }
+.summary li { font-size: 14px; }
+.filters { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.filter-grid { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(170px, .8fr) minmax(220px, 1.3fr); gap: 14px; align-items: end; }
+.filter-grid > :nth-child(-n+2) { grid-column: 1 / -1; }
+.filter-grid > :last-child { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.field-label, .filter-title { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 750; }
+.search-input, select { width: 100%; min-height: 46px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.check-option { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
+.check-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.check-option:has(input:checked) { border-color: var(--accent); background: var(--surface-alt); }
+.option-label { display: block; font-size: 14px; font-weight: 700; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dispute-option { display: flex; min-height: 46px; align-items: center; gap: 9px; font-size: 14px; }
+.dispute-option input { width: 19px; height: 19px; accent-color: var(--accent); }
+.clear-button, .close-button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; }
+.filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.count { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+.filter-help { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.platform-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.platform-button { min-height: 44px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 700; }
+.platform-button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-alt); color: var(--accent-strong); }
+.platform-note { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.empty { margin-top: 16px; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); text-align: center; }
+.empty p { margin: 0 0 12px; font-weight: 700; }
+.map-shell { margin-top: 18px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.map-heading h2 { margin: 0; font-size: 20px; text-wrap: balance; }
+.map-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 2px 14px; }
+.layer { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.layer-label { grid-column: 1 / -1; margin: 4px 0 -5px; padding: 8px 12px; border-left: 4px solid var(--accent); color: var(--text); background: var(--surface-alt); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.layer-arrow { grid-column: 1 / -1; height: 19px; display: grid; place-items: center; color: var(--muted); font-size: 17px; line-height: 1; }
+.segment { position: relative; grid-column: span 12; min-width: 0; padding: 14px 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.segment-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.segment-number { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent-strong); font-size: 13px; font-weight: 800; }
+.segment-count { color: var(--muted); font-size: 12px; }
+.segment h3 { margin: 8px 0 5px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.segment-desc { min-height: 0; margin: 0 0 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.segment.is-empty { opacity: .72; }
+.segment.is-core { border: 3px solid var(--accent); }
+.company-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; align-content: start; }
+.company-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; width: 100%; min-width: 0; min-height: 56px; padding: 6px; text-align: left; background: var(--surface-alt); border: 1px solid transparent; border-radius: 8px; }
+.company-button:hover { border-color: var(--accent); }
+.company-button.in-supply { border-left: 4px solid var(--accent); }
+.company-button.theme-only { border-style: dashed; border-color: var(--muted); }
+.company-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.company-name { grid-column: 1 / -1; display: block; overflow-wrap: break-word; word-break: keep-all; font-size: 14px; font-weight: 750; line-height: 1.35; }
+.platforms { grid-column: 1 / -1; display: block; min-width: 0; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.35; overflow-wrap: break-word; word-break: keep-all; }
+.company-meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 1px; color: var(--muted); font-size: 12px; min-width: 0; padding-left: 2px; }
+.evidence-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; font-size: 14px; font-weight: 800; line-height: 1; }
+.company-button .evidence-badge { grid-column: 2; grid-row: 3; }
+.company-button .quote-pct { grid-row: 3; }
+#page-title { word-break: keep-all; }
+.intro { text-wrap: pretty; }
+.ev-A { background: var(--accent); border: 2px solid var(--accent); color: var(--surface); }
+.ev-B { background: var(--surface); border: 2px solid var(--accent); color: var(--accent-strong); }
+.ev-C { background: transparent; border: 2px dashed var(--muted); color: var(--muted); border-radius: 50%; }
+.disputed-tag { font-weight: 750; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-line { width: 20px; height: 0; border-top: 4px solid var(--accent); }
+.legend-dash { width: 20px; height: 14px; border: 1px dashed var(--muted); border-radius: 3px; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.info-panel { padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.info-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.info-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.info-list li { padding: 0 0 4px 2px; font-size: 15px; }
+.info-list a { display: inline-block; min-height: 0; padding: 4px 0; }
+.info-list .ref { display: inline-block; margin-left: 10px; font-size: 13px; }
+footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); margin: auto 24px auto auto; padding: 0; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 18, 25, .54); }
+.dialog-content { padding: 24px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.dialog-title { margin: 0; font-size: 25px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.dialog-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.close-button { flex: 0 0 auto; padding: 7px 12px; }
+.detail-section { margin-top: 19px; }
+.detail-section h3 { margin: 0 0 7px; font-size: 14px; }
+.detail-section p { margin: 0; overflow-wrap: anywhere; }
+.detail-list { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 14px; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.source-list { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; }
+.source-list li { padding-left: 2px; overflow-wrap: anywhere; }
+.source-date { color: var(--muted); font-size: 13px; }
+@media (min-width: 1270px) {
+  .segment[data-segment="design"] { grid-column: span 5; }
+  .segment[data-segment="foundry"] { grid-column: span 7; }
+  .segment[data-segment="hbm"], .segment[data-segment="abf"] { grid-column: span 3; }
+  .segment[data-segment="pcb"] { grid-column: span 6; }
+  .segment[data-segment="odm"] { grid-column: span 4; }
+  .segment[data-segment="cool"] { grid-column: span 5; }
+  .segment[data-segment="power"] { grid-column: span 3; }
+  .segment[data-segment="net"], .segment[data-segment="owner"], .segment[data-segment="demand"] { grid-column: 1 / -1; }
+  .segment[data-segment="design"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="foundry"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="hbm"] .company-list, .segment[data-segment="abf"] .company-list, .segment[data-segment="power"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="pcb"] .company-list, .segment[data-segment="cool"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="odm"] .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segment[data-segment="power"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="net"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="owner"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="demand"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) and (max-width: 1269px) {
+  .layer { gap: 10px; }
+  .segment[data-segment="design"], .segment[data-segment="foundry"], .segment[data-segment="pcb"], .segment[data-segment="odm"], .segment[data-segment="net"], .segment[data-segment="owner"], .segment[data-segment="demand"] { grid-column: 1 / -1; }
+  .segment[data-segment="hbm"] { grid-column: span 4; }
+  .segment[data-segment="abf"] { grid-column: span 8; }
+  .segment[data-segment="cool"] { grid-column: span 8; }
+  .segment[data-segment="power"] { grid-column: span 4; }
+  .segment[data-segment="design"] .company-list, .segment[data-segment="foundry"] .company-list, .segment[data-segment="pcb"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="hbm"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="abf"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="odm"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="cool"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="power"] .company-list { grid-template-columns: 1fr; }
+  .segment[data-segment="net"] .company-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .segment[data-segment="owner"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segment[data-segment="demand"] .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .wrap { width: min(100% - 32px, 1480px); }
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .layer { gap: 10px; }
+  .segment { grid-column: 1 / -1; }
+  .segment .company-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .segment[data-segment="hbm"] .company-list, .segment[data-segment="owner"] .company-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .wrap { width: min(100% - 28px, 1480px); }
+  header { padding: 22px 0 16px; }
+  .hero { gap: 10px; align-items: flex-start; }
+  .hero-copy { flex: 1 1 auto; }
+  .hero-art { flex: 0 0 115px; width: 115px; height: 70px; margin-top: 6px; }
+  h1 { font-size: clamp(26px, 7vw, 34px); }
+  .intro { margin: 10px 0; font-size: 16px; }
+  .summary { padding: 10px 12px; }
+  .summary ul { grid-template-columns: 1fr; gap: 2px; }
+  .filter-grid { grid-template-columns: 1fr; gap: 12px; }
+  .filter-grid > :nth-child(-n+2) { grid-column: auto; }
+  .filter-grid > :last-child { display: block; }
+  .filters { padding: 14px; }
+  .evidence-options { grid-template-columns: 1fr; gap: 6px; }
+  .option-desc { display: none; }
+  .clear-button { width: 100%; }
+  .map-heading { display: block; }
+  .map-heading p { margin-top: 4px; max-width: 100%; }
+  .map { gap: 9px; }
+  .layer { gap: 9px; }
+  .segment { grid-column: 1 / -1; padding: 14px 10px 12px; }
+  .segment .company-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-name { font-size: 14px; }
+  .info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-foot .clear-button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .count { white-space: normal; }
+  dialog { width: 100%; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-content { padding: 21px 18px 26px; }
+}
+@media (max-width: 359px) { .segment .company-list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media (max-width: 699px) { .hero-art { flex: 0 0 115px; width: 115px; } }
+</style>
+
+<!--flow:css-->
+<style>
+.flow-wrap {
+  margin-left: auto;
+  flex: 0 1 430px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+}
+.flow-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-left: auto;
+}
+.flow-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.flow-card.flow-in {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent-strong);
+}
+.flow-card.flow-out {
+  border-color: var(--accent-strong);
+  background: var(--surface-alt);
+}
+.flow-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.flow-card .flow-amount { color: inherit; }
+.flow-companies {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font-size: 12px;
+}
+.flow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.flow-details {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.flow-explain {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .flow-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .flow-cards {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+</style>
+<!--/flow:css-->
+
+<!--quote:css-->
+<style>
+:root { --quote-up: #b3261e; --quote-down: #17693a; }
+@media (prefers-color-scheme: dark) { :root { --quote-up: #ff9b91; --quote-down: #7ddb9a; } }
+.company-button.has-quote { grid-template-columns: minmax(0, 1fr) auto auto; }
+.company-button.has-quote .evidence-badge { grid-column: 3; }
+.quote-pct { grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.company-button.quote-tight { column-gap: 3px; }
+.quote-tight .company-meta { font-size: 11px; }
+.quote-tight .quote-pct { font-size: 12px; }
+.company-button.has-quote > .disputed-tag { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.quote-up { color: var(--quote-up); }
+.quote-down { color: var(--quote-down); }
+.quote-note { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+</style>
+<!--/quote:css-->
+</head>
+<body>
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 id="page-title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 350 150" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">AI 晶片連接運算機櫃</title>
+      <desc id="art-desc">左側大晶片中央有正方形運算核心，四周是記憶體方塊與外圍接腳；兩條弧形光纖連接右側四層托盤的直立機櫃。</desc>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M26 33h110v84H26z"/>
+        <path d="M64 54h34v34H64z"/>
+        <path d="M37 44h14v14H37zM111 44h14v14h-14zM37 91h14v14H37zM111 91h14v14h-14z"/>
+        <path d="M74 54v-9M88 54v-9M74 97v-9M88 97v-9M64 64h-9M64 78h-9M107 64h9M107 78h9"/>
+        <path d="M36 33v-8M50 33v-8M64 33v-8M78 33v-8M92 33v-8M106 33v-8M120 33v-8M36 117v8M50 117v8M64 117v8M78 117v8M92 117v8M106 117v8M120 117v8M26 45h-8M26 59h-8M26 73h-8M26 87h-8M26 101h-8M136 45h8M136 59h8M136 73h8M136 87h8M136 101h8"/>
+        <path d="M145 54C177 31 196 32 224 50M145 96C177 119 196 118 224 100"/>
+        <path d="M238 23h78v104h-78z"/>
+        <path d="M247 33h60v18h-60zM247 57h60v18h-60zM247 81h60v18h-60zM247 105h60v12h-60z"/>
+        <path d="M256 42h7M256 66h7M256 90h7M256 111h7"/>
+      </g>
+    </svg>
+  </div>
+  <div class="meta">
+    <span>基準日：<strong id="as-of"></strong></span>
+    <span class="advice">產業研究，不是買賣建議</span>
+<!--flow:html-->
+<section class="flow-wrap" aria-label="法人資金流入與流出估算">
+  <div class="flow-cards">
+    <div class="flow-card flow-in">
+      <span class="flow-title" data-flow-title="in">↓ 法人資金流入（估算）</span>
+      <strong class="flow-amount" data-flow-amount="in">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="in"></span>
+    </div>
+    <div class="flow-card flow-out">
+      <span class="flow-title" data-flow-title="out">↑ 法人資金流出（估算）</span>
+      <strong class="flow-amount" data-flow-amount="out">暫無資料</strong>
+      <span class="flow-companies" data-flow-companies="out"></span>
+    </div>
+  </div>
+  <div class="flow-foot">
+    <span data-flow-foot>資料日期：暫無資料</span>
+    <details class="flow-details">
+      <summary>怎麼算？</summary>
+      <div class="flow-explain" data-flow-explain>流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+    </details>
+  </div>
+</section>
+<!--/flow:html-->
+
+  </div>
+</header>
+<main class="wrap">
+  <section class="summary" id="summary-panel" aria-labelledby="summary-title" hidden>
+    <h2 id="summary-title">三句重點</h2>
+    <ul id="summary-list"></ul>
+  </section>
+  <section class="filters" aria-label="地圖篩選">
+    <div class="filter-grid">
+      <div>
+        <span class="filter-title" id="platform-label">看哪一家的晶片</span>
+        <div class="platform-options" id="platform-options" role="group" aria-labelledby="platform-label"></div>
+        <p class="platform-note" id="platform-note" hidden>公開點名的供應商很少，空白代表查不到，不代表沒有供應商。</p>
+      </div>
+      <div>
+        <span class="filter-title" id="evidence-label">證據等級（可複選）</span>
+        <div class="evidence-options" id="evidence-options" role="group" aria-labelledby="evidence-label"></div>
+      </div>
+      <div>
+        <label class="field-label" for="market-filter">市場</label>
+        <select id="market-filter">
+          <option value="">全部</option><option value="台股">台股</option><option value="美股">美股</option><option value="其他">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="link-filter">目前階段</label>
+        <select id="link-filter">
+          <option value="">全部</option>
+          <option value="已供貨或已在使用">已供貨或已在使用</option>
+          <option value="已點名供應或合作">已點名供應或合作</option>
+          <option value="傳聞或尚未定案">傳聞或尚未定案</option>
+          <option value="市場題材">市場題材</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="company-search">搜尋公司名或代號</label>
+        <input class="search-input" id="company-search" type="search" autocomplete="off" placeholder="輸入公司名或代號">
+      </div>
+      <div>
+        <label class="dispute-option"><input id="disputed-only" type="checkbox">只看說法不一</label>
+        <label class="dispute-option"><input id="checked-only" type="checkbox">只看已查核</label>
+      </div>
+    </div>
+    <p class="filter-help">先看誰真的在供貨，再看誰只是傳聞或題材。</p>
+    <div class="filter-foot">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="clear-button" id="clear-filters" type="button">清除篩選</button>
+    </div>
+  </section>
+  <section class="map-shell" aria-labelledby="map-title">
+    <div class="map-heading">
+      <h2 id="map-title">供應鏈環節</h2>
+      <p>同一層是並列關係；箭頭表示供應方向。選取公司查看查核資料。</p>
+    </div>
+    <div class="legend" aria-label="地圖圖例">
+      <span><i class="legend-line" aria-hidden="true"></i>左側粗線＝已供貨或已在使用</span>
+      <span><i class="legend-dash" aria-hidden="true"></i>虛線框＝目前只是市場題材</span>
+    </div>
+    <div class="empty" id="empty-state" hidden>
+      <p>沒有符合條件的公司。</p>
+      <button class="clear-button" id="empty-clear" type="button">清除篩選</button>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+  <div class="info-grid">
+    <section class="info-panel" id="status-panel" aria-labelledby="status-title" hidden>
+      <h2 id="status-title">目前進度</h2>
+      <ul class="info-list" id="status-list"></ul>
+    </section>
+    <section class="info-panel" id="risks-panel" aria-labelledby="risks-title" hidden>
+      <h2 id="risks-title">風險與反方觀點</h2>
+      <ul class="info-list" id="risks-list"></ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p id="footer-text"></p></div></footer>
+<dialog id="company-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <div><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-subtitle" id="dialog-subtitle"></p></div>
+      <button class="close-button" id="dialog-close" type="button" aria-label="關閉詳情">關閉</button>
+    </div>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"id":"asic","title":"Google TPU 與自研 AI 晶片供應鏈地圖","intro":"雲端大廠不想只靠輝達，開始自己設計 AI 晶片。這張圖以 Google 的 TPU 為主角，從晶片設計、記憶體、電路板、組裝、散熱，一路看到誰在使用；也標出 Meta 的 MTIA 與微軟 Maia 已知的供應商。","asOf":"2027-01-02","summary":["Google 的 TPU 是目前規模最大的自研 AI 晶片，已經不只自用，也提供給 Anthropic、蘋果、甲骨文等公司。","台廠涵蓋幾乎每個環節，但多半是法人或媒體點名：地圖上 52 家台股，只有台積電有官方文件直接寫明。","Meta 與微軟公開的供應商很少，查不到的部分我們留白，不用 TPU 的名單去推測。"],"status":[{"stage":"已發生","text":"第八代 TPU 已開始出貨；Google 說近 100 家客戶在用 TPU。微軟 Maia 200 與 Meta MTIA 300 也已量產。","sources":["goog","g8","ms200","tfm"]},{"stage":"公司已宣布","text":"2027 年：甲骨文與 Crux AI 開始提供 TPU、Maia 300 大規模部署、MTIA 450 與 500 陸續上線。","sources":["orc","crx","ms300","tfm"]},{"stage":"法人預估","text":"凱基估 TPU 出貨從 2026 年 402 萬顆增加到 2027 年 910 萬顆；其他機構多落在 800 萬到 950 萬顆。","sources":["kgi","udnv8","crypt","toa"]},{"stage":"尚未確定","text":"第九代 TPU 的封裝要用台積電還是英特爾，各家報導說法不一。","sources":["emib2","udn15"]}],"risks":[{"text":"數量預估會變動：郭明錤 2026 年 11 月指出，2027 年 8i 系列下修約 100 萬顆，8t 則上調。","sources":["kuo"]},{"text":"分工可能重新洗牌：Google 自己做的部分越來越多，記憶體也傳出改為直接採購，設計夥伴能賺的比例會下降。","sources":["kgis","toa","big"]},{"text":"先進封裝是瓶頸：台積電產能吃緊，替代方案的良率還沒被證明，可能拖慢下一代。","sources":["udn15","emib2"]},{"text":"需求集中在少數客戶：研究報告估 Anthropic 一家就可能用掉博通 2027 年 TPU 出貨的四到五成；Meta、OpenAI 的採購還沒有正式公告。","sources":["toa","mcx","crypt"]},{"text":"概念股名單常過時：不少名單來自 2025 年底、講的是第七代，不能直接當成第八代的訂單。","sources":["tn13","lineb","cnya"]}],"segments":[{"id":"design","name":"晶片設計與矽智財","desc":"協助把構想變成可以生產的晶片。","stage":"晶片"},{"id":"foundry","name":"代工、封裝與測試","desc":"製造晶片、和記憶體封在一起，再測試好壞。","stage":"晶片"},{"id":"hbm","name":"高頻寬記憶體","desc":"貼在 AI 晶片旁邊的高速記憶體。","stage":"晶片"},{"id":"abf","name":"ABF 載板","desc":"連接晶片與電路板的高階底板。","stage":"板材"},{"id":"pcb","name":"電路板與材料","desc":"伺服器主板，以及做板子用的銅箔基板與銅箔。","stage":"板材"},{"id":"odm","name":"伺服器與機櫃組裝","desc":"把晶片、板子、散熱和電源組成整櫃。","stage":"整機"},{"id":"cool","name":"散熱","desc":"用水冷帶走晶片的熱。","stage":"整機"},{"id":"power","name":"電源與機殼","desc":"供電給整個機櫃，以及機殼結構件。","stage":"整機"},{"id":"net","name":"光交換與光模組","desc":"用光把上千顆 TPU 連成一台大電腦。","stage":"網路"},{"id":"owner","name":"自研晶片的主人","desc":"決定晶片規格，也是最大的使用者。","stage":"主人"},{"id":"demand","name":"TPU 的使用者與出資者","desc":"租用或採購 TPU 算力的公司。","stage":"需求"}],"evidence":{"A":{"label":"官方文件","desc":"公司、合作夥伴或主管機關的文件寫明有關係。不代表訂單金額，也不代表每一項說明都來自官方。"},"B":{"label":"媒體或法人點名","desc":"媒體、法人或法說會點名和這個晶片有關，沒有讀到官方文件直接寫明。"},"C":{"label":"推估或間接受惠","desc":"只出現在概念股名單、仍在傳聞階段，或只有間接關係。"}},"companies":[{"name":"Google","ticker":"GOOGL","market":"美股","platforms":["Google"],"segments":["owner"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 的主人。自己設計架構，再找博通、聯發科分工，用在 Gemini 與 Google 雲端，也開始把整套系統賣給外部客戶。","progress":"第八代分兩款：8t 做訓練、8i 做推論，2026 年 4 月發表；11 月再加 8tx 與 8i Max。公司說 2027 年 TPU 系統銷售會明顯放大。","note":"出貨量沒有官方數字。法人對 2027 年的估計從 800 萬到 950 萬顆不等。","sources":["g8","gdeep","goog","semix","crypt"]},{"name":"Meta","ticker":"META","market":"美股","platforms":["Google","Meta"],"segments":["owner","demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"MTIA 晶片的主人，和博通共同開發。同時也傳出要租用 Google 的 TPU，既是同業也是客戶。","progress":"MTIA 300 已量產，450 預計 2027 年上半年、500 在 2027 年底部署。","note":"租用 TPU 是媒體引述知情人士，Meta 沒有證實；MTIA 的零件供應商大多沒有公開。","sources":["mfb","tfm","avm","mcx"]},{"name":"微軟 Microsoft","ticker":"MSFT","market":"美股","platforms":["Microsoft"],"segments":["owner"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Maia 晶片的主人，用在自家 Azure 雲端的 AI 推論。","progress":"Maia 200 已上線；Maia 300 在 2026-10-12 發表，2027 年起大規模部署，一個機櫃裝 96 顆。","note":"「首波 30 萬顆、目標 100 萬顆」是媒體報導，不是微軟公布的數字。","sources":["ms200","ms300","fdn"]},{"name":"博通 Broadcom","ticker":"AVGO","market":"美股","platforms":["Google","Meta"],"segments":["design","net"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Google 多年的 TPU 設計夥伴，長約到 2031 年；也和 Meta 共同開發 MTIA，並供應網路晶片。","progress":"第八代推論晶片 8i 由博通負責，已開始量產出貨。與 Meta 的合作延伸到 2029 年。","note":"法人認為聯發科加入後，博通在 TPU 的占比會下降，但總量仍在成長。","sources":["reg","avm","kgis","toa","mfb"]},{"name":"聯發科","ticker":"2454","market":"台股","platforms":["Google"],"segments":["design"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"負責第八代訓練晶片 8t 的輸出入晶片、高速傳輸、封裝整合與量產管理；運算晶片由 Google 自己設計。前三季營收 4,693.9 億元、每股賺 47.94 元。","progress":"公司說首款 AI 客製晶片 9 月開始出貨，2027 年相關營收目標約 160 億美元。法人稱也取得第九代。","note":"公司沒有說出客戶名稱，Google 是法人與媒體的說法。早期英文報導曾把 8t、8i 的分工寫反。","sources":["mtk","kgis","toa","udnv8","kuo","mops"]},{"name":"邁威爾 Marvell","ticker":"MRVL","market":"美股","platforms":["Google"],"segments":["design"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"2026-07-29 與 Google 簽約，替 TPU 周邊開發推論加速器、儲存、網路卡與記憶體控制晶片。","progress":"Google 取得認股權，買越多、可認的股越多。另宣布以換股收購 Lumentum，預計 2028 年上半年完成。","note":"合約寫的是搭配 TPU 的晶片，不是 TPU 主晶片；採購金額沒有保證。","sources":["mv","mvl","toa"]},{"name":"創意","ticker":"3443","market":"台股","platforms":["Google","Microsoft"],"segments":["design"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"協助微軟 Maia 200 的後段設計與量產，也參與 Google 自研處理器 Axion。前三季營收 441.0 億元、每股賺 40.84 元。","progress":"Maia 200 已量產；下一代 Maia 300 法人多認為由別家設計。","note":"微軟與 Google 都沒有公開點名創意。","sources":["msy","toa","kgis","fdn","mops"]},{"name":"世芯-KY","ticker":"3661","market":"台股","platforms":["Google"],"segments":["design"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"主力客戶是亞馬遜。研究報告稱它和多家公司一起爭取第十代 TPU 的部分工作。前三季營收 378.8 億元、每股賺 75.94 元。","progress":"仍在競標，最快 2029 年。","note":"目前沒有 TPU 訂單的證據。","sources":["toa","mops"]},{"name":"晶心科","ticker":"6533","market":"台股","platforms":["Meta"],"segments":["design"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"媒體依 Meta 論文報導，初代 MTIA 使用它的處理器設計。前三季營收 13.2 億元、每股虧 5.2 元。","progress":"初代晶片；沒有查到後續世代是否沿用。","note":"資料是 2023 年的，不能推論到現在的 MTIA 300～500。前三季虧損。","sources":["and","mops"]},{"name":"Arm","ticker":"ARM","market":"美股","platforms":["Google","Microsoft"],"segments":["design"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Google 第八代 TPU 搭配的 Axion 處理器採用 Arm 架構，微軟的 Cobalt 處理器也是。","progress":"已隨系統出貨。","note":"賣的是處理器架構授權，不是 TPU 或 Maia 本身。","sources":["g8","gdeep","emib"]},{"name":"新唐","ticker":"4919","market":"台股","platforms":["Microsoft"],"segments":["design"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"與微軟合作伺服器管理晶片，可隨微軟自研晶片伺服器出貨。前三季營收 237.9 億元、每股虧 1.85 元。","progress":"媒體 2026 年 1 月報導。","note":"是管理伺服器的晶片，不是 AI 晶片；用在哪一代沒有說明。","sources":["msy","mops"]},{"name":"信驊","ticker":"5274","market":"台股","platforms":["Meta"],"segments":["design"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"伺服器管理晶片龍頭。法人預估 Meta 的 MTIA 系統會用約 23 顆管理晶片。前三季營收 118.0 億元、每股賺 126.41 元。","progress":"法人預估，2026 年 1 月報導。","note":"公司沒有公開說明 Meta 的用量。","sources":["ctm","mops"]},{"name":"台積電","ticker":"2330","market":"台股","platforms":["Google","Meta","Microsoft"],"segments":["foundry"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"三家自研晶片的共同製造廠。微軟正式點名 Maia 200 用 3 奈米、Maia 300 用 2 奈米家族；TPU 與 MTIA 也由它生產並封裝。前三季營收 38,987.3 億元、每股賺 78.75 元。","progress":"第八代 TPU 用 3 奈米，法人預期第九代進入 2 奈米。","note":"Google 與 Meta 的製程細節來自法人與媒體；先進封裝產能是 2027 年的瓶頸。","sources":["ms200","ms300","ct300","kgis","tfm","udn15","mops"]},{"name":"英特爾 Intel","ticker":"INTC","market":"美股","platforms":["Google","Microsoft"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"微軟宣布未來自研晶片採用英特爾的 EMIB 先進封裝。另有報導說 Google 第九代 TPU 也在評估。","progress":"微軟合作在 2026-11-18 公布；TPU 部分有報導稱測試良率不足，Google 又轉回台積電。","note":"微軟沒有指明是哪一代 Maia。TPU 訂單尚未證實，說法互相矛盾。","sources":["emib","emib2","udn15"]},{"name":"京元電子","ticker":"2449","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"承接第七代與第八代 TPU 的成品測試，是台股測試廠中最常被點名的一家。前三季營收 334.8 億元、每股賺 5.78 元。","progress":"法人 2026 年 6、7 月指出訂單優於預期。","note":"公司不揭露客戶名稱。","sources":["ftk","ubs","toa","mops"]},{"name":"欣銓","ticker":"3264","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"媒體指出它打入 Google 自研晶片的測試供應鏈。前三季營收 138.5 億元、每股賺 7.49 元。","progress":"訂單自 2026 年逐步放量。","note":"只有單一整理來源，沒有寫明是哪一代 TPU。","sources":["pkt","mops"]},{"name":"日月光投控","ticker":"3711","market":"台股","platforms":["Google","Meta"],"segments":["foundry"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"全球最大封測廠，媒體認為自研晶片增加會帶來外溢訂單。前三季營收 6,088.9 億元、每股賺 14.17 元。","progress":"","note":"沒有查到它直接負責 TPU 或 MTIA 的具名證據。","sources":["mhub","ubs","mops"]},{"name":"旺矽","ticker":"6223","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應第七代 TPU 與第八代 8i 的探針卡，用來測試晶圓。前三季營收 150.7 億元、每股賺 47.26 元。","progress":"正在擴充產能，因應下一代晶片。","note":"分析指出 8t 由義大利 Technoprobe 供應，不在旺矽手上。","sources":["mjc","lineb","cnyb","mops"]},{"name":"Technoprobe","ticker":"TPRO.MI","market":"其他","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"義大利探針卡廠。分析指出第八代 TPU 8t 由它供應。","progress":"也在爭取第九代。","note":"出自單一產業分析，公司沒有公開證實。","sources":["mjc"]},{"name":"精測","ticker":"6510","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被法人點名為第七代 TPU 測試階段的供應商。前三季營收 49.0 億元、每股賺 42.2 元。","progress":"2025 年底報導。","note":"沒有查到第八代的具體訂單。","sources":["tn13","cnyb","mops"]},{"name":"雍智科技","ticker":"6683","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"做測試用載板，媒體稱它和聯發科合作打入 TPU 測試。前三季營收 20.3 億元、每股賺 18.16 元。","progress":"2026 年從成品測試擴大到晶圓測試；分析提到第九代也有它。","note":"只有整理型報導，公司沒有具名證實。","sources":["pkt","mjc","mops"]},{"name":"穎崴","ticker":"6515","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"測試座大廠，被法人列入 TPU 受惠名單。前三季營收 110.6 億元、每股賺 66.85 元。","progress":"","note":"沒有寫出它供應哪一代 TPU。","sources":["cnyb","mops"]},{"name":"鴻勁","ticker":"7769","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"測試分類機大廠，被法人列入 TPU 受惠名單。前三季營收 407.1 億元、每股賺 93.47 元。","progress":"","note":"沒有寫出它和 TPU 的直接訂單。","sources":["cnyb","mops"]},{"name":"致茂","ticker":"2360","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"測試設備廠，被法人列入 TPU 受惠名單。前三季營收 433.2 億元、每股賺 34.61 元。","progress":"","note":"沒有寫出它和 TPU 的直接訂單。","sources":["cnyb","mops"]},{"name":"愛普","ticker":"6531","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"B","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"矽電容供應商，媒體稱用在聯發科負責的下一代 TPU 封裝。前三季營收 77.7 億元、每股賺 15.54 元。","progress":"與英特爾 EMIB-T 封裝一起導入，時程未定。","note":"若 Google 改用別的封裝方式，這筆生意可能改變。","sources":["wcc","mops"]},{"name":"力積電","ticker":"6770","market":"台股","platforms":["Google"],"segments":["foundry"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"媒體稱它可能協助愛普擴大矽電容產能，間接進入 TPU 供應鏈。前三季營收 522.1 億元、每股賺 5.42 元。","progress":"時程未定。","note":"取決於 EMIB-T 封裝是否真的採用。","sources":["wcc","mops"]},{"name":"三星電子","ticker":"005930.KS","market":"其他","platforms":["Google"],"segments":["hbm"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 用的高頻寬記憶體。韓國媒體估第七代 TPU 約六成由它供應。","progress":"爭取下一代記憶體；晶圓代工部門也在接受 Google 評估。","note":"比重是 2025 年底的媒體估計。Google 傳出要改成直接採購，議價能力會變強。","sources":["chos","dts","chos2","big"]},{"name":"SK 海力士","ticker":"000660.KS","market":"其他","platforms":["Google","Microsoft"],"segments":["hbm"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 用的高頻寬記憶體，也被報導為微軟 Maia 200 的唯一供應商。","progress":"Maia 200 已量產。","note":"微軟只說會確保供應，沒有公開供應商比重。","sources":["yna","dts","big","sed"]},{"name":"美光 Micron","ticker":"MU","market":"美股","platforms":["Google"],"segments":["hbm"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"三大高頻寬記憶體廠之一，報導把它列入 TPU 可能的供應來源。","progress":"","note":"沒有查到它供應 TPU、MTIA 或 Maia 的具體證據。","sources":["big"]},{"name":"欣興","ticker":"3037","market":"台股","platforms":["Google"],"segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 與博通客製晶片的 ABF 載板主力供應商。前三季營收 1,329.9 億元、每股賺 17.85 元。","progress":"第八代載板更大、層數更多，法人估單價比上一代高四到五成。","note":"公司不評論單一客戶。","sources":["udnsub","kgi","udnv8","mops"]},{"name":"景碩","ticker":"3189","market":"台股","platforms":["Google"],"segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"媒體列為 TPU 高階載板供應商，也參與類似 EMIB 的封裝方案。前三季營收 381.4 億元、每股賺 8.38 元。","progress":"擴產布局中。","note":"沒有公布 TPU 的占比。","sources":["udnsub","emib2","mops"]},{"name":"南電","ticker":"8046","market":"台股","platforms":["Google"],"segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"媒體列為 TPU 高階載板供應商。前三季營收 411.3 億元、每股賺 10.63 元。","progress":"擴產布局中。","note":"沒有公布 TPU 的占比。","sources":["udnsub","mops"]},{"name":"揖斐電 Ibiden","ticker":"4062.T","market":"其他","platforms":["Google"],"segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"日本高階載板廠，被列入 TPU 載板供應鏈。","progress":"擴產布局中。","note":"沒有查到公司具名證實。","sources":["udnsub"]},{"name":"新光電工 Shinko","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["abf"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"日本載板廠，被列入 TPU 載板供應鏈。","progress":"擴產布局中。","note":"已下市；沒有查到公司具名證實。","sources":["udnsub"]},{"name":"台光電","ticker":"2383","market":"台股","platforms":["Google"],"segments":["pcb","abf"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 銅箔基板最大供應商，凱基估占約七成；也切入載板用的材料。前三季營收 1,412.3 億元、每股賺 82.92 元。","progress":"載板材料已通過三家載板廠認證，預計 2027 年第二季量產。","note":"Google 正在增加其他材料供應商，高市占不一定能維持。","sources":["kgi","udnsub","ftc","udnv8","mops"]},{"name":"金像電","ticker":"2368","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 伺服器主板的主力電路板廠。前三季營收 731.6 億元、每股賺 28.41 元。","progress":"第八代主板 34～40 層。凱基估 TPU 占它 2027 年營收約 15%～20%。","note":"公司不評論單一客戶。","sources":["kgi","udnsub","udnv8","toa","mops"]},{"name":"滬電股份","ticker":"002463.SZ","market":"其他","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"中國高層數電路板廠，媒體稱是 TPU 主板的長期主力供應商。","progress":"第七代到第八代持續供應。","note":"實際占比沒有公開，也有美中貿易風險。","sources":["udnsub"]},{"name":"臻鼎-KY","ticker":"4958","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被媒體列為 TPU 電路板供應商，也做高速光模組用的板子。前三季營收 1,537.8 億元、每股賺 7.66 元。","progress":"高階伺服器板與光模組板擴產中。","note":"報導偏向布局方向，沒有說明 TPU 出貨量。","sources":["udnsub","mops"]},{"name":"高技","ticker":"5439","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"外資點名為第八代 8t 的主要電路板供應商之一。前三季營收 88.0 億元、每股賺 13.24 元。","progress":"2026 年 10 月報導。","note":"公司規模較小，單一客戶變動影響大；公司沒有具名證實。","sources":["wr5","mops"]},{"name":"金居","ticker":"8358","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應第八代 TPU 電路板所需的高階銅箔。前三季營收 85.1 億元、每股賺 6.62 元。","progress":"凱基估 TPU 占它 2027 年營收約 5%～10%。","note":"屬於材料的上游，受電路板廠選料影響。","sources":["kgi","udnv8","mops"]},{"name":"台燿","ticker":"6274","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"高速銅箔基板廠，媒體稱已卡位 TPU 材料。前三季營收 423.0 億元、每股賺 25.41 元。","progress":"認證與布局中。","note":"沒有公布占比。","sources":["udnsub","ftc","mops"]},{"name":"Panasonic","ticker":"6752.T","market":"其他","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"日本材料大廠，被列為 TPU 銅箔基板供應商。","progress":"布局中。","note":"對集團整體營收影響很小。","sources":["udnsub"]},{"name":"斗山 Doosan","ticker":"000150.KS","market":"其他","platforms":["Google"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"韓國銅箔基板廠，被列為 TPU 材料供應商。","progress":"布局中。","note":"沒有公布占比。","sources":["udnsub"]},{"name":"ISU Petasys","ticker":"007660.KS","market":"其他","platforms":["Google","Microsoft"],"segments":["pcb"],"evidence":"B","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"韓國高層數電路板廠。大摩在展場觀察後認為它可能供應 Maia 300；媒體也把 Google 列為客戶。","progress":"Maia 300 仍在試產階段。","note":"大摩用的是「可能」；沒有寫明供應哪一代 TPU。","sources":["tn300","gnd"]},{"name":"聯茂","ticker":"6213","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"銅箔基板廠，正爭取雲端大廠自研晶片的材料訂單。前三季營收 362.9 億元、每股賺 12.8 元。","progress":"","note":"報導寫的是其他雲端客戶，沒有寫它供應 TPU。","sources":["udnsub","ftc","mops"]},{"name":"精成科","ticker":"6191","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"併購日本電路板廠 Lincstech，法人稱可間接切入 Google 供應鏈。前三季營收 312.6 億元、每股賺 4.16 元。","progress":"","note":"只有間接關係，資料是 2025 年底的。","sources":["tn13","mops"]},{"name":"瀚宇博","ticker":"5469","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"2025 年底被投資專題列為 TPU 平台電路板供應商。前三季營收 528.0 億元、每股賺 4.07 元。","progress":"","note":"只有名單，沒有產品與數量；2026 年沒有查到新證據。","sources":["lineb","mops"]},{"name":"定穎投控","ticker":"3715","market":"台股","platforms":["Google"],"segments":["pcb"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"2025 年底被投資專題列為 TPU 平台電路板供應商。前三季營收 212.0 億元、每股虧 1.44 元。","progress":"","note":"只有名單，沒有產品與數量；前三季虧損。","sources":["lineb","mops"]},{"name":"天弘 Celestica","ticker":"CLS","market":"美股","platforms":["Google","Meta"],"segments":["odm"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"公司文件寫明是 Google TPU 系統的首選製造夥伴，負責伺服器與機櫃；也組裝 Meta 的 Minerva 機櫃。","progress":"德州擴產預計 2027 年完成。凱基估 TPU 占它 2027 年營收約 25%～30%。","note":"客戶集中度高；台廠正在搶它的份額。","sources":["cls","kgi","k25","dg8"]},{"name":"鴻海","ticker":"2317","market":"台股","platforms":["Google","Microsoft"],"segments":["odm"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"承接第八代 TPU 的運算層與機櫃組裝。大摩認為它可能也會代工 Maia 300。前三季營收 76,610.6 億元、每股賺 13.35 元。","progress":"凱基估 TPU 占它 2027 年營收不到 10%。","note":"Maia 的部分只是推測；公司法說會談到自研晶片成長，但沒有說出訂單內容。","sources":["kgi","udnv8","dg8","hh","tn300","mops"]},{"name":"英業達","ticker":"2356","market":"台股","platforms":["Google"],"segments":["odm"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 伺服器主板的主要製造廠，2026 年傳出份額由約一成拉高到三成。前三季營收 7,422.6 億元、每股賺 2.47 元。","progress":"也在爭取整櫃組裝，並在德州設廠。","note":"份額是供應鏈傳聞，公司不評論客戶。","sources":["dg8","udnv8","kgi","inv","mops"]},{"name":"廣達","ticker":"2382","market":"台股","platforms":["Google","Meta"],"segments":["odm"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"組裝 Meta 的 Minerva 機櫃；也被報導打入 TPU 供應鏈，並代工 Google 的一般伺服器。前三季營收 29,613.6 億元、每股賺 20.03 元。","progress":"Meta 機櫃自 2025 年下半年量產。","note":"凱基最新的第八代 TPU 名單沒有特別列出廣達，實際份額不明。","sources":["k25","uas","rk2","dg8","mops"]},{"name":"緯穎","ticker":"6669","market":"台股","platforms":["Meta","Microsoft"],"segments":["odm"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"大摩認為它可能代工 Maia 300；和 Meta 也有長期伺服器合作。前三季營收 9,892.8 億元、每股賺 94.04 元。","progress":"Maia 300 預計 2027 年部署。","note":"目前主力是亞馬遜的自研晶片；和 Meta 較明確的新案是超微機櫃，不是 MTIA。","sources":["tn300","mhub","mops"]},{"name":"緯創","ticker":"3231","market":"台股","platforms":["Google"],"segments":["odm"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"被媒體列為自研晶片伺服器受惠廠。前三季營收 28,908.4 億元、每股賺 13.54 元。","progress":"","note":"主要自研晶片客戶是亞馬遜，沒有查到 TPU 的直接證據。","sources":["uas","rk2","mops"]},{"name":"仁寶","ticker":"2324","market":"台股","platforms":["Google"],"segments":["odm"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"媒體報導它有機會取得 TPU 伺服器訂單。前三季營收 6,823.8 億元、每股賺 1.78 元。","progress":"2026 年 8 月報導，尚未定案。","note":"沒有公司公告，也不在凱基的供應商名單上。","sources":["wr8","mops"]},{"name":"奇鋐","ticker":"3017","market":"台股","platforms":["Google","Microsoft"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"第八代 TPU 訓練機種 8t 的水冷板供應商；大摩在 Maia 300 展示機上看到它的風扇。前三季營收 1,572.5 億元、每股賺 73.86 元。","progress":"凱基估 TPU 占它 2027 年營收約 10%～15%。","note":"推論機種 8i 由別家供應。","sources":["kgi","udnv8","dg8","tn300","mops"]},{"name":"訊凱 Cooler Master","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應第八代 TPU 推論機種 8i 的水冷板。","progress":"2026 年第二季末起量產。","note":"未上市，沒有公開財務資料。","sources":["kgi","dg8"]},{"name":"伊頓 Eaton（Boyd）","ticker":"ETN","market":"美股","platforms":["Google"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"旗下 Boyd 供應第八代 TPU 8i 的水冷板。","progress":"伊頓 2026 年 3 月完成收購 Boyd 散熱事業。","note":"散熱只是伊頓眾多業務之一。","sources":["kgi","eat"]},{"name":"富世達","ticker":"6805","market":"台股","platforms":["Google","Microsoft"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 水冷系統的快速接頭，大摩認為也可能用在 Maia 300。前三季營收 124.3 億元、每股賺 43.88 元。","progress":"凱基估 TPU 占它 2027 年營收不到 10%。","note":"Maia 的部分只是推測。","sources":["kgi","udnv8","tn300","mops"]},{"name":"健策","ticker":"3653","market":"台股","platforms":["Google"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 晶片封裝上的金屬加強片，防止大尺寸晶片變形。前三季營收 220.7 億元、每股賺 45.03 元。","progress":"凱基估 TPU 占它 2027 年營收不到 10%。","note":"公司不揭露客戶名稱。","sources":["kgi","udnv8","mops"]},{"name":"古河電工 Furukawa","ticker":"5801.T","market":"其他","platforms":["Google"],"segments":["cool"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被凱基列入 TPU 散熱供應鏈。","progress":"","note":"報告沒有寫出產品與占比。","sources":["kgi"]},{"name":"史陶比爾 Stäubli","ticker":"未上市","market":"其他","platforms":["Microsoft"],"segments":["cool"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"大摩認為它可能供應 Maia 300 的水冷快速接頭。","progress":"Maia 300 試產階段。","note":"只是展場觀察的推測。","sources":["tn300"]},{"name":"邁科","ticker":"6831","market":"台股","platforms":["Google"],"segments":["cool"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"散熱模組廠，2025 年底被媒體列為 TPU 散熱受惠股。前三季營收 33.9 億元、每股賺 4.55 元。","progress":"","note":"2026 年沒有查到具體供貨證據。","sources":["cnya","mops"]},{"name":"台達電","ticker":"2308","market":"台股","platforms":["Google"],"segments":["power"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 機櫃電源的主要供應商，包含電源架、電源供應器與高壓直流方案。前三季營收 5,396.7 億元、每股賺 26.64 元。","progress":"第八代電源規格提高，凱基估 TPU 占它 2027 年營收約 20%～25%。","note":"占比是法人估計，公司沒有公布。","sources":["kgi","udnv8","toa","mops"]},{"name":"光寶科","ticker":"2301","market":"台股","platforms":["Google"],"segments":["power"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 電源供應器的第二供應商。前三季營收 1,535.1 億元、每股賺 8.08 元。","progress":"凱基估 TPU 占它 2027 年營收不到一成。","note":"份額遠低於台達電。","sources":["kgi","udnv8","mops"]},{"name":"Flex","ticker":"FLEX","market":"美股","platforms":["Google"],"segments":["power"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"被凱基列為 TPU 機櫃電源的供應商。","progress":"隨第八代出貨。","note":"報告沒有寫出明確份額。","sources":["kgi"]},{"name":"勤誠","ticker":"8210","market":"台股","platforms":["Google"],"segments":["power"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 機殼與交換器托盤的主要供應商。前三季營收 223.2 億元、每股賺 29.89 元。","progress":"法人 2026 年 11 月說，下半年出貨數百櫃 Google 機櫃。","note":"同時受其他客戶機種延後影響，法人下修第四季營收。","sources":["chn","cnya","lineb","mops"]},{"name":"Lumentum","ticker":"LITE","market":"美股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應光交換器與關鍵微鏡元件，讓 Google 可以隨時重新連接上千顆 TPU。","progress":"自家光交換器已有營收；正被 Marvell 收購，預計 2028 年上半年完成。","note":"Google 也自製光交換器，外購比重沒有公開。","sources":["kgi","tfo","ocs","mvl"]},{"name":"Coherent","ticker":"COHR","market":"美股","platforms":["Google"],"segments":["net"],"evidence":"C","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"液晶式光交換器已出貨給多家客戶，媒體認為 Google 擴大外購時有機會。","progress":"","note":"沒有公布 Google 的訂單。","sources":["ocs"]},{"name":"中際旭創","ticker":"300308.SZ","market":"其他","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Google 高速光模組的主要供應商，和 Google 在矽光子與新一代產品合作密切。","progress":"TrendForce 估它和新易盛合計拿下近八成訂單。","note":"估計是 2026 年 2 月的；有美中貿易風險。","sources":["tfo"]},{"name":"新易盛","ticker":"300502.SZ","market":"其他","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Google 高速光模組的第二供應商。","progress":"和中際旭創合計近八成。","note":"個別占比沒有公開。","sources":["tfo"]},{"name":"光聖","ticker":"6442","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 機櫃對外連線所需的光纖跳線與配線。前三季營收 113.1 億元、每股賺 34.9 元。","progress":"凱基列為 2027 年 TPU 受惠較大的公司之一。","note":"對 Google 需求依賴高，光交換架構若改變會受影響。","sources":["kgi","udnv8","opt","mops"]},{"name":"聯亞","ticker":"3081","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"供應 TPU 光模組用的雷射磊晶。前三季營收 36.9 億元、每股賺 13.88 元。","progress":"凱基列為 2027 年 TPU 受惠較大的公司之一。","note":"是材料上游，透過光模組廠間接供應。","sources":["kgi","udnv8","mops"]},{"name":"華星光","ticker":"4979","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"替 TPU 光通訊出貨 800G 產品。前三季營收 41.1 億元、每股賺 5.19 元。","progress":"2026 年 1 月媒體報導已在出貨，凱基 9 月仍列入名單。","note":"2027 年主流轉向更高速，產品要跟著升級。","sources":["opt","kgi","mops"]},{"name":"光環","ticker":"3234","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被凱基列入 TPU 光通訊的雷射供應鏈。前三季營收 7.0 億元、每股虧 0.15 元。","progress":"","note":"報告只有名單，沒有份額。","sources":["kgi","mops"]},{"name":"聯鈞","ticker":"3450","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被凱基列入 TPU 光通訊的雷射供應鏈。前三季營收 88.2 億元、每股賺 5.85 元。","progress":"","note":"報告只有名單，沒有份額。","sources":["kgi","mops"]},{"name":"全新","ticker":"2455","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被凱基列入 TPU 光通訊的光接收元件供應鏈。前三季營收 32.7 億元、每股賺 4.01 元。","progress":"","note":"報告只有名單，沒有份額。","sources":["kgi","mops"]},{"name":"環宇-KY","ticker":"4991","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"B","checked":true,"disputed":"","link":"已點名供應或合作","relation":"被凱基列入 TPU 光通訊的光接收元件供應鏈。前三季營收 23.3 億元、每股賺 3.91 元。","progress":"","note":"報告只有名單，沒有份額。","sources":["kgi","mops"]},{"name":"智邦","ticker":"2345","market":"台股","platforms":["Google"],"segments":["net"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"交換器大廠，透過子公司投入液晶式光交換器。前三季營收 2,864.0 億元、每股賺 58.09 元。","progress":"","note":"Google 訂單尚待公司揭露；自研晶片相關業務以亞馬遜為主。","sources":["ocs","lineb","mops"]},{"name":"Fabrinet","ticker":"FN","market":"美股","platforms":["Google"],"segments":["net"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"光學代工廠，正在建置光交換器產能。","progress":"","note":"客戶沒有公布，和 Google 的關係是推測。","sources":["ocs"]},{"name":"HUBER+SUHNER","ticker":"HUBN.SW","market":"其他","platforms":["Google"],"segments":["net"],"evidence":"C","checked":true,"disputed":"","link":"市場題材","relation":"瑞士光交換器廠，已取得一家大型資料中心客戶的多年訂單。","progress":"","note":"客戶沒有具名，不能直接認定是 Google。","sources":["ocs"]},{"name":"Anthropic","ticker":"ANT","market":"美股","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"TPU 的大型外部客戶，用來訓練與執行 Claude。","progress":"2026-04-06 宣布再增加數個百萬瓩等級的 TPU 算力，2027 年起上線。","note":"算力會分年上線，2027 年不一定全部到位。","sources":["ant","goog","toa"]},{"name":"蘋果 Apple","ticker":"AAPL","market":"美股","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"Google 在法說會公開點名：蘋果用最新一代 TPU 擴大訓練自己的基礎模型。","progress":"已在使用。","note":"使用規模沒有公開。","sources":["goog"]},{"name":"甲骨文 Oracle","ticker":"ORCL","market":"美股","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"第一家在自己雲端提供 TPU 的大型業者。","progress":"2027 年開始部署。","note":"部署規模沒有公布。","sources":["orc","goog"]},{"name":"Crux AI","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"Google 與黑石合資的 TPU 雲端公司，把 TPU 算力租給別人。","progress":"目標 2027 年上線 50 萬瓩。","note":"剛成立，主要客戶傳出是 Meta，還沒有正式公告。","sources":["crx","q10","goog","mcx"]},{"name":"黑石 Blackstone","ticker":"BX","market":"美股","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已點名供應或合作","relation":"出資並控股 Crux AI，替 TPU 機房提供資金。","progress":"首期股權投資 50 億美元。","note":"是資金夥伴，不是設備供應商。","sources":["crx","q10"]},{"name":"OpenAI","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"B","checked":true,"disputed":"","link":"傳聞或尚未定案","relation":"媒體與分析師稱它計畫採購 TPU，同時也和博通開發自己的晶片。","progress":"尚未公布。","note":"沒有官方證實。","sources":["crypt","kuo"]},{"name":"Citadel Securities","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"金融交易公司，被 Google 點名為 TPU 客戶。","progress":"已在使用。","note":"使用規模沒有公開。","sources":["goog"]},{"name":"Jump Trading","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"金融交易公司，被 Google 點名為 TPU 客戶。","progress":"已在使用。","note":"使用規模沒有公開。","sources":["goog"]},{"name":"Physical Intelligence","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"機器人 AI 新創，被 Google 點名為 TPU 客戶。","progress":"已在使用。","note":"使用規模沒有公開。","sources":["goog"]},{"name":"Mirendil","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"AI 模型新創，選用 Google 的 TPU 平台。","progress":"已在使用。","note":"新創公司，規模沒有公開。","sources":["mir","goog"]},{"name":"Cirrascale","ticker":"未上市","market":"其他","platforms":["Google"],"segments":["demand"],"evidence":"A","checked":true,"disputed":"","link":"已供貨或已在使用","relation":"雲端業者，提供 TPU 給公部門等客戶使用。","progress":"已開放服務。","note":"規模比大型雲端小得多。","sources":["cir","goog"]}],"sources":{"g8":{"title":"Google 公告：第八代 TPU","date":"2026-04-22","url":"https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/eighth-generation-tpu-agentic-era/"},"gdeep":{"title":"Google Cloud：TPU 8t 與 8i 技術說明","date":"2026-04-22","url":"https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive"},"goog":{"title":"Alphabet 第三季法說會逐字稿","date":"2026-10-28","url":"https://s206.q4cdn.com/479360582/files/doc_events/2026/Oct/28/2026_Q3_Earnings_Transcript.pdf"},"semix":{"title":"Google 下半年 TPU 出貨與 8tx、8i Max 型號（SemiconductorsX）","date":"2026-11-16","url":"https://semiconductorsx.substack.com/p/google-tpu-to-ship-large-volume-through"},"crypt":{"title":"各家對 TPU 出貨量的預估整理（Cryptonomist）","date":"2026-12-30","url":"https://en.cryptonomist.ch/2026/12/30/google-ai-chips-vs/"},"mfb":{"title":"Meta 工程部落格：MTIA 300 訓練晶片","date":"2026-08-24","url":"https://engineering.fb.com/2026/08/24/ai-research/mtia-300-meta-training-chip/"},"tfm":{"title":"Meta 新一代自研晶片時程（TrendForce）","date":"2026-09-16","url":"https://www.trendforce.com/news/2026/09/16/news-meta-targets-1h27-deployment-for-new-tsmc-made-ai-chip-claims-efficiency-edge-over-nvidia/"},"avm":{"title":"博通公告：與 Meta 擴大合作","date":"2026-04-14","url":"https://investors.broadcom.com/news-releases/news-release-details/broadcom-announces-extended-partnership-meta-deploy-technology"},"mcx":{"title":"Meta 接近租用 TPU 算力（彭博法律）","date":"2026-12-02","url":"https://news.bgov.com/artificial-intelligence/meta-nears-deal-to-lease-ai-chips-from-google-blackstone-venture"},"ms200":{"title":"微軟公告：Maia 200","date":"2026-01-26","url":"https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/"},"ms300":{"title":"微軟公告：Maia 300 與大規模部署","date":"2026-10-12","url":"https://blogs.microsoft.com/blog/2026/10/12/microsoft-to-expand-azure-maia-system-to-multi-gigawatt-deployments/"},"fdn":{"title":"Maia 300 首波數量傳聞（鉅亨網）","date":"2026-08-10","url":"https://news.cnyes.com/news/id/6569212"},"reg":{"title":"博通與 Google、Anthropic 長約（The Register）","date":"2026-04-07","url":"https://www.theregister.com/2026/04/07/broadcom_google_chip_deal_anthropic_customer/"},"kgis":{"title":"凱基投顧：AI 晶片設計服務報告","date":"2026-11-10","url":"https://www.kgi.com.hk/en/-/media/files/kgishk/research-reports/tw-reports/semiconductor-sector_20261110_tc.pdf"},"toa":{"title":"ToAlpha：AI 自研晶片分工報告","date":"2026-10-16","url":"https://toalpha.tw/reports/toalpha-ai-asic-unbundling-20261016-en.pdf"},"mtk":{"title":"聯發科第三季法說會（Yahoo 新聞）","date":"2026-10-30","url":"https://tw.news.yahoo.com/%E8%81%AF%E7%99%BC%E7%A7%91ai-asic%E7%88%86%E7%99%BC-2027%E5%B9%B4%E7%87%9F%E6%94%B6%E6%8B%9A160%E5%84%84%E7%BE%8E%E5%85%83-094803918.html"},"udnv8":{"title":"法人拆解 TPU v8 供應鏈貢獻（經濟日報）","date":"2026-10-07","url":"https://money.udn.com/money/story/5612/9800231"},"kuo":{"title":"郭明錤：TPU 2027 年出貨調整（鉅亨網）","date":"2026-11-20","url":"https://news.cnyes.com/news/id/6669649"},"mops":{"title":"公開資訊觀測站財報（可用股票代號查詢）","date":"2026 年第三季","url":"https://mops.twse.com.tw/"},"mv":{"title":"Marvell 申報文件：與 Google 的合約（美國證交會 8-K）","date":"2026-08-19","url":"https://investor.marvell.com/sec-filings/all-sec-filings/content/0001193125-26-356217/0001193125-26-356217.pdf"},"mvl":{"title":"Marvell 公告：與 Lumentum 合併","date":"2026-11-02","url":"https://investor.marvell.com/news-events/press-releases/detail/1040/marvell-and-lumentum-to-combine-creating-a-category-leader-in-ai-connectivity"},"msy":{"title":"微軟 Maia 200 台鏈整理（Yahoo 股市）","date":"2026-01-27","url":"https://tw.stock.yahoo.com/news/%E5%BE%AE%E8%BB%9Fai%E6%99%B6%E7%89%87maia-200%E4%BA%AE%E7%9B%B8-%E5%8F%B0%E9%8F%88%E6%B2%BE%E5%85%89-201000692.html"},"and":{"title":"晶心科處理器用於 Meta 晶片（天下雜誌英文版）","date":"2023-10-25","url":"https://english.cw.com.tw/article/article.action?id=3548"},"emib":{"title":"微軟採用英特爾先進封裝（TechPowerUp）","date":"2026-11-19","url":"https://www.techpowerup.com/354994/microsoft-to-use-intels-emib-advanced-packaging-technology"},"ctm":{"title":"Meta MTIA-3 與台廠（工商時報）","date":"2026-01-30","url":"https://www.ctee.com.tw/news/20260130700075-430501"},"ct300":{"title":"台積電 2 奈米取得微軟新品（工商時報）","date":"2026-10-14","url":"https://www.ctee.com.tw/news/20261014700082-430501"},"udn15":{"title":"TPU 2028 年需求與代工廠（經濟日報）","date":"2026-08-03","url":"https://udn.com/news/story/7240/9666533"},"emib2":{"title":"TPU 封裝在英特爾與台積電之間的選擇（The Inference）","date":"2026-12-31","url":"https://theinference.org/article/mediatek-patents-a-package-that-builds-one-ai-chip-at-intel-or-tsmc"},"ftk":{"title":"京元電取得 TPU 測試訂單（FTNN）","date":"2026-06-28","url":"https://www.ftnn.com.tw/news/556801"},"ubs":{"title":"封測廠與 TPU 訂單（Yahoo 股市）","date":"2026-07-03","url":"https://tw.stock.yahoo.com/news/%E6%9C%AA%E4%BE%863%E5%B9%B4%E9%83%BD%E6%98%AF%E7%88%86%E7%99%BC%E6%9C%9F-%E6%97%A5%E6%9C%88%E5%85%89-%E7%9F%BD%E6%A0%BC-%E4%BA%AC%E5%85%83%E9%9B%BB-%E5%B0%81%E6%B8%AC5%E8%99%8E%E6%9A%B4%E8%A1%9D-212730820.html"},"pkt":{"title":"AI 晶片測試供應鏈整理（口袋學堂）","date":"2026-05-03","url":"https://www.pocket.tw/school/articles/7424/"},"mhub":{"title":"Meta MTIA 台灣供應鏈整理（AI 郵報）","date":"2026-11-30","url":"https://www.aiposthub.com/meta-mtia-custom-ai-inference-chip-2027-20261130/"},"mjc":{"title":"旺矽與探針卡產業分析（方格子）","date":"2026-11-23","url":"https://vocus.cc/article/6b03e7c8fd897800013a9cfa"},"lineb":{"title":"TPU 平台供應商名單（LINE Bank 投資專題）","date":"2025-11-27","url":"https://www.linebank.com.tw/wealth-investment/topics/2710"},"cnyb":{"title":"法人點名 8 檔 TPU 受惠股（鉅亨網）","date":"2025-12-01","url":"https://news.cnyes.com/news/id/6257710"},"tn13":{"title":"法人點名 13 檔 TPU 概念股（科技新報）","date":"2025-11-26","url":"https://finance.technews.tw/2025/11/26/tensor-processing-unit/"},"wcc":{"title":"愛普與力積電加入 TPU 封裝供應鏈（Wccftech）","date":"2026-06-02","url":"https://wccftech.com/intels-emib-t-packaging-pulls-two-more-taiwanese-suppliers-into-googles-tpu-orbit-as-tsmcs-cowos-strains/amp/"},"chos":{"title":"三星爭取 TPU 記憶體（朝鮮日報）","date":"2025-12-04","url":"https://www.chosun.com/english/market-money-en/2025/12/04/GIWHQKDOOJCMDIMAY5IFPYILJI/"},"dts":{"title":"三星 HBM3E 與 TPU 供應比重（DIGITIMES）","date":"2025-12-01","url":"https://www.digitimes.com/news/a20251201PD223/samsung-hbm3e-google-tpu-2025.html"},"chos2":{"title":"三星晶圓代工評估 TPU 零件（朝鮮日報）","date":"2026-06-13","url":"https://www.chosun.com/english/industry-en/2026/06/13/ENPYX4DDHJDUTO3WVXQM3COA6A/"},"big":{"title":"Google 傳直接採購高頻寬記憶體（BigGo 財經）","date":"2026-11-20","url":"https://finance.biggo.com/news/b4d1fa73-eef1-4cc3-b0af-0ce914aa1470"},"yna":{"title":"SK 海力士獨家供應微軟 AI 晶片記憶體（韓聯社）","date":"2026-01-27","url":"https://en.yna.co.kr/view/AEN20260127006000320"},"sed":{"title":"微軟談高頻寬記憶體供應（首爾經濟日報）","date":"2026-10-12","url":"https://en.sedaily.com/world/2026/10/12/microsoft-ai-chip-chief-says-hbm-is-scarce-secures-supply"},"udnsub":{"title":"TPU 載板、電路板與銅箔基板升級（經濟日報）","date":"2026-12-02","url":"https://udn.com/news/story/7240/9914749"},"kgi":{"title":"凱基投顧：TPU v8 伺服器供應鏈報告","date":"2026-09-30","url":"https://www.kgi.com.hk/zh-hk/-/media/files/kgishk/research-reports/tw-reports/it-hardware_20260930_en.pdf"},"ftc":{"title":"台光電、聯茂與 TPU 材料（FTNN）","date":"2026-12-06","url":"https://www.ftnn.com.tw/news/602783"},"wr5":{"title":"外資點名高技為 TPU 電路板供應商（旺得富）","date":"2026-10-05","url":"https://wantrich.chinatimes.com/news/20261005900189-420101"},"tn300":{"title":"大摩 OCP 峰會重點：Maia 300（科技新報）","date":"2026-10-20","url":"https://technews.tw/2026/10/20/maia-300-ai-datacenter-in-ocp-2026"},"gnd":{"title":"ISU Petasys 客戶與股價（Forbes 摘要）","date":"2025-10-18","url":"https://ground.news/article/shares-of-isu-petasys-a-south-korea-based-multi-layer-pcb-supplier-for-ai-servers-used-by-alphabet-nvidia-microsoft-and-others-are-up-215"},"cls":{"title":"天弘申報文件：TPU 系統首選製造夥伴（美國證交會）","date":"2026-02","url":"https://www.sec.gov/Archives/edgar/data/1030894/000103089426000006/cls-20251231prcondensedfs.htm"},"k25":{"title":"凱基投顧：自研晶片伺服器報告（Meta Minerva 機櫃）","date":"2025-07-07","url":"https://www.kgi.com.hk/zh-cn/-/media/files/kgishk/research-reports/tw-reports/it-hardware-07072025e.pdf"},"dg8":{"title":"第八代 TPU 台廠組裝與散熱時程（DIGITIMES）","date":"2026-04-24","url":"https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=1&id=0000753152_W8T0WSL26ET7BP1274VV1"},"hh":{"title":"鴻海第一季法說會逐字稿","date":"2026-05-14","url":"https://image.honhai.com/upload/202605/law_talk/Hon_Hai_1Q26_Results_Transcript_Chinese_20260514_8066_20260526_9899.pdf"},"inv":{"title":"英業達 TPU 伺服器與美國廠（工商時報）","date":"2026-02-02","url":"https://www.ctee.com.tw/news/20260202700056-430502"},"uas":{"title":"自研晶片伺服器代工布局（經濟日報）","date":"2026-01-21","url":"https://money.udn.com/money/story/11162/9278104"},"rk2":{"title":"TPU 機櫃數預估與代工廠（工商時報）","date":"2026-05-18","url":"https://www.ctee.com.tw/news/20260518700054-430502"},"wr8":{"title":"仁寶可能取得 TPU 伺服器（旺得富）","date":"2026-08-28","url":"https://wantrich.chinatimes.com/news/20260828900005-420101"},"eat":{"title":"伊頓完成收購 Boyd 散熱事業（Data Centre Review）","date":"2026-03-13","url":"https://datacentrereview.com/2026/03/eaton-completes-boyd-thermal-acquisition-as-it-bolsters-liquid-cooling-offering/"},"cnya":{"title":"TPU 台灣供應鏈（鉅亨網）","date":"2025-11-25","url":"https://news.cnyes.com/news/id/6250417"},"chn":{"title":"勤誠等機殼廠營收（Yahoo 股市）","date":"2026-11-12","url":"https://tw.stock.yahoo.com/news/ai%E6%A9%9F%E6%AB%83%E8%82%A1%E7%87%9F%E6%94%B6%E5%85%A9%E6%A8%A3%E6%83%85-%E5%B7%9D%E6%B9%96%E5%B9%B4%E5%A2%9E191-%E7%94%A9%E9%96%8B%E5%8B%A4%E8%AA%A0-%E6%99%9F%E9%8A%98%E9%9B%BB-%E6%B3%95%E4%BA%BA%E5%8D%BB%E7%A4%BA%E8%AD%A6%E9%80%99%E6%AA%94%E5%85%88%E5%88%A5%E7%A2%B0-232530051.html"},"tfo":{"title":"Google 光模組需求與供應商（TrendForce）","date":"2026-02-10","url":"https://www.trendforce.com/presscenter/news/20260210-12919.html"},"ocs":{"title":"Google 傳擴大外購光交換器（口袋學堂）","date":"2026-12-02","url":"https://www.pocket.tw/school/articles/article-mx5jnswi/"},"opt":{"title":"華星光、光聖切入 TPU（經濟日報）","date":"2026-01-14","url":"https://money.udn.com/money/story/5612/9263678"},"ant":{"title":"Anthropic 公告：擴大與 Google、博通合作","date":"2026-04-06","url":"https://www.anthropic.com/news/google-broadcom-partnership-compute"},"orc":{"title":"Google Cloud 公告：TPU 進駐甲骨文雲端","date":"2026-10-27","url":"https://cloud.google.com/blog/products/infrastructure/bringing-google-tpus-to-oracle-cloud-infrastructure"},"crx":{"title":"Google 公告：與黑石成立 TPU 雲端公司","date":"2026-05-19","url":"https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/blackstone-tpu-cloud/"},"q10":{"title":"Alphabet 第三季財報文件（10-Q）","date":"2026-10","url":"https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"},"mir":{"title":"Google Cloud：Mirendil 選用 TPU","date":"2026-08-06","url":"https://cloud.google.com/blog/topics/startups/mirendil-selects-ai-hypercomputer"},"cir":{"title":"Cirrascale 官網：Google TPU 服務","date":"2026-10-14","url":"https://www.cirrascale.com/google-tpus"}}}</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const expectedSegmentIds = ["design", "foundry", "hbm", "abf", "pcb", "odm", "cool", "power", "net", "owner", "demand"];
+  const segments = expectedSegmentIds.map(id => (Array.isArray(data.segments) ? data.segments.find(segment => segment.id === id) : null)).filter(Boolean);
+  const companies = Array.isArray(data.companies) ? data.companies : [];
+  const evidenceDefs = data.evidence || {};
+  const sourceDefs = data.sources || {};
+  const map = document.getElementById("map");
+  const evidenceOptions = document.getElementById("evidence-options");
+  const platformOptions = document.getElementById("platform-options");
+  const platformNote = document.getElementById("platform-note");
+  const marketFilter = document.getElementById("market-filter");
+  const linkFilter = document.getElementById("link-filter");
+  const searchInput = document.getElementById("company-search");
+  const disputedOnly = document.getElementById("disputed-only");
+  const checkedOnly = document.getElementById("checked-only");
+  const countNode = document.getElementById("count");
+  const emptyState = document.getElementById("empty-state");
+  const dialog = document.getElementById("company-dialog");
+  const dialogBody = document.getElementById("dialog-body");
+  let opener = null;
+  let selectedPlatform = "";
+
+  document.getElementById("page-title").textContent = String(data.title || "");
+  document.getElementById("page-title").innerHTML = document.getElementById("page-title").textContent.replace(/[&<>]/g, "").replace(/(?=與自研|AI 晶片|供應鏈)/g, "<wbr>");
+  document.getElementById("intro").textContent = String(data.intro || "");
+  document.getElementById("as-of").textContent = String(data.asOf ?? "");
+  document.getElementById("footer-text").textContent = String(data.title || "") + "｜地圖順序表示產業角色，不代表訂單關係、營收占比或投資評等。";
+
+  const layers = [
+    { title: "第 1 層｜晶片與板材", ids: ["design", "foundry", "hbm", "abf", "pcb"] },
+    { title: "第 2 層｜組成機櫃並連線", ids: ["odm", "cool", "power", "net"] },
+    { title: "第 3 層｜自研晶片的主人", ids: ["owner"] },
+    { title: "第 4 層｜誰在使用", ids: ["demand"] }
+  ];
+  const platformDefs = [
+    { value: "", label: "全部" },
+    { value: "Google", label: "Google TPU" },
+    { value: "Meta", label: "Meta MTIA" },
+    { value: "Microsoft", label: "微軟 Maia" }
+  ];
+  const platformNames = { Google: "Google TPU", Meta: "Meta MTIA", Microsoft: "微軟 Maia" };
+  const segmentNames = Object.fromEntries(segments.map(segment => [segment.id, segment.name]));
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function hasDispute(company) { return typeof company.disputed === "string" && company.disputed.trim().length > 0; }
+  function companyPlatforms(company) {
+    return (Array.isArray(company.platforms) ? company.platforms : []).map(value => value === "Microsoft" ? "微軟" : value).filter(Boolean);
+  }
+  function makeEvidenceBadge(level) {
+    const badge = el("span", "evidence-badge");
+    badge.classList.add("ev-" + level);
+    badge.textContent = level;
+    badge.title = evidenceDefs[level]?.label || "";
+    return badge;
+  }
+  function safeSourceLink(source, label) {
+    const item = el("span");
+    const url = String(source?.url || "");
+    if (/^https?:\/\//i.test(url)) {
+      const link = el("a", "", label || source.title || url);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    } else item.textContent = label || source?.title || "";
+    return item;
+  }
+  function renderInfoPanel(panelId, listId, items, isStatus) {
+    const panel = document.getElementById(panelId);
+    const list = document.getElementById(listId);
+    const rows = Array.isArray(items) ? items : [];
+    list.replaceChildren();
+    rows.forEach(item => {
+      const li = el("li");
+      if (isStatus && item.stage) li.append(el("strong", "", item.stage + "："));
+      li.append(document.createTextNode(String(item.text || "")));
+      (Array.isArray(item.sources) ? item.sources : []).forEach(key => {
+        const source = sourceDefs[key];
+        if (!source) return;
+        const ref = safeSourceLink(source, String(source.title || key).split("：")[0]);
+        ref.className = "ref";
+        ref.title = source.title || "";
+        li.append(ref);
+      });
+      list.append(li);
+    });
+    panel.hidden = rows.length === 0;
+  }
+  function matches(company) {
+    const selected = Array.from(evidenceOptions.querySelectorAll("input:checked")).map(input => input.value);
+    if (selected.length && !selected.includes(company.evidence)) return false;
+    if (selectedPlatform && !(Array.isArray(company.platforms) && company.platforms.includes(selectedPlatform))) return false;
+    if (marketFilter.value && company.market !== marketFilter.value) return false;
+    if (linkFilter.value && company.link !== linkFilter.value) return false;
+    if (disputedOnly.checked && !hasDispute(company)) return false;
+    if (checkedOnly.checked && company.checked !== true) return false;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query && !(String(company.name || "").toLocaleLowerCase().includes(query) || String(company.ticker || "").toLocaleLowerCase().includes(query))) return false;
+    return true;
+  }
+  function render() {
+    const visible = companies.filter(matches);
+    countNode.textContent = "顯示 " + visible.length + "／" + companies.length + " 家（公司不重複計算）";
+    emptyState.hidden = visible.length !== 0;
+    map.hidden = visible.length === 0;
+    map.replaceChildren();
+    layers.forEach((layer, layerIndex) => {
+      const layerSegments = layer.ids.map(id => segments.find(segment => segment.id === id)).filter(Boolean);
+      if (!layerSegments.length) return;
+      const prepared = layerSegments.map(segment => ({
+        segment,
+        members: visible.filter(company => Array.isArray(company.segments) && company.segments.includes(segment.id))
+      }));
+      if (!prepared.some(item => item.members.length)) return;
+      if (layerIndex > 0) {
+        const arrow = el("div", "layer-arrow", "↓");
+        arrow.setAttribute("aria-hidden", "true");
+        map.append(arrow);
+      }
+      const layerNode = el("div", "layer");
+      layerNode.append(el("h3", "layer-label", layer.title));
+      prepared.forEach(({ segment, members }) => {
+        const section = el("section", "segment");
+        section.dataset.segment = segment.id;
+        section.id = segment.id;
+        if (segment.id === "owner") section.classList.add("is-core");
+        if (members.length === 0) section.classList.add("is-empty");
+        section.setAttribute("aria-labelledby", "segment-title-" + segment.id);
+        const top = el("div", "segment-top");
+        top.append(el("span", "segment-number", String(expectedSegmentIds.indexOf(segment.id) + 1).padStart(2, "0")));
+        top.append(el("span", "segment-count", members.length + " 家"));
+        const head = el("div", "segment-head");
+        const title = el("h3", "", segment.name || "");
+        title.id = "segment-title-" + segment.id;
+        head.append(top, title, el("p", "segment-desc", segment.desc || ""));
+        section.append(head);
+        const list = el("div", "company-list");
+        members.forEach(company => {
+          const button = el("button", "company-button");
+          button.type = "button";
+          if (company.link === "已供貨或已在使用") button.classList.add("in-supply");
+          if (company.link === "市場題材") button.classList.add("theme-only");
+          const isUnlisted = String(company.ticker || "") === "未上市";
+          const tickerLabel = isUnlisted ? "未上市" : String(company.ticker || "");
+          const stageLabel = String(company.link || "");
+          const platforms = companyPlatforms(company);
+          button.setAttribute("aria-label", [company.name, tickerLabel, platforms.length ? "平台 " + platforms.join("、") : "", "目前階段 " + stageLabel, "證據等級 " + company.evidence + " " + (evidenceDefs[company.evidence]?.label || ""), hasDispute(company) ? "說法不一" : ""].filter(Boolean).join("，"));
+          button.append(el("span", "company-name", company.name || ""));
+          button.append(el("span", "platforms", platforms.join("・")));
+          const meta = el("span", "company-meta");
+          meta.append(el("span", "", tickerLabel));
+          if (hasDispute(company)) meta.append(el("span", "disputed-tag", company.disputed));
+          button.append(meta, makeEvidenceBadge(company.evidence));
+          button.addEventListener("click", () => openDetails(company, button));
+          list.append(button);
+        });
+        section.append(list);
+        layerNode.append(section);
+      });
+      map.append(layerNode);
+    });
+  }
+  function addDetailSection(title, content) {
+    const section = el("section", "detail-section");
+    section.append(el("h3", "", title));
+    if (content) section.append(content);
+    dialogBody.append(section);
+  }
+  function openDetails(company, button) {
+    opener = button;
+    document.getElementById("dialog-title").textContent = company.name || "";
+    const isUnlisted = String(company.ticker || "") === "未上市";
+    document.getElementById("dialog-subtitle").textContent = isUnlisted ? "未上市" : (company.ticker || "");
+    dialogBody.replaceChildren();
+    const details = el("dl", "detail-list");
+    [
+      ["市場", company.market || ""],
+      ["所屬環節", segments.filter(segment => Array.isArray(company.segments) && company.segments.includes(segment.id)).map(segment => segment.name).join("、")],
+      ["相關晶片", (Array.isArray(company.platforms) ? company.platforms : []).map(value => platformNames[value]).filter(Boolean).join("、")],
+      ["證據等級", (company.evidence || "") + " · " + (evidenceDefs[company.evidence]?.label || "")]
+    ].forEach(([label, value]) => details.append(el("dt", "", label), el("dd", "", value)));
+    const stockPath = { "台股": "", "美股": "us/" }[company.market];
+    if (!isUnlisted && stockPath !== undefined && company.ticker) {
+      const stockLink = document.createElement("a");
+      stockLink.href = "https://finlab.finance/stocks/" + stockPath + encodeURIComponent(company.ticker);
+      stockLink.target = "_blank";
+      stockLink.rel = "noopener noreferrer";
+      stockLink.textContent = "在 FinLab 查看 " + company.ticker + " ↗";
+      stockLink.setAttribute("aria-label", company.name + " 個股訊息（FinLab，另開新分頁）");
+      const stockCell = el("dd");
+      stockCell.append(stockLink, document.createTextNode("（個股參考，不做買賣建議）"));
+      details.append(el("dt", "", "個股訊息"), stockCell);
+    }
+    addDetailSection("公司資料", details);
+    const evidenceDesc = evidenceDefs[company.evidence]?.desc || "";
+    if (evidenceDesc) addDetailSection("證據定義", el("p", "", evidenceDesc));
+    const supplyDetails = el("dl", "detail-list");
+    supplyDetails.append(el("dt", "", "目前階段"), el("dd", "", String(company.link || "")));
+    supplyDetails.append(el("dt", "", "關係"), el("dd", "", String(company.relation || "")));
+    supplyDetails.append(el("dt", "", "時程與進度"), el("dd", "", typeof company.progress === "string" && company.progress.trim() ? company.progress : "沒有查到公開進度"));
+    addDetailSection("供應鏈說明", supplyDetails);
+    if (hasDispute(company)) addDetailSection("注意", el("p", "", company.disputed));
+    if (typeof company.note === "string" && company.note.length) addDetailSection("查核註記", el("p", "", company.note));
+    addDetailSection("查核狀態", el("p", "", company.checked === true ? "已由 AI 查核來源" : "採用 AI 初稿，尚未逐一查核"));
+    const sourceList = el("ul", "source-list");
+    (Array.isArray(company.sources) ? company.sources : []).forEach(key => {
+      const source = sourceDefs[key];
+      if (!source) return;
+      const item = el("li");
+      item.append(safeSourceLink(source, source.title || String(key)));
+      if (source.date) item.append(document.createTextNode(" "), el("span", "source-date", source.date));
+      sourceList.append(item);
+    });
+    if (sourceList.children.length) addDetailSection("來源", sourceList);
+    dialog.showModal();
+    document.getElementById("dialog-close").focus();
+  }
+  function clearFilters() {
+    selectedPlatform = "";
+    platformOptions.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.platform === "")));
+    platformNote.hidden = true;
+    evidenceOptions.querySelectorAll("input").forEach(input => { input.checked = false; });
+    marketFilter.value = "";
+    linkFilter.value = "";
+    searchInput.value = "";
+    disputedOnly.checked = false;
+    checkedOnly.checked = false;
+    render();
+  }
+  platformDefs.forEach(def => {
+    const button = el("button", "platform-button");
+    button.type = "button";
+    button.textContent = def.label + "（" + (def.value ? companies.filter(company => Array.isArray(company.platforms) && company.platforms.includes(def.value)).length : companies.length) + "）";
+    button.dataset.platform = def.value;
+    button.setAttribute("aria-pressed", String(def.value === ""));
+    button.addEventListener("click", () => {
+      selectedPlatform = def.value;
+      platformOptions.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.platform === selectedPlatform)));
+      platformNote.hidden = selectedPlatform !== "Meta" && selectedPlatform !== "Microsoft";
+      render();
+    });
+    platformOptions.append(button);
+  });
+  ["A", "B", "C"].forEach(level => {
+    const option = el("label", "check-option");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = level;
+    input.addEventListener("change", render);
+    const words = el("span", "option-text");
+    words.append(el("span", "option-label", evidenceDefs[level]?.label || level), el("span", "option-desc", evidenceDefs[level]?.desc || ""));
+    option.append(input, makeEvidenceBadge(level), words);
+    evidenceOptions.append(option);
+  });
+  [marketFilter, linkFilter, searchInput, disputedOnly, checkedOnly].forEach(control => control.addEventListener(control === searchInput ? "input" : "change", render));
+  document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("empty-clear").addEventListener("click", clearFilters);
+  document.getElementById("dialog-close").addEventListener("click", () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog && dialog.open) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus(); });
+  const summary = Array.isArray(data.summary) ? data.summary.slice(0, 3) : [];
+  document.getElementById("summary-panel").hidden = summary.length === 0;
+  const summaryList = document.getElementById("summary-list");
+  summary.forEach(text => summaryList.append(el("li", "", text)));
+  renderInfoPanel("status-panel", "status-list", data.status, true);
+  renderInfoPanel("risks-panel", "risks-list", data.risks, false);
+  render();
+})();
+</script>
+
+<!--flow:js-->
+<script type="application/json" id="flow-data">{"id":"asic","date":"2026-12-31","in":26.53,"out":151.64,"count":52,"missing":[],"topIn":[["智邦",16.12],["臻鼎-KY",1.85],["京元電子",1.78]],"topOut":[["台積電",65.44],["欣興",10.58],["台達電",9.55]]}</script>
+<script id="flow-script">
+(function () {
+  "use strict";
+
+  try {
+    var root = document.currentScript && document.currentScript.parentElement;
+    if (!root) return;
+
+    var dataNode = root.querySelector("#flow-data");
+    if (!dataNode) return;
+
+    var snapshot;
+    try {
+      snapshot = JSON.parse(dataNode.textContent);
+    } catch (_) {
+      snapshot = {};
+    }
+
+    var mapId = typeof snapshot.id === "string" ? snapshot.id : "";
+    var snapshotDate = typeof snapshot.date === "string" ? snapshot.date : "";
+    var activeDate = snapshotDate;
+
+    function formatAmount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return "暫無資料";
+      return new Intl.NumberFormat("zh-TW", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value) + " 億元";
+    }
+
+    function formatCompany(item) {
+      if (!Array.isArray(item) || typeof item[0] !== "string" || !item[0].trim()) return "";
+      var amount = formatAmount(item[1]);
+      if (amount === "暫無資料") return "";
+      return item[0].trim() + " " + amount.replace(" 億元", "");
+    }
+
+    function render(data, date) {
+      data = data && typeof data === "object" ? data : {};
+      var inAmount = root.querySelector('[data-flow-amount="in"]');
+      var outAmount = root.querySelector('[data-flow-amount="out"]');
+      var inCompanies = root.querySelector('[data-flow-companies="in"]');
+      var outCompanies = root.querySelector('[data-flow-companies="out"]');
+      var foot = root.querySelector("[data-flow-foot]");
+      var explain = root.querySelector("[data-flow-explain]");
+
+      if (inAmount) inAmount.textContent = formatAmount(data.in);
+      if (outAmount) outAmount.textContent = formatAmount(data.out);
+
+      var inList = Array.isArray(data.topIn) ? data.topIn.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      var outList = Array.isArray(data.topOut) ? data.topOut.slice(0, 2).map(formatCompany).filter(Boolean) : [];
+      if (inCompanies) inCompanies.textContent = inList.join("、");
+      if (outCompanies) outCompanies.textContent = outList.join("、");
+
+      var dateText = date || "暫無資料";
+      var stale = false;
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        var parsed = new Date(date + "T00:00:00");
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        stale = Number.isFinite(parsed.getTime()) && (today.getTime() - parsed.getTime()) / 86400000 > 4;
+      }
+      if (foot) {
+        foot.textContent = !date ? "資料日期：暫無資料" : dateText + " 盤後" + (stale ? "（尚未更新）" : "") +
+          (typeof data.count === "number" && Number.isFinite(data.count) ? "・台股 " + data.count + " 家合計" : "");
+      }
+
+      if (explain) {
+        var missing = Array.isArray(data.missing) ? data.missing.filter(function (name) {
+          return typeof name === "string" && name.trim();
+        }) : [];
+        var base = "流入是三大法人（外資、投信、自營商）買超公司的金額加總，流出是賣超公司的金額加總。官方只公布股數，金額以買賣超股數乘當日平均成交價估算，不是法人實際成交金額，也不是全部投資人的資金。資料來源：臺灣證券交易所、證券櫃檯買賣中心。";
+        explain.textContent = base + (missing.length ? " 未計入：" + missing.join("、") + "（興櫃公司或當日無成交，官方沒有法人買賣資料）" : "");
+      }
+    }
+
+    render(snapshot, snapshotDate);
+
+    if (String(document.baseURI).indexOf("file:") === 0) return;
+    if (typeof window.fetch !== "function") return;
+
+    window.fetch("flow.json", { cache: "no-store" }).then(function (response) {
+      if (!response || !response.ok) return null;
+      return response.json();
+    }).then(function (payload) {
+      if (!payload || typeof payload !== "object" || !payload.maps || !payload.maps[mapId]) return;
+      var nextDate = typeof payload.date === "string" ? payload.date : "";
+      if (!nextDate || !activeDate || nextDate >= activeDate) {
+        activeDate = nextDate || activeDate;
+        render(payload.maps[mapId], activeDate);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+}());
+</script>
+<!--/flow:js-->
+
+<!--quote:js-->
+<script type="application/json" id="quote-data">{"q":{"美股:GOOGL":{"c":281.25,"p":-0.28,"d":"2026-12-31"},"美股:META":{"c":703.13,"p":-0.29,"d":"2026-12-31"},"美股:MSFT":{"c":457.31,"p":-1.05,"d":"2026-12-31"},"美股:AVGO":{"c":386.85,"p":-1.74,"d":"2026-12-31"},"台股:2454":{"c":3740,"p":0.54,"d":"2026-12-31"},"美股:MRVL":{"c":155.54,"p":-1.53,"d":"2026-12-31"},"台股:3443":{"c":6810,"p":-0.66,"d":"2026-12-31"},"台股:3661":{"c":3965,"p":1.15,"d":"2026-12-31"},"台股:6533":{"c":257,"p":1.58,"d":"2026-12-31"},"美股:ARM":{"c":171.56,"p":-2.19,"d":"2026-12-31"},"台股:4919":{"c":119,"p":2.59,"d":"2026-12-31"},"台股:5274":{"c":9915,"p":1.95,"d":"2026-12-31"},"台股:2330":{"c":2150,"p":-1.15,"d":"2026-12-31"},"美股:INTC":{"c":55.52,"p":-1.86,"d":"2026-12-31"},"台股:2449":{"c":170,"p":1.19,"d":"2026-12-31"},"台股:3264":{"c":150,"p":0.67,"d":"2026-12-31"},"台股:3711":{"c":511,"p":-0.58,"d":"2026-12-31"},"台股:6223":{"c":3040,"p":-0.65,"d":"2026-12-31"},"其他:TPRO.MI":{"c":19.92,"p":-0.99,"d":"2026-12-30"},"台股:6510":{"c":1705,"p":-2.01,"d":"2026-12-31"},"台股:6683":{"c":667,"p":-0.15,"d":"2026-12-31"},"台股:6515":{"c":2625,"p":-0.76,"d":"2026-12-31"},"台股:7769":{"c":2510,"p":0.8,"d":"2026-12-31"},"台股:2360":{"c":958,"p":1.91,"d":"2026-12-31"},"台股:6531":{"c":410,"p":-4.21,"d":"2026-12-31"},"台股:6770":{"c":47.75,"p":-0.31,"d":"2026-12-31"},"其他:005930.KS":{"c":176100,"p":-2.76,"d":"2026-12-30"},"其他:000660.KS":{"c":1124000,"p":-2.85,"d":"2026-12-30"},"美股:MU":{"c":680.03,"p":-2.61,"d":"2026-12-31"},"台股:3037":{"c":627,"p":-0.63,"d":"2026-12-31"},"台股:3189":{"c":393.5,"p":-0.51,"d":"2026-12-31"},"台股:8046":{"c":484.5,"p":-1.32,"d":"2026-12-31"},"其他:4062.T":{"c":5613,"p":0.29,"d":"2026-12-30"},"台股:2383":{"c":3370,"p":-1.32,"d":"2026-12-31"},"台股:2368":{"c":619,"p":-0.48,"d":"2026-12-31"},"其他:002463.SZ":{"c":67.68,"p":0.01,"d":"2026-12-31"},"台股:4958":{"c":268.5,"p":-0.37,"d":"2026-12-31"},"台股:5439":{"c":106,"p":-0.47,"d":"2026-12-31"},"台股:8358":{"c":237,"p":0.64,"d":"2026-12-31"},"台股:6274":{"c":552,"p":-0.18,"d":"2026-12-31"},"其他:6752.T":{"c":3023,"p":0.77,"d":"2026-12-30"},"其他:000150.KS":{"c":673000,"p":-2.04,"d":"2026-12-30"},"其他:007660.KS":{"c":73400,"p":-1.34,"d":"2026-12-30"},"台股:6213":{"c":421,"p":-2.55,"d":"2026-12-31"},"台股:6191":{"c":74.2,"p":0.13,"d":"2026-12-31"},"台股:5469":{"c":69.8,"p":-0.29,"d":"2026-12-31"},"台股:3715":{"c":163.5,"p":3.81,"d":"2026-12-31"},"美股:CLS":{"c":224.5,"p":-0.42,"d":"2026-12-31"},"台股:2317":{"c":224.5,"p":-0.44,"d":"2026-12-31"},"台股:2356":{"c":40.65,"p":-0.97,"d":"2026-12-31"},"台股:2382":{"c":283.5,"p":-1.9,"d":"2026-12-31"},"台股:6669":{"c":1580,"p":-4.24,"d":"2026-12-31"},"台股:3231":{"c":150.5,"p":0.67,"d":"2026-12-31"},"台股:2324":{"c":26.2,"p":-0.95,"d":"2026-12-31"},"台股:3017":{"c":2385,"p":-2.25,"d":"2026-12-31"},"美股:ETN":{"c":324.49,"p":-2.01,"d":"2026-12-31"},"台股:6805":{"c":1325,"p":0,"d":"2026-12-31"},"台股:3653":{"c":5460,"p":-1.97,"d":"2026-12-31"},"其他:5801.T":{"c":2083,"p":-0.69,"d":"2026-12-30"},"台股:6831":{"c":204.5,"p":0.25,"d":"2026-12-31"},"台股:2308":{"c":1115,"p":2.29,"d":"2026-12-31"},"台股:2301":{"c":229.5,"p":1.55,"d":"2026-12-31"},"美股:FLEX":{"c":85.97,"p":-0.02,"d":"2026-12-31"},"台股:8210":{"c":438.5,"p":-0.68,"d":"2026-12-31"},"美股:LITE":{"c":605.44,"p":-2.41,"d":"2026-12-31"},"美股:COHR":{"c":239.46,"p":-2.07,"d":"2026-12-31"},"其他:300308.SZ":{"c":364.79,"p":-0.94,"d":"2026-12-31"},"其他:300502.SZ":{"c":153.7,"p":-1.1,"d":"2026-12-31"},"台股:6442":{"c":988,"p":-0.8,"d":"2026-12-31"},"台股:3081":{"c":1370,"p":-2.14,"d":"2026-12-31"},"台股:4979":{"c":305,"p":-3.17,"d":"2026-12-31"},"台股:3234":{"c":117,"p":-2.5,"d":"2026-12-31"},"台股:3450":{"c":287.5,"p":4.74,"d":"2026-12-31"},"台股:2455":{"c":275,"p":-2.83,"d":"2026-12-31"},"台股:4991":{"c":236,"p":-0.84,"d":"2026-12-31"},"台股:2345":{"c":1875,"p":9.97,"d":"2026-12-31"},"美股:FN":{"c":330.72,"p":-1.39,"d":"2026-12-31"},"其他:HUBN.SW":{"c":174.6,"p":-2.35,"d":"2026-12-30"},"美股:ANT":{"c":144.7,"p":-5.65,"d":"2026-12-31"},"美股:AAPL":{"c":337.33,"p":-0.78,"d":"2026-12-31"},"美股:ORCL":{"c":111.04,"p":-2.1,"d":"2026-12-31"},"美股:BX":{"c":111.44,"p":-1.75,"d":"2026-12-31"}}}</script>
+<script id="quote-script">
+(function () {
+  "use strict";
+  var map = document.getElementById("map"), node = document.getElementById("quote-data");
+  if (!map || !node) return;
+  var companies = {}, quotes = {};
+  try {
+    quotes = JSON.parse(node.textContent).q || {};
+    JSON.parse(document.getElementById("data").textContent).companies.forEach(function (c) { companies[c.name] = c; });
+  } catch (_) { return; }
+  function md(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); }
+  function clear() {
+    map.querySelectorAll(".company-button.has-quote").forEach(function (button) {
+      button.querySelector(".quote-pct").remove();
+      button.classList.remove("has-quote");
+      if (button.dataset.label) button.setAttribute("aria-label", button.dataset.label);
+    });
+  }
+  function decorate() {
+    map.querySelectorAll(".company-button:not(.has-quote)").forEach(function (button) {
+      var name = button.querySelector(".company-name"), badge = button.querySelector(".evidence-badge");
+      var company = name && companies[name.textContent], item = company && quotes[company.market + ":" + company.ticker];
+      if (!badge || !item || typeof item.p !== "number" || !isFinite(item.p)) return;
+      var up = item.p > 0, down = item.p < 0, text = Math.abs(item.p).toFixed(2) + "%";
+      var span = document.createElement("span");
+      span.className = "quote-pct" + (up ? " quote-up" : down ? " quote-down" : "");
+      span.textContent = (up ? "+" : down ? "−" : "") + text;
+      span.title = md(item.d) + " 收盤 " + item.c.toLocaleString("en-US") + "，與前一交易日相比";
+      button.classList.add("has-quote");
+      button.classList.toggle("quote-tight", String(company.ticker).split(/[.／]/)[0].length + span.textContent.length > 10);
+      button.insertBefore(span, badge);
+      var tag = button.querySelector(".company-meta .disputed-tag");
+      if (tag) button.append(tag);
+      var code = button.querySelector(".company-meta span"), dot = code ? code.textContent.indexOf(".") : -1;
+      if (dot > 0) { var full = code.textContent; code.textContent = full.slice(0, dot); code.append(document.createElement("wbr"), full.slice(dot)); code.style.lineHeight = "1.2"; }
+      if (!button.dataset.label) button.dataset.label = button.getAttribute("aria-label") || name.textContent;
+      button.setAttribute("aria-label", button.dataset.label + "，" + md(item.d) + " " + (up ? "上漲 " : down ? "下跌 " : "平盤 ") + text);
+    });
+  }
+  var note = document.createElement("p");
+  note.className = "quote-note";
+  map.parentNode.insertBefore(note, map);
+  function describe() {
+    var dates = {}, missing = false;
+    Object.keys(companies).forEach(function (n) {
+      var c = companies[n], item = quotes[c.market + ":" + c.ticker], m = c.market === "其他" ? "其他市場" : c.market;
+      if (!item) { missing = true; return; }
+      var d = dates[m] || (dates[m] = [item.d, item.d]);
+      if (item.d < d[0]) d[0] = item.d;
+      if (item.d > d[1]) d[1] = item.d;
+    });
+    var parts = ["台股", "美股", "其他市場"].filter(function (m) { return dates[m]; }).map(function (m) {
+      var d = dates[m];
+      return m + " " + md(d[0]) + (d[0] === d[1] ? "" : "～" + md(d[1]));
+    });
+    note.textContent = "漲跌幅（紅漲綠跌）為最近一次收盤：" + parts.join("、") + "。" + (missing ? "未上市、已下市或查無報價的公司不標示。" : "") + "資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。";
+  }
+  describe();
+  decorate();
+  new MutationObserver(decorate).observe(map, { childList: true, subtree: true });
+  if (String(document.baseURI).indexOf("file:") === 0 || typeof window.fetch !== "function") return;
+  window.fetch("quotes.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("quotes");
+    return response.json();
+  }).then(function (fresh) {
+    if (!fresh || !fresh.q || typeof fresh.q !== "object") return;
+    var valid = {};
+    Object.keys(fresh.q).forEach(function (key) {
+      var v = fresh.q[key];
+      if (v && typeof v.p === "number" && isFinite(v.p) && typeof v.c === "number" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d)) valid[key] = v;
+    });
+    if (!Object.keys(valid).length) return;
+    quotes = valid;
+    clear();
+    describe();
+    decorate();
+  }).catch(function () {});
+}());
+</script>
+<!--/quote:js-->
+</body>
+</html>
